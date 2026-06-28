@@ -1,43 +1,18 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
-
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-
 import "./globals.css";
 
-const body = Instrument_Serif({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400"],
-});
-
-const headline = Instrument_Sans({
-  variable: "--font-headline",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const label = IBM_Plex_Mono({
-  variable: "--font-label",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://intuitum.xyz"),
+  metadataBase: new URL("https://example.com"),
   title: {
-    default: "Intuitum",
-    template: "%s · Intuitum",
+    default: "Fresh Start",
+    template: "%s · Fresh Start",
   },
-  description:
-    "Intuitum operates Solo, an AI-native code editor built for developers who bring their own models.",
+  description: "A fresh Next.js site scaffold.",
   openGraph: {
-    title: "Intuitum",
-    description:
-      "Intuitum operates Solo, an AI-native code editor built for developers who bring their own models.",
-    url: "https://intuitum.xyz",
-    siteName: "Intuitum",
+    title: "Fresh Start",
+    description: "A fresh Next.js site scaffold.",
+    url: "https://example.com",
+    siteName: "Fresh Start",
     locale: "en_US",
     type: "website",
   },
@@ -49,15 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${body.variable} ${headline.variable} ${label.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <SiteHeader />
-        {children}
-        <SiteFooter />
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

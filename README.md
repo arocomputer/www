@@ -1,6 +1,6 @@
-# intuitum.xyz
+# Fresh Start Site
 
-Marketing site for [Intuitum](https://intuitum.xyz), built with Next.js and deployed on Vercel.
+A clean Next.js scaffold ready for a new direction.
 
 ## Stack
 
@@ -27,4 +27,4 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Deployment
 
-This project is intended for Vercel. Connect the `intuitumxyz/intuitum.xyz` repository and point the `intuitum.xyz` domain at the production deployment.
+This project is ready to deploy on Vercel.
