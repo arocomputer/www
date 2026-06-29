@@ -4,7 +4,7 @@
   --color-paper: #f5f2ec;
   --color-paper-raised: #fbfaf6;
   --color-paper-sunken: #eeeae1;
-  --color-ink: #1c1a17;
+  --color-ink: #17150f;
   --color-ink-muted: #6e6a62;
   --color-ink-faint: #9c978d;
   --color-rule: #e2ddd2;
@@ -28,6 +28,13 @@
   --gutter: 24px;
   --page-margin: clamp(20px, 5vw, 64px);
   --sidebar-w: 232px;
+  /* Sidebar (232) + content frame (824) + a matching 232 margin on the right.
+     Centering this shell puts the frame's vertical rules an equal distance
+     from both viewport edges, with the sidebar in the left margin. */
+  --shell-w: 1288px;
+  /* Sidebar's horizontal padding — also where the logo starts. The outer
+     rules use it so the left rule sits flush against the logo. */
+  --nav-pad: clamp(24px, 2.5vw, 44px);
   --section-y: clamp(56px, 7vw, 88px);
 
   /* Restrained editorial scale — sans headings, serif body. */
@@ -77,6 +84,23 @@ body {
 }
 
 /* Type roles. Headings are sans, regular weight, tight tracking. */
+/* Large page title for inner index pages (Blog, Research, Contact). */
+.t-page {
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 4.5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+/* Row heading in editorial index lists. */
+.t-row-title {
+  font-family: var(--font-sans);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
 .t-h1 {
   font-family: var(--font-sans);
   font-size: var(--text-h1);
@@ -116,14 +140,15 @@ body {
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
-/* Section numbers / metadata — mono, the engineering texture. */
+/* Section numbers / metadata — the one intentional change: EB Garamond
+   (free Bureau analog), used ONLY here. Body/headers stay original. */
 .t-meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-garamond), Georgia, serif;
+  font-size: 0.875rem;
   line-height: 1.2;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--color-ink-faint);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .t-label {
   font-family: var(--font-mono);

@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 
 const nav = [
   { label: "Home", href: "/" },
-  { label: "Research", href: "/#research" },
-  { label: "Writing", href: "/#writing" },
-  { label: "Careers", href: "/#careers" },
-  { label: "Contact", href: "mailto:hello@intuitum.xyz" },
+  { label: "Contact", href: "/contact" },
 ];
 
 function MenuIcon() {
@@ -28,14 +26,20 @@ function CloseIcon() {
   );
 }
 
-const linkClass =
-  "t-nav block w-fit text-ink-muted transition-colors duration-150 hover:text-ink";
+// Active page renders in the accent; everything else is muted. Hover always
+// goes to ink (the "white" hover), active or not.
+const linkBase =
+  "t-nav block w-fit transition-colors duration-150 hover:text-ink";
 
 const soloButtonClass =
-  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-ink";
+  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
 
 /** Shared nav body — mark, plain text links, the single product button. */
 function NavBody({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
     <>
       <Link href="/" aria-label="Intuitum — home" onClick={onNavigate}>
@@ -44,7 +48,15 @@ function NavBody({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav className="mt-10 flex flex-col gap-2.5">
         {nav.map((item) => (
-          <Link key={item.label} href={item.href} onClick={onNavigate} className={linkClass}>
+          <Link
+            key={item.label}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            className={`${linkBase} ${
+              isActive(item.href) ? "text-accent" : "text-ink-muted"
+            }`}
+          >
             {item.label}
           </Link>
         ))}
@@ -66,10 +78,12 @@ export function Sidebar() {
       {/* Desktop — plain nav floating in the left margin, anchored ~35% down
           the viewport (raised above center). No panel, no border. */}
       <div
-        className="fixed top-0 left-0 z-40 hidden h-svh w-[var(--sidebar-w)] flex-col lg:flex"
+        className="fixed top-0 z-40 hidden h-svh w-[var(--sidebar-w)] flex-col lg:flex"
         style={{
+          // Align to the left edge of the centered shell (not the viewport).
+          left: "max(0px, calc((100vw - var(--shell-w)) / 2))",
           paddingTop: "calc(35vh - 7.5rem)",
-          paddingInline: "clamp(24px, 2.5vw, 44px)",
+          paddingInline: "var(--nav-pad)",
         }}
       >
         <NavBody />
