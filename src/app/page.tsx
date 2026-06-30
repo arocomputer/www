@@ -30,7 +30,10 @@ export default function Home() {
                   environment that reasons about code — and the systems beneath
                   it that make software legible to the machines that write it.
                 </p>
-                <ParticleLogo className="mt-12 h-[clamp(320px,48vw,560px)] w-full" />
+                {/* Tightly framed by the mark's own 392:440 proportions and
+                    centered, so it reads as a deliberate close to the section
+                    rather than floating in dead horizontal space. */}
+                <ParticleLogo className="mx-auto mt-14 aspect-[392/440] h-[clamp(300px,42vw,460px)]" />
               </div>
             </div>
           </section>

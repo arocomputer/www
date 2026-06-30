@@ -57,6 +57,48 @@ If you get a push rejection, that's working as intended — open a PR. Emergenci
 (direct hotfix to `main`) require an org admin to temporarily lift
 `enforce_admins` on the branch in GitHub settings.
 
+## Previewing your work
+
+**Preview your own branch work on `localhost`, not on a deployment.** While you're
+building on a feature branch, run the site locally:
+
+```bash
+npm install
+npm run dev     # http://localhost:3000 — live-reloads your branch
+```
+
+That is *your* preview. The shared `preview` environment is **not** a personal
+sandbox — many people and agents contribute to it, so treat it as the integration
+target you branch off and PR into, never as a place to eyeball your own in-progress
+work.
+
+**When you want the shared/integrated Preview, use the git integration — open a PR
+into `preview`** (see "The loop" above). Vercel automatically builds a Preview
+deployment for your branch *on the existing `intuitum.xyz` project* and reports it
+as the `Vercel` status check. You never create or deploy anything by hand.
+
+**Never run `vercel deploy` / `vercel pull --yes` from CLI to "make a preview."**
+`vercel pull --yes` matches by directory name, and when it finds no match it
+**silently creates a brand-new Vercel project** named after the folder. That is
+never what you want — it litters the Intuitum team with throwaway projects and the
+deployment lands outside the real project entirely.
+
+If you ever genuinely must use the CLI (you almost never should):
+
+- **Link to the existing project explicitly** — do not let it auto-create:
+  ```bash
+  vercel link --yes --project intuitum.xyz --scope intuitum --token "$VERCEL_API_TOKEN"
+  ```
+- Deploy as a **Preview**, never `--prod`. A preview gets its own URL and never
+  touches the Production alias.
+- Confirm `.vercel/project.json` points at the real project
+  (`"projectId": "prj_1BmoCSzk14G9tbozBaOOOFmv41x5"`, the `intuitum.xyz` project)
+  before deploying. If it shows a different project, you created the wrong thing —
+  stop and remove it.
+
+When in doubt, just push the branch and open the PR. The git integration is the
+source of truth for previews.
+
 ## Vercel notes for agents
 
 - **Don't change the Framework Preset.** It must stay **Next.js**. Setting it to
