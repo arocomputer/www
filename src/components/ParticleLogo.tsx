@@ -69,7 +69,7 @@ export function ParticleLogo({
     // offscreen canvas and reading filled pixels on a grid.
     function buildParticles() {
       // Fit the mark into the box with padding, preserving aspect ratio.
-      const pad = 0.78;
+      const pad = 0.9;
       const scale = Math.min((cssW * pad) / LOGO_W, (cssH * pad) / LOGO_H);
       const drawW = LOGO_W * scale;
       const drawH = LOGO_H * scale;
@@ -126,7 +126,6 @@ export function ParticleLogo({
       canvas.style.height = `${cssH}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       inkColor = readColor(wrap, "--color-ink", "#17150f");
-      accentColor = readColor(wrap, "--color-accent", "#b54a2e");
       buildParticles();
     }
 

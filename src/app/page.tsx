@@ -30,7 +30,7 @@ export default function Home() {
                   environment that reasons about code — and the systems beneath
                   it that make software legible to the machines that write it.
                 </p>
-                <ParticleLogo className="mt-10 h-[clamp(240px,38vw,420px)] w-full" />
+                <ParticleLogo className="mt-12 h-[clamp(320px,48vw,560px)] w-full" />
               </div>
             </div>
           </section>

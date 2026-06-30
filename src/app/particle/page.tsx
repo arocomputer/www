@@ -23,7 +23,7 @@ export default function ParticlePage() {
                   back into place.
                 </p>
 
-                <div className="mt-12 aspect-square w-full max-w-[460px]">
+                <div className="mt-12 aspect-square w-full max-w-[620px]">
                   <ParticleLogo className="h-full w-full" />
                 </div>
               </div>
