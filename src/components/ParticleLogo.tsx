@@ -6,23 +6,28 @@ type Particle = {
   // Home position in CSS px (where the dot rests to form the mark).
   hx: number;
   hy: number;
-  // Current position + velocity for repel/reform spring.
+  // Current rendered position; eases toward home or its pushed target.
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   size: number;
 };
 
 type ParticleLogoProps = {
   className?: string;
-  /** Lower = denser sampling (pixel step). */
+  /** Grid pitch in CSS px — the spacing between sampled dots. */
   density?: number;
-  /** Cursor influence radius in canvas px. */
-  repelRadius?: number;
-  /** Strength of the cursor push. */
-  repelForce?: number;
 };
+
+// Cursor displacement tuning. Every dot within REPEL_RADIUS of the pointer is
+// pushed radially outward to the rim of a cleared disc — the dot's target is
+// derived from its fixed HOME position relative to the cursor, so the field
+// opens into a clean circular void with a crisp ring and the grid outside the
+// radius stays perfectly still (no swirl, no velocity feedback). Dots ease
+// toward that target and ease back home when the cursor leaves.
+const DOT_RADIUS = 0.78; // dot radius in CSS px (small → airy stipple)
+const REPEL_RADIUS = 68; // cursor influence radius / cleared-disc radius
+const CLEAR_STRENGTH = 0.75; // <1 spreads cleared dots into a grainy ring band
+const EASE = 0.18; // how fast a dot moves toward its target each frame
 
 // The Intuitum mark path (viewBox 0 0 392 440).
 const LOGO_PATH =
@@ -36,12 +41,7 @@ function readColor(el: HTMLElement, varName: string, fallback: string) {
   return v || fallback;
 }
 
-export function ParticleLogo({
-  className,
-  density = 3,
-  repelRadius = 48,
-  repelForce = 0.9,
-}: ParticleLogoProps) {
+export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +63,7 @@ export function ParticleLogo({
     let particles: Particle[] = [];
     let raf = 0;
 
+    // Cursor position in canvas px; active is false when the cursor is away.
     const pointer = { x: -9999, y: -9999, active: false };
 
     let inkColor = readColor(logoWrap, "--color-ink", "#17150f");
@@ -97,21 +98,21 @@ export function ParticleLogo({
       const next: Particle[] = [];
       const step = Math.max(2, density);
 
-      for (let y = 0; y < sample.height; y += step) {
-        for (let x = 0; x < sample.width; x += step) {
-          const alpha = img[(y * sample.width + x) * 4 + 3];
+      for (let gy = 0; gy < sample.height; gy += step) {
+        for (let gx = 0; gx < sample.width; gx += step) {
+          const sx = Math.floor(gx);
+          const sy = Math.floor(gy);
+          const alpha = img[(sy * sample.width + sx) * 4 + 3];
           if (alpha > 128) {
             const existing = next.length;
             next.push({
-              hx: x,
-              hy: y,
+              hx: sx,
+              hy: sy,
               // Start resting at the home position so the mark renders
               // fully formed on load (no fly-in / bounce).
-              x: particles[existing] ? particles[existing].x : x,
-              y: particles[existing] ? particles[existing].y : y,
-              vx: 0,
-              vy: 0,
-              size: 1,
+              x: particles[existing] ? particles[existing].x : sx,
+              y: particles[existing] ? particles[existing].y : sy,
+              size: DOT_RADIUS,
             });
           }
         }
@@ -136,32 +137,35 @@ export function ParticleLogo({
     function frame() {
       logoCtx.clearRect(0, 0, cssW, cssH);
       logoCtx.fillStyle = inkColor;
-      const r2 = repelRadius * repelRadius;
+      const r2 = REPEL_RADIUS * REPEL_RADIUS;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Spring back toward the home (logo) position.
-        p.vx += (p.hx - p.x) * 0.12;
-        p.vy += (p.hy - p.y) * 0.12;
+        // Target defaults to home; the cursor remaps it when near.
+        let tx = p.hx;
+        let ty = p.hy;
 
-        // Cursor repulsion.
         if (pointer.active) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
+          // Vector from the cursor to this dot's HOME (fixed) position.
+          const dx = p.hx - pointer.x;
+          const dy = p.hy - pointer.y;
           const d2 = dx * dx + dy * dy;
-          if (d2 < r2 && d2 > 0.01) {
-            const d = Math.sqrt(d2);
-            const f = (1 - d / repelRadius) * repelForce;
-            p.vx += (dx / d) * f * 14;
-            p.vy += (dy / d) * f * 14;
+          if (d2 < r2) {
+            const d = Math.sqrt(d2) || 0.0001;
+            // Push outward toward the rim of the cleared disc. CLEAR_STRENGTH
+            // < 1 spreads interior dots across a thin band (empty center,
+            // grainy ring) instead of collapsing them onto one hard circle,
+            // and keeps the push zero at d = R so the grid outside stays still.
+            const push = (REPEL_RADIUS - d) * CLEAR_STRENGTH;
+            tx = p.hx + (dx / d) * push;
+            ty = p.hy + (dy / d) * push;
           }
         }
 
-        p.vx *= 0.82;
-        p.vy *= 0.82;
-        p.x += p.vx;
-        p.y += p.vy;
+        // Ease toward the target (and back home when the cursor leaves).
+        p.x += (tx - p.x) * EASE;
+        p.y += (ty - p.y) * EASE;
 
         logoCtx.beginPath();
         logoCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -171,13 +175,23 @@ export function ParticleLogo({
       raf = requestAnimationFrame(frame);
     }
 
-    function onPointerMove(e: PointerEvent) {
+    // The disc opens only while the pointer is pressed (click + drag), not on
+    // plain hover. Move updates the position only while held; release / leave
+    // clears it so the field eases back home.
+    function setPos(e: PointerEvent) {
       const rect = logoCanvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
-      pointer.active = true;
     }
-    function onPointerLeave() {
+    function onPointerDown(e: PointerEvent) {
+      setPos(e);
+      pointer.active = true;
+      logoCanvas.setPointerCapture?.(e.pointerId);
+    }
+    function onPointerMove(e: PointerEvent) {
+      if (pointer.active) setPos(e);
+    }
+    function release() {
       pointer.active = false;
       pointer.x = -9999;
       pointer.y = -9999;
@@ -188,26 +202,30 @@ export function ParticleLogo({
     const ro = new ResizeObserver(() => resize());
     ro.observe(logoWrap);
 
+    logoCanvas.addEventListener("pointerdown", onPointerDown);
     logoCanvas.addEventListener("pointermove", onPointerMove);
-    logoCanvas.addEventListener("pointerdown", onPointerMove);
-    logoCanvas.addEventListener("pointerleave", onPointerLeave);
+    logoCanvas.addEventListener("pointerup", release);
+    logoCanvas.addEventListener("pointercancel", release);
+    logoCanvas.addEventListener("pointerleave", release);
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      logoCanvas.removeEventListener("pointerdown", onPointerDown);
       logoCanvas.removeEventListener("pointermove", onPointerMove);
-      logoCanvas.removeEventListener("pointerdown", onPointerMove);
-      logoCanvas.removeEventListener("pointerleave", onPointerLeave);
+      logoCanvas.removeEventListener("pointerup", release);
+      logoCanvas.removeEventListener("pointercancel", release);
+      logoCanvas.removeEventListener("pointerleave", release);
     };
-  }, [density, repelRadius, repelForce]);
+  }, [density]);
 
   return (
     <div ref={wrapRef} className={className}>
       <canvas
         ref={canvasRef}
         className="h-full w-full touch-none"
-        aria-label="Intuitum mark, rendered as an interactive field of particles"
+        aria-label="Intuitum mark, rendered as a field of particles — press and drag to part it"
         role="img"
       />
     </div>
