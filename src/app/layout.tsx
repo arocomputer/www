@@ -46,10 +46,10 @@ export default function RootLayout({
         {/* Centered shell: sidebar + content, capped and centered in the
             viewport rather than hugging the left edge. */}
         <div className="mx-auto" style={{ maxWidth: "var(--shell-w)" }}>
-          {/* Outer rules sit flush against the logo (left) and mirror it on the
-              right. Inset by the sidebar's padding; the inner padding makes up
-              the difference so the content frame stays put. */}
-          <div className="lg:mx-[var(--nav-pad)] lg:border-x lg:border-rule lg:pr-[calc(var(--sidebar-w)_-_var(--nav-pad))] lg:pl-[calc(var(--sidebar-w)_-_var(--nav-pad))]">
+          {/* Outer rule sits flush against the logo (left). Inset by the
+              sidebar's padding; the inner padding makes up the difference so the
+              content frame stays put. */}
+          <div className="lg:mx-[var(--nav-pad)] lg:border-l lg:border-rule lg:pr-[calc(var(--sidebar-w)_-_var(--nav-pad))] lg:pl-[calc(var(--sidebar-w)_-_var(--nav-pad))]">
             {children}
           </div>
         </div>
