@@ -5,6 +5,8 @@
  * Blog / Contact pages) is parked in `src/drafts/` for a later pass, when we're
  * ready to wire it up. Nothing here links out yet.
  */
+import { ParticleLogo } from "@/components/ParticleLogo";
+
 export default function Home() {
   return (
     <main>
@@ -28,6 +30,7 @@ export default function Home() {
                   environment that reasons about code — and the systems beneath
                   it that make software legible to the machines that write it.
                 </p>
+                <ParticleLogo className="mt-12 h-[clamp(320px,48vw,560px)] w-full" />
               </div>
             </div>
           </section>
