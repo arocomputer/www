@@ -53,6 +53,10 @@ export function ParticleLogo({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const logoCanvas = canvas;
+    const logoWrap = wrap;
+    const logoCtx = ctx;
+
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let cssW = 0;
     let cssH = 0;
@@ -61,7 +65,7 @@ export function ParticleLogo({
 
     const pointer = { x: -9999, y: -9999, active: false };
 
-    let inkColor = readColor(wrap, "--color-ink", "#17150f");
+    let inkColor = readColor(logoWrap, "--color-ink", "#17150f");
 
     const logoPath = new Path2D(LOGO_PATH);
 
@@ -116,22 +120,22 @@ export function ParticleLogo({
     }
 
     function resize() {
-      const rect = wrap.getBoundingClientRect();
+      const rect = logoWrap.getBoundingClientRect();
       cssW = rect.width;
       cssH = rect.height;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = `${cssW}px`;
-      canvas.style.height = `${cssH}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      inkColor = readColor(wrap, "--color-ink", "#17150f");
+      logoCanvas.width = Math.round(cssW * dpr);
+      logoCanvas.height = Math.round(cssH * dpr);
+      logoCanvas.style.width = `${cssW}px`;
+      logoCanvas.style.height = `${cssH}px`;
+      logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkColor = readColor(logoWrap, "--color-ink", "#17150f");
       buildParticles();
     }
 
     function frame() {
-      ctx.clearRect(0, 0, cssW, cssH);
-      ctx.fillStyle = inkColor;
+      logoCtx.clearRect(0, 0, cssW, cssH);
+      logoCtx.fillStyle = inkColor;
       const r2 = repelRadius * repelRadius;
 
       for (let i = 0; i < particles.length; i++) {
@@ -159,16 +163,16 @@ export function ParticleLogo({
         p.x += p.vx;
         p.y += p.vy;
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        logoCtx.beginPath();
+        logoCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        logoCtx.fill();
       }
 
       raf = requestAnimationFrame(frame);
     }
 
     function onPointerMove(e: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = logoCanvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active = true;
@@ -182,19 +186,19 @@ export function ParticleLogo({
     resize();
 
     const ro = new ResizeObserver(() => resize());
-    ro.observe(wrap);
+    ro.observe(logoWrap);
 
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerdown", onPointerMove);
-    canvas.addEventListener("pointerleave", onPointerLeave);
+    logoCanvas.addEventListener("pointermove", onPointerMove);
+    logoCanvas.addEventListener("pointerdown", onPointerMove);
+    logoCanvas.addEventListener("pointerleave", onPointerLeave);
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerdown", onPointerMove);
-      canvas.removeEventListener("pointerleave", onPointerLeave);
+      logoCanvas.removeEventListener("pointermove", onPointerMove);
+      logoCanvas.removeEventListener("pointerdown", onPointerMove);
+      logoCanvas.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [density, repelRadius, repelForce]);
 
