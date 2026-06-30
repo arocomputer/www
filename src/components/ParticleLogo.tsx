@@ -36,8 +36,8 @@ function readColor(el: HTMLElement, varName: string, fallback: string) {
 
 export function ParticleLogo({
   className,
-  density = 5,
-  repelRadius = 110,
+  density = 3,
+  repelRadius = 48,
   repelForce = 0.9,
 }: ParticleLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -120,7 +120,7 @@ export function ParticleLogo({
               y: existing ? existing.y : Math.random() * cssH,
               vx: 0,
               vy: 0,
-              size: 0.8 + Math.random() * 0.9,
+              size: 1,
             });
           }
         }
