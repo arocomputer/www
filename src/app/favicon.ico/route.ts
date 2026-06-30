@@ -1,5 +1,5 @@
-const paper = "#ece7dc";
-const ink = "#000000";
+const paper = "#17150f";
+const ink = "#ece7dc";
 
 const svg = `<svg width="64" height="64" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="512" height="512" fill="${paper}"/>
