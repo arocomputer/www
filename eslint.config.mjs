@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Parked-for-later pages — kept in the repo, not built or linted.
+    "src/drafts/**",
   ]),
 ]);
 
