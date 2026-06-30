@@ -19,6 +19,9 @@ const garamond = EB_Garamond({
 export const metadata: Metadata = {
   title: "Intuitum",
   description: "We build software that reasons.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export const viewport: Viewport = {
