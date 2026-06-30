@@ -102,12 +102,10 @@ export function ParticleLogo({
             next.push({
               hx: x,
               hy: y,
-              x: particles[existing]
-                ? particles[existing].x
-                : Math.random() * cssW,
-              y: particles[existing]
-                ? particles[existing].y
-                : Math.random() * cssH,
+              // Start resting at the home position so the mark renders
+              // fully formed on load (no fly-in / bounce).
+              x: particles[existing] ? particles[existing].x : x,
+              y: particles[existing] ? particles[existing].y : y,
               vx: 0,
               vy: 0,
               size: 1,
