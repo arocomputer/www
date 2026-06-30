@@ -62,7 +62,6 @@ export function ParticleLogo({
     const pointer = { x: -9999, y: -9999, active: false };
 
     let inkColor = readColor(wrap, "--color-ink", "#17150f");
-    let accentColor = readColor(wrap, "--color-accent", "#b54a2e");
 
     const logoPath = new Path2D(LOGO_PATH);
 
@@ -133,6 +132,7 @@ export function ParticleLogo({
 
     function frame() {
       ctx.clearRect(0, 0, cssW, cssH);
+      ctx.fillStyle = inkColor;
       const r2 = repelRadius * repelRadius;
 
       for (let i = 0; i < particles.length; i++) {
@@ -143,7 +143,6 @@ export function ParticleLogo({
         p.vy += (p.hy - p.y) * 0.12;
 
         // Cursor repulsion.
-        let near = 0;
         if (pointer.active) {
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
@@ -153,7 +152,6 @@ export function ParticleLogo({
             const f = (1 - d / repelRadius) * repelForce;
             p.vx += (dx / d) * f * 14;
             p.vy += (dy / d) * f * 14;
-            near = 1 - d / repelRadius;
           }
         }
 
@@ -162,19 +160,10 @@ export function ParticleLogo({
         p.x += p.vx;
         p.y += p.vy;
 
-        if (near > 0.02) {
-          ctx.fillStyle = accentColor;
-          ctx.globalAlpha = Math.min(1, 0.55 + near);
-        } else {
-          ctx.fillStyle = inkColor;
-          ctx.globalAlpha = 1;
-        }
-
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
 
       raf = requestAnimationFrame(frame);
     }
