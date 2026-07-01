@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
   {
     heading: "Your content",
     body: [
-      "You keep ownership of the content and code you submit. You grant us only the license needed to run the Services — to store, process, and show your content back to you. We claim nothing beyond what operating the Services requires.",
+      "You keep ownership of the content and code you submit. You grant us only the license needed to run the Services — to store, process, and show your content back to you. We claim nothing beyond what operating the Services requires. We do not use your content to train our models except as described in our Privacy Policy.",
     ],
   },
   {
@@ -48,6 +48,12 @@ const sections: LegalSection[] = [
     heading: "Third-party services",
     body: [
       "The Services may connect to third-party tools and models. Your use of those is governed by their own terms, and we are not responsible for how they behave.",
+    ],
+  },
+  {
+    heading: "Export control",
+    body: [
+      "You may not access or use the Services in violation of U.S. export control or economic sanctions laws — including if you are located in, or ordinarily resident in, a country or region subject to U.S. embargo, or if you are listed on any U.S. government restricted-party list. By using the Services, you represent that neither applies to you.",
     ],
   },
   {
@@ -78,6 +84,12 @@ const sections: LegalSection[] = [
     heading: "Changes to these terms",
     body: [
       "We may revise these terms as the Services change. Material revisions will be posted here with a new effective date; if you keep using the Services after they take effect, you accept them.",
+    ],
+  },
+  {
+    heading: "Miscellaneous",
+    body: [
+      "If any provision of these terms is found unenforceable, the rest will remain in effect, and the unenforceable provision will be modified to the minimum extent necessary to make it enforceable. These terms, together with any documents they incorporate by reference, are the entire agreement between us about the Services and supersede any prior agreements on the same subject. Our failure to enforce a provision is not a waiver of it. You may not assign these terms without our consent; we may assign them freely in connection with a merger, acquisition, or sale of substantially all our assets.",
     ],
   },
 ];

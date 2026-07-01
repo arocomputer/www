@@ -28,6 +28,12 @@ const sections: LegalSection[] = [
     ],
   },
   {
+    heading: "Model training and improvement",
+    body: [
+      "We do not currently use the content you submit — including code processed by Solo — to train or improve our models. If that changes, we will ask for your affirmative opt-in consent before any such use begins; continuing to use the Services without opting in will not affect your access.",
+    ],
+  },
+  {
     heading: "Legal bases",
     body: [
       "Where the GDPR or a similar law applies, we process personal information on the basis of our legitimate interest in running the Services, your consent, the performance of a contract with you, or compliance with a legal obligation.",
@@ -37,6 +43,12 @@ const sections: LegalSection[] = [
     heading: "Sharing and disclosure",
     body: [
       "We share personal information only with vendors who process it on our behalf under contract, when the law requires it, or as part of a merger or acquisition. Every processor is held to protection no weaker than our own. We do not sell your information.",
+    ],
+  },
+  {
+    heading: "Cookies and tracking",
+    body: [
+      "The Services do not set cookies. Preferences such as your chosen theme are stored locally in your browser rather than on our servers or in a cookie. If we introduce cookies for essential functionality in the future, we will not use them for advertising or cross-site tracking, and we will update this policy first.",
     ],
   },
   {
@@ -55,6 +67,12 @@ const sections: LegalSection[] = [
     heading: "Your choices and rights",
     body: [
       "Depending on where you live, you may have the right to access, correct, export, or delete your personal information, and to object to or limit certain processing. Reach out and we will honor these rights as the law provides.",
+    ],
+  },
+  {
+    heading: "California residents",
+    body: [
+      "If you are a California resident, the California Consumer Privacy Act (as amended by the CPRA) gives you the right to know what personal information we have collected about you, to request its correction or deletion, to receive a portable copy, and to opt out of the sale or sharing of your personal information. We do not sell personal information and do not share it for cross-context behavioral advertising. You can exercise these rights using the contact details below, and we will not discriminate against you for doing so.",
     ],
   },
   {

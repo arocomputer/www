@@ -23,7 +23,7 @@ const sections: LegalSection[] = [
   {
     heading: "Subprocessors",
     body: [
-      "The customer authorizes Intuitum to engage subprocessors to deliver the Services. We keep a current list, bind each subprocessor to obligations no less protective than these, and remain responsible for their performance. We will give notice before adding or replacing a subprocessor so the customer has a chance to object.",
+      "The customer authorizes Intuitum to engage subprocessors to deliver the Services. Our current subprocessors are listed at intuitum.xyz/subprocessors; each is bound to obligations no less protective than these, and we remain responsible for their performance. We will update that list and give notice before adding or replacing a subprocessor so the customer has a chance to object.",
     ],
   },
   {
