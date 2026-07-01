@@ -136,31 +136,30 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* Full-screen mobile menu — fills the viewport, fades in, links rise in
-          with a short stagger. Opaque paper so it fully covers the page. */}
+      {/* Full-screen mobile menu — same look as the desktop sidebar (small text
+          links stacked from the top, left-aligned), just without the logo. Only
+          the hamburger/X icon animates: the panel appears instantly (no fade,
+          no text stagger). Opaque paper so it fully covers the page. */}
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-40 bg-paper transition-opacity duration-300 ease-[var(--ease)] lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
+        className={`fixed inset-0 z-40 bg-paper lg:hidden ${open ? "" : "hidden"}`}
         aria-hidden={!open}
       >
         <nav
           aria-label="Mobile"
-          className="flex h-full flex-col justify-center gap-3 overflow-y-auto py-24"
+          className="flex flex-col gap-2.5 pt-20"
           style={{ paddingInline: "var(--page-margin)" }}
         >
-          {nav.map((item, i) => (
+          {nav.map((item) => (
             <Link
               key={item.label}
               href={item.href}
               onClick={close}
               tabIndex={open ? 0 : -1}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`w-fit font-sans text-[clamp(2.25rem,11vw,3.25rem)] font-medium tracking-tight transition duration-300 ease-[var(--ease)] ${
-                isActive(item.href) ? "text-accent" : "text-ink"
-              } ${open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
-              style={{ transitionDelay: open ? `${120 + i * 70}ms` : "0ms" }}
+              className={`${linkBase} ${
+                isActive(item.href) ? "text-accent" : "text-ink-muted"
+              }`}
             >
               {item.label}
             </Link>
@@ -169,10 +168,7 @@ export function Sidebar() {
             href="/#solo"
             onClick={close}
             tabIndex={open ? 0 : -1}
-            className={`mt-6 inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-5 py-2.5 font-sans text-lg text-ink transition duration-300 ease-[var(--ease)] hover:border-accent hover:bg-accent hover:text-paper ${
-              open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-            }`}
-            style={{ transitionDelay: open ? `${120 + nav.length * 70}ms` : "0ms" }}
+            className={`${soloButtonClass} mt-6`}
           >
             Solo
           </Link>
