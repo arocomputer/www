@@ -17,7 +17,7 @@ export default function Home() {
         <div className="mx-[var(--page-margin)] min-h-svh border-x border-rule lg:mx-[52px]">
           <section>
             <div
-              className="grid pt-[clamp(76px,11vw,156px)] pb-[clamp(76px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
+              className="grid pt-[clamp(28px,6vw,156px)] pb-[clamp(48px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
               style={{ paddingInline: "clamp(20px, 3vw, 40px)" }}
             >
               <span className="t-meta mb-6 md:mb-0">01</span>
@@ -35,7 +35,7 @@ export default function Home() {
                     past the frame rules. The mark keeps its 392:440 proportions;
                     ParticleLogo insets it, leaving room for dots to be pushed
                     out without clipping. */}
-                <ParticleLogo className="mx-auto mt-14 aspect-[392/440] w-full max-w-[500px]" />
+                <ParticleLogo className="mx-auto mt-8 aspect-[392/440] w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
               </div>
             </div>
           </section>
