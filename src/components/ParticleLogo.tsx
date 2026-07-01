@@ -99,8 +99,12 @@ export function ParticleLogo({
     let psize = 2; // particle square size in DEVICE px (hard, integer)
     let fpW = 0; // the mark's layout footprint (the wrapper box)
     let fpH = 0;
-    let cw = 0; // canvas CSS size = footprint + BLEED on each side
-    let ch = 0;
+    let cw = 0; // canvas CSS width = footprint + BLEED on each side
+    let ch = 0; // canvas CSS height = padTop + footprint + BLEED (extends up)
+    let padTop = 0; // px the canvas extends ABOVE the footprint (~to the
+    // viewport top) so the intro rain is visible from the top of the screen
+    let vpTopLocal = 0; // canvas-local y of the viewport's top edge (at load)
+    let vh = 0; // viewport height, for the rain fall distance
     let particles: Particle[] = [];
     let raf = 0;
     let firstBuild = true;
@@ -159,8 +163,9 @@ export function ParticleLogo({
           const sx = Math.floor(gx);
           const sy = Math.floor(gy);
           if (img[(sy * sample.width + sx) * 4 + 3] > 128) {
-            // Shift into canvas-local space (the canvas overflows by BLEED).
-            const hy = sy + BLEED;
+            // Shift into canvas-local space: BLEED inset on the sides, padTop
+            // on top (the canvas extends further up for the rain).
+            const hy = sy + padTop;
             cells.push({ hx: sx + BLEED, hy });
             if (hy < minHy) minHy = hy;
             if (hy > maxHy) maxHy = hy;
@@ -186,14 +191,15 @@ export function ParticleLogo({
             delay: prev.delay,
           });
         } else if (firstBuild) {
-          // Bottom rows fall first; each starts above the top of the canvas so
-          // the whole field rains down into place.
+          // Bottom rows fall first; each starts above the top of the viewport
+          // (measured in canvas-local space) so the whole field rains down from
+          // the top of the screen.
           const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
           next.push({
             hx,
             hy,
             x: hx,
-            y: -(Math.random() * ch * 0.6 + 100),
+            y: vpTopLocal - (Math.random() * vh * 0.6 + 100),
             vx: 0,
             vy: 0,
             delay: rowDelay + Math.random() * FALL_JITTER_MS,
@@ -211,10 +217,16 @@ export function ParticleLogo({
       const rect = logoWrap.getBoundingClientRect();
       fpW = rect.width;
       fpH = rect.height;
-      // The render canvas overflows the footprint by BLEED on every side, and
-      // is absolutely positioned so it scrolls with the wrapper natively.
+      vh = window.innerHeight;
+      // The canvas overflows the footprint by BLEED left/right/bottom, and
+      // extends UP past the footprint to ~BLEED above the viewport top so the
+      // intro rain is visible falling from the top of the screen. It's
+      // absolutely positioned (in-flow), so it scrolls with the page natively —
+      // no drift; the section's overflow-clip trims the parts above/below.
+      padTop = Math.max(BLEED, rect.top + BLEED);
+      vpTopLocal = padTop - rect.top; // where the viewport top lands, canvas-local
       cw = fpW + BLEED * 2;
-      ch = fpH + BLEED * 2;
+      ch = padTop + fpH + BLEED;
       dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
       psize = Math.max(1, Math.round(PARTICLE_PX * dpr));
       logoCanvas.width = Math.round(cw * dpr);
@@ -222,7 +234,7 @@ export function ParticleLogo({
       logoCanvas.style.width = `${cw}px`;
       logoCanvas.style.height = `${ch}px`;
       logoCanvas.style.left = `${-BLEED}px`;
-      logoCanvas.style.top = `${-BLEED}px`;
+      logoCanvas.style.top = `${-padTop}px`;
       // Draw in DEVICE px with an identity transform + smoothing off: integer
       // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
