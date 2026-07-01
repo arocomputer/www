@@ -49,6 +49,14 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geist.variable} ${garamond.variable} ${geistMono.variable} ${sourceSerif.variable}`}
+      // The pre-paint themeScript below sets `data-theme` on <html> from
+      // localStorage before React hydrates, so the client attribute won't match
+      // the server (which can't read localStorage). Suppress the mismatch for
+      // this element only — without it React logs a hydration error (and Next's
+      // dev overlay blocks the page on the phone), which leaves the client
+      // components stuck: the particle mark never paints and the theme toggle
+      // stops responding, while native links still work.
+      suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
