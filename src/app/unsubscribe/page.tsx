@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageFrame } from "@/components/PageFrame";
 import { verifyUnsubToken, unsubscribeEmail, maskEmail } from "@/lib/unsubscribe";
+import { bodyText, inlineLink, buttonClass } from "@/lib/ui";
 
 // Server Action + HMAC verification need Node crypto — pin the Node runtime.
 export const runtime = "nodejs";
@@ -13,13 +15,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const bodyText = "font-serif text-[0.9375rem] leading-[1.6] text-ink";
 const mutedText = "font-serif text-[0.9375rem] leading-[1.6] text-ink-muted";
 const monoAddr = "font-mono text-[0.8125rem] text-ink";
-const inlineLink =
-  "underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent";
-const buttonClass =
-  "inline-flex items-center justify-center rounded-[var(--radius)] bg-ink px-6 py-3 font-sans text-[0.9375rem] font-medium text-paper transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40";
 
 // The unsubscribe itself happens here, on POST — never on the GET that renders
 // the page. Email security scanners and link prefetchers fire GETs, so acting on
@@ -35,26 +32,6 @@ async function confirmUnsubscribe(formData: FormData) {
   redirect(result.ok ? `/unsubscribe?${q}&state=done` : `/unsubscribe?${q}&state=error`);
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main>
-      <div className="mx-auto w-full lg:mx-0" style={{ maxWidth: "824px" }}>
-        <div className="mx-[var(--page-margin)] min-h-svh border-x border-rule lg:mx-[52px]">
-          <div
-            className="overflow-x-clip"
-            style={{
-              paddingInline: "clamp(20px, 3vw, 40px)",
-              paddingBlock: "clamp(64px, 9vw, 120px)",
-            }}
-          >
-            {children}
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}
-
 export default async function UnsubscribePage({
   searchParams,
 }: {
@@ -66,7 +43,7 @@ export default async function UnsubscribePage({
 
   if (state === "done") {
     return (
-      <Shell>
+      <PageFrame padded>
         <h1 className="t-page">You&rsquo;re unsubscribed</h1>
         <p className={`${bodyText} mt-8`}>
           <span className={monoAddr}>{who}</span> won&rsquo;t receive further
@@ -81,13 +58,13 @@ export default async function UnsubscribePage({
           </Link>
           .
         </p>
-      </Shell>
+      </PageFrame>
     );
   }
 
   if (state === "error") {
     return (
-      <Shell>
+      <PageFrame padded>
         <h1 className="t-page">Something went wrong</h1>
         <p className={`${bodyText} mt-8`}>
           We couldn&rsquo;t update your preferences just now. Please email{" "}
@@ -96,13 +73,13 @@ export default async function UnsubscribePage({
           </a>{" "}
           and we&rsquo;ll remove you right away.
         </p>
-      </Shell>
+      </PageFrame>
     );
   }
 
   if (!email) {
     return (
-      <Shell>
+      <PageFrame padded>
         <h1 className="t-page">This link isn&rsquo;t valid</h1>
         <p className={`${bodyText} mt-8`}>
           This unsubscribe link is missing or has expired. Please use the link in
@@ -112,13 +89,13 @@ export default async function UnsubscribePage({
           </a>{" "}
           and we&rsquo;ll take care of it.
         </p>
-      </Shell>
+      </PageFrame>
     );
   }
 
   // Valid token, not yet confirmed — ask before acting.
   return (
-    <Shell>
+    <PageFrame padded>
       <h1 className="t-page">Unsubscribe</h1>
       <p className={`${bodyText} mt-8`}>
         Stop sending marketing email to{" "}
@@ -135,6 +112,6 @@ export default async function UnsubscribePage({
         Not you, or didn&rsquo;t mean to open this? You can safely close this
         page — nothing changes until you confirm.
       </p>
-    </Shell>
+    </PageFrame>
   );
 }

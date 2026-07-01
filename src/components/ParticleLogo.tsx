@@ -116,6 +116,7 @@ export function ParticleLogo({
     let vh = 0; // viewport height, for the rain fall distance
     let particles: Particle[] = [];
     let raf = 0;
+    let running = false; // rAF loop state — paused while the mark is offscreen
     let firstBuild = true;
     const introStart = performance.now();
 
@@ -328,7 +329,17 @@ export function ParticleLogo({
       // The pointer-motion impulse fades, so the wake decays after a fast drag.
       pointer.f *= ADVECT_DECAY;
       pointer.g *= ADVECT_DECAY;
+      if (running) raf = requestAnimationFrame(frame);
+    }
+
+    function startLoop() {
+      if (running) return;
+      running = true;
       raf = requestAnimationFrame(frame);
+    }
+    function stopLoop() {
+      running = false;
+      cancelAnimationFrame(raf);
     }
 
     // Reduced motion: render the mark once, fully formed, no intro/interaction.
@@ -421,10 +432,20 @@ export function ParticleLogo({
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
-    raf = requestAnimationFrame(frame);
+
+    // Run the rAF loop only while the mark is (near) on screen — an always-on
+    // loop burns battery for a mark the user has scrolled past. The observer's
+    // initial callback starts the loop when the mark is visible at mount; the
+    // BLEED margin resumes it just before flung particles would re-enter view.
+    const io = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? startLoop() : stopLoop()),
+      { rootMargin: `${BLEED}px` },
+    );
+    io.observe(logoWrap);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
       themeObserver.disconnect();
       schemeMq.removeEventListener?.("change", refreshColor);

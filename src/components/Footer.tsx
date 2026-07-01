@@ -23,9 +23,11 @@ const linkColumns = [
 // rather than fading in like a button. `leading-[normal]` (the CSS keyword, not
 // Tailwind's 1.5 `leading-normal`) overrides the inherited 1.6 body line-height,
 // which otherwise makes the box ~4px taller than the glyph box a selection
-// actually paints. Scoped to footer index links.
+// actually paints. Keyboard focus gets the same highlight (in place of the
+// default ring) so hover and focus read identically. Scoped to footer index
+// links.
 const footLink =
-  "block w-fit font-mono text-[0.8125rem] leading-[normal] text-ink-muted hover:bg-accent hover:text-paper";
+  "block w-fit font-mono text-[0.8125rem] leading-[normal] text-ink-muted hover:bg-accent hover:text-paper focus-visible:bg-accent focus-visible:text-paper focus-visible:outline-none";
 
 export function Footer() {
   return (

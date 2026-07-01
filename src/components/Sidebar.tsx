@@ -46,19 +46,33 @@ const linkBase =
 const soloButtonClass =
   "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
 
-/** Shared nav body — mark, plain text links, the single product button. */
-function NavBody({ onNavigate }: { onNavigate?: () => void }) {
+/** Shared nav body — mark, plain text links, the single product button. The
+ *  mobile menu renders it without the logo (its mark lives in the top bar). */
+function NavBody({
+  onNavigate,
+  logo = true,
+  label,
+}: {
+  onNavigate?: () => void;
+  logo?: boolean;
+  label?: string;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <>
-      <Link href="/" aria-label="Intuitum — home" onClick={onNavigate}>
-        <Logo className="h-7 w-auto text-ink" />
-      </Link>
+      {logo && (
+        <Link href="/" aria-label="Intuitum — home" onClick={onNavigate}>
+          <Logo className="h-7 w-auto text-ink" />
+        </Link>
+      )}
 
-      <nav className="mt-10 flex flex-col gap-2.5">
+      <nav
+        aria-label={label}
+        className={`flex flex-col gap-2.5 ${logo ? "mt-10" : ""}`}
+      >
         {nav.map((item) => (
           <Link
             key={item.label}
@@ -82,11 +96,8 @@ function NavBody({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Sidebar() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   // While the full-screen menu is open, lock background scroll and let Escape
   // close it. Cleanup restores the previous overflow so nothing leaks.
@@ -136,47 +147,26 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* Mobile menu — same look as the desktop sidebar (small text links
-          stacked from the top, left-aligned), just without the logo. It starts
-          BELOW the top bar (top-16 = the bar's 4rem height), so the header
-          (logo + X) stays visible above it rather than being covered. Only the
-          hamburger/X icon animates: the panel appears instantly (no fade, no
-          text stagger). Opaque paper covering everything from the header down. */}
+      {/* Mobile menu — the same NavBody as the desktop sidebar, just without
+          the logo (the mark lives in the top bar). It starts BELOW the top bar
+          (top-16 = the bar's 4rem height), so the header (logo + X) stays
+          visible above it rather than being covered. Only the hamburger/X icon
+          animates: the panel appears instantly (no fade, no text stagger).
+          Opaque paper covering everything from the header down. The `hidden`
+          class is display:none, which already removes the closed menu from the
+          tab order and the accessibility tree. */}
       <div
         id="mobile-menu"
         className={`fixed inset-x-0 bottom-0 top-16 z-40 bg-paper lg:hidden ${
           open ? "" : "hidden"
         }`}
-        aria-hidden={!open}
       >
-        <nav
-          aria-label="Mobile"
-          className="flex flex-col gap-2.5 pt-10"
+        <div
+          className="flex flex-col pt-10"
           style={{ paddingInline: "var(--page-margin)" }}
         >
-          {nav.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={close}
-              tabIndex={open ? 0 : -1}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={`${linkBase} ${
-                isActive(item.href) ? "text-accent" : "text-ink-muted"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link
-            href="/#solo"
-            onClick={close}
-            tabIndex={open ? 0 : -1}
-            className={`${soloButtonClass} mt-6`}
-          >
-            Solo
-          </Link>
-        </nav>
+          <NavBody onNavigate={close} logo={false} label="Mobile" />
+        </div>
       </div>
 
       {/* Morphing hamburger / X — fixed at the top-right, above the menu so it

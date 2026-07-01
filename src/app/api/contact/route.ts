@@ -5,15 +5,27 @@ import { NextResponse } from "next/server";
 // absent the route fails cleanly with a 503 rather than pretending to send.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CONTACT_TO = process.env.CONTACT_TO || "hi@intuitum.xyz";
-const CONTACT_FROM = process.env.CONTACT_FROM || "Intuitum <onboarding@resend.dev>";
+// No fallback: a missing CONTACT_FROM must 503 like a missing key, not
+// silently send from Resend's sandbox domain (which masks misconfiguration).
+const CONTACT_FROM = process.env.CONTACT_FROM;
 
 const REQUIRED = ["firstName", "lastName", "jobTitle", "email", "company"] as const;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Keep submissions at human scale — each POST triggers an email, so without
+// caps anyone can relay megabytes through us or drain the Resend quota.
+const MAX_FIELD = 200;
+const MAX_COMMENTS = 5_000;
+const MAX_BODY_BYTES = 25_000;
 
 // Collapse to a single line so a value can't be smuggled into the subject header.
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export async function POST(request: Request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Request too large." }, { status: 413 });
+  }
+
   let data: Record<string, unknown>;
   try {
     data = await request.json();
@@ -35,6 +47,12 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    if (value.trim().length > MAX_FIELD) {
+      return NextResponse.json(
+        { error: "One of the fields is too long." },
+        { status: 400 },
+      );
+    }
     fields[key] = value.trim();
   }
   if (!EMAIL_RE.test(fields.email)) {
@@ -42,9 +60,17 @@ export async function POST(request: Request) {
   }
   const comments =
     typeof data.comments === "string" ? data.comments.trim() : "";
+  if (comments.length > MAX_COMMENTS) {
+    return NextResponse.json(
+      { error: "Comments are too long (5,000 characters max)." },
+      { status: 400 },
+    );
+  }
 
-  if (!RESEND_API_KEY) {
-    console.error("Contact form: RESEND_API_KEY is not set.");
+  if (!RESEND_API_KEY || !CONTACT_FROM) {
+    console.error(
+      `Contact form: ${!RESEND_API_KEY ? "RESEND_API_KEY" : "CONTACT_FROM"} is not set.`,
+    );
     return NextResponse.json(
       { error: "Email delivery isn't configured yet." },
       { status: 503 },

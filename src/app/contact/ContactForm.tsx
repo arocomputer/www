@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { buttonClass } from "@/lib/ui";
 
 type Status = "idle" | "submitting" | "success" | "error";
+
+// Client-side mirrors of the API route's server-enforced caps.
+const MAX_FIELD = 200;
+const MAX_COMMENTS = 5_000;
 
 const fieldClass =
   "mt-2 w-full rounded-[var(--radius)] border border-rule bg-paper-sunken px-3.5 py-3 font-sans text-[0.9375rem] text-ink caret-accent transition-colors duration-150 placeholder:text-ink-faint focus:border-rule-strong focus:bg-paper-raised focus:outline-none focus:ring-2 focus:ring-accent/20";
@@ -71,13 +76,13 @@ export function ContactForm() {
           <Label htmlFor="firstName" required>
             First name
           </Label>
-          <input id="firstName" name="firstName" type="text" required autoComplete="given-name" className={fieldClass} />
+          <input id="firstName" name="firstName" type="text" required maxLength={MAX_FIELD} autoComplete="given-name" className={fieldClass} />
         </div>
         <div>
           <Label htmlFor="lastName" required>
             Last name
           </Label>
-          <input id="lastName" name="lastName" type="text" required autoComplete="family-name" className={fieldClass} />
+          <input id="lastName" name="lastName" type="text" required maxLength={MAX_FIELD} autoComplete="family-name" className={fieldClass} />
         </div>
       </div>
 
@@ -85,26 +90,26 @@ export function ContactForm() {
         <Label htmlFor="jobTitle" required>
           Job title
         </Label>
-        <input id="jobTitle" name="jobTitle" type="text" required autoComplete="organization-title" className={fieldClass} />
+        <input id="jobTitle" name="jobTitle" type="text" required maxLength={MAX_FIELD} autoComplete="organization-title" className={fieldClass} />
       </div>
 
       <div className="mt-7">
         <Label htmlFor="email" required>
           Work email
         </Label>
-        <input id="email" name="email" type="email" required autoComplete="email" className={fieldClass} />
+        <input id="email" name="email" type="email" required maxLength={MAX_FIELD} autoComplete="email" className={fieldClass} />
       </div>
 
       <div className="mt-7">
         <Label htmlFor="company" required>
           Company
         </Label>
-        <input id="company" name="company" type="text" required autoComplete="organization" className={fieldClass} />
+        <input id="company" name="company" type="text" required maxLength={MAX_FIELD} autoComplete="organization" className={fieldClass} />
       </div>
 
       <div className="mt-7">
         <Label htmlFor="comments">Comments</Label>
-        <textarea id="comments" name="comments" rows={5} className={`${fieldClass} resize-y`} />
+        <textarea id="comments" name="comments" rows={5} maxLength={MAX_COMMENTS} className={`${fieldClass} resize-y`} />
       </div>
 
       {/* Honeypot — hidden from users, catches naive bots. */}
@@ -114,15 +119,15 @@ export function ContactForm() {
       </div>
 
       <div className="mt-9 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-        {status === "error" && (
-          <span className="t-meta text-accent" aria-live="polite">
-            {error}
-          </span>
-        )}
+        {/* Always mounted: a live region that appears together with its content
+            is often not announced — the region must exist before the message. */}
+        <span className="t-meta text-accent" aria-live="polite">
+          {status === "error" ? error : ""}
+        </span>
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="inline-flex items-center justify-center rounded-[var(--radius)] bg-ink px-6 py-3 font-sans text-[0.9375rem] font-medium text-paper transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+          className={buttonClass}
         >
           {status === "submitting" ? "Submitting…" : "Submit"}
         </button>

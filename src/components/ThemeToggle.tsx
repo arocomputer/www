@@ -15,25 +15,34 @@ function readTheme(): Theme {
   return t === "light" || t === "dark" ? t : "system";
 }
 
+// The <html data-theme> attribute is what actually drives the palette (via
+// color-scheme in globals.css); localStorage is just the persisted choice.
+function applyTheme(next: Theme) {
+  const root = document.documentElement;
+  if (next === "system") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", next);
+}
+
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
-  // Cross-tab changes; same-tab changes are pushed manually from setTheme.
-  window.addEventListener("storage", onChange);
+  // Cross-tab changes: only the tab that clicked ran setTheme, so this tab must
+  // re-apply the stored choice to its own <html> — otherwise the control
+  // re-renders (accent moves) while the page keeps its old palette.
+  const onStorage = () => {
+    applyTheme(readTheme());
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
 function setTheme(next: Theme) {
-  const root = document.documentElement;
-  if (next === "system") {
-    root.removeAttribute("data-theme");
-    localStorage.removeItem("theme");
-  } else {
-    root.setAttribute("data-theme", next);
-    localStorage.setItem("theme", next);
-  }
+  applyTheme(next);
+  if (next === "system") localStorage.removeItem("theme");
+  else localStorage.setItem("theme", next);
   listeners.forEach((fn) => fn());
 }
 
