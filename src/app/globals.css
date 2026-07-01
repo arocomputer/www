@@ -68,6 +68,11 @@ html {
      top edge, so bouncing past the top would expose their ends and read as an
      unclean stop. Disabling it keeps the rules looking endless upward. */
   overscroll-behavior-y: none;
+  /* Clip horizontal overflow at the viewport so decorative overflow (e.g. the
+     home particle mark's oversized canvas) can spill past the layout without
+     ever producing a sideways scrollbar. `clip` (not `hidden`) keeps sticky
+     positioning working and leaves vertical scrolling untouched. */
+  overflow-x: clip;
 }
 
 body {

@@ -15,9 +15,12 @@ export default function Home() {
             is a fixed width, left-anchored beside the sidebar with fixed insets,
             so the rules stay put when the window is resized. */}
         <div className="mx-[var(--page-margin)] min-h-svh border-x border-rule lg:mx-[52px]">
-          <section>
+          {/* overflow-clip contains the mark's decorative particle bleed: its
+              canvas overflows its footprint, and clipping here keeps that bleed
+              from adding page scroll below the fold. */}
+          <section className="overflow-clip">
             <div
-              className="grid pt-[clamp(76px,11vw,156px)] pb-[clamp(76px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
+              className="grid pt-[clamp(28px,6vw,156px)] pb-[clamp(48px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
               style={{ paddingInline: "clamp(20px, 3vw, 40px)" }}
             >
               <span className="t-meta mb-6 md:mb-0">01</span>
@@ -30,10 +33,12 @@ export default function Home() {
                   environment that reasons about code — and the systems beneath
                   it that make software legible to the machines that write it.
                 </p>
-                {/* Tightly framed by the mark's own 392:440 proportions and
-                    centered, so it reads as a deliberate close to the section
-                    rather than floating in dead horizontal space. */}
-                <ParticleLogo className="mx-auto mt-14 aspect-[392/440] h-[clamp(300px,42vw,460px)]" />
+                {/* Width-driven and centered: the box fills the column up to a
+                    cap and shrinks with it on narrow phones, so it never spills
+                    past the frame rules. The mark keeps its 392:440 proportions;
+                    ParticleLogo insets it, leaving room for dots to be pushed
+                    out without clipping. */}
+                <ParticleLogo className="mx-auto mt-8 aspect-[392/440] w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
               </div>
             </div>
           </section>
