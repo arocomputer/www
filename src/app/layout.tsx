@@ -19,9 +19,10 @@ const garamond = EB_Garamond({
 export const metadata: Metadata = {
   title: "Intuitum",
   description: "We build software that reasons.",
-  icons: {
-    icon: "/favicon.ico",
-  },
+  // Favicon assets are picked up automatically from Next's App Router file
+  // conventions in src/app: icon.svg (modern browsers), favicon.ico (16/32/48,
+  // universal + Safari), and apple-icon.png (iOS). Regenerate the raster assets
+  // from icon.svg with scripts/gen-favicons.sh.
 };
 
 export const viewport: Viewport = {
