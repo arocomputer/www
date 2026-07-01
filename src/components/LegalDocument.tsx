@@ -30,7 +30,12 @@ export function LegalDocument({
     <main>
       <div className="mx-auto w-full lg:mx-0" style={{ maxWidth: "824px" }}>
         <div className="mx-[var(--page-margin)] min-h-svh border-x border-rule lg:mx-[52px]">
+          {/* overflow-x:clip establishes a horizontal clip boundary so text
+              selection's "gap fill" is bounded to this text column instead of
+              escalating up to <body> and painting a full-viewport-width
+              rectangle. It clips nothing real — these pages are prose only. */}
           <div
+            className="overflow-x-clip"
             style={{
               paddingInline: "clamp(20px, 3vw, 40px)",
               paddingBlock: "clamp(64px, 9vw, 120px)",
