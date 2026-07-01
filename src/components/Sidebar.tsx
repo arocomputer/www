@@ -136,18 +136,22 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* Full-screen mobile menu — same look as the desktop sidebar (small text
-          links stacked from the top, left-aligned), just without the logo. Only
-          the hamburger/X icon animates: the panel appears instantly (no fade,
-          no text stagger). Opaque paper so it fully covers the page. */}
+      {/* Mobile menu — same look as the desktop sidebar (small text links
+          stacked from the top, left-aligned), just without the logo. It starts
+          BELOW the top bar (top-16 = the bar's 4rem height), so the header
+          (logo + X) stays visible above it rather than being covered. Only the
+          hamburger/X icon animates: the panel appears instantly (no fade, no
+          text stagger). Opaque paper covering everything from the header down. */}
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-40 bg-paper lg:hidden ${open ? "" : "hidden"}`}
+        className={`fixed inset-x-0 bottom-0 top-16 z-40 bg-paper lg:hidden ${
+          open ? "" : "hidden"
+        }`}
         aria-hidden={!open}
       >
         <nav
           aria-label="Mobile"
-          className="flex flex-col gap-2.5 pt-20"
+          className="flex flex-col gap-2.5 pt-10"
           style={{ paddingInline: "var(--page-margin)" }}
         >
           {nav.map((item) => (
