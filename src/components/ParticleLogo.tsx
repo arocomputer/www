@@ -3,18 +3,18 @@
 import { useEffect, useRef } from "react";
 
 type Particle = {
-  // Home position LOCAL to the mark's footprint (where the dot rests to form
-  // the mark). The live viewport origin is added each frame, so home follows
-  // the wrapper as the page scrolls or reflows.
+  // Home position LOCAL to the mark's footprint (where the particle rests to
+  // form the mark). The live viewport origin is added each frame so home
+  // follows the wrapper as the page scrolls or reflows.
   hx: number;
   hy: number;
-  // Current rendered position in VIEWPORT px, integrated from velocity each frame.
+  // Current rendered position in VIEWPORT px, integrated from velocity.
   x: number;
   y: number;
-  // Velocity in CSS px/frame — gives the field inertia so displaced particles
-  // overshoot and settle rather than snapping.
   vx: number;
   vy: number;
+  // ms after mount before this particle starts its fall-in (staggered by row).
+  delay: number;
 };
 
 type ParticleLogoProps = {
@@ -23,31 +23,38 @@ type ParticleLogoProps = {
   density?: number;
 };
 
-// Interaction model (rauch.com-style "hard subpixel particles"):
-// The mark is a field of tiny HARD, aliased squares — drawn with fillRect on the
-// device-pixel grid (no anti-aliasing), which is what gives the crisp, stippled,
-// "subpixel" look rather than soft round dots. Every particle is a mass on a
-// spring anchored to its HOME slot. As the CURSOR MOVES across the field (plain
-// hover — no press), three things act on a particle within the influence radius:
+// Interaction model (rauch.com-style "hard subpixel particles"), rebuilt from
+// scratch and adapted to a sampled logo instead of a geometric triangle:
 //
-//   1. REPEL — a radial shove away from the cursor with a linear falloff, so a
-//      moving cursor opens a clean void that heals behind it.
-//   2. ADVECT — particles are dragged along the cursor's motion, so a fast sweep
-//      peels a fluid wake off the field.
-//   3. SPRING + FRICTION — momentum: the field overshoots slightly and settles
-//      in a viscous reflow back to the mark.
+//   • RENDER — each particle is a tiny HARD, aliased square drawn with fillRect
+//     on the device-pixel grid (identity transform, image smoothing off) — the
+//     crisp, stippled, subpixel look, not soft round dots.
+//   • INTRO — on load the field RAINS in: every particle starts above the
+//     screen and falls under gravity, easing toward its home column, and locks
+//     into place on arrival. Bottom rows land first (row-staggered delay).
+//   • PRESS + DRAG — the field parts only while the pointer is HELD (pointer
+//     capture). Particles within the influence radius are shoved radially away
+//     with a quadratic falloff and dragged along the pointer's motion (a
+//     decaying advection impulse), opening a void that heals on release.
+//   • SPRING + FRICTION + SPEED CLAMP — momentum: particles spring back home,
+//     damp each frame, and are capped at a max speed for a stable, viscous feel.
 //
-// Push geometry scales with the mark (fractions of the footprint short side) so
-// the feel is identical on every viewport. The canvas spans the whole viewport
-// (pointer-events: none), so there is no box — particles are never clipped.
-const DENSITY_DEFAULT = 3; // grid pitch in CSS px (smaller = denser stipple)
-const PARTICLE_PX = 1.15; // particle size in CSS px, drawn as a hard aliased square
-const REPEL_RADIUS_FRAC = 0.42; // influence radius as a fraction of the footprint short side
-const REPEL_GAIN = 1.35; // how far the cursor clears the field (× radius) at its center
-const ADVECT = 0.12; // how strongly a moving cursor drags particles along (wake)
-const SPRING = 0.08; // pull back toward home — higher = stiffer, snappier return
-const FRICTION = 0.85; // velocity retained per frame — higher = longer, more viscous wake
-const POINTER_EASE = 0.3; // how fast the influence point chases the raw cursor
+// Push/motion geometry scales with the mark (fractions of the footprint short
+// side) so the feel is identical on every viewport. The canvas spans the whole
+// viewport (pointer-events: none), so there is no box — particles never clip.
+const DENSITY_DEFAULT = 2.8; // grid pitch in CSS px (smaller = denser stipple)
+const PARTICLE_PX = 1; // particle size in CSS px, drawn as a hard aliased square
+const REPEL_RADIUS_FRAC = 0.16; // influence radius as a fraction of the footprint short side
+const REPEL_STRENGTH_FRAC = 0.075; // center shove per frame, as a fraction of the radius
+const ADVECT = 0.9; // how strongly the pointer's motion drags particles (× impulse)
+const ADVECT_DECAY = 0.6; // pointer-motion impulse retained per frame (fades the wake)
+const SPRING = 0.02; // pull back toward home — higher = stiffer, snappier return
+const FRICTION = 0.86; // velocity retained per frame — higher = looser, more fluid
+const GRAVITY_FRAC = 0.02; // fall-in acceleration, as a fraction of the footprint short side
+const VMAX_FRAC = 0.16; // max speed, as a fraction of the footprint short side per frame
+const FALL_MS = 900; // fall-in window per particle before it hands off to physics
+const FALL_STAGGER_MS = 220; // spread of the row-based fall-in delay
+const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagger
 const MARK_FILL = 0.72; // mark size within its footprint short side
 
 // The Intuitum mark path (viewBox 0 0 392 440).
@@ -89,15 +96,18 @@ export function ParticleLogo({
     let fpH = 0;
     let particles: Particle[] = [];
     let raf = 0;
-    // Push geometry, derived from the footprint short side in resize() so the
-    // interaction scales identically on every viewport.
+    let firstBuild = true;
+    const introStart = performance.now();
+
+    // Motion geometry, derived from the footprint short side in resize().
     let repelRadius = 0;
     let repelForce = 0;
+    let gravity = 0;
+    let vmax = 0;
 
-    // Raw cursor (rx/ry) and the eased influence point (x/y) that trails it,
-    // both in VIEWPORT px. `active` is false when the cursor has left the window
-    // (or a touch ended); the field then springs home.
-    const pointer = { x: -9999, y: -9999, rx: -9999, ry: -9999, active: false };
+    // Press-drag pointer, in VIEWPORT px. `active` only while held. f/g are the
+    // decaying pointer-motion impulse that advects particles (the wake).
+    const pointer = { x: -9999, y: -9999, active: false, f: 0, g: 0 };
 
     const reduceMotion = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
@@ -112,9 +122,6 @@ export function ParticleLogo({
     function buildParticles() {
       const rect = logoWrap.getBoundingClientRect();
       // Fit the mark to MARK_FILL of its footprint and center it in that box.
-      // Home positions are LOCAL to the footprint (0..fpW, 0..fpH); the current
-      // viewport origin is added when seating a fresh particle, and again each
-      // frame, so the field stays anchored to the wrapper with no bounding canvas.
       const scale = Math.min(
         (fpW * MARK_FILL) / LOGO_W,
         (fpH * MARK_FILL) / LOGO_H,
@@ -138,40 +145,70 @@ export function ParticleLogo({
       sctx.restore();
 
       const img = sctx.getImageData(0, 0, sample.width, sample.height).data;
-      const next: Particle[] = [];
       const step = Math.max(2, density);
 
+      // First pass: collect the filled grid cells (local home coords) so we can
+      // stagger the fall-in from the bottom row up.
+      const cells: { hx: number; hy: number }[] = [];
+      let minHy = Infinity;
+      let maxHy = -Infinity;
       for (let gy = 0; gy < sample.height; gy += step) {
         for (let gx = 0; gx < sample.width; gx += step) {
           const sx = Math.floor(gx);
           const sy = Math.floor(gy);
-          const alpha = img[(sy * sample.width + sx) * 4 + 3];
-          if (alpha > 128) {
-            const existing = next.length;
-            const prev = particles[existing];
-            next.push({
-              hx: sx,
-              hy: sy,
-              // Start resting at the viewport home so the mark renders fully
-              // formed on load (no fly-in). Home is local, so seat the particle
-              // at the wrapper's current on-screen origin.
-              x: prev ? prev.x : rect.left + sx,
-              y: prev ? prev.y : rect.top + sy,
-              vx: prev ? prev.vx : 0,
-              vy: prev ? prev.vy : 0,
-            });
+          if (img[(sy * sample.width + sx) * 4 + 3] > 128) {
+            cells.push({ hx: sx, hy: sy });
+            if (sy < minHy) minHy = sy;
+            if (sy > maxHy) maxHy = sy;
           }
         }
       }
+      const span = maxHy - minHy || 1;
+
+      const next: Particle[] = [];
+      for (let i = 0; i < cells.length; i++) {
+        const { hx, hy } = cells[i];
+        const prev = particles[i];
+        const homeX = rect.left + hx;
+        const homeY = rect.top + hy;
+        if (prev) {
+          // Rebuild (resize/reflow): keep the particle where it is and let it
+          // spring to its new home — no re-rain, no lost fall-in stagger.
+          next.push({
+            hx,
+            hy,
+            x: prev.x,
+            y: prev.y,
+            vx: prev.vx,
+            vy: prev.vy,
+            delay: prev.delay,
+          });
+        } else if (firstBuild) {
+          // Bottom rows fall first; each starts above the top of the screen.
+          const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
+          next.push({
+            hx,
+            hy,
+            x: homeX,
+            y: homeY - (Math.random() * vpH * 0.6 + 100),
+            vx: 0,
+            vy: 0,
+            delay: rowDelay + Math.random() * FALL_JITTER_MS,
+          });
+        } else {
+          // New particles after the intro (e.g. mark grew): seat them at home.
+          next.push({ hx, hy, x: homeX, y: homeY, vx: 0, vy: 0, delay: 0 });
+        }
+      }
       particles = next;
+      firstBuild = false;
     }
 
     function resize() {
       const rect = logoWrap.getBoundingClientRect();
       fpW = rect.width;
       fpH = rect.height;
-      // The render canvas fills the ENTIRE viewport — no box around the mark, so
-      // particles can travel anywhere on screen without being clipped at an edge.
+      // The render canvas fills the ENTIRE viewport — no box around the mark.
       vpW = window.innerWidth;
       vpH = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -180,16 +217,16 @@ export function ParticleLogo({
       logoCanvas.height = Math.round(vpH * dpr);
       logoCanvas.style.width = `${vpW}px`;
       logoCanvas.style.height = `${vpH}px`;
-      // Draw in DEVICE px with an identity transform: integer coordinates + a
-      // solid square = crisp, aliased, "hard subpixel" particles (no AA halo).
+      // Draw in DEVICE px with an identity transform + smoothing off: integer
+      // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
+      logoCtx.imageSmoothingEnabled = false;
       inkColor = readColor(logoWrap, "--color-ink", "#17150f");
-      // Scale the push to the FOOTPRINT short side so the feel is identical on
-      // every viewport. repelForce sets a particle's steady offset near the
-      // cursor to ~REPEL_GAIN·radius, clearing a clean void.
       const unit = Math.min(fpW, fpH);
       repelRadius = unit * REPEL_RADIUS_FRAC;
-      repelForce = repelRadius * SPRING * REPEL_GAIN;
+      repelForce = repelRadius * REPEL_STRENGTH_FRAC;
+      gravity = unit * GRAVITY_FRAC;
+      vmax = unit * VMAX_FRAC;
       buildParticles();
       if (reduceMotion) drawStatic();
     }
@@ -198,6 +235,7 @@ export function ParticleLogo({
       logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
       logoCtx.fillStyle = inkColor;
       const r2 = repelRadius * repelRadius;
+      const elapsed = performance.now() - introStart;
 
       // Live viewport origin of the mark — read once per frame so the field
       // stays anchored to the wrapper through scroll and reflow.
@@ -205,49 +243,61 @@ export function ParticleLogo({
       const ox = rect.left;
       const oy = rect.top;
 
-      // The influence point trails the raw cursor; its per-frame delta is the
-      // cursor velocity we advect particles with (drives the fluid wake).
-      let pvx = 0;
-      let pvy = 0;
-      if (pointer.active) {
-        const prevX = pointer.x;
-        const prevY = pointer.y;
-        pointer.x += (pointer.rx - pointer.x) * POINTER_EASE;
-        pointer.y += (pointer.ry - pointer.y) * POINTER_EASE;
-        pvx = pointer.x - prevX;
-        pvy = pointer.y - prevY;
-      }
-
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        // Not fallen in yet — invisible until its turn.
+        if (elapsed < p.delay) continue;
 
-        // Everything is measured against the particle's LIVE position, so the
-        // field is physically parted rather than punched through fixed slots.
-        if (pointer.active) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < r2) {
-            const d = Math.sqrt(d2) || 0.0001;
-            const falloff = 1 - d / repelRadius;
-            // Radial shove away from the cursor: opens a void that heals behind.
-            const force = falloff * repelForce;
-            p.vx += (dx / d) * force;
-            p.vy += (dy / d) * force;
-            // Advection: drag along with the cursor's motion (fluid wake).
-            p.vx += pvx * ADVECT * falloff;
-            p.vy += pvy * ADVECT * falloff;
+        const homeX = ox + p.hx;
+        const homeY = oy + p.hy;
+
+        if (p.y < homeY - 1 && elapsed < p.delay + FALL_MS) {
+          // Fall-in: gravity down, ease toward the home column, lock on arrival.
+          p.vy += gravity;
+          p.vx += (homeX - p.x) * SPRING;
+          p.vx *= FRICTION;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y >= homeY) {
+            p.x = homeX;
+            p.y = homeY;
+            p.vx = 0;
+            p.vy = 0;
           }
+        } else {
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r2) {
+              const d = Math.sqrt(d2) || 0.0001;
+              const t = 1 - d / repelRadius;
+              const q = t * t; // quadratic falloff
+              // Radial shove away from the pointer.
+              p.vx += (dx / d) * q * repelForce;
+              p.vy += (dy / d) * q * repelForce;
+              // Advection: drag along the pointer's recent motion.
+              p.vx += pointer.f * q * ADVECT;
+              p.vy += pointer.g * q * ADVECT;
+            } else {
+              p.vx += (homeX - p.x) * SPRING;
+              p.vy += (homeY - p.y) * SPRING;
+            }
+          } else {
+            p.vx += (homeX - p.x) * SPRING;
+            p.vy += (homeY - p.y) * SPRING;
+          }
+          p.vx *= FRICTION;
+          p.vy *= FRICTION;
+          // Clamp speed for a stable, viscous settle.
+          const sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (sp > vmax) {
+            p.vx = (p.vx / sp) * vmax;
+            p.vy = (p.vy / sp) * vmax;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
         }
-
-        // Spring back toward the live viewport home, then damp — the two together
-        // give the slightly overshooting, viscous settle.
-        p.vx += (ox + p.hx - p.x) * SPRING;
-        p.vy += (oy + p.hy - p.y) * SPRING;
-        p.vx *= FRICTION;
-        p.vy *= FRICTION;
-        p.x += p.vx;
-        p.y += p.vy;
 
         // Hard square on the device-pixel grid — integer coords, no AA.
         logoCtx.fillRect(
@@ -258,12 +308,13 @@ export function ParticleLogo({
         );
       }
 
+      // The pointer-motion impulse fades, so the wake decays after a fast drag.
+      pointer.f *= ADVECT_DECAY;
+      pointer.g *= ADVECT_DECAY;
       raf = requestAnimationFrame(frame);
     }
 
-    // Reduced motion: render the mark once, fully formed, and skip the loop and
-    // all cursor interaction. Drawn at the wrapper's live on-screen origin so a
-    // scroll/resize redraw keeps it seated on the mark.
+    // Reduced motion: render the mark once, fully formed, no intro/interaction.
     function drawStatic() {
       logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
       logoCtx.fillStyle = inkColor;
@@ -279,33 +330,30 @@ export function ParticleLogo({
       }
     }
 
-    // The field reacts to plain cursor MOVEMENT anywhere on the page (no press),
-    // rauch.com style. We listen on the window because the render canvas is a
-    // pointer-events: none overlay; particles only exist at the mark, so only a
-    // cursor passing near it is felt. Coordinates are viewport px (clientX/Y).
+    // Press-and-drag: the field parts only while the pointer is held. The
+    // wrapper is the hit area (the canvas is a pointer-events: none overlay);
+    // pointer capture keeps the drag tracking after it leaves the mark. On touch
+    // the wrapper's `touch-none` locks page scroll for the duration of the press.
+    function onPointerDown(e: PointerEvent) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.f = 0;
+      pointer.g = 0;
+      pointer.active = true;
+      logoWrap.setPointerCapture?.(e.pointerId);
+    }
     function onPointerMove(e: PointerEvent) {
-      pointer.rx = e.clientX;
-      pointer.ry = e.clientY;
-      if (!pointer.active) {
-        // Seed the trailing point where the cursor entered so the field doesn't
-        // sweep in from a stale spot on the first frame.
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.active = true;
-      }
+      if (!pointer.active) return;
+      // Accumulate the pointer's motion this frame as the advection impulse.
+      pointer.f += e.clientX - pointer.x;
+      pointer.g += e.clientY - pointer.y;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
     }
     function release() {
       pointer.active = false;
-      pointer.rx = -9999;
-      pointer.ry = -9999;
-    }
-    // Cursor left the window entirely (relatedTarget null) → let the field heal.
-    function onPointerOut(e: PointerEvent) {
-      if (!e.relatedTarget) release();
-    }
-    // A touch/pen press ending should release; a mouse click should not.
-    function onPointerUp(e: PointerEvent) {
-      if (e.pointerType !== "mouse") release();
+      pointer.f = 0;
+      pointer.g = 0;
     }
 
     resize();
@@ -316,8 +364,6 @@ export function ParticleLogo({
 
     if (reduceMotion) {
       drawStatic();
-      // No animation loop, so track the page ourselves to keep the static mark
-      // seated on the wrapper as it scrolls.
       const redraw = () => drawStatic();
       window.addEventListener("scroll", redraw, { passive: true });
       return () => {
@@ -327,33 +373,33 @@ export function ParticleLogo({
       };
     }
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerout", onPointerOut);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("blur", release);
+    logoWrap.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("resize", resize);
+      logoWrap.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerout", onPointerOut);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("blur", release);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
     };
   }, [density]);
 
   return (
-    // Wrapper is the layout footprint (it reserves the mark's space and is the
-    // measurement box). The canvas is a fixed, viewport-wide, pointer-events:
-    // none overlay with pixelated scaling — hard subpixel particles, no box.
-    <div ref={wrapRef} className={className}>
+    // Wrapper is the layout footprint AND the press hit area. `touch-none` locks
+    // page scroll while the mark is pressed on touch. The canvas is a fixed,
+    // viewport-wide, pointer-events: none overlay with pixelated scaling.
+    <div ref={wrapRef} className={`touch-none ${className ?? ""}`}>
       <canvas
         ref={canvasRef}
         className="pointer-events-none fixed inset-0"
         style={{ imageRendering: "pixelated" }}
-        aria-label="Intuitum mark, rendered as a field of particles that part around the cursor"
+        aria-label="Intuitum mark, rendered as a field of particles — press and drag to part it"
         role="img"
       />
     </div>
