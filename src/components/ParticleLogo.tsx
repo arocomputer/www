@@ -44,7 +44,7 @@ type ParticleLogoProps = {
 // is larger, so the pocket reads as a tight local dimple rather than scaling up
 // with it. The canvas spans the whole viewport (pointer-events: none), so there
 // is no box — particles never clip.
-const DENSITY_DEFAULT = 2.8; // grid pitch in CSS px (smaller = denser stipple)
+const DENSITY_DEFAULT = 2; // grid pitch in CSS px (reference: 2px)
 const PARTICLE_PX = 1; // particle size in CSS px, drawn as a hard aliased square
 const REPEL_RADIUS = 36; // influence / cleared-pocket radius in CSS px
 const REPEL_FORCE = 2.6; // center shove in CSS px per frame (before falloff)
@@ -90,7 +90,10 @@ export function ParticleLogo({
     const logoWrap = wrap;
     const logoCtx = ctx;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Integer device ratio (1 or 2), like the reference — integer canvas scaling
+    // keeps the hard-square stipple crisp and grid-locked. Capped at 2 so a
+    // full-viewport backing store stays sane on 3x displays.
+    let dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
     let psize = 2; // particle square size in DEVICE px (hard, integer)
     let vpW = 0; // render canvas = the whole viewport (no bounding box)
     let vpH = 0;
@@ -180,13 +183,14 @@ export function ParticleLogo({
             delay: prev.delay,
           });
         } else if (firstBuild) {
-          // Bottom rows fall first; each starts above the top of the screen.
+          // Bottom rows fall first; each starts above the top of the screen
+          // (absolute, viewport-relative) so the whole field rains down.
           const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
           next.push({
             hx,
             hy,
             x: homeX,
-            y: homeY - (Math.random() * vpH * 0.6 + 100),
+            y: -(Math.random() * vpH * 0.6 + 100),
             vx: 0,
             vy: 0,
             delay: rowDelay + Math.random() * FALL_JITTER_MS,
@@ -207,7 +211,7 @@ export function ParticleLogo({
       // The render canvas fills the ENTIRE viewport — no box around the mark.
       vpW = window.innerWidth;
       vpH = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
       psize = Math.max(1, Math.round(PARTICLE_PX * dpr));
       logoCanvas.width = Math.round(vpW * dpr);
       logoCanvas.height = Math.round(vpH * dpr);
@@ -290,10 +294,11 @@ export function ParticleLogo({
           p.y += p.vy;
         }
 
-        // Hard square on the device-pixel grid — integer coords, no AA.
+        // Hard square snapped to the CSS-pixel grid (round the CSS position,
+        // then scale) — integer device coords, no AA, grid-locked stipple.
         logoCtx.fillRect(
-          Math.round(p.x * dpr),
-          Math.round(p.y * dpr),
+          Math.round(p.x) * dpr,
+          Math.round(p.y) * dpr,
           psize,
           psize,
         );
@@ -313,8 +318,8 @@ export function ParticleLogo({
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         logoCtx.fillRect(
-          Math.round((rect.left + p.hx) * dpr),
-          Math.round((rect.top + p.hy) * dpr),
+          Math.round(rect.left + p.hx) * dpr,
+          Math.round(rect.top + p.hy) * dpr,
           psize,
           psize,
         );
