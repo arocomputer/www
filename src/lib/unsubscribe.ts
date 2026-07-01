@@ -6,13 +6,14 @@ import { createHmac, timingSafeEqual } from "crypto";
 //
 // Required env when sending marketing/broadcast email (see .env.example):
 //   UNSUBSCRIBE_SECRET  — random secret that signs the tokens
-//   RESEND_AUDIENCE_ID  — the Resend audience the contact lives in
 //   RESEND_API_KEY      — already set for the contact form
 // Optional: NEXT_PUBLIC_SITE_URL (defaults to the production origin).
+//
+// Contacts are global in Resend (the audience-scoped model was deprecated in the
+// 2025 migration), so unsubscribe hits PATCH /contacts/{email} — no audience id.
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz").replace(/\/+$/, "");
 const SECRET = process.env.UNSUBSCRIBE_SECRET;
-const AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
 const normalize = (email: string) => email.trim().toLowerCase();
@@ -49,11 +50,11 @@ export function verifyUnsubToken(token: string | null | undefined): string | nul
 
 export type UnsubResult = { ok: true } | { ok: false; reason: "not_configured" | "failed" };
 
-/** Set the contact to unsubscribed in the configured Resend audience. */
+/** Set the contact to unsubscribed globally in Resend (team-wide opt-out). */
 export async function unsubscribeEmail(email: string): Promise<UnsubResult> {
-  if (!RESEND_API_KEY || !AUDIENCE_ID) return { ok: false, reason: "not_configured" };
+  if (!RESEND_API_KEY) return { ok: false, reason: "not_configured" };
   const res = await fetch(
-    `https://api.resend.com/audiences/${AUDIENCE_ID}/contacts/${encodeURIComponent(normalize(email))}`,
+    `https://api.resend.com/contacts/${encodeURIComponent(normalize(email))}`,
     {
       method: "PATCH",
       headers: {
