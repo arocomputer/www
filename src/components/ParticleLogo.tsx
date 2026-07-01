@@ -68,21 +68,18 @@ const LOGO_PATH =
 const LOGO_W = 392;
 const LOGO_H = 440;
 
-// Resolve a color custom property to a concrete rgb() string the canvas can
-// paint with. Reading the property directly (getPropertyValue) returns its RAW
-// value — e.g. the literal "light-dark(#17150f, #ece7dc)" the theme tokens use —
-// which fillStyle can't parse and would silently drop (falling back to black).
-// Painting the token onto a throwaway element via a real `color` property and
-// reading the computed value resolves it against the active color-scheme
-// (data-theme / OS), so the mark tracks the theme like the CSS-driven text.
-function readColor(el: HTMLElement, varName: string, fallback: string) {
-  const probe = document.createElement("span");
-  probe.style.color = `var(${varName})`;
-  probe.style.display = "none";
-  el.appendChild(probe);
-  const resolved = getComputedStyle(probe).color.trim();
-  el.removeChild(probe);
-  return resolved || fallback;
+// Paint the mark in its own resolved text colour (the wrapper inherits
+// --color-ink, so this tracks the theme like the surrounding text). Reading the
+// custom property directly returns its RAW value — e.g. the literal
+// "light-dark(#17150f, #ece7dc)" the theme tokens use — which fillStyle can't
+// parse. Reading a *rendered* element's computed `color` always returns a
+// concrete rgb() that already resolves light-dark()/custom props against the
+// active color-scheme. We must NOT use an unrendered (display:none) probe:
+// some engines (older iOS Safari) don't resolve light-dark() for it and return
+// transparent, which paints the mark invisibly — the whole bug.
+function readInk(el: HTMLElement, fallback: string) {
+  const c = getComputedStyle(el).color.trim();
+  return c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : fallback;
 }
 
 export function ParticleLogo({
@@ -130,7 +127,7 @@ export function ParticleLogo({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    let inkColor = readColor(logoWrap, "--color-ink", "#17150f");
+    let inkColor = readInk(logoWrap, "#17150f");
 
     const logoPath = new Path2D(LOGO_PATH);
 
@@ -251,7 +248,7 @@ export function ParticleLogo({
       // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
       logoCtx.imageSmoothingEnabled = false;
-      inkColor = readColor(logoWrap, "--color-ink", "#17150f");
+      inkColor = readInk(logoWrap, "#17150f");
       buildParticles();
       if (reduceMotion) drawStatic();
     }
@@ -391,7 +388,7 @@ export function ParticleLogo({
     // any toggle mechanism (a class / data-attribute / inline var on <html>)
     // plus OS scheme changes while the toggle is set to "system".
     function refreshColor() {
-      const next = readColor(logoWrap, "--color-ink", "#17150f");
+      const next = readInk(logoWrap, "#17150f");
       if (next === inkColor) return;
       inkColor = next;
       if (reduceMotion) drawStatic(); // the rAF loop repaints on its own
