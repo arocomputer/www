@@ -15,7 +15,10 @@ export default function Home() {
             is a fixed width, left-anchored beside the sidebar with fixed insets,
             so the rules stay put when the window is resized. */}
         <div className="mx-[var(--page-margin)] min-h-svh border-x border-rule lg:mx-[52px]">
-          <section>
+          {/* overflow-clip contains the mark's decorative particle bleed: its
+              canvas overflows its footprint, and clipping here keeps that bleed
+              from adding page scroll below the fold. */}
+          <section className="overflow-clip">
             <div
               className="grid pt-[clamp(28px,6vw,156px)] pb-[clamp(48px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
               style={{ paddingInline: "clamp(20px, 3vw, 40px)" }}
