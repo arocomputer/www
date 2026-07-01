@@ -39,19 +39,21 @@ type ParticleLogoProps = {
 //   • SPRING + FRICTION + SPEED CLAMP — momentum: particles spring back home,
 //     damp each frame, and are capped at a max speed for a stable, viscous feel.
 //
-// Push/motion geometry scales with the mark (fractions of the footprint short
-// side) so the feel is identical on every viewport. The canvas spans the whole
-// viewport (pointer-events: none), so there is no box — particles never clip.
+// Interaction constants are ABSOLUTE CSS px, matching the reference's actual
+// tuning — a small fixed ~36px pocket, independent of the mark's size. Our mark
+// is larger, so the pocket reads as a tight local dimple rather than scaling up
+// with it. The canvas spans the whole viewport (pointer-events: none), so there
+// is no box — particles never clip.
 const DENSITY_DEFAULT = 2.8; // grid pitch in CSS px (smaller = denser stipple)
 const PARTICLE_PX = 1; // particle size in CSS px, drawn as a hard aliased square
-const REPEL_RADIUS_FRAC = 0.16; // influence radius as a fraction of the footprint short side
-const REPEL_STRENGTH_FRAC = 0.075; // center shove per frame, as a fraction of the radius
+const REPEL_RADIUS = 36; // influence / cleared-pocket radius in CSS px
+const REPEL_FORCE = 2.6; // center shove in CSS px per frame (before falloff)
 const ADVECT = 0.9; // how strongly the pointer's motion drags particles (× impulse)
 const ADVECT_DECAY = 0.6; // pointer-motion impulse retained per frame (fades the wake)
 const SPRING = 0.02; // pull back toward home — higher = stiffer, snappier return
 const FRICTION = 0.86; // velocity retained per frame — higher = looser, more fluid
-const GRAVITY_FRAC = 0.02; // fall-in acceleration, as a fraction of the footprint short side
-const VMAX_FRAC = 0.16; // max speed, as a fraction of the footprint short side per frame
+const GRAVITY = 2.4; // fall-in acceleration in CSS px per frame^2
+const VMAX = 28; // max speed in CSS px per frame (interaction clamp)
 const FALL_MS = 900; // fall-in window per particle before it hands off to physics
 const FALL_STAGGER_MS = 220; // spread of the row-based fall-in delay
 const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagger
@@ -98,12 +100,6 @@ export function ParticleLogo({
     let raf = 0;
     let firstBuild = true;
     const introStart = performance.now();
-
-    // Motion geometry, derived from the footprint short side in resize().
-    let repelRadius = 0;
-    let repelForce = 0;
-    let gravity = 0;
-    let vmax = 0;
 
     // Press-drag pointer, in VIEWPORT px. `active` only while held. f/g are the
     // decaying pointer-motion impulse that advects particles (the wake).
@@ -222,11 +218,6 @@ export function ParticleLogo({
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
       logoCtx.imageSmoothingEnabled = false;
       inkColor = readColor(logoWrap, "--color-ink", "#17150f");
-      const unit = Math.min(fpW, fpH);
-      repelRadius = unit * REPEL_RADIUS_FRAC;
-      repelForce = repelRadius * REPEL_STRENGTH_FRAC;
-      gravity = unit * GRAVITY_FRAC;
-      vmax = unit * VMAX_FRAC;
       buildParticles();
       if (reduceMotion) drawStatic();
     }
@@ -234,7 +225,7 @@ export function ParticleLogo({
     function frame() {
       logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
       logoCtx.fillStyle = inkColor;
-      const r2 = repelRadius * repelRadius;
+      const r2 = REPEL_RADIUS * REPEL_RADIUS;
       const elapsed = performance.now() - introStart;
 
       // Live viewport origin of the mark — read once per frame so the field
@@ -253,7 +244,7 @@ export function ParticleLogo({
 
         if (p.y < homeY - 1 && elapsed < p.delay + FALL_MS) {
           // Fall-in: gravity down, ease toward the home column, lock on arrival.
-          p.vy += gravity;
+          p.vy += GRAVITY;
           p.vx += (homeX - p.x) * SPRING;
           p.vx *= FRICTION;
           p.x += p.vx;
@@ -271,11 +262,11 @@ export function ParticleLogo({
             const d2 = dx * dx + dy * dy;
             if (d2 < r2) {
               const d = Math.sqrt(d2) || 0.0001;
-              const t = 1 - d / repelRadius;
+              const t = 1 - d / REPEL_RADIUS;
               const q = t * t; // quadratic falloff
               // Radial shove away from the pointer.
-              p.vx += (dx / d) * q * repelForce;
-              p.vy += (dy / d) * q * repelForce;
+              p.vx += (dx / d) * q * REPEL_FORCE;
+              p.vy += (dy / d) * q * REPEL_FORCE;
               // Advection: drag along the pointer's recent motion.
               p.vx += pointer.f * q * ADVECT;
               p.vy += pointer.g * q * ADVECT;
@@ -291,9 +282,9 @@ export function ParticleLogo({
           p.vy *= FRICTION;
           // Clamp speed for a stable, viscous settle.
           const sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-          if (sp > vmax) {
-            p.vx = (p.vx / sp) * vmax;
-            p.vy = (p.vy / sp) * vmax;
+          if (sp > VMAX) {
+            p.vx = (p.vx / sp) * VMAX;
+            p.vy = (p.vy / sp) * VMAX;
           }
           p.x += p.vx;
           p.y += p.vy;
