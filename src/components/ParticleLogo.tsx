@@ -29,9 +29,10 @@ type ParticleLogoProps = {
 //   • RENDER — each particle is a tiny HARD, aliased square drawn with fillRect
 //     on the device-pixel grid (identity transform, image smoothing off) — the
 //     crisp, stippled, subpixel look, not soft round dots.
-//   • INTRO — on load the field RAINS in: every particle starts above the
-//     screen and falls under gravity, easing toward its home column, and locks
-//     into place on arrival. Bottom rows land first (row-staggered delay).
+//   • INTRO — on load the field RAINS in from just above the MARK (not the
+//     whole screen, so it never falls over copy above it): each particle drops
+//     under gravity, easing toward its home column, and locks into place on
+//     arrival. Bottom rows fall farthest and land first (row-staggered delay).
 //   • PRESS + DRAG — the field parts only while the pointer is HELD (pointer
 //     capture). Particles within the influence radius are shoved radially away
 //     with a quadratic falloff and dragged along the pointer's motion (a
@@ -57,6 +58,7 @@ const VMAX = 28; // max speed in CSS px per frame (interaction clamp)
 const FALL_MS = 900; // fall-in window per particle before it hands off to physics
 const FALL_STAGGER_MS = 220; // spread of the row-based fall-in delay
 const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagger
+const FALL_RISE = 24; // how far above the mark's top edge the rain may start (CSS px)
 const MARK_FILL = 0.72; // mark size within its footprint short side
 
 // The Intuitum mark path (viewBox 0 0 392 440).
@@ -163,6 +165,9 @@ export function ParticleLogo({
         }
       }
       const span = maxHy - minHy || 1;
+      // Viewport y of the mark's top edge — the rain starts just above this,
+      // never up in the copy above the mark.
+      const markTopY = rect.top + minHy;
 
       const next: Particle[] = [];
       for (let i = 0; i < cells.length; i++) {
@@ -183,14 +188,20 @@ export function ParticleLogo({
             delay: prev.delay,
           });
         } else if (firstBuild) {
-          // Bottom rows fall first; each starts above the top of the screen
-          // (absolute, viewport-relative) so the whole field rains down.
+          // Localized rain: start above this particle's home, but clamp so the
+          // highest start sits just over the mark's top edge — the field rains
+          // into the mark without ever spilling onto the copy above it. Bottom
+          // rows fall farthest and land first (row-staggered delay).
           const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
+          const startY = Math.max(
+            markTopY - FALL_RISE,
+            homeY - (Math.random() * fpH + FALL_RISE),
+          );
           next.push({
             hx,
             hy,
             x: homeX,
-            y: -(Math.random() * vpH * 0.6 + 100),
+            y: startY,
             vx: 0,
             vy: 0,
             delay: rowDelay + Math.random() * FALL_JITTER_MS,
