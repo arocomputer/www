@@ -66,6 +66,11 @@
 html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Clip horizontal overflow at the viewport so decorative overflow (e.g. the
+     home particle mark's oversized canvas) can spill past the layout without
+     ever producing a sideways scrollbar. `clip` (not `hidden`) keeps sticky
+     positioning working and leaves vertical scrolling untouched. */
+  overflow-x: clip;
 }
 
 body {
