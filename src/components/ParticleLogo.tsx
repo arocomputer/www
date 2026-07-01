@@ -6,9 +6,13 @@ type Particle = {
   // Home position in CSS px (where the dot rests to form the mark).
   hx: number;
   hy: number;
-  // Current rendered position; eases toward home or its pushed target.
+  // Current rendered position, integrated from velocity each frame.
   x: number;
   y: number;
+  // Velocity in CSS px/frame — gives the field inertia so pushed dots
+  // overshoot and settle rather than snapping.
+  vx: number;
+  vy: number;
   size: number;
 };
 
@@ -18,16 +22,29 @@ type ParticleLogoProps = {
   density?: number;
 };
 
-// Cursor displacement tuning. Every dot within REPEL_RADIUS of the pointer is
-// pushed radially outward to the rim of a cleared disc — the dot's target is
-// derived from its fixed HOME position relative to the cursor, so the field
-// opens into a clean circular void with a crisp ring and the grid outside the
-// radius stays perfectly still (no swirl, no velocity feedback). Dots ease
-// toward that target and ease back home when the cursor leaves.
-const DOT_RADIUS = 0.78; // dot radius in CSS px (small → airy stipple)
-const REPEL_RADIUS = 68; // cursor influence radius / cleared-disc radius
-const CLEAR_STRENGTH = 0.75; // <1 spreads cleared dots into a grainy ring band
-const EASE = 0.18; // how fast a dot moves toward its target each frame
+// Particle behaviour — a spring–damper fluid, modeled on the reference clip.
+// Each dot is a mass on a spring anchored to its HOME position. While the pointer
+// is held down, three things act on a dot inside the influence disc:
+//
+//   1. CLEAR — a radial push whose strength is tuned (repelForce = SPRING ·
+//      repelRadius · CLEAR_STRENGTH) so a dot's steady offset is CLEAR_STRENGTH ·
+//      (repelRadius − d). That maps the whole interior of the disc outward onto a
+//      thin band at the rim: a clean circular VOID with the displaced dots piled
+//      into a denser RING — mass is shoved aside, not faded out.
+//   2. ADVECT — dots are dragged along the pointer's motion, so a quick drag
+//      pulls a comet-tail/plume out of the field that then flows back.
+//   3. SPRING + FRICTION — momentum: the field overshoots and settles in a fluid,
+//      viscous reflow rather than snapping.
+//
+// Push geometry is expressed as FRACTIONS of the box's short side so it scales
+// with the mark on every viewport.
+const DOT_RADIUS = 0.82; // dot radius in CSS px (small → airy stipple)
+const REPEL_RADIUS_FRAC = 0.26; // cleared-void radius as a fraction of the box short side
+const CLEAR_STRENGTH = 0.9; // <1 spreads pushed dots into a grainy ring band vs one hard circle
+const ADVECT = 0.16; // how strongly a moving pointer drags dots along (comet tails)
+const SPRING = 0.06; // pull back toward home — higher = stiffer, snappier return
+const FRICTION = 0.88; // velocity retained per frame — higher = longer, more viscous tails
+const POINTER_EASE = 0.22; // how fast the influence point chases the raw pointer
 
 // The Intuitum mark path (viewBox 0 0 392 440).
 const LOGO_PATH =
@@ -62,9 +79,18 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
     let cssH = 0;
     let particles: Particle[] = [];
     let raf = 0;
+    // Push geometry, derived from the box size in resize() so the interaction
+    // scales identically on every viewport.
+    let repelRadius = 0;
+    let repelForce = 0;
 
-    // Cursor position in canvas px; active is false when the cursor is away.
-    const pointer = { x: -9999, y: -9999, active: false };
+    // Raw cursor (rx/ry) and the eased influence point (x/y) that trails it.
+    // `active` is false when the cursor is away; the field then springs home.
+    const pointer = { x: -9999, y: -9999, rx: -9999, ry: -9999, active: false };
+
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     let inkColor = readColor(logoWrap, "--color-ink", "#17150f");
 
@@ -73,8 +99,10 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
     // Sample the logo path into home positions by rasterizing it to an
     // offscreen canvas and reading filled pixels on a grid.
     function buildParticles() {
-      // Fit the mark into the box with padding, preserving aspect ratio.
-      const pad = 0.9;
+      // Fit the mark into the box, preserving aspect ratio, inset with a ~14%
+      // margin per side so the cleared ring and short plumes have room to open
+      // without hitting the box edge. This is the "expand the box" headroom.
+      const pad = 0.72;
       const scale = Math.min((cssW * pad) / LOGO_W, (cssH * pad) / LOGO_H);
       const drawW = LOGO_W * scale;
       const drawH = LOGO_H * scale;
@@ -105,13 +133,16 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
           const alpha = img[(sy * sample.width + sx) * 4 + 3];
           if (alpha > 128) {
             const existing = next.length;
+            const prev = particles[existing];
             next.push({
               hx: sx,
               hy: sy,
               // Start resting at the home position so the mark renders
               // fully formed on load (no fly-in / bounce).
-              x: particles[existing] ? particles[existing].x : sx,
-              y: particles[existing] ? particles[existing].y : sy,
+              x: prev ? prev.x : sx,
+              y: prev ? prev.y : sy,
+              vx: prev ? prev.vx : 0,
+              vy: prev ? prev.vy : 0,
               size: DOT_RADIUS,
             });
           }
@@ -131,41 +162,63 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
       logoCanvas.style.height = `${cssH}px`;
       logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       inkColor = readColor(logoWrap, "--color-ink", "#17150f");
+      // Scale the push to the box. repelForce is set so a dot's steady offset is
+      // CLEAR_STRENGTH·(repelRadius − d) — i.e. the interior clears onto the rim.
+      const unit = Math.min(cssW, cssH);
+      repelRadius = unit * REPEL_RADIUS_FRAC;
+      repelForce = repelRadius * CLEAR_STRENGTH * SPRING;
       buildParticles();
     }
 
     function frame() {
       logoCtx.clearRect(0, 0, cssW, cssH);
       logoCtx.fillStyle = inkColor;
-      const r2 = REPEL_RADIUS * REPEL_RADIUS;
+      const r2 = repelRadius * repelRadius;
+
+      // The influence point trails the raw pointer; its per-frame delta is the
+      // pointer velocity we advect dots with (drives the comet tails).
+      let pvx = 0;
+      let pvy = 0;
+      if (pointer.active) {
+        const ox = pointer.x;
+        const oy = pointer.y;
+        pointer.x += (pointer.rx - pointer.x) * POINTER_EASE;
+        pointer.y += (pointer.ry - pointer.y) * POINTER_EASE;
+        pvx = pointer.x - ox;
+        pvy = pointer.y - oy;
+      }
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Target defaults to home; the cursor remaps it when near.
-        let tx = p.hx;
-        let ty = p.hy;
-
+        // Everything is measured against the dot's LIVE position, so the field is
+        // physically parted rather than punched through fixed home slots.
         if (pointer.active) {
-          // Vector from the cursor to this dot's HOME (fixed) position.
-          const dx = p.hx - pointer.x;
-          const dy = p.hy - pointer.y;
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < r2) {
             const d = Math.sqrt(d2) || 0.0001;
-            // Push outward toward the rim of the cleared disc. CLEAR_STRENGTH
-            // < 1 spreads interior dots across a thin band (empty center,
-            // grainy ring) instead of collapsing them onto one hard circle,
-            // and keeps the push zero at d = R so the grid outside stays still.
-            const push = (REPEL_RADIUS - d) * CLEAR_STRENGTH;
-            tx = p.hx + (dx / d) * push;
-            ty = p.hy + (dy / d) * push;
+            const falloff = 1 - d / repelRadius;
+            // Radial clear: pushes the interior out onto the rim (void + ring).
+            const force = falloff * repelForce;
+            p.vx += (dx / d) * force;
+            p.vy += (dy / d) * force;
+            // Advection: drag the dot along with the pointer's motion so a fast
+            // drag peels a plume off the field.
+            p.vx += pvx * ADVECT * falloff;
+            p.vy += pvy * ADVECT * falloff;
           }
         }
 
-        // Ease toward the target (and back home when the cursor leaves).
-        p.x += (tx - p.x) * EASE;
-        p.y += (ty - p.y) * EASE;
+        // Spring back toward home, then damp — the two together give the
+        // slightly overshooting, viscous settle.
+        p.vx += (p.hx - p.x) * SPRING;
+        p.vy += (p.hy - p.y) * SPRING;
+        p.vx *= FRICTION;
+        p.vy *= FRICTION;
+        p.x += p.vx;
+        p.y += p.vy;
 
         logoCtx.beginPath();
         logoCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -175,16 +228,34 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
       raf = requestAnimationFrame(frame);
     }
 
-    // The disc opens only while the pointer is pressed (click + drag), not on
-    // plain hover. Move updates the position only while held; release / leave
-    // clears it so the field eases back home.
+    // Reduced motion: render the mark once, fully formed, and skip the loop and
+    // all pointer interaction.
+    function drawStatic() {
+      logoCtx.clearRect(0, 0, cssW, cssH);
+      logoCtx.fillStyle = inkColor;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        logoCtx.beginPath();
+        logoCtx.arc(p.hx, p.hy, p.size, 0, Math.PI * 2);
+        logoCtx.fill();
+      }
+    }
+
+    // Press-and-hold, rauch.com style: the field parts only while the pointer is
+    // held down and dragged — plain hover does nothing. Pointer capture keeps the
+    // drag tracking even if it strays outside the box; release springs it home.
+    // Works the same for mouse, pen, and touch (press + drag).
     function setPos(e: PointerEvent) {
       const rect = logoCanvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
+      pointer.rx = e.clientX - rect.left;
+      pointer.ry = e.clientY - rect.top;
     }
     function onPointerDown(e: PointerEvent) {
       setPos(e);
+      // Seed the trailing point at the press so it doesn't sweep in from a
+      // stale spot on the first frame.
+      pointer.x = pointer.rx;
+      pointer.y = pointer.ry;
       pointer.active = true;
       logoCanvas.setPointerCapture?.(e.pointerId);
     }
@@ -193,14 +264,21 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
     }
     function release() {
       pointer.active = false;
-      pointer.x = -9999;
-      pointer.y = -9999;
+      pointer.rx = -9999;
+      pointer.ry = -9999;
     }
 
     resize();
 
     const ro = new ResizeObserver(() => resize());
     ro.observe(logoWrap);
+
+    if (reduceMotion) {
+      drawStatic();
+      return () => {
+        ro.disconnect();
+      };
+    }
 
     logoCanvas.addEventListener("pointerdown", onPointerDown);
     logoCanvas.addEventListener("pointermove", onPointerMove);

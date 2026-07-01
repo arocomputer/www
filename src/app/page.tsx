@@ -30,10 +30,12 @@ export default function Home() {
                   environment that reasons about code — and the systems beneath
                   it that make software legible to the machines that write it.
                 </p>
-                {/* Tightly framed by the mark's own 392:440 proportions and
-                    centered, so it reads as a deliberate close to the section
-                    rather than floating in dead horizontal space. */}
-                <ParticleLogo className="mx-auto mt-14 aspect-[392/440] h-[clamp(300px,42vw,460px)]" />
+                {/* Width-driven and centered: the box fills the column up to a
+                    cap and shrinks with it on narrow phones, so it never spills
+                    past the frame rules. The mark keeps its 392:440 proportions;
+                    ParticleLogo insets it, leaving room for dots to be pushed
+                    out without clipping. */}
+                <ParticleLogo className="mx-auto mt-14 aspect-[392/440] w-full max-w-[500px]" />
               </div>
             </div>
           </section>
