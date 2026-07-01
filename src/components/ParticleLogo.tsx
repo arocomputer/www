@@ -372,6 +372,26 @@ export function ParticleLogo({
       pointer.g = 0;
     }
 
+    // Re-read the mark's ink whenever the theme changes at runtime. The mark is
+    // JS-painted, so unlike the CSS-driven text it won't pick up a new
+    // --color-ink on its own — without this it keeps the colour it was painted
+    // with at mount (e.g. stays near-white after a dark→light switch). Covers
+    // any toggle mechanism (a class / data-attribute / inline var on <html>)
+    // plus OS scheme changes while the toggle is set to "system".
+    function refreshColor() {
+      const next = readColor(logoWrap, "--color-ink", "#17150f");
+      if (next === inkColor) return;
+      inkColor = next;
+      if (reduceMotion) drawStatic(); // the rAF loop repaints on its own
+    }
+    const themeObserver = new MutationObserver(refreshColor);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
+    const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    schemeMq.addEventListener?.("change", refreshColor);
+
     resize();
 
     const ro = new ResizeObserver(() => resize());
@@ -382,6 +402,8 @@ export function ParticleLogo({
       drawStatic();
       return () => {
         ro.disconnect();
+        themeObserver.disconnect();
+        schemeMq.removeEventListener?.("change", refreshColor);
         window.removeEventListener("resize", resize);
       };
     }
@@ -395,6 +417,8 @@ export function ParticleLogo({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      themeObserver.disconnect();
+      schemeMq.removeEventListener?.("change", refreshColor);
       window.removeEventListener("resize", resize);
       logoWrap.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
