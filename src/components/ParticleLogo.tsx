@@ -109,11 +109,7 @@ export function ParticleLogo({
     let fpW = 0; // the mark's layout footprint (the wrapper box)
     let fpH = 0;
     let cw = 0; // canvas CSS width = footprint + BLEED on each side
-    let ch = 0; // canvas CSS height = padTop + footprint + BLEED (extends up)
-    let padTop = 0; // px the canvas extends ABOVE the footprint (~to the
-    // viewport top) so the intro rain is visible from the top of the screen
-    let vpTopLocal = 0; // canvas-local y of the viewport's top edge (at load)
-    let vh = 0; // viewport height, for the rain fall distance
+    let ch = 0; // canvas CSS height = footprint + BLEED on each side
     let particles: Particle[] = [];
     let raf = 0;
     let firstBuild = true;
@@ -172,9 +168,8 @@ export function ParticleLogo({
           const sx = Math.floor(gx);
           const sy = Math.floor(gy);
           if (img[(sy * sample.width + sx) * 4 + 3] > 128) {
-            // Shift into canvas-local space: BLEED inset on the sides, padTop
-            // on top (the canvas extends further up for the rain).
-            const hy = sy + padTop;
+            // Shift into canvas-local space (the canvas overflows by BLEED).
+            const hy = sy + BLEED;
             cells.push({ hx: sx + BLEED, hy });
             if (hy < minHy) minHy = hy;
             if (hy > maxHy) maxHy = hy;
@@ -200,15 +195,14 @@ export function ParticleLogo({
             delay: prev.delay,
           });
         } else if (firstBuild) {
-          // Bottom rows fall first; each starts above the top of the viewport
-          // (measured in canvas-local space) so the whole field rains down from
-          // the top of the screen.
+          // Bottom rows fall first; each starts above the top of the canvas so
+          // the field rains down into place.
           const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
           next.push({
             hx,
             hy,
             x: hx,
-            y: vpTopLocal - (Math.random() * vh * 0.6 + 100),
+            y: -(Math.random() * ch * 0.6 + 100),
             vx: 0,
             vy: 0,
             delay: rowDelay + Math.random() * FALL_JITTER_MS,
@@ -226,16 +220,13 @@ export function ParticleLogo({
       const rect = logoWrap.getBoundingClientRect();
       fpW = rect.width;
       fpH = rect.height;
-      vh = window.innerHeight;
-      // The canvas overflows the footprint by BLEED left/right/bottom, and
-      // extends UP past the footprint to ~BLEED above the viewport top so the
-      // intro rain is visible falling from the top of the screen. It's
-      // absolutely positioned (in-flow), so it scrolls with the page natively —
-      // no drift; the section's overflow-clip trims the parts above/below.
-      padTop = Math.max(BLEED, rect.top + BLEED);
-      vpTopLocal = padTop - rect.top; // where the viewport top lands, canvas-local
+      // The canvas overflows the footprint by BLEED on every side and is
+      // absolutely positioned inside the wrapper, so it scrolls with the page
+      // natively — the mark stays fixed in place with no drift, while particles
+      // flung past the mark still have room. Kept small (no viewport-spanning
+      // extension) so it never lags the page as an oversized composited layer.
       cw = fpW + BLEED * 2;
-      ch = padTop + fpH + BLEED;
+      ch = fpH + BLEED * 2;
       dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
       psize = Math.max(1, Math.round(PARTICLE_PX * dpr));
       logoCanvas.width = Math.round(cw * dpr);
@@ -243,7 +234,7 @@ export function ParticleLogo({
       logoCanvas.style.width = `${cw}px`;
       logoCanvas.style.height = `${ch}px`;
       logoCanvas.style.left = `${-BLEED}px`;
-      logoCanvas.style.top = `${-padTop}px`;
+      logoCanvas.style.top = `${-BLEED}px`;
       // Draw in DEVICE px with an identity transform + smoothing off: integer
       // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -351,8 +342,8 @@ export function ParticleLogo({
     // wrapper is the hit area (the canvas is a pointer-events: none overlay);
     // pointer capture keeps the drag tracking after it leaves the mark. Pointer
     // coords are converted to canvas-local space at event time (accurate through
-    // scroll). The wrapper's `touch-pan-y` lets vertical swipes scroll the page
-    // over the mark instead of parting it — so scrolling never snags on it.
+    // scroll). The wrapper's `touch-none` means a drag on the mark parts the
+    // field without the page scrolling out from under it.
     function toLocal(e: PointerEvent) {
       const rect = logoCanvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -438,11 +429,12 @@ export function ParticleLogo({
 
   return (
     // Wrapper is the layout footprint AND the press hit area. `relative` anchors
-    // the overflowing canvas; `touch-pan-y` keeps vertical page scroll working
-    // over the mark on touch. The canvas is an absolutely-positioned, in-flow
-    // (NOT viewport-fixed) overlay that scrolls with the page — see the note by
-    // the constants for why fixed positioning drifts on mobile.
-    <div ref={wrapRef} className={`relative touch-pan-y ${className ?? ""}`}>
+    // the overflowing canvas; `touch-none` stops a press-and-drag on the mark
+    // from scrolling the page (the drag parts the field instead) — normal
+    // scrolling still works everywhere else. The canvas is an
+    // absolutely-positioned, in-flow (NOT viewport-fixed) overlay that scrolls
+    // with the page, so the mark stays fixed in place with no drift on mobile.
+    <div ref={wrapRef} className={`relative touch-none ${className ?? ""}`}>
       <canvas
         ref={canvasRef}
         className="pointer-events-none absolute"
