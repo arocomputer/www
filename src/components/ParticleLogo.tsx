@@ -68,9 +68,21 @@ const LOGO_PATH =
 const LOGO_W = 392;
 const LOGO_H = 440;
 
+// Resolve a color custom property to a concrete rgb() string the canvas can
+// paint with. Reading the property directly (getPropertyValue) returns its RAW
+// value — e.g. the literal "light-dark(#17150f, #ece7dc)" the theme tokens use —
+// which fillStyle can't parse and would silently drop (falling back to black).
+// Painting the token onto a throwaway element via a real `color` property and
+// reading the computed value resolves it against the active color-scheme
+// (data-theme / OS), so the mark tracks the theme like the CSS-driven text.
 function readColor(el: HTMLElement, varName: string, fallback: string) {
-  const v = getComputedStyle(el).getPropertyValue(varName).trim();
-  return v || fallback;
+  const probe = document.createElement("span");
+  probe.style.color = `var(${varName})`;
+  probe.style.display = "none";
+  el.appendChild(probe);
+  const resolved = getComputedStyle(probe).color.trim();
+  el.removeChild(probe);
+  return resolved || fallback;
 }
 
 export function ParticleLogo({
