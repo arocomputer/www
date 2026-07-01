@@ -76,9 +76,12 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop — plain nav floating in the left margin, anchored ~35% down
-          the viewport (raised above center). No panel, no border. */}
+          the viewport (raised above center). No panel, no border. The fixed
+          layer spans the full height but is `pointer-events-none` so its empty
+          area doesn't swallow clicks meant for content beneath it (e.g. the
+          footer's theme control); only the nav content re-enables events. */}
       <div
-        className="fixed top-0 z-40 hidden h-svh w-[var(--sidebar-w)] flex-col lg:flex"
+        className="pointer-events-none fixed top-0 z-40 hidden h-svh w-[var(--sidebar-w)] flex-col lg:flex"
         style={{
           // Align to the left edge of the centered shell (not the viewport).
           left: "max(0px, calc((100vw - var(--shell-w)) / 2))",
@@ -86,7 +89,9 @@ export function Sidebar() {
           paddingInline: "var(--nav-pad)",
         }}
       >
-        <NavBody />
+        <div className="pointer-events-auto flex flex-col">
+          <NavBody />
+        </div>
       </div>
 
       {/* Mobile top bar — mark centered, menu button left */}
