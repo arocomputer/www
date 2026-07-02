@@ -1,0 +1,24 @@
+name: CI Failure Alert
+# Event-driven: when a CI workflow finishes with a failure, ping #alerts (via Eve's
+# incoming webhook) the moment it happens. No polling. The webhook posts only to #alerts.
+on:
+  workflow_run:
+    workflows: ["Checks", "Secret Scan"]
+    types: [completed]
+permissions: {}
+jobs:
+  notify:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post failure to #alerts
+        env:
+          HOOK: ${{ secrets.SLACK_ALERTS_WEBHOOK }}
+          REPO: ${{ github.event.repository.name }}
+          WF: ${{ github.event.workflow_run.name }}
+          BR: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          [ -n "$HOOK" ] || { echo "no SLACK_ALERTS_WEBHOOK secret; skipping"; exit 0; }
+          TEXT=$(printf 'Hey Fischer - CI just failed on *%s*: the "%s" workflow went red on `%s`. Want me to look into what broke and fix it?\n%s' "$REPO" "$WF" "$BR" "$RUN_URL")
+          jq -n --arg t "$TEXT" '{text:$t}' | curl -s -X POST -H 'Content-type: application/json' -d @- "$HOOK" >/dev/null
