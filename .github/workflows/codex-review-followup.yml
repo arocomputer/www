@@ -1,8 +1,9 @@
 name: Codex Review Follow-up
 # Closes the review loop. On a Codex review:
-#   - no issues (clean sign-off)  -> Eve tells #alerts the PR is done (no more bugs)
-#   - issues, under the round cap -> resume the SAME agent (full context) to fix them
-#   - issues, over the cap        -> stop and surface to #alerts
+#   - PR was opened by an agent (a live agent container exists) — required, else skip
+#   - approved with no findings -> tell #alerts the PR is done
+#   - has feedback, under the cap -> resume the SAME agent (full context) to fix it
+#   - has feedback, over the cap -> stop and surface to #alerts
 # Event-driven on pull_request_review, on the self-hosted runner (enqueues locally).
 on:
   pull_request_review:
@@ -23,6 +24,8 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
           REVIEW_ID: ${{ github.event.review.id }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+          REVIEW_BODY: ${{ github.event.review.body }}
           ALERTS: C0BEMN243MZ
         run: |
           set -uo pipefail
@@ -30,24 +33,45 @@ jobs:
           case "$CLI" in claude|codex|cursor-agent) ;; *) echo "not an agent branch ($BRANCH); skipping"; exit 0 ;; esac
           case "$CLI" in claude) A=Claude;; codex) A=Codex;; cursor-agent) A=Cursor;; *) A="$CLI";; esac
 
-          # Inline comments belonging to THIS Codex review — a clean sign-off has none.
-          INLINE=$(gh api "repos/$REPO/pulls/$PR/comments" --paginate \
-            --jq "[.[]|select(.user.login==\"chatgpt-codex-connector[bot]\" and .pull_request_review_id==$REVIEW_ID)|\"- \(.path):\(.line // .original_line // 0): \(.body)\"]|join(\"\n\")" 2>/dev/null || true)
+          # Provenance: only resume if a live agent container/session exists for this exact
+          # (cli, repo, slug) — i.e. an agent actually opened this PR. Stops the loop from
+          # firing on human/gh-opened branches that merely share the naming convention.
+          if ! docker inspect "agent-$CLI-$REPO_SHORT-$SLUG" >/dev/null 2>&1; then
+            echo "no agent session for $CLI/$REPO_SHORT/$SLUG — not an agent-opened PR; skipping"; exit 0
+          fi
 
-          if [ -z "$INLINE" ]; then
-            # Codex signed off — no more issues. Tell Fischer the PR is done.
+          # Inline comments belonging to THIS review only (paginated; review id embedded in
+          # the jq program since gh --jq has no --arg passthrough).
+          INLINE=$(gh api --paginate "repos/$REPO/pulls/$PR/comments" \
+            --jq ".[]|select(.user.login==\"chatgpt-codex-connector[bot]\" and .pull_request_review_id==$REVIEW_ID)|\"- \(.path):\(.line // .original_line // 0): \(.body)\"" 2>/dev/null || true)
+
+          # Clean sign-off: an APPROVED review with no inline findings. (Body-only or
+          # commented reviews are treated as feedback, not a sign-off.)
+          if [ "$REVIEW_STATE" = "approved" ] && [ -z "$INLINE" ]; then
             /usr/local/bin/slack-post "$ALERTS" "Just letting you know - $A finished $REPO_SHORT #$PR and Codex signed off with no more issues. It's ready for review: $PR_URL"
             exit 0
           fi
 
-          # Issues remain — round guard (count Codex reviews), cap at 3.
-          ROUNDS=$(gh api "repos/$REPO/pulls/$PR/reviews" --jq '[.[]|select(.user.login=="chatgpt-codex-connector[bot]")]|length' 2>/dev/null || echo 1)
+          # Feedback for THIS review = its own body + its own inline comments.
+          FEEDBACK="$REVIEW_BODY"
+          [ -n "$INLINE" ] && FEEDBACK="$FEEDBACK
+          $INLINE"
+          if [ -z "$(printf '%s' "$FEEDBACK" | tr -d '[:space:]')" ]; then
+            echo "Codex review with no actionable feedback; nothing to fix"; exit 0
+          fi
+
+          # Round cap: count Codex reviews (paginated), stop after 3.
+          ROUNDS=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews" \
+            --jq ".[]|select(.user.login==\"chatgpt-codex-connector[bot]\")|.id" 2>/dev/null | wc -l | tr -d ' ')
           if [ "${ROUNDS:-1}" -gt 3 ]; then
-            gh pr comment "$PR" --repo "$REPO" --body "Codex has reviewed this $ROUNDS times without converging — stopping the auto-fix loop and leaving it for review." || true
+            gh pr comment "$PR" --repo "$REPO" --body "Codex has reviewed this $ROUNDS times without converging — stopping the auto-fix loop." || true
             /usr/local/bin/slack-post "$ALERTS" "Heads up - the Codex review loop on $REPO_SHORT #$PR hit the cap ($ROUNDS rounds) without converging. Leaving it for review: $PR_URL" || true
             exit 0
           fi
 
-          BODIES=$(gh api "repos/$REPO/pulls/$PR/reviews" --jq '[.[]|select(.user.login=="chatgpt-codex-connector[bot]" and (.body|length>0))|.body]|join("\n\n")' 2>/dev/null || true)
-          PROMPT=$(printf 'Codex reviewed your PR #%s and left the feedback below. You are resumed in your original session, on the PR branch. Judge each item: fix the valid ones in the code, and skip any that are wrong or not applicable with a one-line reason. Do not merge.\n\n%s\n\n%s' "$PR" "$BODIES" "$INLINE")
-          /srv/agents/bin/agent-worker submit "$REPO_SHORT" "$SLUG" --cli "$CLI" --resume "$PROMPT"
+          PROMPT=$(printf 'Codex reviewed your PR #%s and left the feedback below. You are resumed in your original session, on the PR branch. Judge each item: fix the valid ones, and skip any that are wrong or not applicable with a one-line reason. Do not merge.\n\n%s' "$PR" "$FEEDBACK")
+          # Fail loud if the enqueue fails — never announce success for a fix that was not queued.
+          if ! /srv/agents/bin/agent-worker submit "$REPO_SHORT" "$SLUG" --cli "$CLI" --resume "$PROMPT"; then
+            /usr/local/bin/slack-post "$ALERTS" "Heads up - couldn't queue the fix for Codex's review on $REPO_SHORT #$PR (agent-worker submit failed). $PR_URL" || true
+            exit 1
+          fi
