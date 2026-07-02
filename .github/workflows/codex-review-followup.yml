@@ -36,7 +36,7 @@ jobs:
 
           if [ -z "$INLINE" ]; then
             # Codex signed off — no more issues. Tell Fischer the PR is done.
-            /usr/local/bin/slack-post "$ALERTS" "Hey Fischer - just letting you know, $A finished $REPO_SHORT #$PR and Codex signed off with no more issues. It's ready for you: $PR_URL"
+            /usr/local/bin/slack-post "$ALERTS" "Just letting you know - $A finished $REPO_SHORT #$PR and Codex signed off with no more issues. It's ready for review: $PR_URL"
             exit 0
           fi
 
@@ -44,7 +44,7 @@ jobs:
           ROUNDS=$(gh api "repos/$REPO/pulls/$PR/reviews" --jq '[.[]|select(.user.login=="chatgpt-codex-connector[bot]")]|length' 2>/dev/null || echo 1)
           if [ "${ROUNDS:-1}" -gt 3 ]; then
             gh pr comment "$PR" --repo "$REPO" --body "Codex has reviewed this $ROUNDS times without converging — stopping the auto-fix loop and leaving it for review." || true
-            /usr/local/bin/slack-post "$ALERTS" "Hey Fischer - the Codex review loop on $REPO_SHORT #$PR hit the cap ($ROUNDS rounds) without converging. Leaving it for you: $PR_URL" || true
+            /usr/local/bin/slack-post "$ALERTS" "Heads up - the Codex review loop on $REPO_SHORT #$PR hit the cap ($ROUNDS rounds) without converging. Leaving it for review: $PR_URL" || true
             exit 0
           fi
 
