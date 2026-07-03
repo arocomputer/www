@@ -29,8 +29,13 @@ jobs:
           ALERTS: C0BEMN243MZ
         run: |
           set -uo pipefail
-          CLI="${BRANCH%%/*}"; SLUG="${BRANCH#*/}"
-          case "$CLI" in claude|codex|cursor-agent) ;; *) echo "not an agent branch ($BRANCH); skipping"; exit 0 ;; esac
+          SLUG="${BRANCH#*/}"
+          # Resume the agent that did the LATEST work — the tip commit's co-author — NOT the branch
+          # prefix. Handles handoffs (Claude started, Codex took over and pushed the newest work).
+          TIP=$(gh api "repos/$REPO/pulls/$PR/commits" --jq ".[-1].commit.message" 2>/dev/null || true)
+          CLI=$(printf "%s" "$TIP" | sed -nE "s/.*Co-authored-by:[^<]*<([a-z-]+)@agents\.eve>.*/\1/p" | head -1)
+          [ -z "$CLI" ] && CLI="${BRANCH%%/*}"   # fallback: branch prefix (older / human PRs)
+          case "$CLI" in claude|codex|cursor-agent) ;; *) echo "no agent attribution ($BRANCH / tip); skipping"; exit 0 ;; esac
           case "$CLI" in claude) A=Claude;; codex) A=Codex;; cursor-agent) A=Cursor;; *) A="$CLI";; esac
 
           # Provenance: only resume if a live agent container/session exists for this exact
