@@ -1,3 +1,4 @@
+// Renders the landing page.
 /**
  * Homepage — currently just the opening statement (section 01).
  *
