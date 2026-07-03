@@ -1,9 +1,9 @@
 name: Codex Review Follow-up
-# Closes the review loop. On a Codex review:
-#   - PR was opened by an agent (a live agent container exists) — required, else skip
+# Closes the review loop. On a Codex review of an agent-opened PR:
 #   - approved with no findings -> tell #alerts the PR is done
-#   - has feedback, under the cap -> resume the SAME agent (full context) to fix it
-#   - has feedback, over the cap -> stop and surface to #alerts
+#   - has feedback + the agent's session is alive -> resume that agent (full context)
+#   - has feedback + the session was GC'd (old PR) -> hand it to Codex itself (@codex)
+#   - over the round cap -> stop and surface to #alerts
 # Event-driven on pull_request_review, on the self-hosted runner (enqueues locally).
 on:
   pull_request_review:
@@ -30,42 +30,31 @@ jobs:
         run: |
           set -uo pipefail
           SLUG="${BRANCH#*/}"
-          # Resume the agent that did the LATEST work — the tip commit's co-author — NOT the branch
-          # prefix. Handles handoffs (Claude started, Codex took over and pushed the newest work).
-          TIP=$(gh api "repos/$REPO/pulls/$PR/commits" --jq ".[-1].commit.message" 2>/dev/null || true)
-          CLI=$(printf "%s" "$TIP" | sed -nE "s/.*Co-authored-by:[^<]*<([a-z-]+)@agents\.eve>.*/\1/p" | head -1)
-          [ -z "$CLI" ] && CLI="${BRANCH%%/*}"   # fallback: branch prefix (older / human PRs)
-          case "$CLI" in claude|codex|cursor-agent) ;; *) echo "no agent attribution ($BRANCH / tip); skipping"; exit 0 ;; esac
+          # Provenance + which agent: the most recent agent co-author across the PR's commits.
+          # No agent co-author => not an agent-authored PR => ignore entirely.
+          CLI=$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq 'reverse|.[].commit.message' 2>/dev/null \
+                | sed -nE 's/.*Co-authored-by:[^<]*<([a-z-]+)@agents\.eve>.*/\1/p' | head -1)
+          case "$CLI" in claude|codex|cursor-agent) ;; *) echo "no agent co-author on this PR; skipping"; exit 0 ;; esac
           case "$CLI" in claude) A=Claude;; codex) A=Codex;; cursor-agent) A=Cursor;; *) A="$CLI";; esac
 
-          # Provenance: only resume if a live agent container/session exists for this exact
-          # (cli, repo, slug) — i.e. an agent actually opened this PR. Stops the loop from
-          # firing on human/gh-opened branches that merely share the naming convention.
-          if ! docker inspect "agent-$CLI-$REPO_SHORT-$SLUG" >/dev/null 2>&1; then
-            echo "no agent session for $CLI/$REPO_SHORT/$SLUG — not an agent-opened PR; skipping"; exit 0
-          fi
-
-          # Inline comments belonging to THIS review only (paginated; review id embedded in
-          # the jq program since gh --jq has no --arg passthrough).
+          # Inline comments belonging to THIS review only.
           INLINE=$(gh api --paginate "repos/$REPO/pulls/$PR/comments" \
             --jq ".[]|select(.user.login==\"chatgpt-codex-connector[bot]\" and .pull_request_review_id==$REVIEW_ID)|\"- \(.path):\(.line // .original_line // 0): \(.body)\"" 2>/dev/null || true)
 
-          # Clean sign-off: an APPROVED review with no inline findings. (Body-only or
-          # commented reviews are treated as feedback, not a sign-off.)
+          # Clean sign-off: approved with no inline findings.
           if [ "$REVIEW_STATE" = "approved" ] && [ -z "$INLINE" ]; then
             /usr/local/bin/slack-post "$ALERTS" "Just letting you know - $A finished $REPO_SHORT #$PR and Codex signed off with no more issues. It's ready for review: $PR_URL"
             exit 0
           fi
 
-          # Feedback for THIS review = its own body + its own inline comments.
           FEEDBACK="$REVIEW_BODY"
           [ -n "$INLINE" ] && FEEDBACK="$FEEDBACK
           $INLINE"
           if [ -z "$(printf '%s' "$FEEDBACK" | tr -d '[:space:]')" ]; then
-            echo "Codex review with no actionable feedback; nothing to fix"; exit 0
+            echo "no actionable feedback; nothing to do"; exit 0
           fi
 
-          # Round cap: count Codex reviews (paginated), stop after 3.
+          # Round cap (count Codex reviews, paginated), stop after 3.
           ROUNDS=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews" \
             --jq ".[]|select(.user.login==\"chatgpt-codex-connector[bot]\")|.id" 2>/dev/null | wc -l | tr -d ' ')
           if [ "${ROUNDS:-1}" -gt 3 ]; then
@@ -74,9 +63,16 @@ jobs:
             exit 0
           fi
 
-          PROMPT=$(printf 'Codex reviewed your PR #%s and left the feedback below. You are resumed in your original session, on the PR branch. Judge each item: fix the valid ones, and skip any that are wrong or not applicable with a one-line reason. Do not merge.\n\n%s' "$PR" "$FEEDBACK")
-          # Fail loud if the enqueue fails — never announce success for a fix that was not queued.
-          if ! /srv/agents/bin/agent-worker submit "$REPO_SHORT" "$SLUG" --cli "$CLI" --resume "$PROMPT"; then
-            /usr/local/bin/slack-post "$ALERTS" "Heads up - couldn't queue the fix for Codex's review on $REPO_SHORT #$PR (agent-worker submit failed). $PR_URL" || true
-            exit 1
+          # Resume the agent that did the latest work IF its session is still alive; otherwise
+          # hand the fix to Codex itself — robust for PRs open for hours/days (no stale session).
+          if docker inspect "agent-$CLI-$REPO_SHORT-$SLUG" >/dev/null 2>&1; then
+            PROMPT=$(printf 'Codex reviewed your PR #%s and left the feedback below. You are resumed in your original session, on the PR branch. Judge each item: fix the valid ones, and skip any that are wrong or not applicable with a one-line reason. Do not merge.\n\n%s' "$PR" "$FEEDBACK")
+            if ! /srv/agents/bin/agent-worker submit "$REPO_SHORT" "$SLUG" --cli "$CLI" --resume "$PROMPT"; then
+              /usr/local/bin/slack-post "$ALERTS" "Heads up - could not queue the fix for Codex's review on $REPO_SHORT #$PR (agent-worker submit failed). $PR_URL" || true
+              exit 1
+            fi
+          else
+            echo "no live $A session for $SLUG — handing the fix to Codex directly"
+            gh pr comment "$PR" --repo "$REPO" --body "@codex address that feedback" || true
+            /usr/local/bin/slack-post "$ALERTS" "Codex's review on $REPO_SHORT #$PR is being addressed by Codex directly (the original $A session had been cleaned up). $PR_URL" || true
           fi
