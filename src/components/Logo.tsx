@@ -1,6 +1,6 @@
 type LogoProps = {
   className?: string;
-  title?: string;
+  title?: string | null;
 };
 
 /**
@@ -13,8 +13,9 @@ export function Logo({ className, title = "Intuitum" }: LogoProps) {
       className={className}
       viewBox="0 0 392 440"
       fill="none"
-      role="img"
-      aria-label={title}
+      role={title ? "img" : undefined}
+      aria-label={title ?? undefined}
+      aria-hidden={title ? undefined : true}
       xmlns="http://www.w3.org/2000/svg"
     >
       <path

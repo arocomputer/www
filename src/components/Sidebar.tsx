@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
@@ -43,10 +43,7 @@ function MenuToggleIcon({ open }: { open: boolean }) {
 const linkBase =
   "t-nav block w-fit transition-colors duration-150 hover:text-ink";
 
-const soloButtonClass =
-  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
-
-/** Shared nav body — mark, plain text links, the single product button. The
+/** Shared nav body — mark and live page links. The
  *  mobile menu renders it without the logo (its mark lives in the top bar). */
 function NavBody({
   onNavigate,
@@ -65,7 +62,7 @@ function NavBody({
     <>
       {logo && (
         <Link href="/" aria-label="Intuitum — home" onClick={onNavigate}>
-          <Logo className="h-7 w-auto text-ink" />
+          <Logo className="h-7 w-auto text-ink" title={null} />
         </Link>
       )}
 
@@ -87,16 +84,14 @@ function NavBody({
           </Link>
         ))}
       </nav>
-
-      <Link href="/#solo" onClick={onNavigate} className={`${soloButtonClass} mt-6`}>
-        Solo
-      </Link>
     </>
   );
 }
 
 export function Sidebar() {
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
 
   // While the full-screen menu is open, lock background scroll and let Escape
@@ -105,8 +100,35 @@ export function Sidebar() {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const focusable = menuRef.current?.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    focusable?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+      if (e.key === "Tab") {
+        const focusableItems = [
+          ...(menuRef.current?.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+          ) ?? []),
+          toggleRef.current,
+        ].filter(Boolean);
+        const first = focusableItems[0];
+        const last = focusableItems[focusableItems.length - 1];
+
+        if (!first || !last) return;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -143,7 +165,7 @@ export function Sidebar() {
         style={{ paddingInline: "var(--page-margin)", minHeight: "4rem" }}
       >
         <Link href="/" aria-label="Intuitum — home" className="justify-self-center">
-          <Logo className="h-7 w-auto text-ink" />
+          <Logo className="h-7 w-auto text-ink" title={null} />
         </Link>
       </div>
 
@@ -157,6 +179,10 @@ export function Sidebar() {
           tab order and the accessibility tree. */}
       <div
         id="mobile-menu"
+        ref={menuRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
         className={`fixed inset-x-0 bottom-0 top-16 z-40 bg-paper lg:hidden ${
           open ? "" : "hidden"
         }`}
@@ -173,6 +199,7 @@ export function Sidebar() {
           stays tappable to close. Height matches the top bar; inset by the page
           margin, with extra left padding for a comfortable tap target. */}
       <button
+        ref={toggleRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close menu" : "Open menu"}

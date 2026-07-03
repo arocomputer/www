@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Logo } from "./Logo";
 
 type Particle = {
   // Home position in CANVAS-LOCAL CSS px (where the particle rests to form the
@@ -82,20 +83,47 @@ function readInk(el: HTMLElement, fallback: string) {
   return c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : fallback;
 }
 
+function getPrefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+  );
+}
+
 export function ParticleLogo({
   className,
   density = DENSITY_DEFAULT,
 }: ParticleLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    getPrefersReducedMotion,
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
 
+    const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const reduceMotion = motionQuery?.matches ?? false;
+    const syncMotionPreference = () => {
+      setPrefersReducedMotion(getPrefersReducedMotion());
+    };
+    motionQuery?.addEventListener?.("change", syncMotionPreference);
+
+    if (reduceMotion) {
+      return () => {
+        motionQuery?.removeEventListener?.("change", syncMotionPreference);
+      };
+    }
+
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      motionQuery?.removeEventListener?.("change", syncMotionPreference);
+      return;
+    }
 
     const logoCanvas = canvas;
     const logoWrap = wrap;
@@ -117,16 +145,14 @@ export function ParticleLogo({
     let particles: Particle[] = [];
     let raf = 0;
     let running = false; // rAF loop state — paused while the mark is offscreen
+    let visible = false;
     let firstBuild = true;
+    let ready = false;
     const introStart = performance.now();
 
     // Press-drag pointer, in CANVAS-LOCAL px. `active` only while held. f/g are
     // the decaying pointer-motion impulse that advects particles (the wake).
     const pointer = { x: -9999, y: -9999, active: false, f: 0, g: 0 };
-
-    const reduceMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
 
     let inkColor = readInk(logoWrap, "#17150f");
 
@@ -251,7 +277,7 @@ export function ParticleLogo({
       logoCtx.imageSmoothingEnabled = false;
       inkColor = readInk(logoWrap, "#17150f");
       buildParticles();
-      if (reduceMotion) drawStatic();
+      if (visible) startLoop();
     }
 
     function frame() {
@@ -259,11 +285,15 @@ export function ParticleLogo({
       logoCtx.fillStyle = inkColor;
       const r2 = REPEL_RADIUS * REPEL_RADIUS;
       const elapsed = performance.now() - introStart;
+      let settled = true;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         // Not fallen in yet — invisible until its turn.
-        if (elapsed < p.delay) continue;
+        if (elapsed < p.delay) {
+          settled = false;
+          continue;
+        }
 
         const homeX = p.hx;
         const homeY = p.hy;
@@ -315,6 +345,14 @@ export function ParticleLogo({
           p.x += p.vx;
           p.y += p.vy;
         }
+        if (
+          Math.abs(p.x - homeX) > 0.1 ||
+          Math.abs(p.y - homeY) > 0.1 ||
+          Math.abs(p.vx) > 0.05 ||
+          Math.abs(p.vy) > 0.05
+        ) {
+          settled = false;
+        }
 
         // Hard square snapped to the CSS-pixel grid (round the CSS position,
         // then scale) — integer device coords, no AA, grid-locked stipple.
@@ -329,7 +367,18 @@ export function ParticleLogo({
       // The pointer-motion impulse fades, so the wake decays after a fast drag.
       pointer.f *= ADVECT_DECAY;
       pointer.g *= ADVECT_DECAY;
-      if (running) raf = requestAnimationFrame(frame);
+      if (!ready) {
+        ready = true;
+        setCanvasReady(true);
+      }
+
+      const pointerMoving =
+        pointer.active || Math.abs(pointer.f) > 0.05 || Math.abs(pointer.g) > 0.05;
+      if (running && visible && (!settled || pointerMoving)) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
     }
 
     function startLoop() {
@@ -340,22 +389,6 @@ export function ParticleLogo({
     function stopLoop() {
       running = false;
       cancelAnimationFrame(raf);
-    }
-
-    // Reduced motion: render the mark once, fully formed, no intro/interaction.
-    // The canvas scrolls with the page, so no scroll-driven redraw is needed.
-    function drawStatic() {
-      logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
-      logoCtx.fillStyle = inkColor;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        logoCtx.fillRect(
-          Math.round(p.hx) * dpr,
-          Math.round(p.hy) * dpr,
-          psize,
-          psize,
-        );
-      }
     }
 
     // Press-and-drag: the field parts only while the pointer is held. The
@@ -376,6 +409,7 @@ export function ParticleLogo({
       pointer.g = 0;
       pointer.active = true;
       logoWrap.setPointerCapture?.(e.pointerId);
+      startLoop();
     }
     function onPointerMove(e: PointerEvent) {
       if (!pointer.active) return;
@@ -402,7 +436,7 @@ export function ParticleLogo({
       const next = readInk(logoWrap, "#17150f");
       if (next === inkColor) return;
       inkColor = next;
-      if (reduceMotion) drawStatic(); // the rAF loop repaints on its own
+      startLoop();
     }
     const themeObserver = new MutationObserver(refreshColor);
     themeObserver.observe(document.documentElement, {
@@ -418,16 +452,6 @@ export function ParticleLogo({
     ro.observe(logoWrap);
     window.addEventListener("resize", resize);
 
-    if (reduceMotion) {
-      drawStatic();
-      return () => {
-        ro.disconnect();
-        themeObserver.disconnect();
-        schemeMq.removeEventListener?.("change", refreshColor);
-        window.removeEventListener("resize", resize);
-      };
-    }
-
     logoWrap.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", release);
@@ -438,7 +462,14 @@ export function ParticleLogo({
     // initial callback starts the loop when the mark is visible at mount; the
     // BLEED margin resumes it just before flung particles would re-enter view.
     const io = new IntersectionObserver(
-      ([entry]) => (entry.isIntersecting ? startLoop() : stopLoop()),
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
       { rootMargin: `${BLEED}px` },
     );
     io.observe(logoWrap);
@@ -449,13 +480,14 @@ export function ParticleLogo({
       ro.disconnect();
       themeObserver.disconnect();
       schemeMq.removeEventListener?.("change", refreshColor);
+      motionQuery?.removeEventListener?.("change", syncMotionPreference);
       window.removeEventListener("resize", resize);
       logoWrap.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", release);
     };
-  }, [density]);
+  }, [density, prefersReducedMotion]);
 
   return (
     // Wrapper is the layout footprint AND the press hit area. `relative` anchors
@@ -465,12 +497,27 @@ export function ParticleLogo({
     // absolutely-positioned, in-flow (NOT viewport-fixed) overlay that scrolls
     // with the page, so the mark stays fixed in place with no drift on mobile.
     <div ref={wrapRef} className={`relative touch-none ${className ?? ""}`}>
+      <Logo
+        className={`absolute inset-0 m-auto h-[72%] w-auto text-ink transition-opacity duration-150 ${
+          canvasReady && !prefersReducedMotion ? "opacity-0" : "opacity-100"
+        }`}
+        title={
+          canvasReady && !prefersReducedMotion ? null : "Intuitum mark"
+        }
+      />
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute"
+        className={`pointer-events-none absolute transition-opacity duration-150 ${
+          canvasReady && !prefersReducedMotion ? "opacity-100" : "opacity-0"
+        }`}
         style={{ imageRendering: "pixelated" }}
-        aria-label="Intuitum mark, rendered as a field of particles — press and drag to part it"
-        role="img"
+        aria-label={
+          prefersReducedMotion
+            ? undefined
+            : "Intuitum mark, rendered as a field of particles — press and drag to part it"
+        }
+        aria-hidden={prefersReducedMotion ? true : undefined}
+        role={prefersReducedMotion ? undefined : "img"}
       />
     </div>
   );
