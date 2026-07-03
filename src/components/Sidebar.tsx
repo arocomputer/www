@@ -205,7 +205,7 @@ export function Sidebar() {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="fixed right-0 top-0 z-50 flex h-16 items-center justify-center pl-6 text-ink lg:hidden"
+        className="fixed right-0 top-0 z-50 flex h-16 items-center justify-center pl-6 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper lg:hidden"
         style={{ paddingRight: "var(--page-margin)" }}
       >
         <MenuToggleIcon open={open} />

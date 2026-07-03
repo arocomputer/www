@@ -17,21 +17,83 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FIELD = 200;
 const MAX_COMMENTS = 5_000;
 const MAX_BODY_BYTES = 25_000;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 5;
+
+const attempts = new Map<string, { count: number; resetAt: number }>();
 
 // Collapse to a single line so a value can't be smuggled into the subject header.
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
-export async function POST(request: Request) {
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Request too large." }, { status: 413 });
+function clientKey(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip") || "unknown";
+}
+
+function rateLimit(request: Request) {
+  const now = Date.now();
+  const key = clientKey(request);
+  const current = attempts.get(key);
+
+  if (!current || current.resetAt <= now) {
+    attempts.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return null;
   }
 
-  let data: Record<string, unknown>;
-  try {
-    data = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  current.count += 1;
+  if (current.count <= RATE_LIMIT_MAX) return null;
+
+  return Math.ceil((current.resetAt - now) / 1000);
+}
+
+async function readLimitedJson(request: Request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+    return { error: "Request too large.", status: 413 as const };
   }
+
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Invalid request.", status: 400 as const };
+
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { error: "Request too large.", status: 413 as const };
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+    const data = JSON.parse(body) as unknown;
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { error: "Invalid request.", status: 400 as const };
+    }
+    return { data: data as Record<string, unknown> };
+  } catch {
+    return { error: "Invalid request.", status: 400 as const };
+  }
+}
+
+export async function POST(request: Request) {
+  const retryAfter = rateLimit(request);
+  if (retryAfter) {
+    return NextResponse.json(
+      { error: "Too many contact attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
+
+  const parsed = await readLimitedJson(request);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  }
+  const data = parsed.data;
 
   // Honeypot: real users leave this hidden field empty. Pretend success.
   if (typeof data.company_website === "string" && data.company_website.trim()) {

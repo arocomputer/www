@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { PageFrame } from "./PageFrame";
 import { bodyText, inlineLink } from "@/lib/ui";
 
-export type LegalSection = { heading: string; body: string[] };
+export type LegalSection = { heading: string; body: ReactNode[] };
 
 const sectionHeading =
   "font-sans text-[clamp(1.25rem,1.5vw,1.375rem)] font-normal tracking-[-0.02em] text-ink";

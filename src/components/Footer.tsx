@@ -9,6 +9,7 @@ const linkColumns = [
     { label: "Terms of Service", href: "/terms" },
     { label: "Acceptable Use Policy", href: "/acceptable-use" },
     { label: "Data Processing Addendum", href: "/dpa" },
+    { label: "Subprocessors", href: "/subprocessors" },
   ],
   [
     { label: "Privacy Policy", href: "/privacy" },
@@ -48,7 +49,7 @@ export function Footer() {
               aria-label="Intuitum — home"
               className="flex w-fit text-ink"
             >
-              <Lockup className="h-[clamp(60px,6.5vw,92px)] w-auto" />
+              <Lockup className="h-[clamp(60px,6.5vw,92px)] w-auto" title={null} />
             </Link>
 
             <ThemeToggle />

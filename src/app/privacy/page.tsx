@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
     heading: "What we collect",
     body: [
       "Information you give us. When you contact us or sign up for something, we receive what you send — typically your name, email address, and the contents of your message.",
-      "Information we collect automatically. As you use the Services, we log basic technical data: device and browser type, approximate location derived from your IP address, and how you move through our pages. We rely on privacy-preserving analytics, and we do not build advertising profiles or sell personal information.",
+      "Information we collect automatically. Our hosting and security providers generate basic technical logs, such as IP address, device and browser type, requested URL, and request time. We do not currently run product analytics on intuitum.xyz, and we do not build advertising profiles or sell personal information.",
     ],
   },
   {

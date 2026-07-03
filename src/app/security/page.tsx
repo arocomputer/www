@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalDocument, type LegalSection } from "@/components/LegalDocument";
+import { inlineLink } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: "Security",
@@ -47,7 +49,14 @@ const sections: LegalSection[] = [
   {
     heading: "Reporting a problem",
     body: [
-      "If you believe you have found a vulnerability, please tell us through our disclosure process rather than posting it publicly. We read every report and respond.",
+      <>
+        If you believe you have found a vulnerability, please tell us through
+        our{" "}
+        <Link href="/report-vulnerability" className={inlineLink}>
+          disclosure process
+        </Link>{" "}
+        rather than posting it publicly. We read every report and respond.
+      </>,
     ],
   },
 ];
