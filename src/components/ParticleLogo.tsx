@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Logo } from "./Logo";
 
 type Particle = {
@@ -83,11 +83,28 @@ function readInk(el: HTMLElement, fallback: string) {
   return c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : fallback;
 }
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 function getPrefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+    window.matchMedia?.(REDUCED_MOTION_QUERY).matches === true
   );
+}
+
+function getServerPrefersReducedMotion() {
+  return false;
+}
+
+function subscribeToReducedMotion(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+
+  const motionQuery = window.matchMedia?.(REDUCED_MOTION_QUERY);
+  motionQuery?.addEventListener?.("change", onStoreChange);
+
+  return () => {
+    motionQuery?.removeEventListener?.("change", onStoreChange);
+  };
 }
 
 export function ParticleLogo({
@@ -97,8 +114,10 @@ export function ParticleLogo({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [canvasReady, setCanvasReady] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
     getPrefersReducedMotion,
+    getServerPrefersReducedMotion,
   );
 
   useEffect(() => {
@@ -106,24 +125,10 @@ export function ParticleLogo({
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
 
-    const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const reduceMotion = motionQuery?.matches ?? false;
-    const syncMotionPreference = () => {
-      setPrefersReducedMotion(getPrefersReducedMotion());
-    };
-    motionQuery?.addEventListener?.("change", syncMotionPreference);
-
-    if (reduceMotion) {
-      return () => {
-        motionQuery?.removeEventListener?.("change", syncMotionPreference);
-      };
-    }
+    if (prefersReducedMotion) return;
 
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      motionQuery?.removeEventListener?.("change", syncMotionPreference);
-      return;
-    }
+    if (!ctx) return;
 
     const logoCanvas = canvas;
     const logoWrap = wrap;
@@ -480,7 +485,6 @@ export function ParticleLogo({
       ro.disconnect();
       themeObserver.disconnect();
       schemeMq.removeEventListener?.("change", refreshColor);
-      motionQuery?.removeEventListener?.("change", syncMotionPreference);
       window.removeEventListener("resize", resize);
       logoWrap.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
