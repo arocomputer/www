@@ -52,6 +52,9 @@ const options: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
+const optionBase =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
+
 /**
  * Theme control — three plain text choices. The active one is the accent;
  * the palette itself is driven by `color-scheme` + `light-dark()` in
@@ -78,8 +81,8 @@ export function ThemeToggle() {
               aria-pressed={active}
               className={
                 active
-                  ? "text-accent"
-                  : "text-ink-muted transition-colors duration-150 hover:text-ink"
+                  ? `${optionBase} text-accent`
+                  : `${optionBase} text-ink-muted transition-colors duration-150 hover:text-ink`
               }
             >
               {o.label}

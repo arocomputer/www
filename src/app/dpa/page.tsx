@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalDocument, type LegalSection } from "@/components/LegalDocument";
+import { inlineLink } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: "Data Processing Addendum",
@@ -23,7 +25,17 @@ const sections: LegalSection[] = [
   {
     heading: "Subprocessors",
     body: [
-      "The customer authorizes Intuitum to engage subprocessors to deliver the Services. Our current subprocessors are listed at intuitum.xyz/subprocessors; each is bound to obligations no less protective than these, and we remain responsible for their performance. We will update that list and give notice before adding or replacing a subprocessor so the customer has a chance to object.",
+      <>
+        The customer authorizes Intuitum to engage subprocessors to deliver the
+        Services. Our current subprocessors are listed at{" "}
+        <Link href="/subprocessors" className={inlineLink}>
+          intuitum.xyz/subprocessors
+        </Link>
+        ; each is bound to obligations no less protective than these, and we
+        remain responsible for their performance. We will update that list and
+        give notice before adding or replacing a subprocessor so the customer
+        has a chance to object.
+      </>,
     ],
   },
   {

@@ -23,10 +23,35 @@ function sign(payload: string): string {
   return createHmac("sha256", SECRET).update(payload).digest("base64url");
 }
 
+function safeEqual(givenRaw: string, expectedRaw: string) {
+  const given = Buffer.from(givenRaw);
+  const expected = Buffer.from(expectedRaw);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 /** Mint a tamper-proof unsubscribe token for an email address. */
 export function signUnsubToken(email: string): string {
   const payload = normalize(email);
   return `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`;
+}
+
+/** Mint a short-lived-looking receipt for the GET success screen after POST.
+ * It is bound to the signed unsubscribe token so `?state=done` cannot be
+ * spoofed by editing the URL before a successful server-side unsubscribe. */
+export function signUnsubReceipt(token: string): string {
+  return sign(`unsubscribe:done:${token}`);
+}
+
+export function verifyUnsubReceipt(
+  token: string | null | undefined,
+  receipt: string | null | undefined,
+): boolean {
+  if (!token || !receipt || !SECRET) return false;
+  try {
+    return safeEqual(receipt, signUnsubReceipt(token));
+  } catch {
+    return false;
+  }
 }
 
 /** The email a token was minted for, or null if it's missing, forged, or the
@@ -42,9 +67,7 @@ export function verifyUnsubToken(token: string | null | undefined): string | nul
   } catch {
     return null;
   }
-  const given = Buffer.from(token.slice(dot + 1));
-  const want = Buffer.from(expected);
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return null;
+  if (!safeEqual(token.slice(dot + 1), expected)) return null;
   return email;
 }
 

@@ -43,6 +43,9 @@ const research = [
 const quietLink =
   "t-nav inline-flex w-fit items-center border-b border-ink pb-0.5 text-ink transition-colors duration-150 hover:border-accent hover:text-accent";
 
+const soloButtonClass =
+  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
+
 function Hero() {
   return (
     <section>
@@ -65,8 +68,8 @@ function Hero() {
             is a look at that work.
           </p>
           <div className="mt-9">
-            <Link href="#solo" className={quietLink}>
-              Read the thesis
+            <Link href="#solo" className={soloButtonClass}>
+              Solo
             </Link>
           </div>
         </div>

@@ -7,9 +7,9 @@ consoles.
 ## Google Workspace
 
 - [ ] **Create the `security@intuitum.xyz` Google Group** (free — a Group is
-      not a paid seat). `/report-vulnerability` already tells people to email
-      this address, so mail to it bounces until the group exists. Do this
-      **before promoting `preview` → `main`**.
+      not a paid seat). `/report-vulnerability` currently routes reports to the
+      monitored `hi@` mailbox, so the public disclosure path works. Once this
+      group exists, switch the page to advertise `security@` directly.
       - Admin console → Directory → Groups → Create group
       - Name `Security`, email `security@intuitum.xyz`
       - Add **`hi@intuitum.xyz` as the member** (that's where reports land)
@@ -37,7 +37,7 @@ consoles.
 
 ## Site
 
-- [ ] **Promote `preview` → `main`** once the `security@` group exists
+- [ ] **Promote `preview` → `main`** once the current preview batch is ready
       (PR #21 is already merged into `preview`).
 - [ ] **Counsel review of the legal pages** (Terms, Privacy, DPA, AUP) — the
       published copy is a professional draft.

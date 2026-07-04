@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageFrame } from "@/components/PageFrame";
-import { verifyUnsubToken, unsubscribeEmail, maskEmail } from "@/lib/unsubscribe";
+import {
+  verifyUnsubToken,
+  unsubscribeEmail,
+  maskEmail,
+  signUnsubReceipt,
+  verifyUnsubReceipt,
+} from "@/lib/unsubscribe";
 import { bodyText, inlineLink, buttonClass } from "@/lib/ui";
 
 // Server Action + HMAC verification need Node crypto — pin the Node runtime.
@@ -29,19 +35,40 @@ async function confirmUnsubscribe(formData: FormData) {
   if (!email) redirect("/unsubscribe?state=invalid");
   const result = await unsubscribeEmail(email);
   const q = `token=${encodeURIComponent(token)}`;
-  redirect(result.ok ? `/unsubscribe?${q}&state=done` : `/unsubscribe?${q}&state=error`);
+  const receipt = encodeURIComponent(signUnsubReceipt(token));
+  redirect(
+    result.ok
+      ? `/unsubscribe?${q}&state=done&receipt=${receipt}`
+      : `/unsubscribe?${q}&state=error`,
+  );
 }
 
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; state?: string }>;
+  searchParams: Promise<{ token?: string; state?: string; receipt?: string }>;
 }) {
-  const { token, state } = await searchParams;
+  const { token, state, receipt } = await searchParams;
   const email = verifyUnsubToken(token);
   const who = email ? maskEmail(email) : "your address";
 
-  if (state === "done") {
+  if (!email) {
+    return (
+      <PageFrame padded>
+        <h1 className="t-page">This link isn&rsquo;t valid</h1>
+        <p className={`${bodyText} mt-8`}>
+          This unsubscribe link is missing or has expired. Please use the link in
+          a recent email, or email{" "}
+          <a href="mailto:hi@intuitum.xyz" className={inlineLink}>
+            hi@intuitum.xyz
+          </a>{" "}
+          and we&rsquo;ll take care of it.
+        </p>
+      </PageFrame>
+    );
+  }
+
+  if (state === "done" && verifyUnsubReceipt(token, receipt)) {
     return (
       <PageFrame padded>
         <h1 className="t-page">You&rsquo;re unsubscribed</h1>
@@ -72,22 +99,6 @@ export default async function UnsubscribePage({
             hi@intuitum.xyz
           </a>{" "}
           and we&rsquo;ll remove you right away.
-        </p>
-      </PageFrame>
-    );
-  }
-
-  if (!email) {
-    return (
-      <PageFrame padded>
-        <h1 className="t-page">This link isn&rsquo;t valid</h1>
-        <p className={`${bodyText} mt-8`}>
-          This unsubscribe link is missing or has expired. Please use the link in
-          a recent email, or email{" "}
-          <a href="mailto:hi@intuitum.xyz" className={inlineLink}>
-            hi@intuitum.xyz
-          </a>{" "}
-          and we&rsquo;ll take care of it.
         </p>
       </PageFrame>
     );

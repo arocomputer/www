@@ -27,10 +27,8 @@ export const metadata: Metadata = {
     template: "%s | Intuitum",
   },
   description: "We build software that reasons.",
-  // Favicon assets are picked up automatically from Next's App Router file
-  // conventions in src/app: icon.svg (modern browsers), favicon.ico (16/32/48,
-  // universal + Safari), and apple-icon.png (iOS). Regenerate the raster assets
-  // from icon.svg with scripts/gen-favicons.sh.
+  // App Router picks up src/app/icon.svg automatically and emits the icon
+  // endpoints used by the browser and iOS.
 };
 
 export const viewport: Viewport = {
