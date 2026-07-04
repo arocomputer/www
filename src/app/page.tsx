@@ -23,7 +23,7 @@ export default function Home() {
               <span className="t-meta mb-6 md:mb-0">01</span>
               <div>
                 <h1 className="t-h1 max-w-[18ch]">
-                  Intuitum builds software that reasons.
+                  Intuitum builds software that reasons
                 </h1>
                 <p className="t-lead mt-7 text-ink-muted">
                   Intuitum is a research company. We build Solo — a development
