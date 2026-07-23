@@ -18,3 +18,10 @@ npm run dev     # http://localhost:3000
 npm run lint
 npm run build   # mirrors the Vercel production build
 ```
+
+## CI
+
+Pull requests run lint and strict TypeScript checks on the restricted `intuitum-ci`
+Linux runner pool. Secret scanning uses the same isolated pool. Codex review
+follow-up uses the separate `intuitum-automation` pool; failure alerts remain
+GitHub-hosted so a box outage can still be reported.

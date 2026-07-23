@@ -1,0 +1,40 @@
+name: CI Failure Alert
+# Event-driven: when a CI check goes red, ping #alerts (via Eve's incoming webhook) the
+# moment it happens. Covers GitHub Actions workflows AND the Vercel status check (the
+# merge-gating signal for this repo). No polling. The webhook posts only to #alerts.
+on:
+  workflow_run:
+    workflows: ["Checks", "Secret Scan"]
+    types: [completed]
+  status:
+permissions: {}
+jobs:
+  notify:
+    # Actions: any red conclusion (incl. timed_out). Vercel: a failed/errored commit status.
+    if: ${{ (github.event_name == 'workflow_run' && contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion)) || (github.event_name == 'status' && contains(fromJSON('["failure","error"]'), github.event.state) && contains(github.event.context, 'ercel')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post failure to #alerts
+        env:
+          HOOK: ${{ secrets.SLACK_ALERTS_WEBHOOK }}
+          REPO: ${{ github.event.repository.name }}
+          EVENT: ${{ github.event_name }}
+          WR_WF: ${{ github.event.workflow_run.name }}
+          WR_BR: ${{ github.event.workflow_run.head_branch }}
+          WR_URL: ${{ github.event.workflow_run.html_url }}
+          ST_CTX: ${{ github.event.context }}
+          ST_URL: ${{ github.event.target_url }}
+        run: |
+          [ -n "$HOOK" ] || { echo "no SLACK_ALERTS_WEBHOOK secret; skipping"; exit 0; }
+          if [ "$EVENT" = "status" ]; then
+            WHAT="$ST_CTX check"; URL="$ST_URL"; BR=""
+          else
+            WHAT="\"$WR_WF\" workflow"; URL="$WR_URL"; BR="$WR_BR"
+          fi
+          # BR is contributor-controlled — strip Slack mrkdwn breakout chars so a crafted
+          # branch name can't escape the code span and inject mentions into #alerts.
+          SAFE_BR=$(printf '%s' "$BR" | tr -d '`<>*_|')
+          if [ -n "$SAFE_BR" ]; then LOC=" on \`$SAFE_BR\`"; else LOC=""; fi
+          TEXT=$(printf 'Hey Fischer - CI just failed on *%s*: the %s went red%s. Want me to look into what broke and fix it?\n%s' "$REPO" "$WHAT" "$LOC" "$URL")
+          # -fsS: fail (non-zero) if Slack rejects the webhook, so a broken alert path shows red.
+          jq -n --arg t "$TEXT" '{text:$t}' | curl -fsS -X POST -H 'Content-type: application/json' -d @- "$HOOK"
