@@ -23,5 +23,5 @@ npm run build   # mirrors the Vercel production build
 
 Pull requests run lint and strict TypeScript checks on the restricted `intuitum-ci`
 Linux runner pool. Secret scanning uses the same isolated pool. Codex review
-follow-up uses the separate `intuitum-automation` pool; failure alerts remain
-GitHub-hosted so a box outage can still be reported.
+follow-up and CI failure alerts use the separate `intuitum-automation` pool.
+Organization admins can use the audited PR-only ruleset bypass during a box outage.

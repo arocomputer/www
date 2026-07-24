@@ -5,6 +5,10 @@ name: Checks
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
+      - preview
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +21,7 @@ permissions:
 jobs:
   lint-typecheck:
     name: Lint & typecheck
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'linux-ci' }}
+    runs-on: linux-ci
     timeout-minutes: 10
     steps:
       - name: Checkout

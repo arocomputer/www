@@ -13,7 +13,7 @@ permissions:
 jobs:
   followup:
     if: ${{ github.event.review.user.login == 'chatgpt-codex-connector[bot]' }}
-    runs-on: [self-hosted, agent-automation]
+    runs-on: agent-automation
     steps:
       - name: Handle Codex's review
         env:
@@ -65,7 +65,7 @@ jobs:
 
           # Resume the agent that did the latest work IF its session is still alive; otherwise
           # hand the fix to Codex itself — robust for PRs open for hours/days (no stale session).
-          if docker inspect "agent-$CLI-$REPO_SHORT-$SLUG" >/dev/null 2>&1; then
+          if sudo -n /usr/local/sbin/intuitum-agent-session-exists "agent-$CLI-$REPO_SHORT-$SLUG"; then
             PROMPT=$(printf 'Codex reviewed your PR #%s and left the feedback below. You are resumed in your original session, on the PR branch. Judge each item: fix the valid ones, and skip any that are wrong or not applicable with a one-line reason. Do not merge.\n\n%s' "$PR" "$FEEDBACK")
             if ! sudo -n -u fischer -- /srv/agents/bin/agent-worker submit "$REPO_SHORT" "$SLUG" --cli "$CLI" --resume "$PROMPT"; then
               sudo -n /usr/local/bin/slack-post "$ALERTS" "Heads up - could not queue the fix for Codex's review on $REPO_SHORT #$PR (agent-worker submit failed). $PR_URL" || true
