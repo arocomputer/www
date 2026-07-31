@@ -59,6 +59,26 @@ out of date.
 
 Env vars live in `.env.example`. Nothing has a database.
 
+### The machine-readable surface
+
+Four files describe the site to crawlers and assistants. **Adding or removing a route
+means updating them**, and nothing enforces that:
+
+| File | Keep in sync with |
+| --- | --- |
+| `src/app/sitemap.ts` | every indexable route (hand-listed, not globbed) |
+| `public/llms.txt` | the same routes, as a curated markdown map |
+| `public/robots.txt` | crawl rules; also points at the sitemap |
+| `public/.well-known/security.txt` | `/report-vulnerability`; has an `Expires` date that must be renewed |
+
+- `robots.txt` welcomes AI crawlers **by name**. A named `User-agent` group *replaces*
+  the `*` group rather than merging with it, so `Disallow: /api/` is repeated in both.
+  Edit one, edit the other.
+- `/unsubscribe` is intentionally **not** disallowed in `robots.txt`. It sends `noindex`
+  in its own metadata, and a crawler blocked by `robots.txt` never fetches the page, so
+  it never sees that — which is how a URL ends up in search results with no content.
+  Allowing the crawl is what keeps it out of the index. It is excluded from the sitemap.
+
 ## 4. Conventions
 
 Read a couple of real components before writing new ones — don't invent conventions:

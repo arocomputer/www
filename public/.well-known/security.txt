@@ -1,0 +1,9 @@
+# Security contact for intuitum.xyz — RFC 9116.
+# Full scope, safe harbour and expectations: https://intuitum.xyz/report-vulnerability
+
+Contact: https://intuitum.xyz/report-vulnerability
+Contact: mailto:hi@intuitum.xyz
+Expires: 2027-07-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://intuitum.xyz/.well-known/security.txt
+Policy: https://intuitum.xyz/report-vulnerability
