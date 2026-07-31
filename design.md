@@ -193,25 +193,32 @@ all of which must be updated together:
 | `src/components/Logo.tsx` | Inline SVG, `currentColor` — the mark on its own |
 | `src/components/Lockup.tsx` | Mark + wordmark logotype; the mark is composed in via a `<g transform>` |
 | `src/components/ParticleLogo.tsx` | Path data for the canvas sampler |
-| `src/app/icon.svg` | Favicon **source of truth** — squircle tile + mark |
+| `src/app/icon.svg` | Tab favicon **source of truth** — bare mark, no tile, adaptive |
+| `scripts/apple-icon.svg` | iOS touch-icon source — opaque squircle tile + mark |
 | `public/logo.svg` | Standalone static asset |
 
 - The three arcs **overlap**. Keep them as three separate `<path>` elements — merging them
   into one `d` lets the winding rules cancel the shared regions and punch holes.
 - The mark renders in `--ink`, always. Never accent-colored, never gradient-filled.
 - **Rasters are generated, not hand-edited.** `src/app/favicon.ico` and
-  `src/app/apple-icon.png` are built from `icon.svg` by `scripts/gen-favicons.sh`
-  (needs `rsvg-convert` + ImageMagick). Re-run it whenever the icon changes.
-- **The icon tile is the one sanctioned inversion, and it adapts.** A rounded square
-  (superellipse) carrying the mark, in `--ink`/`--paper` by default and *flipped* under
-  `prefers-color-scheme: dark` via a `<style>` block inside `icon.svg`. A single fixed
-  tile always disappears into one chrome or the other — ink vanishes in a dark tab strip,
-  paper vanishes in a light one — and the rounded square is what makes the icon read as a
-  deliberate mark rather than a floating glyph, so it has to survive both.
-- The tile's `fill` presentation attributes duplicate the light-chrome case on purpose:
-  they're the fallback for renderers that ignore CSS in SVG, which includes
-  `rsvg-convert`. That's what keeps the generated `favicon.ico` / `apple-icon.png`
-  ink-on-paper — static rasters can't adapt, so they take the light-chrome side.
+  `src/app/apple-icon.png` are built by `scripts/gen-favicons.sh` (needs `rsvg-convert`
+  + ImageMagick). Re-run it whenever the icon changes.
+- **The tab favicon has no tile.** `icon.svg` is the bare mark on transparency, filling
+  ~97% of its box. This is a legibility decision before an aesthetic one: inside the old
+  squircle the mark sat at `0.45` scale — about 70% fill — so a 16px favicon spent only
+  ~11px on a form with three interlocking arcs and a center void. Removing the tile buys
+  roughly **1.4× linear resolution** and the arcs resolve instead of mudding together.
+- **With no tile, the mark itself inverts.** A `<style>` block in `icon.svg` flips it to
+  `--paper` under `prefers-color-scheme: dark`; without that it would vanish into
+  whichever chrome matches it. The `fill` presentation attribute duplicates the
+  light-chrome case as a fallback for renderers that ignore CSS in SVG — notably
+  `rsvg-convert`, which is why the generated `favicon.ico` comes out ink-on-transparent.
+  A static ICO can't adapt; browsers that want the dark variant use `icon.svg`.
+- **The iOS touch icon is the exception and keeps its tile.** iOS composites transparency
+  onto **black**, so `apple-icon.png` must be opaque — it builds from
+  `scripts/apple-icon.svg`, not `icon.svg`. It also can't adapt: iOS rasterises it once
+  and draws it over the wallpaper, so it stays ink-on-paper. This is the one place the
+  rounded square survives.
 - In the **lockup**, the mark is scaled to the width the previous mark occupied and
   centered on the wordmark's optical axis. Matching width rather than height is deliberate:
   the arcs are a solid form where the old mark was an outline, so height-matching would
