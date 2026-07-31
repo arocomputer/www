@@ -33,10 +33,10 @@ export default function Home() {
             </p>
             {/* Width-driven and centered: the box fills the column up to a
                 cap and shrinks with it on narrow phones, so it never spills
-                past the frame rules. The mark keeps its 392:440 proportions;
+                past the frame rules. The mark keeps its 797:791 proportions;
                 ParticleLogo insets it, leaving room for dots to be pushed
                 out without clipping. */}
-            <ParticleLogo className="mx-auto mt-8 aspect-[392/440] w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
+            <ParticleLogo className="mx-auto mt-8 aspect-[797/791] w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
           </div>
         </div>
       </section>

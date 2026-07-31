@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Lockup } from "./Lockup";
-import { ThemeToggle } from "./ThemeToggle";
 
 // Legal + security index — no headings, mono links, in the style of a colophon.
 // Product/research/writing pages aren't wired yet, so we don't advertise them.
@@ -41,19 +40,15 @@ export function Footer() {
         className="mx-auto pt-[clamp(44px,6vw,72px)] pb-[clamp(28px,3.5vw,44px)]"
         style={{ maxWidth: "var(--shell-w)", paddingInline: "var(--nav-pad)" }}
       >
-        {/* Lockup + controls on the left; section columns to the right. */}
+        {/* Lockup on the left; section columns to the right. */}
         <div className="flex flex-col gap-14 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-          <div className="flex flex-col gap-8">
-            <Link
-              href="/"
-              aria-label="Intuitum — home"
-              className="flex w-fit text-ink"
-            >
-              <Lockup className="h-[clamp(60px,6.5vw,92px)] w-auto" title={null} />
-            </Link>
-
-            <ThemeToggle />
-          </div>
+          <Link
+            href="/"
+            aria-label="Intuitum — home"
+            className="flex w-fit text-ink"
+          >
+            <Lockup className="h-[clamp(60px,6.5vw,92px)] w-auto" title={null} />
+          </Link>
 
           <nav
             aria-label="Footer"

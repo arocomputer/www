@@ -62,22 +62,27 @@ const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagge
 const MARK_FILL = 0.72; // mark size within its footprint short side
 const BLEED = 200; // px the canvas overflows the wrapper on each side (fling room)
 
-// The Intuitum mark path (viewBox 0 0 392 440).
-const LOGO_PATH =
-  "M186.47 2.747C192.823 -0.915667 199.177 -0.915667 205.53 2.747L379.871 103.26C387.957 107.922 392 114.92 392 124.253V315.253C392 324.586 387.957 331.584 379.871 336.246L205.53 436.759C199.177 440.422 192.823 440.422 186.47 436.759L12.129 336.246C4.043 331.584 0 324.586 0 315.253V124.253C0 114.92 4.043 107.922 12.129 103.26L186.47 2.747ZM320.219 86.881C316.073 84.4623 311.927 84.462 307.78 86.88L201.615 148.779C197.872 150.962 194.128 150.962 190.385 148.779L84.22 86.88C80.0733 84.462 75.927 84.4623 71.781 86.881L26.638 113.214C20.8793 116.573 18 121.586 18 128.253V174.253C18 180.92 20.8837 185.925 26.651 189.269L128.349 248.237C134.116 251.581 137 256.586 137 263.253V376.253C137 382.92 139.867 387.954 145.601 391.355L189.808 417.58C193.936 420.029 198.064 420.029 202.192 417.58L246.399 391.355C252.133 387.954 255 382.92 255 376.253V263.253C255 256.586 257.884 251.581 263.651 248.237L365.349 189.269C371.116 185.925 374 180.92 374 174.253V128.253C374 121.586 371.121 116.573 365.362 113.214L320.219 86.881ZM191.131 156.811C194.377 155.106 197.623 155.106 200.869 156.811L249.423 182.323C253.141 184.276 255 187.353 255 191.553V244.953C255 249.153 253.18 252.302 249.541 254.399L200.765 282.507C197.588 284.338 194.412 284.338 191.235 282.507L142.459 254.399C138.82 252.302 137 249.153 137 244.953V191.553C137 187.353 138.859 184.276 142.577 182.323L191.131 156.811Z";
+// The Intuitum mark — three interlocking arcs (viewBox 0 0 797 791). Sampled as
+// three separate paths rather than one concatenated `d`: the arcs overlap, so a
+// single subpath would let the winding rules punch the shared regions back out
+// and the sampler would read them as holes.
+const LOGO_PATHS = [
+  "M0 520.534C0 669.909 121.04 791 270.351 791C310.6 791 348.795 782.2 383.118 766.42C290.113 723.661 225.534 629.642 225.534 520.534C227.107 409.149 291.242 316.888 383.118 274.648C348.795 258.867 310.6 250.068 270.351 250.068C212.189 250.068 158.317 268.442 114.212 297.797C45.1082 348.697 0 429.346 0 520.534Z",
+  "M526.649 790.323C675.96 790.323 797 669.231 797 519.857C797 429.937 753.138 350.266 685.679 297.12C684.362 390.646 639.566 469.669 571.46 517.95C527.361 549.212 473.489 567.586 415.328 567.586C355.899 567.586 300.949 548.402 256.298 519.857C256.298 628.965 320.878 722.983 413.882 765.743C448.205 781.523 486.4 790.323 526.649 790.323Z",
+  "M399.946 0C250.635 0 129.595 121.091 129.595 270.466C173.7 241.111 227.572 222.736 285.734 222.736C325.983 222.736 364.177 231.536 398.5 247.316C490.962 289.827 555.33 383 556.077 491.296C624.184 443.014 668.98 363.992 670.296 270.466C670.296 121.091 549.256 0 399.946 0Z",
+];
 
-const LOGO_W = 392;
-const LOGO_H = 440;
+const LOGO_W = 797;
+const LOGO_H = 791;
 
 // Paint the mark in its own resolved text colour (the wrapper inherits
-// --color-ink, so this tracks the theme like the surrounding text). Reading the
-// custom property directly returns its RAW value — e.g. the literal
-// "light-dark(#17150f, #ece7dc)" the theme tokens use — which fillStyle can't
-// parse. Reading a *rendered* element's computed `color` always returns a
-// concrete rgb() that already resolves light-dark()/custom props against the
-// active color-scheme. We must NOT use an unrendered (display:none) probe:
-// some engines (older iOS Safari) don't resolve light-dark() for it and return
-// transparent, which paints the mark invisibly — the whole bug.
+// --color-ink, so this tracks the surrounding text). Read the *rendered*
+// element's computed `color`, never the custom property: the property returns
+// its RAW declared value, which fillStyle can't necessarily parse, whereas
+// computed `color` is always a concrete rgb(). We must NOT use an unrendered
+// (display:none) probe either — some engines return transparent for one, which
+// paints the mark invisibly. Kept resilient on purpose: the palette is now
+// plain hex, but this stays correct if the tokens ever become computed again.
 function readInk(el: HTMLElement, fallback: string) {
   const c = getComputedStyle(el).color.trim();
   return c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : fallback;
@@ -159,9 +164,9 @@ export function ParticleLogo({
     // the decaying pointer-motion impulse that advects particles (the wake).
     const pointer = { x: -9999, y: -9999, active: false, f: 0, g: 0 };
 
-    let inkColor = readInk(logoWrap, "#17150f");
+    let inkColor = readInk(logoWrap, "#242424");
 
-    const logoPath = new Path2D(LOGO_PATH);
+    const logoPaths = LOGO_PATHS.map((d) => new Path2D(d));
 
     // Sample the logo path into home positions by rasterizing it to an
     // offscreen canvas and reading filled pixels on a grid. Home coords are
@@ -188,7 +193,7 @@ export function ParticleLogo({
       sctx.translate(offsetX, offsetY);
       sctx.scale(scale, scale);
       sctx.fillStyle = "#000";
-      sctx.fill(logoPath);
+      for (const p of logoPaths) sctx.fill(p);
       sctx.restore();
 
       const img = sctx.getImageData(0, 0, sample.width, sample.height).data;
@@ -280,7 +285,7 @@ export function ParticleLogo({
       // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
       logoCtx.imageSmoothingEnabled = false;
-      inkColor = readInk(logoWrap, "#17150f");
+      inkColor = readInk(logoWrap, "#242424");
       buildParticles();
       if (visible) startLoop();
     }
@@ -431,14 +436,13 @@ export function ParticleLogo({
       pointer.g = 0;
     }
 
-    // Re-read the mark's ink whenever the theme changes at runtime. The mark is
-    // JS-painted, so unlike the CSS-driven text it won't pick up a new
-    // --color-ink on its own — without this it keeps the colour it was painted
-    // with at mount (e.g. stays near-white after a dark→light switch). Covers
-    // any toggle mechanism (a class / data-attribute / inline var on <html>)
-    // plus OS scheme changes while the toggle is set to "system".
+    // Re-read the mark's ink if --color-ink ever changes at runtime. The mark is
+    // JS-painted, so unlike the CSS-driven text it won't pick up a new value on
+    // its own — without this it keeps the colour it was painted with at mount.
+    // The site is light-only today so this rarely fires, but it's cheap and it
+    // keeps the mark correct if a theme (or any <html>-level restyle) returns.
     function refreshColor() {
-      const next = readInk(logoWrap, "#17150f");
+      const next = readInk(logoWrap, "#242424");
       if (next === inkColor) return;
       inkColor = next;
       startLoop();

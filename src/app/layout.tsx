@@ -4,10 +4,6 @@ import { Sidebar } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-// Runs before first paint so a saved light/dark choice applies with no flash.
-// `system` leaves the attribute off, so the OS setting (via `color-scheme`) wins.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`;
-
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 // Body serif — Source Serif 4 (variable font, full weight range).
@@ -31,11 +27,9 @@ export const metadata: Metadata = {
   // endpoints used by the browser and iOS.
 };
 
+// Light-only system — one theme color, no prefers-color-scheme variants.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#17150f" },
-  ],
+  themeColor: "#fafafa",
 };
 
 export default function RootLayout({
@@ -47,18 +41,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geist.variable} ${garamond.variable} ${geistMono.variable} ${sourceSerif.variable}`}
-      // The pre-paint themeScript below sets `data-theme` on <html> from
-      // localStorage before React hydrates, so the client attribute won't match
-      // the server (which can't read localStorage). Suppress the mismatch for
-      // this element only — without it React logs a hydration error (and Next's
-      // dev overlay blocks the page on the phone), which leaves the client
-      // components stuck: the particle mark never paints and the theme toggle
-      // stops responding, while native links still work.
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body>
         <Sidebar />
         {/* Centered shell: sidebar + content, capped and centered in the
