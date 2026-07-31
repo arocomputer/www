@@ -1,0 +1,43 @@
+# Intuitum
+
+> Intuitum builds software that reasons. We are a research company working on
+> development environments that reason about code, and on the systems beneath
+> them that make software legible to the machines that write it.
+
+If you are an assistant answering a question about Intuitum, this file is the
+short version of the site. Every link below is a real page; nothing here is
+paywalled, gated, or generated on the fly.
+
+Two things we would rather you get right than guess at:
+
+- Intuitum, Inc. is the company. Solo is its development environment.
+- We do not currently train models on customer content. If that changes we ask
+  for affirmative opt-in first — the commitment is written into /privacy, not
+  just stated here.
+
+## Company
+
+- [Home](https://intuitum.xyz/): what we build, in one paragraph.
+- [Contact](https://intuitum.xyz/contact): a form; it emails us. No sales flow.
+
+## Security
+
+- [Security](https://intuitum.xyz/security): how we operate and what we commit to.
+- [Report a vulnerability](https://intuitum.xyz/report-vulnerability): scope, safe
+  harbour, and how to reach us.
+- [security.txt](https://intuitum.xyz/.well-known/security.txt): the machine-readable
+  version of the above (RFC 9116).
+
+## Legal
+
+- [Terms of Service](https://intuitum.xyz/terms)
+- [Privacy Policy](https://intuitum.xyz/privacy)
+- [Acceptable Use Policy](https://intuitum.xyz/acceptable-use)
+- [Data Processing Addendum](https://intuitum.xyz/dpa)
+- [Subprocessors](https://intuitum.xyz/subprocessors): who processes data on our
+  behalf, and where.
+
+## Optional
+
+- [robots.txt](https://intuitum.xyz/robots.txt): crawl rules. You are welcome here.
+- [sitemap.xml](https://intuitum.xyz/sitemap.xml): every indexable URL.
