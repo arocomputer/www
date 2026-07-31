@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* Every color is a light/dark pair resolved by the element's `color-scheme`
-     (set in :root below). This lets the footer's theme control flip the whole
-     palette by toggling one `data-theme` attribute — no duplicated token block,
-     no per-utility dark variants. System mode falls back to the OS setting. */
-  --color-paper: light-dark(#f5f2ec, #17150f);
-  --color-paper-raised: light-dark(#fbfaf6, #201d16);
-  --color-paper-sunken: light-dark(#eeeae1, #232019);
-  --color-ink: light-dark(#17150f, #ece7dc);
-  --color-ink-muted: light-dark(#6e6a62, #a39e92);
-  --color-ink-faint: light-dark(#9c978d, #7a7468);
-  --color-rule: light-dark(#e2ddd2, #2c2823);
-  --color-rule-strong: light-dark(#cfc9bc, #3a352d);
-  --color-accent: light-dark(#b54a2e, #d2674a);
-  --color-accent-soft: light-dark(#c9745a, #e08a6f);
+  /* "Page & Graphite" — a light-only system built off the mark's own black.
+     Neutrals are truly achromatic (no warm or cool cast) so the single blue is
+     the only hue on the page and always reads as deliberate. There is no dark
+     theme and no light-dark() pairing: one page, one set of tokens. */
+  --color-paper: #fafafa;
+  --color-paper-raised: #ffffff;
+  --color-paper-sunken: #f1f1f1;
+  --color-ink: #242424;
+  --color-ink-muted: #5a5a5a;
+  --color-ink-faint: #737373;
+  --color-rule: #e6e6e6;
+  --color-rule-strong: #d2d2d2;
+  --color-accent: #1e4fd8;
+  --color-accent-soft: #5077e8;
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
@@ -26,9 +26,9 @@
 }
 
 :root {
-  /* Default: honor the OS. `light-dark()` picks a side from this, so `system`
-     needs both keywords. The footer control narrows it via `data-theme`. */
-  color-scheme: light dark;
+  /* Light only — pinned, so the OS dark setting never restyles native form
+     controls, scrollbars or autofill against a page that has no dark palette. */
+  color-scheme: light;
 
   --measure-max: 1440px;
   --gutter: 24px;
@@ -48,17 +48,6 @@
   --text-h1: clamp(1.75rem, 2.6vw, 2.25rem);
   --text-h2: clamp(1.125rem, 1.35vw, 1.25rem);
   --text-lead: clamp(1rem, 1.05vw, 1.0625rem);
-}
-
-/* Explicit theme choices from the footer control. `system` (or no attribute)
-   keeps the OS-following default above; `light`/`dark` pin `color-scheme`, which
-   is what every `light-dark()` token — and native form controls, scrollbars —
-   resolve against. The warm-black inversion is design.md §2. */
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
 }
 
 html {

@@ -8,6 +8,9 @@ principles that every page is built from.
 > not a SaaS landing page. Editorial, architectural, unhurried. The design recedes so the
 > ideas carry. When in doubt, remove.
 
+This document tracks what is actually implemented in `src/app/globals.css`. If the two
+disagree, the CSS is right and this file is stale — fix it.
+
 ---
 
 ## 1. Principles
@@ -17,7 +20,7 @@ principles that every page is built from.
    elsewhere.
 2. **Architectural structure.** Numbered sections (`00 / 01 / 02`), visible hairline grid,
    index-like navigation. The skeleton is part of the aesthetic.
-3. **Restraint as signal.** A monochrome paper-and-ink foundation with **one** accent,
+3. **Restraint as signal.** A monochrome page-and-graphite foundation with **one** accent,
    used rarely. Confidence is shown by what we leave out.
 4. **Engineering texture.** Monospaced labels, indices, and metadata nod to the substance
    underneath — this is the company that builds the tools.
@@ -25,132 +28,144 @@ principles that every page is built from.
    no dark-mode-by-default cliché. It should look correct in five years.
 
 **The difference, stated plainly:** most AI companies ship a dark, animated, accent-soaked
-hero. Intuitum ships warm paper, real typography, and quiet authority.
+hero. Intuitum ships a white page, real typography, and quiet authority.
 
 ---
 
-## 2. Color — "Paper & Ink"
+## 2. Color — "Page & Graphite"
 
-Warm, never stark. The foundation is a printed page: bone-white paper, warm-black ink.
-Light is the **primary** theme; dark is an *inversion* reserved for deliberate moments
-(footer, a single "systems" section), not the default.
+The foundation is a printed page: a clean off-white sheet, graphite ink. Neutrals are
+**achromatic** — no warm cast, no cool cast — so the single blue is the only hue on
+screen and always reads as deliberate.
 
-### Light (primary)
+**The system is light-only.** There is no dark theme, no `light-dark()` token pairing, no
+`prefers-color-scheme` inversion and no theme control. `color-scheme` is pinned to `light`
+so native form controls, scrollbars and autofill can't be restyled by an OS dark setting
+against a page that has no dark palette.
 
-| Token              | Hex       | Role                                            |
-| ------------------ | --------- | ----------------------------------------------- |
-| `--paper`          | `#F5F2EC` | Page background (warm bone)                     |
-| `--paper-raised`   | `#FBFAF6` | Raised surfaces, cards, code blocks             |
-| `--paper-sunken`   | `#EEEAE1` | Insets, wells, hovered rows                     |
-| `--ink`            | `#1C1A17` | Primary text (warm near-black)                  |
-| `--ink-muted`      | `#6E6A62` | Secondary text, captions                        |
-| `--ink-faint`      | `#9C978D` | Tertiary, metadata, disabled                    |
-| `--rule`           | `#E2DDD2` | Hairline borders, dividers                      |
-| `--rule-strong`    | `#CFC9BC` | Emphasized rules, table heads                   |
-| `--accent`         | `#B54A2E` | The single signal — ember/sienna                |
-| `--accent-soft`    | `#C9745A` | Accent hover / on darker surfaces               |
+| Token            | Hex       | Role                                        | Contrast on `--paper` |
+| ---------------- | --------- | ------------------------------------------- | --------------------- |
+| `--paper`        | `#FAFAFA` | Page background — white, but not a headlight | —                    |
+| `--paper-raised` | `#FFFFFF` | Raised surfaces, cards, code blocks          | —                    |
+| `--paper-sunken` | `#F1F1F1` | Insets, wells, hovered rows, inputs          | —                    |
+| `--ink`          | `#242424` | Primary text — the mark's own black          | 14.9:1                |
+| `--ink-muted`    | `#5A5A5A` | Secondary text, captions                     | 6.6:1                 |
+| `--ink-faint`    | `#737373` | Tertiary, metadata, disabled                 | 4.5:1                 |
+| `--rule`         | `#E6E6E6` | Hairline borders, dividers                   | —                     |
+| `--rule-strong`  | `#D2D2D2` | Emphasized rules, table heads                | —                     |
+| `--accent`       | `#1E4FD8` | The single signal — a deep royal blue        | 6.4:1                 |
+| `--accent-soft`  | `#5077E8` | Accent on darker surfaces, secondary states  | —                     |
 
-### Dark (inversion — use sparingly)
-
-| Token            | Hex       | Role                          |
-| ---------------- | --------- | ----------------------------- |
-| `--paper`        | `#17150F` | Inverted background           |
-| `--paper-raised` | `#201D16` | Raised on dark                |
-| `--ink`          | `#ECE7DC` | Primary text on dark          |
-| `--ink-muted`    | `#A39E92` | Secondary on dark             |
-| `--rule`         | `#2C2823` | Hairlines on dark             |
-| `--accent`       | `#D2674A` | Brighter ember for contrast   |
+`--ink` is `#242424` on purpose: it is the exact black of the Intuitum mark, so type and
+logo are the same value rather than two nearly-identical blacks.
 
 ### Rules of use
 
 - **One accent, rarely.** `--accent` appears on link hover, a single active state, or one
   deliberate mark per view — never as a button fill across the page, never decoratively.
   If two accents are competing on screen, one is wrong.
+- **The mark is never the accent.** The logo renders in `--ink`. The blue is for
+  interaction, not identity.
 - **Borders before shadows.** Separation is achieved with `--rule` hairlines, not elevation.
-- **No pure black or pure white.** Everything is warmed toward the paper.
-- **Contrast:** body text (`--ink` on `--paper`) must clear WCAG AA (≥ 4.5:1); `--ink-muted`
-  is for ≥ 16px only.
+- **Neutrals stay neutral.** No tinted greys — all three channels are equal. If a grey has
+  a hue, it's wrong.
+- **Contrast:** every text token clears WCAG AA (≥ 4.5:1) on `--paper`, including
+  `--ink-faint`, so metadata is legible rather than decorative. Paper-on-accent
+  (`--paper` text on an `--accent` fill) is 6.4:1 and also clears AA.
 
 ---
 
 ## 3. Typography
 
-Three voices, each with a job. This trio *is* the brand.
+Four faces, each with a job. Sans headings over serif body is the signature — it inverts
+the usual editorial pairing and is what makes the pages read as documents rather than posts.
 
-| Role        | Typeface          | Job                                                              |
-| ----------- | ----------------- | --------------------------------------------------------------- |
-| **Display** | **Fraunces**      | Headlines, pull quotes — editorial gravitas, old-style serif    |
-| **Sans**    | **Geist**         | Body, UI, navigation — clean, modern, neutral substance         |
-| **Mono**    | **Geist Mono**    | Labels, section indices, metadata, code — engineering texture   |
+| Role      | Typeface           | Job                                                          |
+| --------- | ------------------ | ------------------------------------------------------------ |
+| **Sans**  | **Geist**          | Headlines, UI, navigation — clean, modern, neutral substance |
+| **Serif** | **Source Serif 4** | Body copy, leads — literary and precise (variable weight)    |
+| **Mono**  | **Geist Mono**     | Labels, uppercase eyebrows, footer index links               |
+| **Meta**  | **EB Garamond**    | Section indices and metadata *only* — `01`, dates            |
 
-Fallbacks: Fraunces → `Spectral, Georgia, serif`; Geist → `system-ui, sans-serif`;
-Geist Mono → `ui-monospace, "SF Mono", monospace`. All three load via `next/font`
-(self-hosted, no layout shift) — see §9.
+Fallbacks: Geist → `system-ui, sans-serif`; Source Serif 4 → `Georgia, serif`; Geist Mono →
+`ui-monospace, "SF Mono", monospace`; EB Garamond → `Georgia, serif`. All four load via
+`next/font/google` (self-hosted, no layout shift) — see `src/app/layout.tsx`.
 
-### Scale (fluid, `clamp()`)
+### Scale
 
-A modular scale (~1.25). Sizes interpolate between mobile and desktop.
+Implemented as the `.t-*` classes in `globals.css`, not Tailwind size utilities. Sized to
+match Cognition's desktop scale: hero ~36px, section ~20px, body 15px.
 
-| Token            | clamp(min, fluid, max)             | Face    | Weight | Tracking | Use                          |
-| ---------------- | ---------------------------------- | ------- | ------ | -------- | ---------------------------- |
-| `--text-display` | `clamp(2.75rem, 6vw, 5rem)`        | Display | 380    | -0.02em  | Hero statement (one/page)    |
-| `--text-h1`      | `clamp(2.25rem, 4vw, 3.5rem)`      | Display | 400    | -0.015em | Page title                   |
-| `--text-h2`      | `clamp(1.6rem, 2.4vw, 2.25rem)`    | Display | 400    | -0.01em  | Section title                |
-| `--text-h3`      | `clamp(1.25rem, 1.6vw, 1.5rem)`    | Sans    | 560    | -0.01em  | Subsection                   |
-| `--text-lead`    | `clamp(1.15rem, 1.4vw, 1.375rem)`  | Sans    | 400    | 0        | Standfirst / intro paragraph |
-| `--text-body`    | `1.0625rem` (17px)                 | Sans    | 400    | 0        | Body copy                    |
-| `--text-small`   | `0.9375rem` (15px)                 | Sans    | 400    | 0        | Secondary, captions          |
-| `--text-label`   | `0.75rem` (12px)                   | Mono    | 500    | 0.08em   | Eyebrows, indices, metadata  |
+| Class          | Size                              | Face     | Weight | Tracking | Use                          |
+| -------------- | --------------------------------- | -------- | ------ | -------- | ---------------------------- |
+| `.t-page`      | `clamp(2rem, 3.2vw, 2.625rem)`    | Sans     | 400    | -0.025em | Index / legal page title     |
+| `.t-h1`        | `clamp(1.75rem, 2.6vw, 2.25rem)`  | Sans     | 400    | -0.02em  | Hero statement (one/page)    |
+| `.t-h2`        | `clamp(1.125rem, 1.35vw, 1.25rem)`| Sans     | 400    | -0.015em | Section title                |
+| `.t-row-title` | `1.0625rem`                       | Sans     | 500    | -0.01em  | Row heading in ruled indexes |
+| `.t-h3`        | `1rem`                            | Sans     | 500    | -0.01em  | Subsection                   |
+| `.t-lead`      | `clamp(1rem, 1.05vw, 1.0625rem)`  | Serif    | 400    | 0        | Standfirst / intro paragraph |
+| `.t-body`      | `0.9375rem` (15px)                | Serif    | 400    | 0        | Body copy                    |
+| `.t-nav`       | `0.9375rem` (15px)                | Sans     | 400    | -0.01em  | Nav links, buttons, chips    |
+| `.t-meta`      | `0.875rem` (14px)                 | Garamond | 400    | 0.01em   | Indices, dates — `--ink-faint` |
+| `.t-label`     | `0.75rem` (12px)                  | Mono     | 500    | 0.08em   | Uppercase eyebrows           |
 
-- **Line-height:** display/headlines `1.05–1.15`; body `1.6`; labels `1.2`.
-- **Measure:** body capped at **66ch**; lead at **54ch**. Long lines are an editorial sin.
-- **Mono labels are UPPERCASE**, letter-spaced `0.08em` — the recurring texture (eyebrows,
-  `01`, `EST. 2026`, nav meta). Fraunces optical sizing: use `opsz` high (`opsz 144`) for
-  display, lower for smaller serif text.
+- **Line-height:** headlines `1.08–1.25`; lead `1.55`; body `1.6`; labels `1.2`.
+- **Measure:** body and lead capped at `38rem`. Long lines are an editorial sin.
+- **`.t-label` is the only uppercase** in the system, letter-spaced `0.08em`.
 
 ---
 
 ## 4. Spacing & Layout
 
-### Spacing scale (4px base)
+### The shell (implemented — don't drift from it)
 
-`--space-1: 4px` · `2: 8` · `3: 12` · `4: 16` · `6: 24` · `8: 32` · `12: 48` · `16: 64`
-· `24: 96` · `32: 128` · `48: 192`. Section rhythm is **generous** — vertical gaps between
-major sections use `--space-32`/`--space-48`. Whitespace is structural, not leftover.
+`--shell-w: 1288px` = sidebar `232` + content frame `824` + a matching `232` right margin.
+Centering that shell puts the content frame's vertical rules an equal distance from both
+viewport edges, with the nav floating in the left margin. The nav is anchored at
+`calc(35vh - 7.5rem)` — raised above center — and has no panel and no border.
 
-### Grid
+Below `lg`, the sidebar becomes a sticky top bar with the mark centered, plus a drawer.
 
-- **12-column**, `--gutter: 24px`, max content width `--measure-max: 1200px`, page side
-  margins `clamp(20px, 6vw, 88px)`.
-- A subtle baseline/column grid may show as hairlines at section boundaries — embrace the
-  blueprint quality rather than hiding it.
+The footer sits **outside** the centered shell so its top rule runs edge-to-edge and
+terminates the page's vertical frame rules. `overscroll-behavior-y: none` on `html` stops
+rubber-banding from exposing the top ends of those rules.
+
+`PageFrame` wraps inner pages with the frame + padding; the homepage uses the unpadded
+variant because it manages its own interior (the mark's particle bleed needs
+`overflow-clip` at the section, not the prose clip).
+
+### Other layout tokens
+
+`--page-margin: clamp(20px, 5vw, 64px)` · `--nav-pad: clamp(24px, 2.5vw, 44px)` ·
+`--section-y: clamp(56px, 7vw, 88px)` · `--gutter: 24px`.
+
+Section rhythm is **generous**. Whitespace is structural, not leftover.
 
 ### The numbered-section pattern (signature)
 
-Every major section is introduced by a mono index + hairline:
+Every major section is introduced by an index in the left gutter (`Section.tsx`):
 
 ```
 ┌───────────────────────────────────────────────
-│ 01 — RESEARCH                          ← mono label, --ink-faint
-├───────────────────────────────────────────────  ← --rule hairline, full width
-│
-│  We build software that reasons.        ← Fraunces h2
-│  …
+│                                              ← --rule hairline frame, full height
+│  01     Intuitum builds software that reasons.   ← Garamond index · Geist h1
+│         …
 ```
 
-Index numbers are zero-padded (`00`, `01`), mono, `--ink-faint`. The full-bleed hairline
-under the label is the load-bearing structural element across the whole site.
+Index numbers are zero-padded (`00`, `01`), Garamond, `--ink-faint`, in a `5rem` column.
+The hairline frame around the content column is the load-bearing structural element
+across the whole site.
 
 ---
 
 ## 5. Shape, Borders, Elevation
 
-- **Radius:** near-square. `--radius: 3px` for inputs/cards; `0` for rules and full-bleed
-  blocks. No pills, no big rounded cards — print is crisp.
+- **Radius:** near-square. `--radius: 2px` for inputs/chips/buttons; `0` for rules and
+  full-bleed blocks. No pills, no big rounded cards — print is crisp.
 - **Borders:** `1px solid --rule` is the default separator. `--rule-strong` for emphasis.
-- **Elevation:** essentially flat. Shadows are forbidden as decoration. The *only* sanctioned
-  shadow is a whisper on a genuinely floating element (menu/popover):
-  `0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.08)`.
+- **Elevation:** essentially flat. Shadows are forbidden as decoration. The *only*
+  sanctioned shadow is a whisper on a genuinely floating element (menu/popover):
+  `0 1px 2px rgba(36,36,36,.06), 0 8px 24px rgba(36,36,36,.08)`.
 
 ---
 
@@ -158,115 +173,88 @@ under the label is the load-bearing structural element across the whole site.
 
 Quiet and slow. Motion clarifies; it never performs.
 
-- **Durations:** `--dur-fast: 120ms` (hover) · `--dur: 240ms` (default) · `--dur-slow: 480ms`
-  (section reveals).
-- **Easing:** `--ease: cubic-bezier(0.2, 0, 0, 1)` (standard) · `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`.
-- **Reveals:** opacity 0→1 with a 8–16px upward translate, staggered ~60ms. Once, on enter —
-  no looping, no parallax, no scroll-jacking.
-- **Always** honor `@media (prefers-reduced-motion: reduce)` — drop transforms, keep instant.
+- **Durations:** `120–150ms` (hover) · `240ms` (default, drawer) · `480ms` (section reveals).
+- **Easing:** `--ease: cubic-bezier(0.4, 0, 0.2, 1)` · `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Reveals:** opacity 0→1 with an 8–16px upward translate, staggered ~60ms. Once, on
+  enter — no looping, no parallax, no scroll-jacking.
+- **Always** honor `prefers-reduced-motion: reduce` — `globals.css` collapses all animation
+  and transition durations globally, and `ParticleLogo` skips its canvas entirely and
+  renders the static mark instead.
 
 ---
 
-## 7. Components (principles + specs)
+## 7. The mark
 
-Specs describe intent; build them later. All inherit the foundations above.
+Three interlocking arcs, viewBox `0 0 797 791` (near-square). It appears in **five** places,
+all of which must be updated together:
 
-- **Navigation.** Top bar, hairline underneath, mostly text. Wordmark left (Fraunces or a
-  custom mark), mono meta + links right. No filled CTA button in the nav — a text link with
-  hover underline. Sticky allowed; it stays a thin rule, never a floating capsule.
-- **Buttons.**
-  - *Primary:* `--ink` fill, `--paper` text, `3px` radius, generous padding (`12px 20px`),
-    no shadow. Hover → `--accent` fill. Used at most once per view.
-  - *Secondary:* text + `1px --ink` underline-on-hover, or a hairline-bordered ghost button.
-  - Never gradient, never glossy, never more than one primary on screen.
-- **Links.** `--ink`, underline appears/thickens on hover; or `--accent` on hover. Inline
-  links in prose are underlined by default.
-- **Eyebrow / label.** Mono uppercase, `--text-label`, `--ink-faint`, often paired with an
-  index number. The connective tissue of the whole system.
-- **Rule / divider.** `1px --rule`, full-bleed at section breaks. The site's primary
-  structural device — use liberally and precisely.
+| File | What it holds |
+| --- | --- |
+| `src/components/Logo.tsx` | Inline SVG, `currentColor` — the mark on its own |
+| `src/components/Lockup.tsx` | Mark + wordmark logotype; the mark is composed in via a `<g transform>` |
+| `src/components/ParticleLogo.tsx` | Path data for the canvas sampler |
+| `src/app/icon.svg` | Favicon **source of truth** — squircle tile + mark |
+| `public/logo.svg` | Standalone static asset |
+
+- The three arcs **overlap**. Keep them as three separate `<path>` elements — merging them
+  into one `d` lets the winding rules cancel the shared regions and punch holes.
+- The mark renders in `--ink`, always. Never accent-colored, never gradient-filled.
+- **Rasters are generated, not hand-edited.** `src/app/favicon.ico` and
+  `src/app/apple-icon.png` are built from `icon.svg` by `scripts/gen-favicons.sh`
+  (needs `rsvg-convert` + ImageMagick). Re-run it whenever the icon changes.
+- The icon tile is the one sanctioned inversion: an `--ink` squircle with a `--paper` mark,
+  so it doesn't vanish into light browser chrome at 16px.
+- In the **lockup**, the mark is scaled to the width the previous mark occupied and
+  centered on the wordmark's optical axis. Matching width rather than height is deliberate:
+  the arcs are a solid form where the old mark was an outline, so height-matching would
+  overpower the wordmark and close the gap to the "I".
+
+---
+
+## 8. Components (principles + specs)
+
+- **Navigation.** Text-only links in the left margin, mark on top. Active page renders in
+  `--accent`; everything else is `--ink-muted` and hovers to `--ink`. Exactly one bordered
+  button (the product link) — no filled CTA.
+- **Footer.** Full-bleed top rule, lockup left, legal/security index right in mono, quiet
+  copyright baseline. No headings — it reads as a colophon.
+- **Buttons.** Hairline-bordered ghost (`--rule-strong`, `--radius`), text `--ink`. Hover →
+  `--accent` fill with `--paper` text. Never gradient, never glossy.
+- **Links.** `--ink` with a `1px --ink` bottom border; hover swaps both to `--accent`.
+  Footer index links instead mirror `::selection` exactly — accent background, paper text,
+  no radius, no transition — so they snap like a real drag-selection.
+- **Eyebrow / label.** Mono uppercase `.t-label`, `--ink-faint`, often paired with an index.
+- **Rule / divider.** `1px --rule`. The site's primary structural device.
 - **Cards.** Avoid where possible; prefer ruled rows/lists. When needed: `--paper-raised`,
-  `1px --rule`, `--radius`, no shadow. Content-first, chrome-light.
-- **Lists & indexes.** Ruled rows with mono index on the left, sans content, `--ink-faint`
-  metadata right-aligned — like a table of contents or a research index.
-- **Code / technical blocks.** `--paper-raised`, Geist Mono, hairline border. A nod to Solo;
-  use real, legible code, never lorem.
+  `1px --rule`, `--radius`, no shadow.
+- **Legal documents.** `LegalDocument.tsx` — one shared shell so `/terms`, `/privacy`,
+  `/dpa`, `/security` and friends stay typographically identical.
+- **Code / technical blocks.** `--paper-raised`, Geist Mono, hairline border. A nod to
+  Solo; use real, legible code, never lorem.
 
 ---
 
-## 8. Voice & copy texture
+## 9. Voice & copy texture
 
 Design and copy are one system here.
 
-- **Declarative and essayistic.** Short, certain sentences. "We build software that reasons."
-  Not "Supercharge your workflow with AI."
+- **Declarative and essayistic.** Short, certain sentences. "Intuitum builds software that
+  reasons." Not "Supercharge your workflow with AI."
 - **No hype lexicon.** Avoid *revolutionary, seamless, unleash, supercharge, magic, 10x*.
-- **Sentence case** for headlines; mono labels are the only uppercase.
-- **Numbers and dates as artifacts:** `EST. 2026`, `01`, `v0.1` — set in mono, treated as
-  texture.
+- **Sentence case** for headlines; `.t-label` is the only uppercase.
+- **Numbers and dates as artifacts:** `EST. 2026`, `01`, `v0.1` — treated as texture.
 - **Let silence speak.** A page can be one sentence and a hairline. That's allowed; often best.
-
----
-
-## 9. Implementation reference (Tailwind v4 + next/font)
-
-Tokens are the source of truth. This repo uses **Tailwind v4** (CSS-first `@theme`) — drop
-the values in when the site is built. Included here so the system is unambiguous, *not* as
-the site itself.
-
-**`globals.css` (sketch):**
-
-```css
-@import "tailwindcss";
-
-@theme {
-  --color-paper: #F5F2EC;
-  --color-paper-raised: #FBFAF6;
-  --color-paper-sunken: #EEEAE1;
-  --color-ink: #1C1A17;
-  --color-ink-muted: #6E6A62;
-  --color-ink-faint: #9C978D;
-  --color-rule: #E2DDD2;
-  --color-rule-strong: #CFC9BC;
-  --color-accent: #B54A2E;
-  --color-accent-soft: #C9745A;
-
-  --font-display: var(--font-fraunces), Spectral, Georgia, serif;
-  --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
-
-  --radius: 3px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root { --measure-max: 1200px; --gutter: 24px; }
-
-@media (prefers-color-scheme: dark) {
-  /* opt-in only on inverted sections; not a global default */
-}
-```
-
-**Fonts (`layout.tsx`):**
-
-```ts
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
-
-const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--font-fraunces" });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-// apply `${fraunces.variable} ${geist.variable} ${geistMono.variable}` on <html>
-```
 
 ---
 
 ## 10. Anti-patterns (to keep the difference)
 
-- ❌ Dark-mode-by-default hero with a glowing gradient.
-- ❌ Filled accent buttons everywhere; multiple competing accent colors.
+- ❌ A dark theme. There isn't one — don't reintroduce `light-dark()` tokens, a
+  `prefers-color-scheme` block, or a theme toggle without a design decision behind it.
+- ❌ Tinted greys. Neutrals are achromatic; a "slightly warm" grey breaks the system.
+- ❌ Filled accent buttons everywhere; a second accent color; an accent-colored logo.
 - ❌ Rounded "SaaS card" grids with drop shadows.
 - ❌ Stock 3D/abstract AI imagery, looping background video, scroll-jacking.
 - ❌ Hype copy and exclamation marks.
-- ❌ Pure `#000` / `#FFF`, cold grays, or system-default Times/Arial.
-- ✅ Warm paper, real type, hairline structure, mono indices, one ember accent, a lot of air.
-```
+- ❌ Pure `#000` text, or system-default Times/Arial.
+- ✅ A clean white page, real type, hairline structure, graphite ink, one blue, a lot of air.
