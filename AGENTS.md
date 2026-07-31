@@ -1,27 +1,115 @@
 # Agent guide
 
-This is the Intuitum marketing site (Next.js 16, App Router, Tailwind v4).
+Marketing site for **Intuitum** (parent company of **Solo**), deployed at intuitum.xyz.
+Next.js 16 (App Router), React 19, TypeScript 5 (strict), Tailwind v4 (CSS-first config).
+`package.json`'s `"name": "next-stack"` is a generic scaffolding leftover — don't use it
+to identify the project.
 
-**Before you push, read [WORKFLOW.md](./WORKFLOW.md).** Summary:
-
-- Branch off **`preview`**, not `main`.
-- Open PRs into **`preview`** (`gh pr create --base preview --fill`).
-- Merge once the **`Vercel`** check is green — no approval needed, agents self-merge.
-- `main` = Production (`intuitum.xyz`); `preview` = Preview. Both are protected; direct pushes are rejected.
-- Don't change the Vercel Framework Preset (must stay Next.js) and don't add custom domains to preview branches.
-
-## Local dev
+## 1. Build / typecheck / test
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run lint
-npm run build   # mirrors the Vercel production build
+npm run dev          # http://localhost:3000, live-reload — this is your preview
 ```
 
-## CI
+| Check | Command | Notes |
+| --- | --- | --- |
+| Lint | `npm run lint` | eslint, flat config in `eslint.config.mjs` |
+| Typecheck | `npx tsc --noEmit` | **No `npm run typecheck` script exists** — run tsc directly. Lint alone does not catch type errors. |
+| Tests | — | **No test framework is configured** (no Jest/Vitest/Playwright, no `test` script). Don't invent one. Correctness is enforced by lint + strict TS + the Vercel build. |
+| Build | `npm run build` | `next build` — mirrors the Vercel production build |
 
-Pull requests run lint and strict TypeScript checks on the restricted `intuitum-ci`
-Linux runner pool. Secret scanning uses the same isolated pool. Codex review
-follow-up and CI failure alerts use the separate `intuitum-automation` pool.
-Organization admins can use the audited PR-only ruleset bypass during a box outage.
+- `src/drafts/**` is excluded from **both** lint (`eslint.config.mjs` `globalIgnores`) and
+  typecheck (`tsconfig.json` `exclude`). Changes there are invisible to both checks — hand-verify.
+- Stale `.next/types` can produce phantom `tsc` errors about deleted routes. If you see
+  `Cannot find module '../../src/app/.../route.js'`, `rm -rf .next` and re-run.
+
+## 2. CI
+
+Three required status checks gate merges into **both** `main` and `preview` (repo ruleset
+"Main and preview required checks"): **`Vercel`**, **`Lint & typecheck`**, **`Secret scan`**.
+All of them must be green — WORKFLOW.md's older claim that only `Vercel` is required is
+out of date.
+
+- `.github/workflows/checks.yml` — `npm ci`, `npm run lint`, `npx tsc --noEmit` on
+  `ubuntu-latest`. Env-free static gate; Vercel owns the real build.
+- `.github/workflows/secret-scan.yml` — Gitleaks over full history, `ubuntu-latest`.
+- **Job names are load-bearing.** The ruleset matches the literal strings
+  `Lint & typecheck` and `Secret scan`. Renaming a job makes its required check never
+  appear, and every PR sits `BLOCKED` with all visible checks green. This has already
+  happened once — see the comment in `secret-scan.yml`.
+- Everything runs on GitHub-hosted runners. The self-hosted box (`linux-ci`,
+  `intuitum-automation`) was decommissioned 2026-07-28; don't reintroduce those labels
+  without confirming a runner is actually online, or PRs will queue forever.
+
+## 3. Layout
+
+| Path | What's there |
+| --- | --- |
+| `src/app/layout.tsx` | Root layout — fonts (`next/font/google`: Geist, Geist Mono, Source Serif 4, EB Garamond), metadata/viewport, persistent `<Sidebar />` and `<Footer />` |
+| `src/app/page.tsx` | `/` — hero only (headline + `<ParticleLogo />`). The fuller homepage is parked in drafts |
+| `src/app/contact/` | `/contact` — `ContactForm.tsx` POSTs to `/api/contact` |
+| `src/app/api/contact/` | Sends the contact form via Resend. Rate-limited, size-capped. **503s cleanly if `RESEND_API_KEY` / `CONTACT_FROM` are unset** rather than pretending to send |
+| `src/app/api/unsubscribe/`, `src/app/unsubscribe/` | Signed unsubscribe links (`src/lib/unsubscribe.ts`, `UNSUBSCRIBE_SECRET`) |
+| Legal routes | `/terms`, `/privacy`, `/dpa`, `/subprocessors`, `/acceptable-use`, `/security`, `/report-vulnerability` — all share `LegalDocument.tsx` |
+| `src/components/` | `Sidebar.tsx` (nav), `Footer.tsx`, `Logo.tsx` (mark), `Lockup.tsx` (mark + wordmark), `ParticleLogo.tsx`, `PageFrame.tsx`, `LegalDocument.tsx`, `Section.tsx` |
+| `src/drafts/` | Real, working code for a future fuller site (`home-full.tsx`, `research-page.tsx`, `blog-page.tsx`) — deliberately excluded from the build graph and from lint/typecheck. **Not dead code** — staged for later rollout, don't delete casually |
+| `src/app/globals.css` | Tailwind v4 CSS-first config — **no `tailwind.config.js/ts`**. All design tokens (`--color-*`, `--font-*`, `--radius`, `--ease*`, layout vars like `--shell-w`/`--sidebar-w`) live in the `@theme {}` block here |
+| `design.md` | The design system — kept in sync with `globals.css` 1:1. If the two disagree, the CSS wins and `design.md` is stale; fix it |
+
+Env vars live in `.env.example`. Nothing has a database.
+
+## 4. Conventions
+
+Read a couple of real components before writing new ones — don't invent conventions:
+
+- Components are plain exported functions (`export function Foo(...)`), typed props via
+  a local `type FooProps = {...}` above the component, not inline destructured types.
+- Client components get an explicit `"use client"` (e.g. `Sidebar.tsx`, `ContactForm.tsx`);
+  everything else is a server component by default.
+- Styling is Tailwind utility classes plus inline `style={}` for values driven by CSS
+  custom properties (e.g. `style={{ maxWidth: "var(--shell-w)" }}`) — this repo mixes both
+  deliberately, it's not an inconsistency to "fix".
+- Comments are sparse and explain layout/design *why* (e.g. why a rule is inset by a
+  specific padding), not *what* the JSX does.
+- Path alias `@/*` → `./src/*` (see `tsconfig.json`).
+
+## 5. Design gotchas
+
+- **The site is light-only.** There is no dark theme, no `light-dark()` tokens, no
+  `prefers-color-scheme` block and no theme toggle. `color-scheme` is pinned to `light`.
+  Don't reintroduce a dark palette without a design decision behind it.
+- **The mark lives in five places** and they must be updated together: `Logo.tsx`,
+  `Lockup.tsx`, `ParticleLogo.tsx` (sampler path data), `src/app/icon.svg`, and
+  `public/logo.svg`. Its three arcs **overlap** — keep them as three separate `<path>`
+  elements; merging them into one `d` lets the winding rules punch holes in the shared
+  regions.
+- **Favicon rasters are generated.** `src/app/favicon.ico` and `src/app/apple-icon.png`
+  are built from `src/app/icon.svg` by `scripts/gen-favicons.sh` (needs `rsvg-convert`
+  and ImageMagick). Don't hand-edit them.
+
+## 6. Deploy gotchas
+
+- **Branch/deploy flow — read [WORKFLOW.md](./WORKFLOW.md) before pushing anything.**
+  Quick version: branch off `origin/preview` (not `main`) as `<tool>/<slug>`, PR into
+  `preview`, merge once the checks are green (no approval required, agents self-merge).
+  Both `main` and `preview` are branch-protected — PR required, no direct push, no
+  force-push/delete, `enforce_admins` on (blocks org admins too).
+- `main` = Production (`intuitum.xyz`, public) · `preview` = Preview
+  (`intuitumxyz-git-preview-intuitum.vercel.app`, org members only). Ship by PRing
+  `preview` → `main`.
+- **Keep `main` and `preview` from drifting.** They diverged once on the CI workflow files
+  and sat unmergeable; a release PR that conflicts is the symptom. Promote regularly.
+- **Never let the Vercel CLI auto-create a project.** `vercel pull --yes` matches by
+  directory name; if it finds no match it silently creates a brand-new Vercel project
+  named after the folder, deployed outside the real project. Don't run `vercel deploy` /
+  `vercel pull --yes` to "make a preview" — a PR into `preview` already gets you one via
+  the git integration. Full details and the safe fallback in WORKFLOW.md.
+- Don't change the Vercel Framework Preset (must stay Next.js) and don't attach a custom
+  domain to `preview` (that would make it publicly reachable, defeating org-only access).
+
+## More detail
+
+- [WORKFLOW.md](./WORKFLOW.md) — full branch/PR/deploy process, Vercel environment table, CLI gotchas
+- [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) — local setup, all scripts
+- [design.md](./design.md) — design system/tokens (kept in sync with `globals.css`)
