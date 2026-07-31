@@ -1,0 +1,30 @@
+import type { MetadataRoute } from "next";
+
+// robots.txt hardcodes the production host, so this falls back to the same one
+// rather than emitting localhost URLs into a sitemap during a preview build.
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz").replace(/\/$/, "");
+
+// Every indexable route. /unsubscribe is deliberately absent — it sends
+// `noindex` and only exists behind a signed token in an email, so listing it
+// would advertise a page nobody can usefully reach.
+const routes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
+  { path: "/", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/security", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/report-vulnerability", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/acceptable-use", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/dpa", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/subprocessors", priority: 0.3, changeFrequency: "yearly" },
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
+  return routes.map(({ path, priority, changeFrequency }) => ({
+    url: `${BASE}${path}`,
+    lastModified,
+    changeFrequency,
+    priority,
+  }));
+}
