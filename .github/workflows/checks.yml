@@ -5,10 +5,6 @@ name: Checks
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
-      - preview
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +17,7 @@ permissions:
 jobs:
   lint-typecheck:
     name: Lint & typecheck
-    runs-on: linux-ci
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout

@@ -4,7 +4,7 @@ name: CI Failure Alert
 # merge-gating signal for this repo). No polling. The webhook posts only to #alerts.
 on:
   workflow_run:
-    workflows: ["Checks", "Secret scan"]
+    workflows: ["Checks", "Secret Scan"]
     types: [completed]
   status:
 permissions: {}
@@ -12,7 +12,7 @@ jobs:
   notify:
     # Actions: any red conclusion (incl. timed_out). Vercel: a failed/errored commit status.
     if: ${{ (github.event_name == 'workflow_run' && contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion)) || (github.event_name == 'status' && contains(fromJSON('["failure","error"]'), github.event.state) && contains(github.event.context, 'ercel')) }}
-    runs-on: agent-automation
+    runs-on: ubuntu-latest
     steps:
       - name: Post failure to #alerts
         env:
