@@ -1,0 +1,44 @@
+type LockupProps = {
+  className?: string;
+  title?: string | null;
+};
+
+/**
+ * The full Intuitum lockup — mark + wordmark as a single vector (the real
+ * logotype, not type set in Geist). Paths use `currentColor` so it inherits the
+ * surrounding ink/paper color.
+ *
+ * The mark is composed in rather than baked into the wordmark artwork: it's
+ * scaled to the width the previous mark occupied (218.819 units) and centered
+ * on the wordmark's optical axis, which preserves the original gap to the "I".
+ * Matching *width* rather than height is deliberate — the arcs are a solid form
+ * where the old mark was an outline, so height-matching would overpower the
+ * wordmark and close that gap to ~37 units.
+ */
+export function Lockup({ className, title = "Intuitum" }: LockupProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1355 246"
+      fill="currentColor"
+      role={title ? "img" : undefined}
+      aria-label={title ?? undefined}
+      aria-hidden={title ? undefined : true}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M284.129 47.7935H315.428V198.315H284.129V47.7935Z" />
+      <path d="M343.832 198.315V47.7936H371.367L453.19 165.614L426.802 145.69H439.996V47.7936H471.39V198.315H444.064L362.084 79.8694L388.42 99.7929H375.226V198.315H343.832Z" />
+      <path d="M499.794 47.7936H627.998V75.6682H579.88V198.315H548.581V75.6682H499.794V47.7936Z" />
+      <path d="M653.72 47.7936H685.019V139.775C685.019 162.714 695.525 173.439 720.181 173.439C744.837 173.439 755.343 162.72 755.343 139.775V47.7936H786.642V146.206C786.642 179.652 765.418 200.883 720.181 200.883C674.944 200.883 653.72 179.44 653.72 145.994V47.7936Z" />
+      <path d="M812.364 47.7936H843.663V198.315H812.364V47.7936Z" />
+      <path d="M869.384 47.7936H997.589V75.6682H949.471V198.315H918.172V75.6682H869.384V47.7936Z" />
+      <path d="M1023.31 47.7936H1054.61V139.775C1054.61 162.714 1065.12 173.439 1089.77 173.439C1114.43 173.439 1124.93 162.72 1124.93 139.775V47.7936H1156.23V146.206C1156.23 179.652 1135.01 200.883 1089.77 200.883C1044.53 200.883 1023.31 179.44 1023.31 145.994V47.7936Z" />
+      <path d="M1181.95 47.7936H1209.28V198.315H1181.95V47.7936ZM1325.86 47.7936H1355V198.315H1325.86V47.7936ZM1194.7 47.7936H1222.03L1282.11 198.315H1254.78L1194.7 47.7936ZM1314.93 47.7936H1342.25L1282.11 198.315H1254.78L1314.93 47.7936Z" />
+      <g transform="translate(0 14.09) scale(0.274554)">
+        <path d="M0 520.534C0 669.909 121.04 791 270.351 791C310.6 791 348.795 782.2 383.118 766.42C290.113 723.661 225.534 629.642 225.534 520.534C227.107 409.149 291.242 316.888 383.118 274.648C348.795 258.867 310.6 250.068 270.351 250.068C212.189 250.068 158.317 268.442 114.212 297.797C45.1082 348.697 0 429.346 0 520.534Z" />
+        <path d="M526.649 790.323C675.96 790.323 797 669.231 797 519.857C797 429.937 753.138 350.266 685.679 297.12C684.362 390.646 639.566 469.669 571.46 517.95C527.361 549.212 473.489 567.586 415.328 567.586C355.899 567.586 300.949 548.402 256.298 519.857C256.298 628.965 320.878 722.983 413.882 765.743C448.205 781.523 486.4 790.323 526.649 790.323Z" />
+        <path d="M399.946 0C250.635 0 129.595 121.091 129.595 270.466C173.7 241.111 227.572 222.736 285.734 222.736C325.983 222.736 364.177 231.536 398.5 247.316C490.962 289.827 555.33 383 556.077 491.296C624.184 443.014 668.98 363.992 670.296 270.466C670.296 121.091 549.256 0 399.946 0Z" />
+      </g>
+    </svg>
+  );
+}
