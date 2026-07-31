@@ -202,8 +202,16 @@ all of which must be updated together:
 - **Rasters are generated, not hand-edited.** `src/app/favicon.ico` and
   `src/app/apple-icon.png` are built from `icon.svg` by `scripts/gen-favicons.sh`
   (needs `rsvg-convert` + ImageMagick). Re-run it whenever the icon changes.
-- The icon tile is the one sanctioned inversion: an `--ink` squircle with a `--paper` mark,
-  so it doesn't vanish into light browser chrome at 16px.
+- **The icon tile is the one sanctioned inversion, and it adapts.** A rounded square
+  (superellipse) carrying the mark, in `--ink`/`--paper` by default and *flipped* under
+  `prefers-color-scheme: dark` via a `<style>` block inside `icon.svg`. A single fixed
+  tile always disappears into one chrome or the other — ink vanishes in a dark tab strip,
+  paper vanishes in a light one — and the rounded square is what makes the icon read as a
+  deliberate mark rather than a floating glyph, so it has to survive both.
+- The tile's `fill` presentation attributes duplicate the light-chrome case on purpose:
+  they're the fallback for renderers that ignore CSS in SVG, which includes
+  `rsvg-convert`. That's what keeps the generated `favicon.ico` / `apple-icon.png`
+  ink-on-paper — static rasters can't adapt, so they take the light-chrome side.
 - In the **lockup**, the mark is scaled to the width the previous mark occupied and
   centered on the wordmark's optical axis. Matching width rather than height is deliberate:
   the arcs are a solid form where the old mark was an outline, so height-matching would
