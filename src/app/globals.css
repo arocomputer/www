@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f5f2ec;
-  --color-paper-raised: #fbfaf6;
-  --color-paper-sunken: #eeeae1;
-  --color-ink: #17150f;
-  --color-ink-muted: #6e6a62;
-  --color-ink-faint: #9c978d;
-  --color-rule: #e2ddd2;
-  --color-rule-strong: #cfc9bc;
-  --color-accent: #b54a2e;
-  --color-accent-soft: #c9745a;
+  /* "Page & Graphite" — a light-only system built off the mark's own black.
+     Neutrals are truly achromatic (no warm or cool cast) so the single blue is
+     the only hue on the page and always reads as deliberate. There is no dark
+     theme and no light-dark() pairing: one page, one set of tokens. */
+  --color-paper: #fafafa;
+  --color-paper-raised: #ffffff;
+  --color-paper-sunken: #f1f1f1;
+  --color-ink: #242424;
+  --color-ink-muted: #5a5a5a;
+  --color-ink-faint: #737373;
+  --color-rule: #e6e6e6;
+  --color-rule-strong: #d2d2d2;
+  --color-accent: #1e4fd8;
+  --color-accent-soft: #5077e8;
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-spectral), Georgia, serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
   --radius: 2px;
@@ -22,6 +26,8 @@
 }
 
 :root {
+  /* Light only — pinned, so the OS dark setting never restyles native form
+     controls, scrollbars or autofill against a page that has no dark palette. */
   color-scheme: light;
 
   --measure-max: 1440px;
@@ -37,43 +43,33 @@
   --nav-pad: clamp(24px, 2.5vw, 44px);
   --section-y: clamp(56px, 7vw, 88px);
 
-  /* Restrained editorial scale — sans headings, serif body. */
-  --text-h1: clamp(2rem, 3.2vw, 2.5rem);
-  --text-h2: clamp(1.25rem, 1.8vw, 1.5rem);
-  --text-lead: clamp(1.0625rem, 1.2vw, 1.1875rem);
-}
-
-/* Dark — follows the OS setting. Warm-black "brown" inversion (design.md §2).
-   Overrides the same color tokens, so every `bg-paper`/`text-ink`/`border-rule`
-   utility flips automatically. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    --color-paper: #17150f;
-    --color-paper-raised: #201d16;
-    --color-paper-sunken: #232019;
-    --color-ink: #ece7dc;
-    --color-ink-muted: #a39e92;
-    --color-ink-faint: #7a7468;
-    --color-rule: #2c2823;
-    --color-rule-strong: #3a352d;
-    --color-accent: #d2674a;
-    --color-accent-soft: #e08a6f;
-  }
+  /* Restrained editorial scale — sans headings, serif body. Sized to match
+     Cognition's desktop scale: hero ~36px, section ~20px, body 15px. */
+  --text-h1: clamp(1.75rem, 2.6vw, 2.25rem);
+  --text-h2: clamp(1.125rem, 1.35vw, 1.25rem);
+  --text-lead: clamp(1rem, 1.05vw, 1.0625rem);
 }
 
 html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* No rubber-band overscroll — the page's vertical frame rules bleed off the
+     top edge, so bouncing past the top would expose their ends and read as an
+     unclean stop. Disabling it keeps the rules looking endless upward. */
+  overscroll-behavior-y: none;
+  /* Clip horizontal overflow at the viewport so decorative overflow (e.g. the
+     home particle mark's oversized canvas) can spill past the layout without
+     ever producing a sideways scrollbar. `clip` (not `hidden`) keeps sticky
+     positioning working and leaves vertical scrolling untouched. */
+  overflow-x: clip;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  /* Body copy is serif — literary and precise (Cognition-style). */
+  /* Body copy is serif — literary and precise (Cognition-style), 15px. */
   font-family: var(--font-serif);
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   overflow-x: clip;
 }
@@ -87,15 +83,15 @@ body {
 /* Large page title for inner index pages (Blog, Research, Contact). */
 .t-page {
   font-family: var(--font-sans);
-  font-size: clamp(2.5rem, 4.5vw, 3.25rem);
+  font-size: clamp(2rem, 3.2vw, 2.625rem);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: -0.025em;
 }
 /* Row heading in editorial index lists. */
 .t-row-title {
   font-family: var(--font-sans);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -117,7 +113,7 @@ body {
 }
 .t-h3 {
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -130,7 +126,7 @@ body {
 }
 .t-body {
   font-family: var(--font-serif);
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   max-width: 38rem;
 }
