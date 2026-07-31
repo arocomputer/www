@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, Geist, Geist_Mono, Spectral } from "next/font/google";
+import { EB_Garamond, Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { Sidebar } from "@/components/Sidebar";
+import { Footer } from "@/components/Footer";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-const spectral = Spectral({
+// Body serif — Source Serif 4 (variable font, full weight range).
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-spectral",
+  variable: "--font-source-serif",
 });
 const garamond = EB_Garamond({
   subsets: ["latin"],
@@ -17,18 +18,18 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Intuitum",
-  description: "We build software that reasons.",
-  icons: {
-    icon: "/favicon.ico",
+  title: {
+    default: "Intuitum",
+    template: "%s | Intuitum",
   },
+  description: "We build software that reasons.",
+  // App Router picks up src/app/icon.svg automatically and emits the icon
+  // endpoints used by the browser and iOS.
 };
 
+// Light-only system — one theme color, no prefers-color-scheme variants.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#17150f" },
-  ],
+  themeColor: "#fafafa",
 };
 
 export default function RootLayout({
@@ -39,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${garamond.variable} ${geistMono.variable} ${spectral.variable}`}
+      className={`${geist.variable} ${garamond.variable} ${geistMono.variable} ${sourceSerif.variable}`}
     >
       <body>
         <Sidebar />
@@ -53,6 +54,10 @@ export default function RootLayout({
             {children}
           </div>
         </div>
+        {/* Full-bleed: the footer sits outside the centered shell so its top
+            rule runs edge-to-edge across the viewport, terminating the page's
+            vertical frame rules. */}
+        <Footer />
       </body>
     </html>
   );

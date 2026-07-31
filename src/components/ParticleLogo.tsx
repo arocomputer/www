@@ -1,54 +1,136 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Logo } from "./Logo";
 
 type Particle = {
-  // Home position in CSS px (where the dot rests to form the mark).
+  // Home position in CANVAS-LOCAL CSS px (where the particle rests to form the
+  // mark). The canvas is an in-flow overlay pinned to the wrapper, so local
+  // coords scroll with the page natively — no per-frame reprojection.
   hx: number;
   hy: number;
-  // Current rendered position; eases toward home or its pushed target.
+  // Current rendered position in CANVAS-LOCAL px, integrated from velocity.
   x: number;
   y: number;
-  size: number;
+  vx: number;
+  vy: number;
+  // ms after mount before this particle starts its fall-in (staggered by row).
+  delay: number;
 };
 
 type ParticleLogoProps = {
   className?: string;
-  /** Grid pitch in CSS px — the spacing between sampled dots. */
+  /** Grid pitch in CSS px — the spacing between sampled particles. */
   density?: number;
 };
 
-// Cursor displacement tuning. Every dot within REPEL_RADIUS of the pointer is
-// pushed radially outward to the rim of a cleared disc — the dot's target is
-// derived from its fixed HOME position relative to the cursor, so the field
-// opens into a clean circular void with a crisp ring and the grid outside the
-// radius stays perfectly still (no swirl, no velocity feedback). Dots ease
-// toward that target and ease back home when the cursor leaves.
-const DOT_RADIUS = 0.78; // dot radius in CSS px (small → airy stipple)
-const REPEL_RADIUS = 68; // cursor influence radius / cleared-disc radius
-const CLEAR_STRENGTH = 0.75; // <1 spreads cleared dots into a grainy ring band
-const EASE = 0.18; // how fast a dot moves toward its target each frame
+// Interaction model (rauch.com-style "hard subpixel particles"), rebuilt from
+// scratch and adapted to a sampled logo instead of a geometric triangle:
+//
+//   • RENDER — each particle is a tiny HARD, aliased square drawn with fillRect
+//     on the device-pixel grid (identity transform, image smoothing off) — the
+//     crisp, stippled, subpixel look, not soft round dots.
+//   • INTRO — on load the field RAINS in: every particle starts above the
+//     canvas and falls under gravity, easing toward its home column, and locks
+//     into place on arrival. Bottom rows land first (row-staggered delay).
+//   • PRESS + DRAG — the field parts only while the pointer is HELD (pointer
+//     capture). Particles within the influence radius are shoved radially away
+//     with a quadratic falloff and dragged along the pointer's motion (a
+//     decaying advection impulse), opening a void that heals on release.
+//   • SPRING + FRICTION + SPEED CLAMP — momentum: particles spring back home,
+//     damp each frame, and are capped at a max speed for a stable, viscous feel.
+//
+// The canvas is NOT a viewport-fixed overlay: a `position: fixed` canvas
+// repainted from rAF/scroll lags the document on mobile (iOS freezes fixed
+// layers and throttles rAF during momentum scroll), so the mark visibly drifts
+// while scrolling. Instead the canvas is absolutely positioned inside the
+// wrapper and inflated by BLEED px on every side, so it scrolls with the page
+// natively AND particles flung past the mark have room before they clip.
+const DENSITY_DEFAULT = 2; // grid pitch in CSS px (reference: 2px)
+const PARTICLE_PX = 1; // particle size in CSS px, drawn as a hard aliased square
+const REPEL_RADIUS = 36; // influence / cleared-pocket radius in CSS px
+const REPEL_FORCE = 2.6; // center shove in CSS px per frame (before falloff)
+const ADVECT = 0.9; // how strongly the pointer's motion drags particles (× impulse)
+const ADVECT_DECAY = 0.6; // pointer-motion impulse retained per frame (fades the wake)
+const SPRING = 0.02; // pull back toward home — higher = stiffer, snappier return
+const FRICTION = 0.86; // velocity retained per frame — higher = looser, more fluid
+const GRAVITY = 2.4; // fall-in acceleration in CSS px per frame^2
+const VMAX = 28; // max speed in CSS px per frame (interaction clamp)
+const FALL_MS = 900; // fall-in window per particle before it hands off to physics
+const FALL_STAGGER_MS = 220; // spread of the row-based fall-in delay
+const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagger
+const MARK_FILL = 0.72; // mark size within its footprint short side
+const BLEED = 200; // px the canvas overflows the wrapper on each side (fling room)
 
-// The Intuitum mark path (viewBox 0 0 392 440).
-const LOGO_PATH =
-  "M186.47 2.747C192.823 -0.915667 199.177 -0.915667 205.53 2.747L379.871 103.26C387.957 107.922 392 114.92 392 124.253V315.253C392 324.586 387.957 331.584 379.871 336.246L205.53 436.759C199.177 440.422 192.823 440.422 186.47 436.759L12.129 336.246C4.043 331.584 0 324.586 0 315.253V124.253C0 114.92 4.043 107.922 12.129 103.26L186.47 2.747ZM320.219 86.881C316.073 84.4623 311.927 84.462 307.78 86.88L201.615 148.779C197.872 150.962 194.128 150.962 190.385 148.779L84.22 86.88C80.0733 84.462 75.927 84.4623 71.781 86.881L26.638 113.214C20.8793 116.573 18 121.586 18 128.253V174.253C18 180.92 20.8837 185.925 26.651 189.269L128.349 248.237C134.116 251.581 137 256.586 137 263.253V376.253C137 382.92 139.867 387.954 145.601 391.355L189.808 417.58C193.936 420.029 198.064 420.029 202.192 417.58L246.399 391.355C252.133 387.954 255 382.92 255 376.253V263.253C255 256.586 257.884 251.581 263.651 248.237L365.349 189.269C371.116 185.925 374 180.92 374 174.253V128.253C374 121.586 371.121 116.573 365.362 113.214L320.219 86.881ZM191.131 156.811C194.377 155.106 197.623 155.106 200.869 156.811L249.423 182.323C253.141 184.276 255 187.353 255 191.553V244.953C255 249.153 253.18 252.302 249.541 254.399L200.765 282.507C197.588 284.338 194.412 284.338 191.235 282.507L142.459 254.399C138.82 252.302 137 249.153 137 244.953V191.553C137 187.353 138.859 184.276 142.577 182.323L191.131 156.811Z";
+// The Intuitum mark — three interlocking arcs (viewBox 0 0 797 791). Sampled as
+// three separate paths rather than one concatenated `d`: the arcs overlap, so a
+// single subpath would let the winding rules punch the shared regions back out
+// and the sampler would read them as holes.
+const LOGO_PATHS = [
+  "M0 520.534C0 669.909 121.04 791 270.351 791C310.6 791 348.795 782.2 383.118 766.42C290.113 723.661 225.534 629.642 225.534 520.534C227.107 409.149 291.242 316.888 383.118 274.648C348.795 258.867 310.6 250.068 270.351 250.068C212.189 250.068 158.317 268.442 114.212 297.797C45.1082 348.697 0 429.346 0 520.534Z",
+  "M526.649 790.323C675.96 790.323 797 669.231 797 519.857C797 429.937 753.138 350.266 685.679 297.12C684.362 390.646 639.566 469.669 571.46 517.95C527.361 549.212 473.489 567.586 415.328 567.586C355.899 567.586 300.949 548.402 256.298 519.857C256.298 628.965 320.878 722.983 413.882 765.743C448.205 781.523 486.4 790.323 526.649 790.323Z",
+  "M399.946 0C250.635 0 129.595 121.091 129.595 270.466C173.7 241.111 227.572 222.736 285.734 222.736C325.983 222.736 364.177 231.536 398.5 247.316C490.962 289.827 555.33 383 556.077 491.296C624.184 443.014 668.98 363.992 670.296 270.466C670.296 121.091 549.256 0 399.946 0Z",
+];
 
-const LOGO_W = 392;
-const LOGO_H = 440;
+const LOGO_W = 797;
+const LOGO_H = 791;
 
-function readColor(el: HTMLElement, varName: string, fallback: string) {
-  const v = getComputedStyle(el).getPropertyValue(varName).trim();
-  return v || fallback;
+// Paint the mark in its own resolved text colour (the wrapper inherits
+// --color-ink, so this tracks the surrounding text). Read the *rendered*
+// element's computed `color`, never the custom property: the property returns
+// its RAW declared value, which fillStyle can't necessarily parse, whereas
+// computed `color` is always a concrete rgb(). We must NOT use an unrendered
+// (display:none) probe either — some engines return transparent for one, which
+// paints the mark invisibly. Kept resilient on purpose: the palette is now
+// plain hex, but this stays correct if the tokens ever become computed again.
+function readInk(el: HTMLElement, fallback: string) {
+  const c = getComputedStyle(el).color.trim();
+  return c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : fallback;
 }
 
-export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function getPrefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.(REDUCED_MOTION_QUERY).matches === true
+  );
+}
+
+function getServerPrefersReducedMotion() {
+  return false;
+}
+
+function subscribeToReducedMotion(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+
+  const motionQuery = window.matchMedia?.(REDUCED_MOTION_QUERY);
+  motionQuery?.addEventListener?.("change", onStoreChange);
+
+  return () => {
+    motionQuery?.removeEventListener?.("change", onStoreChange);
+  };
+}
+
+export function ParticleLogo({
+  className,
+  density = DENSITY_DEFAULT,
+}: ParticleLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getPrefersReducedMotion,
+    getServerPrefersReducedMotion,
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
+
+    if (prefersReducedMotion) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -57,33 +139,53 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
     const logoWrap = wrap;
     const logoCtx = ctx;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let cssW = 0;
-    let cssH = 0;
+    // Integer device ratio (1 or 2), like the reference — integer canvas scaling
+    // keeps the hard-square stipple crisp and grid-locked. Capped at 2 so the
+    // backing store stays sane on 3x displays.
+    let dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+    let psize = 2; // particle square size in DEVICE px (hard, integer)
+    let fpW = 0; // the mark's layout footprint (the wrapper box)
+    let fpH = 0;
+    let cw = 0; // canvas CSS width = footprint + BLEED on each side
+    let ch = 0; // canvas CSS height = padTop + footprint + BLEED (extends up)
+    let padTop = 0; // px the canvas extends ABOVE the footprint (~to the
+    // viewport top) so the intro rain is visible from the top of the screen
+    let vpTopLocal = 0; // canvas-local y of the viewport's top edge (at load)
+    let vh = 0; // viewport height, for the rain fall distance
     let particles: Particle[] = [];
     let raf = 0;
+    let running = false; // rAF loop state — paused while the mark is offscreen
+    let visible = false;
+    let firstBuild = true;
+    let ready = false;
+    const introStart = performance.now();
 
-    // Cursor position in canvas px; active is false when the cursor is away.
-    const pointer = { x: -9999, y: -9999, active: false };
+    // Press-drag pointer, in CANVAS-LOCAL px. `active` only while held. f/g are
+    // the decaying pointer-motion impulse that advects particles (the wake).
+    const pointer = { x: -9999, y: -9999, active: false, f: 0, g: 0 };
 
-    let inkColor = readColor(logoWrap, "--color-ink", "#17150f");
+    let inkColor = readInk(logoWrap, "#242424");
 
-    const logoPath = new Path2D(LOGO_PATH);
+    const logoPaths = LOGO_PATHS.map((d) => new Path2D(d));
 
     // Sample the logo path into home positions by rasterizing it to an
-    // offscreen canvas and reading filled pixels on a grid.
+    // offscreen canvas and reading filled pixels on a grid. Home coords are
+    // canvas-local: the mark is fit to the footprint, then shifted by BLEED so
+    // it sits inside the inflated canvas.
     function buildParticles() {
-      // Fit the mark into the box with padding, preserving aspect ratio.
-      const pad = 0.9;
-      const scale = Math.min((cssW * pad) / LOGO_W, (cssH * pad) / LOGO_H);
+      // Fit the mark to MARK_FILL of its footprint and center it in that box.
+      const scale = Math.min(
+        (fpW * MARK_FILL) / LOGO_W,
+        (fpH * MARK_FILL) / LOGO_H,
+      );
       const drawW = LOGO_W * scale;
       const drawH = LOGO_H * scale;
-      const offsetX = (cssW - drawW) / 2;
-      const offsetY = (cssH - drawH) / 2;
+      const offsetX = (fpW - drawW) / 2;
+      const offsetY = (fpH - drawH) / 2;
 
       const sample = document.createElement("canvas");
-      sample.width = Math.max(1, Math.round(cssW));
-      sample.height = Math.max(1, Math.round(cssH));
+      sample.width = Math.max(1, Math.round(fpW));
+      sample.height = Math.max(1, Math.round(fpH));
       const sctx = sample.getContext("2d");
       if (!sctx) return;
 
@@ -91,142 +193,339 @@ export function ParticleLogo({ className, density = 3.4 }: ParticleLogoProps) {
       sctx.translate(offsetX, offsetY);
       sctx.scale(scale, scale);
       sctx.fillStyle = "#000";
-      sctx.fill(logoPath);
+      for (const p of logoPaths) sctx.fill(p);
       sctx.restore();
 
       const img = sctx.getImageData(0, 0, sample.width, sample.height).data;
-      const next: Particle[] = [];
       const step = Math.max(2, density);
 
+      // First pass: collect the filled grid cells (canvas-local home coords) so
+      // we can stagger the fall-in from the bottom row up.
+      const cells: { hx: number; hy: number }[] = [];
+      let minHy = Infinity;
+      let maxHy = -Infinity;
       for (let gy = 0; gy < sample.height; gy += step) {
         for (let gx = 0; gx < sample.width; gx += step) {
           const sx = Math.floor(gx);
           const sy = Math.floor(gy);
-          const alpha = img[(sy * sample.width + sx) * 4 + 3];
-          if (alpha > 128) {
-            const existing = next.length;
-            next.push({
-              hx: sx,
-              hy: sy,
-              // Start resting at the home position so the mark renders
-              // fully formed on load (no fly-in / bounce).
-              x: particles[existing] ? particles[existing].x : sx,
-              y: particles[existing] ? particles[existing].y : sy,
-              size: DOT_RADIUS,
-            });
+          if (img[(sy * sample.width + sx) * 4 + 3] > 128) {
+            // Shift into canvas-local space: BLEED inset on the sides, padTop
+            // on top (the canvas extends further up for the rain).
+            const hy = sy + padTop;
+            cells.push({ hx: sx + BLEED, hy });
+            if (hy < minHy) minHy = hy;
+            if (hy > maxHy) maxHy = hy;
           }
         }
       }
+      const span = maxHy - minHy || 1;
+
+      const next: Particle[] = [];
+      for (let i = 0; i < cells.length; i++) {
+        const { hx, hy } = cells[i];
+        const prev = particles[i];
+        if (prev) {
+          // Rebuild (resize/reflow): keep the particle where it is and let it
+          // spring to its new home — no re-rain, no lost fall-in stagger.
+          next.push({
+            hx,
+            hy,
+            x: prev.x,
+            y: prev.y,
+            vx: prev.vx,
+            vy: prev.vy,
+            delay: prev.delay,
+          });
+        } else if (firstBuild) {
+          // Bottom rows fall first; each starts above the top of the viewport
+          // (measured in canvas-local space) so the whole field rains down from
+          // the top of the screen.
+          const rowDelay = ((maxHy - hy) / span) * FALL_STAGGER_MS;
+          next.push({
+            hx,
+            hy,
+            x: hx,
+            y: vpTopLocal - (Math.random() * vh * 0.6 + 100),
+            vx: 0,
+            vy: 0,
+            delay: rowDelay + Math.random() * FALL_JITTER_MS,
+          });
+        } else {
+          // New particles after the intro (e.g. mark grew): seat them at home.
+          next.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, delay: 0 });
+        }
+      }
       particles = next;
+      firstBuild = false;
     }
 
     function resize() {
       const rect = logoWrap.getBoundingClientRect();
-      cssW = rect.width;
-      cssH = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      logoCanvas.width = Math.round(cssW * dpr);
-      logoCanvas.height = Math.round(cssH * dpr);
-      logoCanvas.style.width = `${cssW}px`;
-      logoCanvas.style.height = `${cssH}px`;
-      logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      inkColor = readColor(logoWrap, "--color-ink", "#17150f");
+      fpW = rect.width;
+      fpH = rect.height;
+      vh = window.innerHeight;
+      // The canvas overflows the footprint by BLEED left/right/bottom, and
+      // extends UP past the footprint to ~BLEED above the viewport top so the
+      // intro rain is visible falling from the top of the screen. It's
+      // absolutely positioned (in-flow), so it scrolls with the page natively —
+      // no drift; the section's overflow-clip trims the parts above/below.
+      padTop = Math.max(BLEED, rect.top + BLEED);
+      vpTopLocal = padTop - rect.top; // where the viewport top lands, canvas-local
+      cw = fpW + BLEED * 2;
+      ch = padTop + fpH + BLEED;
+      dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+      psize = Math.max(1, Math.round(PARTICLE_PX * dpr));
+      logoCanvas.width = Math.round(cw * dpr);
+      logoCanvas.height = Math.round(ch * dpr);
+      logoCanvas.style.width = `${cw}px`;
+      logoCanvas.style.height = `${ch}px`;
+      logoCanvas.style.left = `${-BLEED}px`;
+      logoCanvas.style.top = `${-padTop}px`;
+      // Draw in DEVICE px with an identity transform + smoothing off: integer
+      // coords + a solid square = crisp, aliased "hard subpixel" particles.
+      logoCtx.setTransform(1, 0, 0, 1, 0, 0);
+      logoCtx.imageSmoothingEnabled = false;
+      inkColor = readInk(logoWrap, "#242424");
       buildParticles();
+      if (visible) startLoop();
     }
 
     function frame() {
-      logoCtx.clearRect(0, 0, cssW, cssH);
+      logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
       logoCtx.fillStyle = inkColor;
       const r2 = REPEL_RADIUS * REPEL_RADIUS;
+      const elapsed = performance.now() - introStart;
+      let settled = true;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-
-        // Target defaults to home; the cursor remaps it when near.
-        let tx = p.hx;
-        let ty = p.hy;
-
-        if (pointer.active) {
-          // Vector from the cursor to this dot's HOME (fixed) position.
-          const dx = p.hx - pointer.x;
-          const dy = p.hy - pointer.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < r2) {
-            const d = Math.sqrt(d2) || 0.0001;
-            // Push outward toward the rim of the cleared disc. CLEAR_STRENGTH
-            // < 1 spreads interior dots across a thin band (empty center,
-            // grainy ring) instead of collapsing them onto one hard circle,
-            // and keeps the push zero at d = R so the grid outside stays still.
-            const push = (REPEL_RADIUS - d) * CLEAR_STRENGTH;
-            tx = p.hx + (dx / d) * push;
-            ty = p.hy + (dy / d) * push;
-          }
+        // Not fallen in yet — invisible until its turn.
+        if (elapsed < p.delay) {
+          settled = false;
+          continue;
         }
 
-        // Ease toward the target (and back home when the cursor leaves).
-        p.x += (tx - p.x) * EASE;
-        p.y += (ty - p.y) * EASE;
+        const homeX = p.hx;
+        const homeY = p.hy;
 
-        logoCtx.beginPath();
-        logoCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        logoCtx.fill();
+        if (p.y < homeY - 1 && elapsed < p.delay + FALL_MS) {
+          // Fall-in: gravity down, ease toward the home column, lock on arrival.
+          p.vy += GRAVITY;
+          p.vx += (homeX - p.x) * SPRING;
+          p.vx *= FRICTION;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y >= homeY) {
+            p.x = homeX;
+            p.y = homeY;
+            p.vx = 0;
+            p.vy = 0;
+          }
+        } else {
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r2) {
+              const d = Math.sqrt(d2) || 0.0001;
+              const t = 1 - d / REPEL_RADIUS;
+              const q = t * t; // quadratic falloff
+              // Radial shove away from the pointer.
+              p.vx += (dx / d) * q * REPEL_FORCE;
+              p.vy += (dy / d) * q * REPEL_FORCE;
+              // Advection: drag along the pointer's recent motion.
+              p.vx += pointer.f * q * ADVECT;
+              p.vy += pointer.g * q * ADVECT;
+            } else {
+              p.vx += (homeX - p.x) * SPRING;
+              p.vy += (homeY - p.y) * SPRING;
+            }
+          } else {
+            p.vx += (homeX - p.x) * SPRING;
+            p.vy += (homeY - p.y) * SPRING;
+          }
+          p.vx *= FRICTION;
+          p.vy *= FRICTION;
+          // Clamp speed for a stable, viscous settle.
+          const sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (sp > VMAX) {
+            p.vx = (p.vx / sp) * VMAX;
+            p.vy = (p.vy / sp) * VMAX;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+        if (
+          Math.abs(p.x - homeX) > 0.1 ||
+          Math.abs(p.y - homeY) > 0.1 ||
+          Math.abs(p.vx) > 0.05 ||
+          Math.abs(p.vy) > 0.05
+        ) {
+          settled = false;
+        }
+
+        // Hard square snapped to the CSS-pixel grid (round the CSS position,
+        // then scale) — integer device coords, no AA, grid-locked stipple.
+        logoCtx.fillRect(
+          Math.round(p.x) * dpr,
+          Math.round(p.y) * dpr,
+          psize,
+          psize,
+        );
       }
 
-      raf = requestAnimationFrame(frame);
+      // The pointer-motion impulse fades, so the wake decays after a fast drag.
+      pointer.f *= ADVECT_DECAY;
+      pointer.g *= ADVECT_DECAY;
+      if (!ready) {
+        ready = true;
+        setCanvasReady(true);
+      }
+
+      const pointerMoving =
+        pointer.active || Math.abs(pointer.f) > 0.05 || Math.abs(pointer.g) > 0.05;
+      if (running && visible && (!settled || pointerMoving)) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
     }
 
-    // The disc opens only while the pointer is pressed (click + drag), not on
-    // plain hover. Move updates the position only while held; release / leave
-    // clears it so the field eases back home.
-    function setPos(e: PointerEvent) {
+    function startLoop() {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
+    }
+    function stopLoop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    // Press-and-drag: the field parts only while the pointer is held. The
+    // wrapper is the hit area (the canvas is a pointer-events: none overlay);
+    // pointer capture keeps the drag tracking after it leaves the mark. Pointer
+    // coords are converted to canvas-local space at event time (accurate through
+    // scroll). The wrapper's `touch-none` means a drag on the mark parts the
+    // field without the page scrolling out from under it.
+    function toLocal(e: PointerEvent) {
       const rect = logoCanvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
     function onPointerDown(e: PointerEvent) {
-      setPos(e);
+      const l = toLocal(e);
+      pointer.x = l.x;
+      pointer.y = l.y;
+      pointer.f = 0;
+      pointer.g = 0;
       pointer.active = true;
-      logoCanvas.setPointerCapture?.(e.pointerId);
+      logoWrap.setPointerCapture?.(e.pointerId);
+      startLoop();
     }
     function onPointerMove(e: PointerEvent) {
-      if (pointer.active) setPos(e);
+      if (!pointer.active) return;
+      const l = toLocal(e);
+      // Accumulate the pointer's motion this frame as the advection impulse.
+      pointer.f += l.x - pointer.x;
+      pointer.g += l.y - pointer.y;
+      pointer.x = l.x;
+      pointer.y = l.y;
     }
     function release() {
       pointer.active = false;
-      pointer.x = -9999;
-      pointer.y = -9999;
+      pointer.f = 0;
+      pointer.g = 0;
     }
+
+    // Re-read the mark's ink if --color-ink ever changes at runtime. The mark is
+    // JS-painted, so unlike the CSS-driven text it won't pick up a new value on
+    // its own — without this it keeps the colour it was painted with at mount.
+    // The site is light-only today so this rarely fires, but it's cheap and it
+    // keeps the mark correct if a theme (or any <html>-level restyle) returns.
+    function refreshColor() {
+      const next = readInk(logoWrap, "#242424");
+      if (next === inkColor) return;
+      inkColor = next;
+      startLoop();
+    }
+    const themeObserver = new MutationObserver(refreshColor);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
+    const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    schemeMq.addEventListener?.("change", refreshColor);
 
     resize();
 
     const ro = new ResizeObserver(() => resize());
     ro.observe(logoWrap);
+    window.addEventListener("resize", resize);
 
-    logoCanvas.addEventListener("pointerdown", onPointerDown);
-    logoCanvas.addEventListener("pointermove", onPointerMove);
-    logoCanvas.addEventListener("pointerup", release);
-    logoCanvas.addEventListener("pointercancel", release);
-    logoCanvas.addEventListener("pointerleave", release);
-    raf = requestAnimationFrame(frame);
+    logoWrap.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+
+    // Run the rAF loop only while the mark is (near) on screen — an always-on
+    // loop burns battery for a mark the user has scrolled past. The observer's
+    // initial callback starts the loop when the mark is visible at mount; the
+    // BLEED margin resumes it just before flung particles would re-enter view.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: `${BLEED}px` },
+    );
+    io.observe(logoWrap);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
-      logoCanvas.removeEventListener("pointerdown", onPointerDown);
-      logoCanvas.removeEventListener("pointermove", onPointerMove);
-      logoCanvas.removeEventListener("pointerup", release);
-      logoCanvas.removeEventListener("pointercancel", release);
-      logoCanvas.removeEventListener("pointerleave", release);
+      themeObserver.disconnect();
+      schemeMq.removeEventListener?.("change", refreshColor);
+      window.removeEventListener("resize", resize);
+      logoWrap.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
     };
-  }, [density]);
+  }, [density, prefersReducedMotion]);
 
   return (
-    <div ref={wrapRef} className={className}>
+    // Wrapper is the layout footprint AND the press hit area. `relative` anchors
+    // the overflowing canvas; `touch-none` stops a press-and-drag on the mark
+    // from scrolling the page (the drag parts the field instead) — normal
+    // scrolling still works everywhere else. The canvas is an
+    // absolutely-positioned, in-flow (NOT viewport-fixed) overlay that scrolls
+    // with the page, so the mark stays fixed in place with no drift on mobile.
+    <div ref={wrapRef} className={`relative touch-none ${className ?? ""}`}>
+      <Logo
+        className={`absolute inset-0 m-auto h-[72%] w-auto text-ink transition-opacity duration-150 ${
+          canvasReady && !prefersReducedMotion ? "opacity-0" : "opacity-100"
+        }`}
+        title={
+          canvasReady && !prefersReducedMotion ? null : "Intuitum mark"
+        }
+      />
       <canvas
         ref={canvasRef}
-        className="h-full w-full touch-none"
-        aria-label="Intuitum mark, rendered as a field of particles — press and drag to part it"
-        role="img"
+        className={`pointer-events-none absolute transition-opacity duration-150 ${
+          canvasReady && !prefersReducedMotion ? "opacity-100" : "opacity-0"
+        }`}
+        style={{ imageRendering: "pixelated" }}
+        aria-label={
+          prefersReducedMotion
+            ? undefined
+            : "Intuitum mark, rendered as a field of particles — press and drag to part it"
+        }
+        aria-hidden={prefersReducedMotion ? true : undefined}
+        role={prefersReducedMotion ? undefined : "img"}
       />
     </div>
   );

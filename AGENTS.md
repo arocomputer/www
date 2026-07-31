@@ -21,24 +21,45 @@ npm run dev          # http://localhost:3000, live-reload — this is your previ
 
 - `src/drafts/**` is excluded from **both** lint (`eslint.config.mjs` `globalIgnores`) and
   typecheck (`tsconfig.json` `exclude`). Changes there are invisible to both checks — hand-verify.
-- CI (`.github/workflows/checks.yml`) runs on every PR: `npm ci`, `npm run lint`,
-  `npx tsc --noEmit` on ubuntu-latest. Env-free static gate; Vercel owns the real build.
+- Stale `.next/types` can produce phantom `tsc` errors about deleted routes. If you see
+  `Cannot find module '../../src/app/.../route.js'`, `rm -rf .next` and re-run.
 
-## 2. Layout
+## 2. CI
+
+Three required status checks gate merges into **both** `main` and `preview` (repo ruleset
+"Main and preview required checks"): **`Vercel`**, **`Lint & typecheck`**, **`Secret scan`**.
+All of them must be green — WORKFLOW.md's older claim that only `Vercel` is required is
+out of date.
+
+- `.github/workflows/checks.yml` — `npm ci`, `npm run lint`, `npx tsc --noEmit` on
+  `ubuntu-latest`. Env-free static gate; Vercel owns the real build.
+- `.github/workflows/secret-scan.yml` — Gitleaks over full history, `ubuntu-latest`.
+- **Job names are load-bearing.** The ruleset matches the literal strings
+  `Lint & typecheck` and `Secret scan`. Renaming a job makes its required check never
+  appear, and every PR sits `BLOCKED` with all visible checks green. This has already
+  happened once — see the comment in `secret-scan.yml`.
+- Everything runs on GitHub-hosted runners. The self-hosted box (`linux-ci`,
+  `intuitum-automation`) was decommissioned 2026-07-28; don't reintroduce those labels
+  without confirming a runner is actually online, or PRs will queue forever.
+
+## 3. Layout
 
 | Path | What's there |
 | --- | --- |
-| `src/app/layout.tsx` | Root layout for every route — fonts (`next/font/google`: Geist, Geist Mono, Spectral, EB Garamond), metadata/viewport, persistent `<Sidebar />` |
-| `src/app/page.tsx` | `/` — hero only (headline + `<ParticleLogo />`). Rest of the homepage is parked in drafts, nothing links to it yet |
-| `src/app/contact/` | `/contact` — `ContactForm.tsx` builds a `mailto:` link. No backend, no API routes, no database |
-| `src/components/` | Shared components: `Sidebar.tsx` (nav), `Logo.tsx`, `ParticleLogo.tsx`, `Section.tsx` |
-| `src/drafts/` | Real, working code for a future fuller site (`home-full.tsx`, `research-page.tsx`, `blog-page.tsx`) — deliberately excluded from the build graph (nothing under `src/app` imports it) and from lint/typecheck. **Not dead code** — staged for later rollout, don't delete casually |
+| `src/app/layout.tsx` | Root layout — fonts (`next/font/google`: Geist, Geist Mono, Source Serif 4, EB Garamond), metadata/viewport, persistent `<Sidebar />` and `<Footer />` |
+| `src/app/page.tsx` | `/` — hero only (headline + `<ParticleLogo />`). The fuller homepage is parked in drafts |
+| `src/app/contact/` | `/contact` — `ContactForm.tsx` POSTs to `/api/contact` |
+| `src/app/api/contact/` | Sends the contact form via Resend. Rate-limited, size-capped. **503s cleanly if `RESEND_API_KEY` / `CONTACT_FROM` are unset** rather than pretending to send |
+| `src/app/api/unsubscribe/`, `src/app/unsubscribe/` | Signed unsubscribe links (`src/lib/unsubscribe.ts`, `UNSUBSCRIBE_SECRET`) |
+| Legal routes | `/terms`, `/privacy`, `/dpa`, `/subprocessors`, `/acceptable-use`, `/security`, `/report-vulnerability` — all share `LegalDocument.tsx` |
+| `src/components/` | `Sidebar.tsx` (nav), `Footer.tsx`, `Logo.tsx` (mark), `Lockup.tsx` (mark + wordmark), `ParticleLogo.tsx`, `PageFrame.tsx`, `LegalDocument.tsx`, `Section.tsx` |
+| `src/drafts/` | Real, working code for a future fuller site (`home-full.tsx`, `research-page.tsx`, `blog-page.tsx`) — deliberately excluded from the build graph and from lint/typecheck. **Not dead code** — staged for later rollout, don't delete casually |
 | `src/app/globals.css` | Tailwind v4 CSS-first config — **no `tailwind.config.js/ts`**. All design tokens (`--color-*`, `--font-*`, `--radius`, `--ease*`, layout vars like `--shell-w`/`--sidebar-w`) live in the `@theme {}` block here |
-| `design.md` | Aspirational design spec — directional, not a 1:1 match to what's implemented. Verify against actual code (e.g. current fonts are Geist/Spectral/EB Garamond) before citing it as fact |
+| `design.md` | The design system — kept in sync with `globals.css` 1:1. If the two disagree, the CSS wins and `design.md` is stale; fix it |
 
-Only two routes are live today: `/` and `/contact`. Verify current state before assuming otherwise — drafts get promoted over time.
+Env vars live in `.env.example`. Nothing has a database.
 
-## 3. Conventions
+## 4. Conventions
 
 Read a couple of real components before writing new ones — don't invent conventions:
 
@@ -53,16 +74,32 @@ Read a couple of real components before writing new ones — don't invent conven
   specific padding), not *what* the JSX does.
 - Path alias `@/*` → `./src/*` (see `tsconfig.json`).
 
-## 4. Gotchas
+## 5. Design gotchas
+
+- **The site is light-only.** There is no dark theme, no `light-dark()` tokens, no
+  `prefers-color-scheme` block and no theme toggle. `color-scheme` is pinned to `light`.
+  Don't reintroduce a dark palette without a design decision behind it.
+- **The mark lives in five places** and they must be updated together: `Logo.tsx`,
+  `Lockup.tsx`, `ParticleLogo.tsx` (sampler path data), `src/app/icon.svg`, and
+  `public/logo.svg`. Its three arcs **overlap** — keep them as three separate `<path>`
+  elements; merging them into one `d` lets the winding rules punch holes in the shared
+  regions.
+- **Favicon rasters are generated.** `src/app/favicon.ico` and `src/app/apple-icon.png`
+  are built from `src/app/icon.svg` by `scripts/gen-favicons.sh` (needs `rsvg-convert`
+  and ImageMagick). Don't hand-edit them.
+
+## 6. Deploy gotchas
 
 - **Branch/deploy flow — read [WORKFLOW.md](./WORKFLOW.md) before pushing anything.**
   Quick version: branch off `origin/preview` (not `main`) as `<tool>/<slug>`, PR into
-  `preview`, merge once the `Vercel` check is green (no approval required, agents
-  self-merge). Both `main` and `preview` are branch-protected — PR required, no direct
-  push, no force-push/delete, `enforce_admins` on (blocks org admins too).
+  `preview`, merge once the checks are green (no approval required, agents self-merge).
+  Both `main` and `preview` are branch-protected — PR required, no direct push, no
+  force-push/delete, `enforce_admins` on (blocks org admins too).
 - `main` = Production (`intuitum.xyz`, public) · `preview` = Preview
   (`intuitumxyz-git-preview-intuitum.vercel.app`, org members only). Ship by PRing
   `preview` → `main`.
+- **Keep `main` and `preview` from drifting.** They diverged once on the CI workflow files
+  and sat unmergeable; a release PR that conflicts is the symptom. Promote regularly.
 - **Never let the Vercel CLI auto-create a project.** `vercel pull --yes` matches by
   directory name; if it finds no match it silently creates a brand-new Vercel project
   named after the folder, deployed outside the real project. Don't run `vercel deploy` /
@@ -70,21 +107,9 @@ Read a couple of real components before writing new ones — don't invent conven
   the git integration. Full details and the safe fallback in WORKFLOW.md.
 - Don't change the Vercel Framework Preset (must stay Next.js) and don't attach a custom
   domain to `preview` (that would make it publicly reachable, defeating org-only access).
-- **Agent PR provenance**: `.github/workflows/codex-review-followup.yml` identifies which
-  agent authored a PR by scanning commits for a `Co-authored-by: <name> <cli>@agents.eve`
-  trailer. The branch-naming convention (WORKFLOW.md) uses lane names `claude`, `codex`,
-  `cursor` — but as of this writing that workflow's case statement still matches
-  `cursor-agent`, not `cursor`, for the Cursor lane (a live discrepancy — check the file
-  before relying on it if you're touching that automation).
-- The "Solo" nav button (`Sidebar.tsx`) links to `/#solo`, an anchor that only exists in
-  `src/drafts/home-full.tsx` — not the file that renders at `/`. It's currently a dead
-  link on the live site. Verify still true before treating it as a bug to fix silently.
-- Codex "no findings" reviews can still post a non-empty boilerplate body — don't assume
-  an empty-body check is a reliable signal for "nothing to address" if you're touching
-  review-automation tooling.
 
 ## More detail
 
 - [WORKFLOW.md](./WORKFLOW.md) — full branch/PR/deploy process, Vercel environment table, CLI gotchas
 - [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) — local setup, all scripts
-- [design.md](./design.md) — design system/tokens (directional, verify against code)
+- [design.md](./design.md) — design system/tokens (kept in sync with `globals.css`)
