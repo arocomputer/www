@@ -1,24 +1,20 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Adaptive tile. Browser tab strips are light or dark, and a single fixed
-       tile disappears into one of them: an ink tile vanishes in dark chrome, a
-       paper tile vanishes in light chrome. The rounded square is what makes the
-       icon read as a deliberate mark rather than a floating glyph, so it has to
-       stay visible in both — hence the inversion below.
+<svg width="821" height="821" viewBox="-12 -15 821 821" xmlns="http://www.w3.org/2000/svg">
+  <!-- No tile. The mark fills the box, which is the whole point: inside the old
+       512 squircle it was scaled to 0.45 (~70% fill), so a 16px favicon spent
+       only ~11px on it. Filling the box buys ~1.4x linear resolution, and the
+       arcs read instead of mudding together.
 
-       The fill="" presentation attributes are the fallback for renderers that
-       ignore CSS in SVG (notably rsvg-convert, which rasterises favicon.ico and
-       apple-icon.png). They match the light-chrome case, so those static assets
-       come out ink-on-paper exactly as before. -->
+       With no tile to carry contrast, the MARK itself has to invert, or it
+       vanishes into whichever chrome matches it. rsvg-convert ignores CSS in
+       SVG, so the fill attribute below is the light-chrome fallback it uses to
+       rasterise favicon.ico. -->
   <style>
-    .tile { fill: #242424; }
-    .mark { fill: #fafafa; }
+    .mark { fill: #242424; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #fafafa; }
-      .mark { fill: #242424; }
+      .mark { fill: #fafafa; }
     }
   </style>
-  <path class="tile" fill="#242424" d="M512.00,256.00 L511.92,326.12 L511.68,348.49 L511.29,364.72 L510.73,377.89 L510.02,389.15 L509.15,399.06 L508.11,407.95 L506.91,416.04 L505.55,423.47 L504.02,430.33 L502.32,436.71 L500.45,442.66 L498.41,448.23 L496.19,453.46 L493.78,458.37 L491.19,462.98 L488.41,467.32 L485.43,471.41 L482.25,475.25 L478.86,478.86 L475.25,482.25 L471.41,485.43 L467.32,488.41 L462.98,491.19 L458.37,493.78 L453.46,496.19 L448.23,498.41 L442.66,500.45 L436.71,502.32 L430.33,504.02 L423.47,505.55 L416.04,506.91 L407.95,508.11 L399.06,509.15 L389.15,510.02 L377.89,510.73 L364.72,511.29 L348.49,511.68 L326.12,511.92 L256.00,512.00 L185.88,511.92 L163.51,511.68 L147.28,511.29 L134.11,510.73 L122.85,510.02 L112.94,509.15 L104.05,508.11 L95.96,506.91 L88.53,505.55 L81.67,504.02 L75.29,502.32 L69.34,500.45 L63.77,498.41 L58.54,496.19 L53.63,493.78 L49.02,491.19 L44.68,488.41 L40.59,485.43 L36.75,482.25 L33.14,478.86 L29.75,475.25 L26.57,471.41 L23.59,467.32 L20.81,462.98 L18.22,458.37 L15.81,453.46 L13.59,448.23 L11.55,442.66 L9.68,436.71 L7.98,430.33 L6.45,423.47 L5.09,416.04 L3.89,407.95 L2.85,399.06 L1.98,389.15 L1.27,377.89 L0.71,364.72 L0.32,348.49 L0.08,326.12 L0.00,256.00 L0.08,185.88 L0.32,163.51 L0.71,147.28 L1.27,134.11 L1.98,122.85 L2.85,112.94 L3.89,104.05 L5.09,95.96 L6.45,88.53 L7.98,81.67 L9.68,75.29 L11.55,69.34 L13.59,63.77 L15.81,58.54 L18.22,53.63 L20.81,49.02 L23.59,44.68 L26.57,40.59 L29.75,36.75 L33.14,33.14 L36.75,29.75 L40.59,26.57 L44.68,23.59 L49.02,20.81 L53.63,18.22 L58.54,15.81 L63.77,13.59 L69.34,11.55 L75.29,9.68 L81.67,7.98 L88.53,6.45 L95.96,5.09 L104.05,3.89 L112.94,2.85 L122.85,1.98 L134.11,1.27 L147.28,0.71 L163.51,0.32 L185.88,0.08 L256.00,0.00 L326.12,0.08 L348.49,0.32 L364.72,0.71 L377.89,1.27 L389.15,1.98 L399.06,2.85 L407.95,3.89 L416.04,5.09 L423.47,6.45 L430.33,7.98 L436.71,9.68 L442.66,11.55 L448.23,13.59 L453.46,15.81 L458.37,18.22 L462.98,20.81 L467.32,23.59 L471.41,26.57 L475.25,29.75 L478.86,33.14 L482.25,36.75 L485.43,40.59 L488.41,44.68 L491.19,49.02 L493.78,53.63 L496.19,58.54 L498.41,63.77 L500.45,69.34 L502.32,75.29 L504.02,81.67 L505.55,88.53 L506.91,95.96 L508.11,104.05 L509.15,112.94 L510.02,122.85 L510.73,134.11 L511.29,147.28 L511.68,163.51 L511.92,185.88 L512.00,256.00 Z"/>
-  <g class="mark" fill="#fafafa" transform="translate(77 78) scale(0.45)">
+  <g class="mark" fill="#242424">
     <path d="M0 520.534C0 669.909 121.04 791 270.351 791C310.6 791 348.795 782.2 383.118 766.42C290.113 723.661 225.534 629.642 225.534 520.534C227.107 409.149 291.242 316.888 383.118 274.648C348.795 258.867 310.6 250.068 270.351 250.068C212.189 250.068 158.317 268.442 114.212 297.797C45.1082 348.697 0 429.346 0 520.534Z"/>
     <path d="M526.649 790.323C675.96 790.323 797 669.231 797 519.857C797 429.937 753.138 350.266 685.679 297.12C684.362 390.646 639.566 469.669 571.46 517.95C527.361 549.212 473.489 567.586 415.328 567.586C355.899 567.586 300.949 548.402 256.298 519.857C256.298 628.965 320.878 722.983 413.882 765.743C448.205 781.523 486.4 790.323 526.649 790.323Z"/>
     <path d="M399.946 0C250.635 0 129.595 121.091 129.595 270.466C173.7 241.111 227.572 222.736 285.734 222.736C325.983 222.736 364.177 231.536 398.5 247.316C490.962 289.827 555.33 383 556.077 491.296C624.184 443.014 668.98 363.992 670.296 270.466C670.296 121.091 549.256 0 399.946 0Z"/>
