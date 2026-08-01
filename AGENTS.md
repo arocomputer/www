@@ -49,7 +49,8 @@ out of date.
 | `src/app/layout.tsx` | Root layout — fonts (`next/font/google`: Geist, Geist Mono, Source Serif 4, EB Garamond), metadata/viewport, persistent `<Sidebar />` and `<Footer />` |
 | `src/app/page.tsx` | `/` — hero only (headline + `<ParticleLogo />`). The fuller homepage is parked in drafts |
 | `src/app/contact/` | `/contact` — `ContactForm.tsx` POSTs to `/api/contact` |
-| `src/app/api/contact/` | Sends the contact form via Resend. Rate-limited, size-capped. **503s cleanly if `RESEND_API_KEY` / `CONTACT_FROM` are unset** rather than pretending to send |
+| `src/app/api/contact/` | Sends the contact form via Resend. Rate-limited, size-capped, honeypot. **503s cleanly if `RESEND_API_KEY` / `CONTACT_FROM` are unset** rather than pretending to send |
+| `src/lib/rate-limit.ts` | Shared limiter for public endpoints — durable via Upstash REST when configured, in-process fallback otherwise |
 | `src/app/api/unsubscribe/`, `src/app/unsubscribe/` | Signed unsubscribe links (`src/lib/unsubscribe.ts`, `UNSUBSCRIBE_SECRET`) |
 | Legal routes | `/terms`, `/privacy`, `/dpa`, `/subprocessors`, `/acceptable-use`, `/security`, `/report-vulnerability` — all share `LegalDocument.tsx` |
 | `src/components/` | `Sidebar.tsx` (nav), `Footer.tsx`, `Logo.tsx` (mark), `Lockup.tsx` (mark + wordmark), `ParticleLogo.tsx`, `PageFrame.tsx`, `LegalDocument.tsx`, `Section.tsx` |
@@ -78,6 +79,27 @@ means updating them**, and nothing enforces that:
   in its own metadata, and a crawler blocked by `robots.txt` never fetches the page, so
   it never sees that — which is how a URL ends up in search results with no content.
   Allowing the crawl is what keeps it out of the index. It is excluded from the sitemap.
+
+### Public endpoints and secrets
+
+`/api/contact` is an unauthenticated POST that sends email on our domain. The realistic
+abuse isn't stealing a key — it's relaying through that endpoint until Resend suspends us
+or the sending domain's reputation is burnt.
+
+- **Never rate-limit with a module-scope `Map`.** Route handlers run in serverless
+  instances: the state is per-instance, dies on cold start, and isn't shared across the
+  instances Vercel spins up under load — which is exactly when the limit matters. Use
+  `src/lib/rate-limit.ts`. Set `UPSTASH_REDIS_REST_URL` / `_TOKEN` in production; without
+  them it degrades to in-process counters plus a global ceiling, which is a mitigation,
+  not a fix.
+- The limiter **fails open** if the backend is down — a limiter outage shouldn't take the
+  contact form with it. It logs when that happens; don't let that log go unnoticed.
+- **Two Resend keys, by design.** `RESEND_API_KEY` should be *Sending access* only and
+  domain-restricted, because it sits on a public endpoint. `RESEND_CONTACTS_API_KEY` needs
+  contacts write and is only read by `src/lib/unsubscribe.ts`. The fallback to a single key
+  works but widens the blast radius of the public one.
+- Anything prefixed `NEXT_PUBLIC_` **ships to the browser**. Only `NEXT_PUBLIC_SITE_URL`
+  uses it, and it's a public URL. Never put a secret behind that prefix.
 
 ## 4. Conventions
 
