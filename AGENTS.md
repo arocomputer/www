@@ -141,9 +141,19 @@ vercel firewall rules add "Rate limit contact API" \
 - The opt-in write runs **after** the notification sends and its failure is swallowed.
   Someone trying to reach a human must not lose their message because the contacts API
   was unhappy.
+- **Campaigns go through `src/lib/campaign.ts`, never a hand-rolled loop.** It filters
+  out unsubscribed contacts — mailing someone who opted out is a CAN-SPAM violation and
+  exactly what the custom unsubscribe flow exists to prevent, so the filter lives there
+  rather than in a caller's loop where it can be forgotten. Anything not explicitly
+  `unsubscribed === false` is skipped, so a renamed or missing field fails safe (send to
+  nobody) rather than unsafe. It also paces sends under Resend's rate limit, because a 429
+  partway through a list leaves a half-sent campaign with no clean resume.
+- **Always `dryRun` first.** It resolves the recipient list and validates the template
+  without sending. A campaign is the one send you cannot take back.
 - **Marketing email goes through `src/lib/marketing.ts`, never a raw Resend call.** It
   attaches the RFC 8058 one-click headers and refuses to send a body that doesn't contain
-  `{{unsubscribe_url}}`. The header alone doesn't satisfy CAN-SPAM — a visible opt-out link
+  both `{{unsubscribe_url}}` and `{{postal_address}}` — CAN-SPAM §7704(a)(5) requires a
+  physical postal address in commercial email, and the opt-out link does not satisfy it. The header alone doesn't satisfy CAN-SPAM — a visible opt-out link
   is required too — and "remember to include it" is the kind of thing that gets forgotten
   once and then sits in someone's inbox. It sends per recipient rather than via Resend
   Broadcasts because our unsubscribe tokens are per-recipient HMACs, and a broadcast has
