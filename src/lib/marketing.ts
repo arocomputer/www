@@ -25,6 +25,13 @@ import { unsubscribeHeaders, unsubscribeUrl } from "./unsubscribe";
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM = process.env.MARKETING_FROM || process.env.CONTACT_FROM;
 
+// Where replies land. Worth setting even when FROM is a send-only identity like
+// noreply@: a reply is a positive engagement signal to Gmail and friends, and a
+// bounced "please remove me" is a compliance problem in spirit even when the
+// one-click header technically satisfies the letter. Unset is allowed — Resend
+// simply omits the header — so this is a no-op until it's configured.
+const REPLY_TO = process.env.MARKETING_REPLY_TO;
+
 /** Replaced with the recipient's signed unsubscribe URL. Required in the body. */
 export const UNSUBSCRIBE_PLACEHOLDER = "{{unsubscribe_url}}";
 
@@ -89,6 +96,7 @@ export async function sendMarketingEmail(email: MarketingEmail): Promise<SendRes
     },
     body: JSON.stringify({
       from: FROM,
+      ...(REPLY_TO ? { reply_to: REPLY_TO } : {}),
       to: [email.to],
       subject: email.subject,
       html: inject(email.html, url),
