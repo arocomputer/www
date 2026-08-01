@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalDocument, type LegalSection } from "@/components/LegalDocument";
+import { LEGAL_ENTITY } from "@/lib/entity";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -41,7 +42,7 @@ const sections: LegalSection[] = [
   {
     heading: "Intellectual property",
     body: [
-      "The Services — their software, design, and marks — belong to Intuitum, Inc. and its licensors. These terms give you a limited, revocable, non-exclusive license to use the Services as intended, and no other rights.",
+      `The Services — their software, design, and marks — belong to ${LEGAL_ENTITY} and its licensors. These terms give you a limited, revocable, non-exclusive license to use the Services as intended, and no other rights.`,
     ],
   },
   {
@@ -99,7 +100,7 @@ export default function TermsPage() {
     <LegalDocument
       title="Terms of Service"
       updated="July 1, 2026"
-      intro="These terms are the agreement between you and Intuitum, Inc. for the use of our sites, Solo, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie."
+      intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of our sites, Solo, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
       sections={sections}
     />
   );
