@@ -132,6 +132,15 @@ vercel firewall rules add "Rate limit contact API" \
   is set, so a misconfigured deploy loses the layer rather than the contact form. It does
   **not** fake success the way the honeypot does: a missing token is ambiguous, so it
   returns `retryToken` and the form mints a fresh one for the next attempt.
+- **Nobody joins the marketing list without ticking the box.** `/api/contact` calls
+  `src/lib/contacts.ts` only when `subscribe` is set, and the checkbox is never
+  pre-ticked — our privacy policy invokes the GDPR, under which consent must be a
+  positive act and a pre-ticked box is expressly not consent. Submitting the form is
+  consent to be *replied to*, not to be marketed at. The opt-in is also written into the
+  notification email, so consent has a record outside Resend.
+- The opt-in write runs **after** the notification sends and its failure is swallowed.
+  Someone trying to reach a human must not lose their message because the contacts API
+  was unhappy.
 - **Marketing email goes through `src/lib/marketing.ts`, never a raw Resend call.** It
   attaches the RFC 8058 one-click headers and refuses to send a body that doesn't contain
   `{{unsubscribe_url}}`. The header alone doesn't satisfy CAN-SPAM — a visible opt-out link
@@ -170,6 +179,11 @@ Read a couple of real components before writing new ones — don't invent conven
   `public/logo.svg`. Its three arcs **overlap** — keep them as three separate `<path>`
   elements; merging them into one `d` lets the winding rules punch holes in the shared
   regions.
+- **Never derive canvas geometry from `getBoundingClientRect().top` outside first paint.**
+  It is viewport-relative, so it changes with scroll — and mobile browsers fire `resize`
+  *during* scroll as the URL bar collapses. `ParticleLogo` did this and the whole field
+  jumped on every scroll on mobile while looking perfectly still on desktop, which has no
+  URL bar. `resize()` now early-returns unless the wrapper's own box or the DPR changed.
 - **Favicon rasters are generated.** `src/app/favicon.ico` and `src/app/apple-icon.png`
   are built from `src/app/icon.svg` by `scripts/gen-favicons.sh` (needs `rsvg-convert`
   and ImageMagick). Don't hand-edit them.
