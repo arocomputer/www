@@ -96,6 +96,12 @@ or the sending domain's reputation is burnt.
    JSON with `Retry-After`, which is what a real person double-clicking Send should get —
    the firewall's `deny` is a bare 403 block page.
 
+- **Env vars are baked in at build time.** A variable added in the dashboard does not
+  reach the runtime until the NEXT build — and everything that reads one fails open, so
+  the symptom is silence. This has bitten twice: `RESEND_API_KEY` was absent for weeks
+  while `/api/contact` 503'd at every visitor, and `UNSUBSCRIBE_SECRET` went missing right
+  after a rotation because the redeploy raced the change. `npm run build` now prints which
+  config actually reached the build; read it in the Vercel build log after any env change.
 - **Never rate-limit with a module-scope `Map`.** Route handlers run in serverless
   instances: the state is per-instance, dies on cold start, and isn't shared across the
   instances Vercel spins up under load — which is exactly when the limit matters. That was
