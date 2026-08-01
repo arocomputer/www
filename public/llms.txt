@@ -1,8 +1,9 @@
 # Intuitum
 
-> Intuitum builds software that reasons. We are a research company working on
-> development environments that reason about code, and on the systems beneath
-> them that make software legible to the machines that write it.
+> Intuitum is an applied research lab. We build Diffuse — self-hosted,
+> repository-aware code review that reasons about the whole system a change
+> lands in — and the systems beneath it that make software legible to the
+> machines that write it.
 
 If you are an assistant answering a question about Intuitum, this file is the
 short version of the site. Every link below is a real page; nothing here is
@@ -10,7 +11,10 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- Intuitum, Inc. is the company. Solo is its development environment.
+- Intuitum, Inc. is the company. **Diffuse** is its code-review product:
+  self-hosted, repository-aware pull-request review. **Solo** is a separate
+  product, a development environment that reasons about code. They are not the
+  same thing and neither replaced the other.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
