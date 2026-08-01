@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { isConfigured, verifyFormToken } from "@/lib/form-token";
+import { subscribeContact } from "@/lib/contacts";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives entirely in env vars — see .env.example. If the key is
@@ -144,6 +145,8 @@ export async function POST(request: Request) {
     );
   }
 
+  const optedIn = data.subscribe === "yes" || data.subscribe === true;
+
   const text = [
     "New contact from intuitum.xyz",
     "",
@@ -151,6 +154,9 @@ export async function POST(request: Request) {
     `Job title: ${fields.jobTitle}`,
     `Email:     ${fields.email}`,
     `Company:   ${fields.company}`,
+    // Recorded in the notification too, so there's a durable record of consent
+    // outside Resend — which matters if anyone ever asks why they're on the list.
+    `Updates:   ${optedIn ? "YES — opted in to marketing" : "no"}`,
     "",
     "Comments:",
     comments || "—",
@@ -178,6 +184,20 @@ export async function POST(request: Request) {
       { error: "Could not send your message. Please try again." },
       { status: 502 },
     );
+  }
+
+  // Marketing opt-in, only if they ticked the box. Runs *after* the notification
+  // has already sent, and its failure is swallowed: someone trying to reach a
+  // human must not lose their message because the contacts API was unhappy.
+  if (optedIn) {
+    const sub = await subscribeContact({
+      email: fields.email,
+      firstName: fields.firstName,
+      lastName: fields.lastName,
+    });
+    if (!sub.ok) {
+      console.error(`Contact form: opt-in not recorded (${sub.reason}).`);
+    }
   }
 
   return NextResponse.json({ ok: true });

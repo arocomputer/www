@@ -150,6 +150,7 @@ export function ParticleLogo({
     let ch = 0; // canvas CSS height = padTop + footprint + BLEED (extends up)
     let padTop = 0; // px the canvas extends ABOVE the footprint (~to the
     // viewport top) so the intro rain is visible from the top of the screen
+    let padTopLocked = false; // measured once at mount — see resize()
     let vpTopLocal = 0; // canvas-local y of the viewport's top edge (at load)
     let vh = 0; // viewport height, for the rain fall distance
     let particles: Particle[] = [];
@@ -261,19 +262,40 @@ export function ParticleLogo({
 
     function resize() {
       const rect = logoWrap.getBoundingClientRect();
-      fpW = rect.width;
-      fpH = rect.height;
+      const nextW = rect.width;
+      const nextH = rect.height;
+      const nextDpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+
+      // Mobile browsers fire `resize` DURING SCROLL, because collapsing the URL
+      // bar changes window.innerHeight. The wrapper is width-driven with a fixed
+      // aspect ratio, so its own box is unaffected — bail out before touching any
+      // geometry. Without this the field visibly jumped on every URL-bar toggle:
+      // padTop below derives from rect.top, which is viewport-relative and so
+      // changes with scroll, which moved the canvas AND every particle's home.
+      // Desktop never showed it because there is no URL bar to collapse.
+      if (padTopLocked && nextW === fpW && nextH === fpH && nextDpr === dpr) return;
+
+      fpW = nextW;
+      fpH = nextH;
+      dpr = nextDpr;
       vh = window.innerHeight;
+
       // The canvas overflows the footprint by BLEED left/right/bottom, and
       // extends UP past the footprint to ~BLEED above the viewport top so the
       // intro rain is visible falling from the top of the screen. It's
       // absolutely positioned (in-flow), so it scrolls with the page natively —
       // no drift; the section's overflow-clip trims the parts above/below.
-      padTop = Math.max(BLEED, rect.top + BLEED);
-      vpTopLocal = padTop - rect.top; // where the viewport top lands, canvas-local
+      //
+      // Measured ONCE, at mount. It exists only to let the intro rain start
+      // offscreen, which is a one-time concern, and freezing it is what keeps
+      // canvas geometry independent of scroll position from here on.
+      if (!padTopLocked) {
+        padTop = Math.max(BLEED, rect.top + BLEED);
+        vpTopLocal = padTop - rect.top; // where the viewport top lands, canvas-local
+        padTopLocked = true;
+      }
       cw = fpW + BLEED * 2;
       ch = padTop + fpH + BLEED;
-      dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
       psize = Math.max(1, Math.round(PARTICLE_PX * dpr));
       logoCanvas.width = Math.round(cw * dpr);
       logoCanvas.height = Math.round(ch * dpr);
