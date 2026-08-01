@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument, type LegalSection } from "@/components/LegalDocument";
 import { inlineLink } from "@/lib/ui";
+import { LEGAL_ENTITY } from "@/lib/entity";
 
 export const metadata: Metadata = {
   title: "Data Processing Addendum",
@@ -13,7 +14,7 @@ const sections: LegalSection[] = [
   {
     heading: "Definitions",
     body: [
-      "Terms such as “personal data,” “processing,” “controller,” and “processor” carry the meanings given to them in applicable data-protection law. For the processing described here, the customer is the controller and Intuitum, Inc. is the processor.",
+      `Terms such as “personal data,” “processing,” “controller,” and “processor” carry the meanings given to them in applicable data-protection law. For the processing described here, the customer is the controller and ${LEGAL_ENTITY} is the processor.`,
     ],
   },
   {

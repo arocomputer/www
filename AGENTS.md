@@ -185,6 +185,11 @@ Read a couple of real components before writing new ones — don't invent conven
 - **The site is light-only.** There is no dark theme, no `light-dark()` tokens, no
   `prefers-color-scheme` block and no theme toggle. `color-scheme` is pinned to `light`.
   Don't reintroduce a dark palette without a design decision behind it.
+- **The legal entity name lives in `src/lib/entity.ts`, nowhere else.** Intuitum, Inc. is
+  not incorporated yet, and the terms, privacy policy and DPA name the operator as a
+  contracting party, a GDPR processor and a copyright holder — claims an entity that
+  doesn't exist can't make. `LEGAL_ENTITY` is `"Intuitum"` until it's filed; changing that
+  one string switches every page back to `"Intuitum, Inc."`. Never hardcode it again.
 - **This is the lab's site, not a product site.** Intuitum builds Diffuse (code review)
   and Solo (a development environment); both carry their own separate identities, the way
   Cognition's site is not Devin's. Do **not** import a product's palette, mark or type
