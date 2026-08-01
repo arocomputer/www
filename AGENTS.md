@@ -122,6 +122,16 @@ vercel firewall rules add "Rate limit contact API" \
   works but widens the blast radius of the public one.
 - Anything prefixed `NEXT_PUBLIC_` **ships to the browser**. Only `NEXT_PUBLIC_SITE_URL`
   uses it, and it's a public URL. Never put a secret behind that prefix.
+- **`/api/contact` has four independent layers**, and they catch different things:
+  firewall rate limit (floods, at the edge), `src/lib/rate-limit.ts` (friendly 429s),
+  the `company_website` honeypot (bots that fill every field), and
+  `src/lib/form-token.ts` (a signed timing token that a direct-POST script cannot forge).
+  None of them is redundant — a bot that submits once from a fresh IP walks past both
+  rate limits, and a headless browser walks past the honeypot.
+- The timing check **fails open** when neither `FORM_TOKEN_SECRET` nor `UNSUBSCRIBE_SECRET`
+  is set, so a misconfigured deploy loses the layer rather than the contact form. It does
+  **not** fake success the way the honeypot does: a missing token is ambiguous, so it
+  returns `retryToken` and the form mints a fresh one for the next attempt.
 - **Marketing email goes through `src/lib/marketing.ts`, never a raw Resend call.** It
   attaches the RFC 8058 one-click headers and refuses to send a body that doesn't contain
   `{{unsubscribe_url}}`. The header alone doesn't satisfy CAN-SPAM — a visible opt-out link

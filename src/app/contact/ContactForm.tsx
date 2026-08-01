@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/lib/ui";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -30,6 +30,24 @@ function Label({ htmlFor, children, required }: { htmlFor: string; children: str
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string>("");
+  // Timing token, fetched on mount. The page is statically prerendered, so it
+  // can't be embedded at render time — it would carry the build timestamp.
+  // A ref, not state: it must not re-render the form when it arrives.
+  const formToken = useRef<string | null>(null);
+
+  async function refreshToken() {
+    try {
+      const res = await fetch("/api/form-token", { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      formToken.current = data?.token ?? null;
+    } catch {
+      formToken.current = null;
+    }
+  }
+
+  useEffect(() => {
+    void refreshToken();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,7 +56,10 @@ export function ContactForm() {
     setError("");
 
     const form = e.currentTarget;
-    const payload = Object.fromEntries(new FormData(form).entries());
+    const payload = {
+      ...Object.fromEntries(new FormData(form).entries()),
+      form_token: formToken.current,
+    };
 
     try {
       const res = await fetch("/api/contact", {
@@ -48,6 +69,10 @@ export function ContactForm() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        // The timing token was missing, stale, or too fresh. Mint a new one so
+        // the next attempt succeeds — a visitor whose token fetch failed on
+        // mount would otherwise be stuck retrying the same rejection forever.
+        if (data.retryToken) await refreshToken();
         throw new Error(data.error || "Something went wrong. Please try again.");
       }
       form.reset();
