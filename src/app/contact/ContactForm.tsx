@@ -147,18 +147,22 @@ export function ContactForm() {
           GDPR — which our privacy policy explicitly invokes — consent must be a
           positive act, and a pre-ticked box is expressly not consent. Sending
           the form is consent to be *replied to*, not to be marketed at, so this
-          is the only thing that puts anyone on the list. */}
-      <div className="mt-8 flex items-start gap-3">
+          is the only thing that puts anyone on the list.
+          appearance-none + explicit border: native checkboxes don't draw a
+          connected square when you only set Tailwind border utilities. */}
+      {/* select-none: clicking the label toggles the box without painting a
+          text-selection flash across the copy. */}
+      <div className="mt-8 flex select-none items-start gap-2.5 font-serif text-[0.9375rem] leading-[1.5]">
         <input
           id="subscribe"
           name="subscribe"
           type="checkbox"
           value="yes"
-          className="mt-0.5 h-4 w-4 shrink-0 rounded-[2px] border-rule-strong accent-[var(--color-accent)]"
+          className="mt-[0.3em] size-[0.875em] shrink-0 appearance-none rounded-[1px] border border-ink-muted bg-paper checked:border-accent checked:bg-accent checked:bg-[length:0.65em_0.65em] checked:bg-center checked:bg-no-repeat checked:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22%3E%3Cpath fill=%22none%22 stroke=%22%23fafafa%22 stroke-width=%222%22 stroke-linecap=%22square%22 d=%22M2.5 6.2l2.2 2.3 4.8-5%22/%3E%3C/svg%3E')] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
         />
-        <label htmlFor="subscribe" className="font-serif text-[0.9375rem] leading-[1.5] text-ink-muted">
-          Send me occasional updates on Intuitum research and Diffuse. No more
-          than monthly, and you can unsubscribe from any email.
+        <label htmlFor="subscribe" className="text-ink-muted">
+          Send me occasional updates from Intuitum — research, products, and
+          what we&rsquo;re building. No more than monthly; unsubscribe anytime.
         </label>
       </div>
 
