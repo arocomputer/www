@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives entirely in env vars — see .env.example. If the key is
@@ -20,30 +21,12 @@ const MAX_BODY_BYTES = 25_000;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
 
-const attempts = new Map<string, { count: number; resetAt: number }>();
-
 // Collapse to a single line so a value can't be smuggled into the subject header.
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 function clientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || request.headers.get("x-real-ip") || "unknown";
-}
-
-function rateLimit(request: Request) {
-  const now = Date.now();
-  const key = clientKey(request);
-  const current = attempts.get(key);
-
-  if (!current || current.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return null;
-  }
-
-  current.count += 1;
-  if (current.count <= RATE_LIMIT_MAX) return null;
-
-  return Math.ceil((current.resetAt - now) / 1000);
 }
 
 async function readLimitedJson(request: Request) {
@@ -81,7 +64,12 @@ async function readLimitedJson(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const retryAfter = rateLimit(request);
+  const retryAfter = await rateLimit({
+    name: "contact",
+    id: clientKey(request),
+    max: RATE_LIMIT_MAX,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+  });
   if (retryAfter) {
     return NextResponse.json(
       { error: "Too many contact attempts. Please try again later." },
