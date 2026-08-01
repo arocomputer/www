@@ -86,20 +86,49 @@ means updating them**, and nothing enforces that:
 abuse isn't stealing a key — it's relaying through that endpoint until Resend suspends us
 or the sending domain's reputation is burnt.
 
+**Rate limiting is two layers, on purpose.**
+
+1. **Vercel Firewall** is the real ceiling — a `rate_limit` custom rule on `/api/contact`.
+   It blocks at the **edge, before the function is invoked**, which no in-code limiter can
+   do: the flood never reaches our code, never bills compute, never touches Resend. Set
+   generously (see below) so it only catches abuse.
+2. **`src/lib/rate-limit.ts`** is the friendly layer, tighter and in-process. It returns
+   JSON with `Retry-After`, which is what a real person double-clicking Send should get —
+   the firewall's `deny` is a bare 403 block page.
+
 - **Never rate-limit with a module-scope `Map`.** Route handlers run in serverless
   instances: the state is per-instance, dies on cold start, and isn't shared across the
-  instances Vercel spins up under load — which is exactly when the limit matters. Use
-  `src/lib/rate-limit.ts`. Set `UPSTASH_REDIS_REST_URL` / `_TOKEN` in production; without
-  them it degrades to in-process counters plus a global ceiling, which is a mitigation,
-  not a fix.
-- The limiter **fails open** if the backend is down — a limiter outage shouldn't take the
+  instances Vercel spins up under load — which is exactly when the limit matters. That was
+  the original bug. Use `src/lib/rate-limit.ts`.
+- `UPSTASH_REDIS_REST_URL` / `_TOKEN` are **optional**. With the firewall rule in place the
+  in-process fallback is fine, because it's no longer the only ceiling. Set them only if
+  the firewall rule is unavailable on the plan.
+- The limiter **fails open** if its backend is down — a limiter outage shouldn't take the
   contact form with it. It logs when that happens; don't let that log go unnoticed.
+
+The firewall rule (dashboard: Project → Firewall → Custom Rules, or CLI):
+
+```bash
+vercel firewall rules add "Rate limit contact API" \
+  --condition '{"type":"path","op":"eq","value":"/api/contact"}' \
+  --condition '{"type":"method","op":"eq","value":"POST"}' \
+  --action rate_limit \
+  --rate-limit-window 600 --rate-limit-requests 20 \
+  --rate-limit-keys ip --rate-limit-action deny --yes
+```
 - **Two Resend keys, by design.** `RESEND_API_KEY` should be *Sending access* only and
   domain-restricted, because it sits on a public endpoint. `RESEND_CONTACTS_API_KEY` needs
   contacts write and is only read by `src/lib/unsubscribe.ts`. The fallback to a single key
   works but widens the blast radius of the public one.
 - Anything prefixed `NEXT_PUBLIC_` **ships to the browser**. Only `NEXT_PUBLIC_SITE_URL`
   uses it, and it's a public URL. Never put a secret behind that prefix.
+- **Marketing email goes through `src/lib/marketing.ts`, never a raw Resend call.** It
+  attaches the RFC 8058 one-click headers and refuses to send a body that doesn't contain
+  `{{unsubscribe_url}}`. The header alone doesn't satisfy CAN-SPAM — a visible opt-out link
+  is required too — and "remember to include it" is the kind of thing that gets forgotten
+  once and then sits in someone's inbox. It sends per recipient rather than via Resend
+  Broadcasts because our unsubscribe tokens are per-recipient HMACs, and a broadcast has
+  nowhere to put a per-recipient header.
 
 ## 4. Conventions
 
