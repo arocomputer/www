@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lockup } from "./Lockup";
+import { LEGAL_ENTITY } from "@/lib/entity";
 
 // Legal + security index — no headings, mono links, in the style of a colophon.
 // Product/research/writing pages aren't wired yet, so we don't advertise them.
@@ -71,7 +72,7 @@ export function Footer() {
         {/* Baseline — quiet copyright line in Geist, like the headers. */}
         <div className="mt-[clamp(28px,3.5vw,44px)]">
           <span className="font-sans text-[0.8125rem] text-ink-faint">
-            © 2026 Intuitum, Inc.
+            © 2026 {LEGAL_ENTITY}
           </span>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalDocument, type LegalSection } from "@/components/LegalDocument";
+import { LEGAL_ENTITY } from "@/lib/entity";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -100,7 +101,7 @@ export default function PrivacyPage() {
     <LegalDocument
       title="Privacy Policy"
       updated="July 1, 2026"
-      intro="This policy explains what Intuitum, Inc. collects when you use our sites and products, why we collect it, and the control you keep over it. Our bias is to gather as little as the work requires, and to treat what we hold as a liability to minimize rather than an asset to mine."
+      intro={`This policy explains what ${LEGAL_ENTITY} collects when you use our sites and products, why we collect it, and the control you keep over it. Our bias is to gather as little as the work requires, and to treat what we hold as a liability to minimize rather than an asset to mine.`}
       sections={sections}
     />
   );
