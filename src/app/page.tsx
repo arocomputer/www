@@ -27,9 +27,11 @@ export default function Home() {
               Intuitum builds software that reasons.
             </h1>
             <p className="t-lead mt-7 text-ink-muted">
-              Intuitum is a research company. We build Solo — a development
-              environment that reasons about code — and the systems beneath
-              it that make software legible to the machines that write it.
+              Intuitum is an applied research lab. Machines now write code
+              faster than teams can confidently review it. We build Diffuse — a
+              code reviewer that reasons about the whole system a change lands
+              in, not just the diff — and the systems beneath it that make
+              software legible to the machines that write it.
             </p>
             {/* Width-driven and centered: the box fills the column up to a
                 cap and shrinks with it on narrow phones, so it never spills

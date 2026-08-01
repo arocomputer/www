@@ -22,7 +22,10 @@ export const metadata: Metadata = {
     default: "Intuitum",
     template: "%s | Intuitum",
   },
-  description: "We build software that reasons.",
+  // Deliberately not a third restatement of the h1 and the lead — this is the
+  // text search results and link previews show, so it names the product.
+  description:
+    "Intuitum is an applied research lab. We build Diffuse — code review that reasons about the whole system a change lands in, not just the diff.",
   // App Router picks up src/app/icon.svg automatically and emits the icon
   // endpoints used by the browser and iOS.
 };
