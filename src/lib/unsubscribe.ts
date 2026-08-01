@@ -5,16 +5,23 @@ import { createHmac, timingSafeEqual } from "crypto";
 // or enumerated — you can only unsubscribe an email someone was actually sent.
 //
 // Required env when sending marketing/broadcast email (see .env.example):
-//   UNSUBSCRIBE_SECRET  — random secret that signs the tokens
-//   RESEND_API_KEY      — already set for the contact form
+//   UNSUBSCRIBE_SECRET        — random secret that signs the tokens
+//   RESEND_CONTACTS_API_KEY   — needs contacts write; falls back to RESEND_API_KEY
 // Optional: NEXT_PUBLIC_SITE_URL (defaults to the production origin).
+//
+// Two keys on purpose. This module mutates the contact list, which the send-only
+// key the contact form uses cannot do — and shouldn't, since that key sits on a
+// public POST endpoint. Splitting them means a leak of the busy one can send mail
+// but cannot read, edit or delete the list. The fallback keeps a single-key setup
+// working; scoping is a dashboard change, not a code change.
 //
 // Contacts are global in Resend (the audience-scoped model was deprecated in the
 // 2025 migration), so unsubscribe hits PATCH /contacts/{email} — no audience id.
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz").replace(/\/+$/, "");
 const SECRET = process.env.UNSUBSCRIBE_SECRET;
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const RESEND_API_KEY =
+  process.env.RESEND_CONTACTS_API_KEY || process.env.RESEND_API_KEY;
 
 const normalize = (email: string) => email.trim().toLowerCase();
 
