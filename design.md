@@ -262,7 +262,29 @@ Design and copy are one system here.
 
 ---
 
-## 10. Anti-patterns (to keep the difference)
+## 10. Brand architecture — Intuitum is not its products
+
+**Intuitum is the lab. Diffuse and Solo are products, and they carry their own
+identities.** The model is Cognition → Devin: the parent establishes the research, the
+product stands on its own brand. This site is the *lab's* site.
+
+That means the separation is deliberate, not an inconsistency waiting to be tidied up:
+
+- **This system does not absorb product palettes, marks, or type.** Diffuse's palette is
+  dark-only and built on an acid yellow-green (`#EAFF49`) that its own token file
+  documents as failing on light surfaces — `acidOnWhite: 1.11:1`. It is *correct* for
+  Diffuse and unusable here. Do not import it, do not "align" the two, and do not accent
+  a Diffuse mention in a product colour.
+- **Products are named in prose, in our voice and our palette.** A Diffuse mention on
+  this site is set in Geist and `--ink` like any other text.
+- **Linking out is the boundary.** If a product gets a site, we link to it; we don't
+  restyle a page to match it. Anything living under `intuitum.xyz` reads as Intuitum.
+- Naming more than one product is fine — Diffuse and Solo coexist. Neither replaced the
+  other, and the legal pages define the Services by name for both.
+
+---
+
+## 11. Anti-patterns (to keep the difference)
 
 - ❌ A dark theme. There isn't one — don't reintroduce `light-dark()` tokens, a
   `prefers-color-scheme` block, or a theme toggle without a design decision behind it.

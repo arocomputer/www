@@ -99,6 +99,11 @@ Read a couple of real components before writing new ones — don't invent conven
 - **The site is light-only.** There is no dark theme, no `light-dark()` tokens, no
   `prefers-color-scheme` block and no theme toggle. `color-scheme` is pinned to `light`.
   Don't reintroduce a dark palette without a design decision behind it.
+- **This is the lab's site, not a product site.** Intuitum builds Diffuse (code review)
+  and Solo (a development environment); both carry their own separate identities, the way
+  Cognition's site is not Devin's. Do **not** import a product's palette, mark or type
+  here — Diffuse's accent is dark-only and documented as failing on light surfaces. Name
+  products in prose, in our palette; link out rather than restyle. See design.md §10.
 - **The mark lives in five places** and they must be updated together: `Logo.tsx`,
   `Lockup.tsx`, `ParticleLogo.tsx` (sampler path data), `src/app/icon.svg`, and
   `public/logo.svg`. Its three arcs **overlap** — keep them as three separate `<path>`
