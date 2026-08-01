@@ -143,6 +143,25 @@ export function ContactForm() {
         <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
+      {/* Marketing opt-in. Unchecked by default and never pre-ticked: under the
+          GDPR — which our privacy policy explicitly invokes — consent must be a
+          positive act, and a pre-ticked box is expressly not consent. Sending
+          the form is consent to be *replied to*, not to be marketed at, so this
+          is the only thing that puts anyone on the list. */}
+      <div className="mt-8 flex items-start gap-3">
+        <input
+          id="subscribe"
+          name="subscribe"
+          type="checkbox"
+          value="yes"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-[2px] border-rule-strong accent-[var(--color-accent)]"
+        />
+        <label htmlFor="subscribe" className="font-serif text-[0.9375rem] leading-[1.5] text-ink-muted">
+          Send me occasional updates on Intuitum research and Diffuse. No more
+          than monthly, and you can unsubscribe from any email.
+        </label>
+      </div>
+
       <div className="mt-9 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
         {/* Always mounted: a live region that appears together with its content
             is often not announced — the region must exist before the message. */}
