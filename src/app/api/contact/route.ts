@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
+import { isConfigured, verifyFormToken } from "@/lib/form-token";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives entirely in env vars — see .env.example. If the key is
@@ -86,6 +87,22 @@ export async function POST(request: Request) {
   // Honeypot: real users leave this hidden field empty. Pretend success.
   if (typeof data.company_website === "string" && data.company_website.trim()) {
     return NextResponse.json({ ok: true });
+  }
+
+  // Timing check. A script that POSTs this endpoint directly never loaded the
+  // page, so it has no signed token and cannot forge one. Unlike the honeypot
+  // this does NOT fake success: a missing token is ambiguous (a real visitor's
+  // token fetch could have failed), so the caller gets a recoverable error and
+  // `retryToken`, which tells the form to mint a fresh one and let them resubmit.
+  if (isConfigured) {
+    const verdict = verifyFormToken(data.form_token);
+    if (!verdict.ok) {
+      console.warn(`Contact form: timing token rejected (${verdict.reason}).`);
+      return NextResponse.json(
+        { error: "Please take a moment, then send again.", retryToken: true },
+        { status: 400 },
+      );
+    }
   }
 
   const fields: Record<string, string> = {};
