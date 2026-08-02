@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Logo } from "./Logo";
 
 type Particle = {
@@ -112,18 +112,33 @@ function subscribeToReducedMotion(onStoreChange: () => void) {
   };
 }
 
+// Client-mount flag without useEffect setState (eslint react-hooks/set-state-in-effect).
+// SSR + hydration read false so the static mark stays for no-JS; after hydrate
+// the store flips to true and the motion path unmounts the SVG entirely.
+const subscribeToClientMount = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
 export function ParticleLogo({
   className,
   density = DENSITY_DEFAULT,
 }: ParticleLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [canvasReady, setCanvasReady] = useState(false);
   const prefersReducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     getPrefersReducedMotion,
     getServerPrefersReducedMotion,
   );
+  const clientMounted = useSyncExternalStore(
+    subscribeToClientMount,
+    getClientMounted,
+    getServerMounted,
+  );
+  // SSR / no-JS / reduced-motion: solid mark. Motion path after hydrate: unmount
+  // it entirely (not opacity-0) so it can't flash during rain-in or become a
+  // native drag ghost under the canvas.
+  const showStaticMark = prefersReducedMotion || !clientMounted;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -158,7 +173,6 @@ export function ParticleLogo({
     let running = false; // rAF loop state — paused while the mark is offscreen
     let visible = false;
     let firstBuild = true;
-    let ready = false;
     const introStart = performance.now();
 
     // Press-drag pointer, in CANVAS-LOCAL px. `active` only while held. f/g are
@@ -399,10 +413,6 @@ export function ParticleLogo({
       // The pointer-motion impulse fades, so the wake decays after a fast drag.
       pointer.f *= ADVECT_DECAY;
       pointer.g *= ADVECT_DECAY;
-      if (!ready) {
-        ready = true;
-        setCanvasReady(true);
-      }
 
       const pointerMoving =
         pointer.active || Math.abs(pointer.f) > 0.05 || Math.abs(pointer.g) > 0.05;
@@ -523,22 +533,29 @@ export function ParticleLogo({
     // Wrapper is the layout footprint AND the press hit area. `relative` anchors
     // the overflowing canvas; `touch-none` stops a press-and-drag on the mark
     // from scrolling the page (the drag parts the field instead) — normal
-    // scrolling still works everywhere else. The canvas is an
-    // absolutely-positioned, in-flow (NOT viewport-fixed) overlay that scrolls
-    // with the page, so the mark stays fixed in place with no drift on mobile.
-    <div ref={wrapRef} className={`relative touch-none ${className ?? ""}`}>
-      <Logo
-        className={`absolute inset-0 m-auto h-[72%] w-auto text-ink transition-opacity duration-150 ${
-          canvasReady && !prefersReducedMotion ? "opacity-0" : "opacity-100"
-        }`}
-        title={
-          canvasReady && !prefersReducedMotion ? null : "Intuitum mark"
-        }
-      />
+    // scrolling still works everywhere else. `select-none` blocks selecting the
+    // mark as an image mid-drag. The canvas is an absolutely-positioned, in-flow
+    // (NOT viewport-fixed) overlay that scrolls with the page, so the mark stays
+    // fixed in place with no drift on mobile.
+    <div
+      ref={wrapRef}
+      className={`relative touch-none select-none ${className ?? ""}`}
+    >
+      {/* Static mark only for reduced-motion / SSR / no-JS. Unmounted once the
+          particle field owns the mark — leaving it at opacity-0 still let
+          browsers mint a solid drag ghost while parting the field. */}
+      {showStaticMark ? (
+        <Logo
+          // motion-safe:hidden — hide from first CSS paint for motion users so
+          // the SSR/hydration placeholder never flashes solid before unmount.
+          className="pointer-events-none absolute inset-0 m-auto h-[72%] w-auto text-ink motion-safe:hidden"
+          title="Intuitum mark"
+        />
+      ) : null}
       <canvas
         ref={canvasRef}
-        className={`pointer-events-none absolute transition-opacity duration-150 ${
-          canvasReady && !prefersReducedMotion ? "opacity-100" : "opacity-0"
+        className={`pointer-events-none absolute ${
+          prefersReducedMotion ? "opacity-0" : "opacity-100"
         }`}
         style={{ imageRendering: "pixelated" }}
         aria-label={

@@ -8,6 +8,10 @@ type LogoProps = {
  * the mark inherits the surrounding ink/paper color. Kept as three separate
  * paths (not merged into one `d`) because the arcs overlap: flattening them
  * would let the winding rules cancel the shared regions into holes.
+ *
+ * `onDragStart` preventDefault — browsers mint a drag image from SVGs by
+ * default. ParticleLogo used to leave an opacity-0 fallback in the tree that
+ * could still be dragged as a solid mark; block that anywhere the mark is used.
  */
 export function Logo({ className, title = "Intuitum" }: LogoProps) {
   return (
@@ -15,6 +19,7 @@ export function Logo({ className, title = "Intuitum" }: LogoProps) {
       className={className}
       viewBox="0 0 797 791"
       fill="none"
+      onDragStart={(e) => e.preventDefault()}
       role={title ? "img" : undefined}
       aria-label={title ?? undefined}
       aria-hidden={title ? undefined : true}
