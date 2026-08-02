@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: "Intuitum",
-    template: "%s | Intuitum",
+    template: "%s / Intuitum",
   },
   // Deliberately not a third restatement of the h1 and the lead — this is the
   // text search results and link previews show, so it names the products.

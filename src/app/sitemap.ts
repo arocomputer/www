@@ -15,6 +15,11 @@ const routes: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
   { path: "/security", priority: 0.6, changeFrequency: "monthly" },
   { path: "/report-vulnerability", priority: 0.6, changeFrequency: "monthly" },
+  // The readable rendering of /robots.txt. The .txt itself doesn't belong in a
+  // sitemap — it isn't a page — but the page around it is indexable like any
+  // other. Deliberately not linked from the footer: this and /llms.txt are how
+  // it's found, which reaches crawlers without spending a slot in the colophon.
+  { path: "/robots", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/acceptable-use", priority: 0.3, changeFrequency: "yearly" },
