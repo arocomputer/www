@@ -17,17 +17,37 @@ const garamond = EB_Garamond({
   variable: "--font-garamond",
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz"
+).replace(/\/$/, "");
+
+const siteDescription =
+  "Intuitum is an applied research lab. We build Diffuse and Solo — products for reviewing and writing code that reason about whole systems, not just the next token.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Intuitum",
     template: "%s | Intuitum",
   },
   // Deliberately not a third restatement of the h1 and the lead — this is the
-  // text search results and link previews show, so it names the product.
-  description:
-    "Intuitum is an applied research lab. We build Diffuse — code review that reasons about the whole system a change lands in, not just the diff.",
-  // App Router picks up src/app/icon.svg automatically and emits the icon
-  // endpoints used by the browser and iOS.
+  // text search results and link previews show, so it names the products.
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "Intuitum",
+    title: "Intuitum",
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Intuitum",
+    description: siteDescription,
+  },
+  // App Router picks up src/app/icon.svg / opengraph-image automatically and
+  // emits the icon and OG endpoints used by browsers and link previews.
 };
 
 // Light-only system — one theme color, no prefers-color-scheme variants.

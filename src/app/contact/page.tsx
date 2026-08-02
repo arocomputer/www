@@ -14,6 +14,10 @@ export default function ContactPage() {
   return (
     <PageFrame padded>
       <h1 className="t-page">Contact</h1>
+      <p className="t-lead mt-5 text-ink-muted">
+        Research, products, press, hiring, or anything else — tell us why
+        you&rsquo;re reaching out and we&rsquo;ll get back to you.
+      </p>
 
       <ContactForm />
 
