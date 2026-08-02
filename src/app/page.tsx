@@ -1,9 +1,8 @@
 /**
  * Homepage — currently just the opening statement (section 01).
  *
- * The rest of the site (Solo, Research, Careers, Writing, and the Research /
- * Blog / Contact pages) is parked in `src/drafts/` for a later pass, when we're
- * ready to wire it up. Nothing here links out yet.
+ * Fuller sections (research, careers, etc.) remain parked in `src/drafts/`
+ * for a later pass. Blog is live under `/blog`.
  */
 import { PageFrame } from "@/components/PageFrame";
 import { ParticleLogo } from "@/components/ParticleLogo";
@@ -28,10 +27,11 @@ export default function Home() {
             </h1>
             <p className="t-lead mt-7 text-ink-muted">
               Intuitum is an applied research lab. Machines now write code
-              faster than teams can confidently review it. We build Diffuse — a
+              faster than teams can confidently review it. We build Diffuse, a
               code reviewer that reasons about the whole system a change lands
-              in, not just the diff — and the systems beneath it that make
-              software legible to the machines that write it.
+              in, and Solo, a development environment that reasons about code —
+              and the systems beneath them that make software legible to the
+              machines that write it.
             </p>
             {/* Width-driven and centered: the box fills the column up to a
                 cap and shrinks with it on narrow phones, so it never spills

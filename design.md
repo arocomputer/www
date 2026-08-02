@@ -1,8 +1,8 @@
 # Intuitum — Design System
 
-The visual language for **Intuitum**, the parent company behind **Solo** (the AI IDE)
-and related software. This is the system, not the site: tokens, type, and component
-principles that every page is built from.
+The visual language for **Intuitum**, the parent company behind **Diffuse** and
+**Solo**. This is the system, not the site: tokens, type, and component principles
+that every page is built from.
 
 > **North star.** Intuitum should read like a *publication from a research institution*,
 > not a SaaS landing page. Editorial, architectural, unhurried. The design recedes so the
@@ -244,8 +244,8 @@ all of which must be updated together:
   `1px --rule`, `--radius`, no shadow.
 - **Legal documents.** `LegalDocument.tsx` — one shared shell so `/terms`, `/privacy`,
   `/dpa`, `/security` and friends stay typographically identical.
-- **Code / technical blocks.** `--paper-raised`, Geist Mono, hairline border. A nod to
-  Solo; use real, legible code, never lorem.
+- **Code / technical blocks.** `--paper-raised`, Geist Mono, hairline border. Use
+  real, legible code, never lorem.
 
 ---
 
