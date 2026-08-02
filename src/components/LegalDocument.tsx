@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BackLink } from "./BackLink";
 import { PageFrame } from "./PageFrame";
 import { bodyText, inlineLink } from "@/lib/ui";
 
@@ -26,7 +27,8 @@ export function LegalDocument({
 }) {
   return (
     <PageFrame padded>
-      <h1 className="t-page">{title}</h1>
+      <BackLink />
+      <h1 className="t-page mt-5">{title}</h1>
       <p className="mt-5 font-mono text-[0.8125rem] text-ink-faint">
         Last updated: {updated}
       </p>
