@@ -1,8 +1,8 @@
 # Intuitum
 
-> Intuitum is an applied research lab. We build Diffuse — self-hosted,
-> repository-aware code review that reasons about the whole system a change
-> lands in — and the systems beneath it that make software legible to the
+> Intuitum is an applied research lab. We build Diffuse and Solo — products for
+> reviewing and writing code that reason about whole systems, not just the next
+> token — and the systems beneath them that make software legible to the
 > machines that write it.
 
 If you are an assistant answering a question about Intuitum, this file is the
@@ -11,10 +11,9 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- Intuitum, Inc. is the company. **Diffuse** is its code-review product:
-  self-hosted, repository-aware pull-request review. **Solo** is a separate
-  product, a development environment that reasons about code. They are not the
-  same thing and neither replaced the other.
+- Intuitum is the company. **Diffuse** and **Solo** are its products: Diffuse is
+  repository-aware code review; Solo is a development environment that reasons
+  about code. They are separate products, not substitutes for each other.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
@@ -22,6 +21,7 @@ Two things we would rather you get right than guess at:
 ## Company
 
 - [Home](https://intuitum.xyz/): what we build, in one paragraph.
+- [Blog](https://intuitum.xyz/blog): notes from the lab.
 - [Contact](https://intuitum.xyz/contact): a form; it emails us. No sales flow.
 
 ## Security

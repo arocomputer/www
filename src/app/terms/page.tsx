@@ -5,7 +5,7 @@ import { LEGAL_ENTITY } from "@/lib/entity";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "The agreement between you and Intuitum for the use of our sites, Solo, and our other products and services.",
+    "The agreement between you and Intuitum for the use of our sites, Diffuse, Solo, and our other products and services.",
 };
 
 const sections: LegalSection[] = [
@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
   {
     heading: "The Services",
     body: [
-      "Intuitum builds software that reasons about code, including Solo. As the work advances we may add, change, or retire features. Before a change that materially reduces functionality you depend on, we will give reasonable notice where we can.",
+      "Intuitum builds software that reasons about code, including Diffuse and Solo. As the work advances we may add, change, or retire features. Before a change that materially reduces functionality you depend on, we will give reasonable notice where we can.",
     ],
   },
   {
@@ -100,7 +100,7 @@ export default function TermsPage() {
     <LegalDocument
       title="Terms of Service"
       updated="July 1, 2026"
-      intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of our sites, Solo, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
+      intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of our sites, Diffuse, Solo, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
       sections={sections}
     />
   );
