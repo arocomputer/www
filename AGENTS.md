@@ -235,3 +235,21 @@ Read a couple of real components before writing new ones — don't invent conven
 - [WORKFLOW.md](./WORKFLOW.md) — full branch/PR/deploy process, Vercel environment table, CLI gotchas
 - [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) — local setup, all scripts
 - [design.md](./design.md) — design system/tokens (kept in sync with `globals.css`)
+
+## Cursor Cloud specific instructions
+
+Single service: the Next.js dev server. `npm install` is the only setup step; the
+commands to lint / typecheck / build / run are in §1 and `docs/DEVELOPMENT.md` — use those.
+
+- **No env vars are needed to run.** `npm run dev` (and `lint`/`tsc`/`build`) all work
+ with zero secrets — a fresh clone has no `.env*`. The site is almost entirely static;
+ nothing has a database.
+- **The one interactive feature is the contact form** (`/contact` → `POST /api/contact`).
+ With no `RESEND_API_KEY`/`CONTACT_FROM` it returns a **designed 503** ("Email delivery
+ isn't configured yet.") — that is correct, not a bug. To exercise the *full* flow
+ locally without emailing a real inbox, run the dev server with a Resend sending key on
+ the verified `intuitum.xyz` domain plus `CONTACT_FROM="Intuitum <noreply@intuitum.xyz>"`
+ and `CONTACT_TO=delivered@resend.dev` (Resend's test-recipient address). The form then
+ reaches its green "Thanks — your note is on its way." success state.
+- The `check-env.mjs` WARN lines printed during `npm run build` about unset
+ `RESEND_*`/`MARKETING_*` vars are expected locally — the build never fails on them.

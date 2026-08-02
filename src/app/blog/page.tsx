@@ -24,8 +24,8 @@ export default function BlogPage() {
               href={`/blog/${post.slug}`}
               className="group block py-9 transition-colors duration-150"
             >
-              <div className="grid gap-x-10 gap-y-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
-                <time className="t-meta sm:pt-1.5" dateTime={post.dateISO}>
+              <div className="grid gap-x-10 gap-y-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-baseline">
+                <time className="t-meta" dateTime={post.dateISO}>
                   {post.date}
                 </time>
                 <div className="max-w-[44rem]">

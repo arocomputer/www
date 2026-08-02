@@ -526,29 +526,31 @@ export function ParticleLogo({
     // scrolling still works everywhere else. The canvas is an
     // absolutely-positioned, in-flow (NOT viewport-fixed) overlay that scrolls
     // with the page, so the mark stays fixed in place with no drift on mobile.
-    <div ref={wrapRef} className={`relative touch-none ${className ?? ""}`}>
-      <Logo
-        className={`absolute inset-0 m-auto h-[72%] w-auto text-ink transition-opacity duration-150 ${
-          canvasReady && !prefersReducedMotion ? "opacity-0" : "opacity-100"
-        }`}
-        title={
-          canvasReady && !prefersReducedMotion ? null : "Intuitum mark"
-        }
-      />
-      <canvas
-        ref={canvasRef}
-        className={`pointer-events-none absolute transition-opacity duration-150 ${
-          canvasReady && !prefersReducedMotion ? "opacity-100" : "opacity-0"
-        }`}
-        style={{ imageRendering: "pixelated" }}
-        aria-label={
-          prefersReducedMotion
-            ? undefined
-            : "Intuitum mark, rendered as a field of particles — press and drag to part it"
-        }
-        aria-hidden={prefersReducedMotion ? true : undefined}
-        role={prefersReducedMotion ? undefined : "img"}
-      />
+    //
+    // The static <Logo /> is mounted ONLY for prefers-reduced-motion. Keeping it
+    // under the canvas at opacity-0 (the previous approach) flashed the solid
+    // mark on refresh before/during rain-in, and browsers still produced a
+    // native drag ghost from the invisible SVG during press-drag.
+    <div
+      ref={wrapRef}
+      className={`relative touch-none select-none ${className ?? ""}`}
+    >
+      {prefersReducedMotion ? (
+        <Logo
+          className="absolute inset-0 m-auto h-[72%] w-auto text-ink"
+          title="Intuitum mark"
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className={`pointer-events-none absolute transition-opacity duration-150 ${
+            canvasReady ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ imageRendering: "pixelated" }}
+          aria-label="Intuitum mark, rendered as a field of particles — press and drag to part it"
+          role="img"
+        />
+      )}
     </div>
   );
 }
