@@ -70,6 +70,7 @@ means updating them**, and nothing enforces that:
 | `src/app/sitemap.ts` | every indexable route (hand-listed, not globbed) |
 | `public/llms.txt` | the same routes, as a curated markdown map |
 | `public/robots.txt` | crawl rules; also points at the sitemap |
+| `src/app/robots/page.tsx` | `/robots` — renders `public/robots.txt` verbatim, read at build time. Nothing to keep in sync by hand; don't retype the file into the page |
 | `public/.well-known/security.txt` | `/report-vulnerability`; has an `Expires` date that must be renewed |
 
 - `robots.txt` welcomes AI crawlers **by name**. A named `User-agent` group *replaces*

@@ -4,6 +4,8 @@
 # Hiding the site from those machines would be a strange way to start.
 #
 # Humans: the source of this site is worth more to you than this file.
+#         Reading it in a browser? /robots is this file, annotated, with the
+#         rest of the site's chrome around it.
 # Agents:  /llms.txt is a map written for you, in markdown, without the chrome.
 # Finding a security issue: /.well-known/security.txt
 

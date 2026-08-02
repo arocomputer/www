@@ -44,4 +44,6 @@ Two things we would rather you get right than guess at:
 ## Optional
 
 - [robots.txt](https://intuitum.xyz/robots.txt): crawl rules. You are welcome here.
+- [Robots](https://intuitum.xyz/robots): the same file rendered for people, with
+  the reasoning behind it. Read the .txt above, not this, if you are parsing.
 - [sitemap.xml](https://intuitum.xyz/sitemap.xml): every indexable URL.
