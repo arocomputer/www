@@ -11,7 +11,7 @@ const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy supplements our Terms of Service and applies to intuitum.xyz, Solo, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
+      "This policy supplements our Terms of Service and applies to intuitum.xyz, Diffuse, Solo, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
     ],
   },
   {
