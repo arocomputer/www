@@ -9,34 +9,33 @@ import { ParticleLogo } from "@/components/ParticleLogo";
 
 export default function Home() {
   return (
-    // Unpadded frame: the homepage manages its own interior — the mark's
-    // decorative particle bleed needs overflow-clip here, not the prose clip.
+    // The homepage controls its bottom spacing and particle clipping, while
+    // sharing the same header-to-content gap as the document pages.
     <PageFrame>
-      {/* overflow-clip contains the mark's decorative particle bleed: its
-          canvas overflows its footprint, and clipping here keeps that bleed
-          from adding page scroll below the fold. */}
+      {/* The particle canvas overflows its footprint. Clip it here so the
+          displaced particles do not add page scroll below the fold. */}
       <section className="overflow-clip">
         <div
-          className="grid pt-[clamp(28px,6vw,156px)] pb-[clamp(48px,11vw,156px)] md:grid-cols-[5rem_minmax(0,1fr)_5rem] lg:pt-[calc(35vh_-_7.5rem)]"
-          style={{ paddingInline: "clamp(20px, 3vw, 40px)" }}
+          className="pb-[clamp(48px,11vw,156px)]"
+          style={{
+            paddingInline: "var(--page-content-x)",
+            paddingTop: "var(--page-content-y)",
+          }}
         >
-          <span className="t-meta mb-6 md:mb-0">01</span>
-          <div>
-            <h1 className="t-h1 max-w-[18ch]">
-              Intuitum builds software that reasons.
-            </h1>
-            <p className="t-lead mt-7 text-ink-muted">
-              Intuitum is an applied research lab. Machines now write code
-              faster than teams can confidently review it. We build Diffuse, a
-              code reviewer that reasons about the whole system a change lands
-              in, and Solo, a development environment that reasons about code —
-              and the systems beneath them that make software legible to the
-              machines that write it.
-            </p>
-            {/* The square footprint follows the new mark and leaves room for
-                displaced particles to settle without clipping. */}
-            <ParticleLogo className="mx-auto mt-8 aspect-square w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
-          </div>
+          <h1 className="t-h1 max-w-[18ch]">
+            Intuitum builds software that reasons.
+          </h1>
+          <p className="t-lead mt-7 text-ink-muted">
+            Intuitum is an applied research lab. Machines now write code faster
+            than teams can confidently review it. We build Diffuse, a code
+            reviewer that reasons about the whole system a change lands in, and
+            Solo, a development environment that reasons about code — and the
+            systems beneath them that make software legible to the machines that
+            write it.
+          </p>
+          {/* The square footprint follows the mark and leaves room for
+              displaced particles to settle without clipping. */}
+          <ParticleLogo className="mx-auto mt-8 aspect-square w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
         </div>
       </section>
     </PageFrame>

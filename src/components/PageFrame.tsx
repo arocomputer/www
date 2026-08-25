@@ -13,8 +13,8 @@ export function PageFrame({ children, padded = false }: PageFrameProps) {
           <div
             className="overflow-x-clip"
             style={{
-              paddingInline: "clamp(24px, 5vw, 64px)",
-              paddingBlock: "clamp(72px, 10vw, 136px)",
+              paddingInline: "var(--page-content-x)",
+              paddingBlock: "var(--page-content-y)",
             }}
           >
             {children}
