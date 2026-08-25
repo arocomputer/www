@@ -29,7 +29,7 @@ export default function BlogPage() {
                   {post.date}
                 </time>
                 <div className="max-w-[44rem]">
-                  <h2 className="t-row-title transition-colors duration-150 group-hover:text-accent">
+                  <h2 className="t-row-title transition-colors duration-150 group-hover:text-ink-muted">
                     {post.title}
                   </h2>
                   <p className="t-body mt-3 text-[0.9375rem] text-ink-muted">

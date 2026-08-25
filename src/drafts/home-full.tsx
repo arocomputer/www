@@ -41,10 +41,10 @@ const research = [
 ];
 
 const quietLink =
-  "t-nav inline-flex w-fit items-center border-b border-ink pb-0.5 text-ink transition-colors duration-150 hover:border-accent hover:text-accent";
+  "t-nav inline-flex w-fit items-center border-b border-ink pb-0.5 text-ink transition-opacity duration-150 hover:opacity-60";
 
 const productButtonClass =
-  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
+  "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-paper";
 
 function Hero() {
   return (
@@ -155,7 +155,7 @@ runframe   agent-driven software delivery
                     className="group block py-6 transition-colors duration-150 hover:bg-paper-sunken"
                   >
                     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
-                      <h3 className="t-h3 font-normal text-ink transition-colors duration-150 group-hover:text-accent">
+                      <h3 className="t-h3 font-normal text-ink transition-colors duration-150 group-hover:text-ink-muted">
                         {w.title}
                       </h3>
                       <span className="t-meta shrink-0 sm:text-right">

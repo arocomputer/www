@@ -33,7 +33,7 @@ export default function RobotsPage() {
       <p className="mt-5 font-mono text-[0.8125rem] text-ink-faint">
         <a
           href="/robots.txt"
-          className="transition-colors duration-150 hover:text-accent"
+          className="transition-colors duration-150 hover:text-ink-muted"
         >
           intuitum.xyz/robots.txt
         </a>

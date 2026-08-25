@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* A crisp light-only palette. Pure black matches the supplied brand assets;
-     the blue remains reserved for links and active states. */
+  /* A crisp monochrome palette. Pure black matches the supplied brand assets. */
   --color-paper: #ffffff;
   --color-paper-raised: #ffffff;
   --color-paper-sunken: #f4f4f4;
@@ -11,8 +10,6 @@
   --color-ink-faint: #737373;
   --color-rule: #e8e8e8;
   --color-rule-strong: #cfcfcf;
-  --color-accent: #2457e6;
-  --color-accent-soft: #5278ec;
 
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-geist), system-ui, sans-serif;
@@ -67,11 +64,6 @@ body {
   font-size: 0.9375rem;
   line-height: 1.6;
   overflow-x: clip;
-}
-
-::selection {
-  background: var(--color-accent);
-  color: var(--color-paper);
 }
 
 /* Display roles use Space Grotesk. Interface text stays in Geist. */
