@@ -32,11 +32,8 @@ const footLink =
 
 export function Footer() {
   return (
-    // The top rule is full-bleed: the footer lives outside the centered shell,
-    // so this hairline runs edge-to-edge across the whole viewport and caps the
-    // page's vertical frame rules where they stop. Below it the content spreads
-    // across the full shell width — lockup left, section columns right.
-    <footer className="border-t border-rule">
+    // The footer stays unframed and spreads across the full shell width.
+    <footer>
       <div
         className="mx-auto pt-[clamp(44px,6vw,72px)] pb-[clamp(28px,3.5vw,44px)]"
         style={{ maxWidth: "var(--shell-w)", paddingInline: "var(--nav-pad)" }}
@@ -48,7 +45,7 @@ export function Footer() {
             aria-label="Intuitum — home"
             className="flex w-fit text-ink"
           >
-            <Lockup className="h-[clamp(60px,6.5vw,92px)] w-auto" title={null} />
+            <Lockup className="h-[clamp(28px,3vw,44px)] w-auto" title={null} />
           </Link>
 
           <nav

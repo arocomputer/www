@@ -62,18 +62,12 @@ const FALL_JITTER_MS = 90; // random per-particle delay on top of the row stagge
 const MARK_FILL = 0.72; // mark size within its footprint short side
 const BLEED = 200; // px the canvas overflows the wrapper on each side (fling room)
 
-// The Intuitum mark — three interlocking arcs (viewBox 0 0 797 791). Sampled as
-// three separate paths rather than one concatenated `d`: the arcs overlap, so a
-// single subpath would let the winding rules punch the shared regions back out
-// and the sampler would read them as holes.
-const LOGO_PATHS = [
-  "M0 520.534C0 669.909 121.04 791 270.351 791C310.6 791 348.795 782.2 383.118 766.42C290.113 723.661 225.534 629.642 225.534 520.534C227.107 409.149 291.242 316.888 383.118 274.648C348.795 258.867 310.6 250.068 270.351 250.068C212.189 250.068 158.317 268.442 114.212 297.797C45.1082 348.697 0 429.346 0 520.534Z",
-  "M526.649 790.323C675.96 790.323 797 669.231 797 519.857C797 429.937 753.138 350.266 685.679 297.12C684.362 390.646 639.566 469.669 571.46 517.95C527.361 549.212 473.489 567.586 415.328 567.586C355.899 567.586 300.949 548.402 256.298 519.857C256.298 628.965 320.878 722.983 413.882 765.743C448.205 781.523 486.4 790.323 526.649 790.323Z",
-  "M399.946 0C250.635 0 129.595 121.091 129.595 270.466C173.7 241.111 227.572 222.736 285.734 222.736C325.983 222.736 364.177 231.536 398.5 247.316C490.962 289.827 555.33 383 556.077 491.296C624.184 443.014 668.98 363.992 670.296 270.466C670.296 121.091 549.256 0 399.946 0Z",
-];
+// The new Intuitum mark is a square. Sampling the actual path keeps the
+// existing rain and pointer interaction while replacing the old arc artwork.
+const LOGO_PATHS = ["M0 0H700V700H0Z"];
 
-const LOGO_W = 797;
-const LOGO_H = 791;
+const LOGO_W = 700;
+const LOGO_H = 700;
 
 // Paint the mark in its own resolved text colour (the wrapper inherits
 // --color-ink, so this tracks the surrounding text). Read the *rendered*
@@ -165,7 +159,7 @@ export function ParticleLogo({
     // the decaying pointer-motion impulse that advects particles (the wake).
     const pointer = { x: -9999, y: -9999, active: false, f: 0, g: 0 };
 
-    let inkColor = readInk(logoWrap, "#242424");
+    let inkColor = readInk(logoWrap, "#000000");
 
     const logoPaths = LOGO_PATHS.map((d) => new Path2D(d));
 
@@ -307,7 +301,7 @@ export function ParticleLogo({
       // coords + a solid square = crisp, aliased "hard subpixel" particles.
       logoCtx.setTransform(1, 0, 0, 1, 0, 0);
       logoCtx.imageSmoothingEnabled = false;
-      inkColor = readInk(logoWrap, "#242424");
+      inkColor = readInk(logoWrap, "#000000");
       buildParticles();
       if (visible) startLoop();
     }
@@ -464,7 +458,7 @@ export function ParticleLogo({
     // The site is light-only today so this rarely fires, but it's cheap and it
     // keeps the mark correct if a theme (or any <html>-level restyle) returns.
     function refreshColor() {
-      const next = readInk(logoWrap, "#242424");
+      const next = readInk(logoWrap, "#000000");
       if (next === inkColor) return;
       inkColor = next;
       startLoop();

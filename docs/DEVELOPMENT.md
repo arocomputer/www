@@ -1,59 +1,58 @@
 # Development
 
-Local setup and commands for this Next.js 16 (App Router) + Tailwind CSS v4 site.
+## Requirements
 
-## Prerequisites
+- Node.js 22, matching GitHub Actions
+- npm and the committed `package-lock.json`
 
-- Node.js (v24 recommended; see `node -v`)
-- npm (uses `package-lock.json`)
+The site needs no environment variables for local development or static checks.
 
-## Install
+## Install and run
 
 ```bash
 npm install
-```
-
-## Develop
-
-```bash
 npm run dev
 ```
 
-Runs `next dev`. Starts the local dev server at http://localhost:3000.
+The development server runs at <http://localhost:3000> and reloads changes.
 
-## Lint
+## Checks
+
+| Check | Command |
+| --- | --- |
+| Lint | `npm run lint` |
+| TypeScript | `npx tsc --noEmit` |
+| Production build | `npm run build` |
+| Production server | `npm run start` |
+
+Run `npm run build` before `npm run start`. There is no test framework and no
+`typecheck` script.
+
+GitHub Actions installs dependencies with `npm ci`. Use that command when you need
+to verify the lockfile from a clean dependency tree.
+
+## Expected local behavior
+
+`npm run build` reports missing `RESEND_*` and `MARKETING_*` variables as warnings.
+Those warnings are expected locally and do not fail the build.
+
+Without `RESEND_API_KEY` and `CONTACT_FROM`, the contact endpoint returns its
+designed 503 response. To test successful delivery without emailing a real inbox,
+use a Resend sending key for the verified `intuitum.xyz` domain with:
 
 ```bash
-npm run lint
+CONTACT_FROM="Intuitum <noreply@intuitum.xyz>"
+CONTACT_TO="delivered@resend.dev"
 ```
 
-Runs `eslint`.
+## Troubleshooting
 
-## Type-check
-
-There is no dedicated `typecheck` script. Run the TypeScript compiler directly:
+Stale `.next/types` files can refer to deleted routes. If TypeScript reports a
+missing route module under `.next/types`, remove `.next` and run the check again:
 
 ```bash
+rm -rf .next
 npx tsc --noEmit
 ```
 
-## Build
-
-```bash
-npm run build
-```
-
-Runs `next build`, producing a production build.
-
-## Start (production server)
-
-```bash
-npm run start
-```
-
-Runs `next start` against the output of `npm run build`.
-
-## Reference
-
-See `package.json` for the authoritative list of scripts. See
-[WORKFLOW.md](../WORKFLOW.md) for the branch/PR/deploy process.
+Read [WORKFLOW.md](../WORKFLOW.md) for the pull request and deployment process.
