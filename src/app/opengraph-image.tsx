@@ -4,8 +4,8 @@ export const alt = "Intuitum";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Flat branded card for link previews. Kept deliberately spare — paper field,
-// graphite type and a short line — so it reads as the lab, not a product splash.
+// Flat branded card for link previews. A white field, black type, and one short
+// line keep it tied to the lab rather than a product identity.
 // No remote font fetch: ImageResponse's default face is enough for a card, and
 // a CDN dependency would make the OG route fail open when egress is tight.
 export default function OpenGraphImage() {
@@ -56,8 +56,7 @@ export default function OpenGraphImage() {
               maxWidth: 820,
             }}
           >
-            An applied research lab. Diffuse and Solo — products for reviewing
-            and writing code.
+            An applied research lab building developer tools.
           </div>
         </div>
       </div>

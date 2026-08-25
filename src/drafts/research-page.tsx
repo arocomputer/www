@@ -15,7 +15,7 @@ const directions = [
   {
     n: "02",
     title: "Reasoning over syntax",
-    body: "Autocomplete predicts the next token. We are interested in the next decision: what should change, why, and what it affects. Solo treats editing as inference — it proposes changes it can justify, surfaces its assumptions, and says plainly when it is unsure.",
+    body: "Autocomplete predicts the next token. We are interested in the next decision: what should change, why, and what it affects. Diffuse, Runframe, and 𝑒 each work at a different point in that loop.",
   },
   {
     n: "03",
@@ -37,9 +37,8 @@ export default function ResearchPage() {
       >
         <h1 className="t-page">Research</h1>
         <p className="t-lead mt-6 max-w-[42rem] text-ink-muted">
-          Intuitum is a research company first. Solo is what comes out of it —
-          but the work underneath is a longer-term bet on software that
-          understands itself.
+          Intuitum is a research company first. Diffuse, Runframe, and 𝑒 are
+          where that work meets the software lifecycle.
         </p>
 
         <div className="mt-12 border-t border-rule">

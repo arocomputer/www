@@ -1,6 +1,6 @@
 # Agent guide
 
-Marketing site for Intuitum, the applied research lab behind Diffuse and Solo.
+Marketing site for Intuitum, the applied research lab behind Diffuse, Runframe, and 𝑒.
 Production is [intuitum.xyz](https://intuitum.xyz). The stack is Next.js 16 with
 the App Router, React 19, strict TypeScript 5, and Tailwind CSS v4.
 
@@ -20,8 +20,8 @@ weakens the visual system is not done.
 - Preserve the restrained editorial direction. Do not default to generic SaaS cards,
   oversized calls to action, gradients, decorative shadows, or extra copy.
 - The site is light-only. It has no dark palette or theme control.
-- Intuitum is the lab, not a product skin. Mention Diffuse and Solo in Intuitum's type
-  and palette. Never import a product's colors, mark, or typography.
+- Intuitum is the lab, not a product skin. Mention Diffuse, Runframe, and 𝑒 in
+  Intuitum's type and palette. Never import a product's colors, marks, or typography.
 - Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
   there is no `tailwind.config.js` or `tailwind.config.ts`.
 - Keep `design.md` aligned with the implementation. If they disagree, the code is

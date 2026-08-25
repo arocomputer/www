@@ -10,9 +10,9 @@ const writing = [
   },
   {
     date: "Apr 2026",
-    title: "Solo and the end of syntax-first tooling",
+    title: "Factories as code",
     excerpt:
-      "Editing as inference, not autocomplete — and why the editor should be able to justify the change it proposes.",
+      "Why agent-driven software delivery should be reviewable, portable, and controlled by the teams running it.",
   },
   {
     date: "Feb 2026",
@@ -31,7 +31,7 @@ const research = [
   {
     n: "02",
     title: "Reasoning over syntax",
-    body: "Editing as inference, not autocomplete. Solo proposes changes it can justify, and says when it is unsure.",
+    body: "Diffuse, Runframe, and 𝑒 each work at a different point in the software lifecycle.",
   },
   {
     n: "03",
@@ -43,7 +43,7 @@ const research = [
 const quietLink =
   "t-nav inline-flex w-fit items-center border-b border-ink pb-0.5 text-ink transition-colors duration-150 hover:border-accent hover:text-accent";
 
-const soloButtonClass =
+const productButtonClass =
   "t-nav inline-flex w-fit items-center rounded-[var(--radius)] border border-rule-strong px-3.5 py-1.5 text-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-paper";
 
 function Hero() {
@@ -62,14 +62,13 @@ function Hero() {
             Intuitum builds software that reasons.
           </h1>
           <p className="t-lead mt-7 text-ink-muted">
-            Intuitum is a research company. We build Solo — a development
-            environment that reasons about code — and the systems beneath it
-            that make software legible to the machines that write it. This page
-            is a look at that work.
+            Intuitum is an applied research lab. We build Diffuse for
+            pull-request review, Runframe for agent-driven software delivery,
+            and 𝑒, an extensible coding agent for the terminal.
           </p>
           <div className="mt-9">
-            <Link href="#solo" className={soloButtonClass}>
-              Solo
+            <Link href="#products" className={productButtonClass}>
+              Products
             </Link>
           </div>
         </div>
@@ -90,29 +89,23 @@ export default function Home() {
         >
           <Hero />
 
-          <Section id="solo" index="02" label="Solo">
+          <Section id="products" index="02" label="Products">
             <h2 className="t-h2 max-w-[24ch]">
-              What Solo is.
+              Three tools across the software lifecycle.
             </h2>
             <div className="mt-7 max-w-[38rem] space-y-5">
               <p className="t-body text-ink-muted">
-                Most tools complete the next token. Solo reads the whole system —
-                its structure, its intent, the reasons behind it — and works the
-                way a colleague would: planning, proposing, and explaining a
-                change before it ships.
+                Diffuse reviews pull requests against the systems they change.
               </p>
               <p className="t-body text-ink-muted">
-                It runs inside an existing codebase and the tools a team already
-                uses. The engineer stays in the loop; the tool stays in the
-                background.
+                Runframe coordinates coding agents through staged software
+                delivery. 𝑒 brings an extensible coding agent to the terminal.
               </p>
             </div>
             <pre className="mt-8 max-w-[42rem] overflow-x-auto rounded-[var(--radius)] border border-rule bg-paper-raised p-5 font-mono text-[0.8125rem] leading-relaxed text-ink-muted">
-{`solo> explain why the build is slow
-  → reading 1,204 modules
-  → bottleneck: src/render/* recompiles on every save
-  → cause: a barrel export pulls the full tree
-  proposed: split the barrel · ~3.1s saved · review?`}
+{`diffuse    pull-request review
+runframe   agent-driven software delivery
+𝑒          coding agent for the terminal`}
             </pre>
           </Section>
 

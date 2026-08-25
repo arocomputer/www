@@ -154,9 +154,9 @@ claims the page cannot support. Headings use sentence case. A sparse page is val
 
 ## Brand separation
 
-Intuitum is the lab. Diffuse and Solo are products with separate identities. Mentions
-of either product use Intuitum typography and colors. Do not import a product palette,
-mark, or typeface into `intuitum.xyz`.
+Intuitum is the lab. Diffuse, Runframe, and 𝑒 are products with separate identities.
+Mentions of these products use Intuitum typography and colors. Do not import a product
+palette, mark, or typeface into `intuitum.xyz`.
 
 ## Things that do not belong
 

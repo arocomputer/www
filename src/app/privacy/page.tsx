@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy covers intuitum.xyz, Diffuse, and Solo, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
+      "This policy covers intuitum.xyz, Diffuse, Runframe, and 𝑒, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
     ],
   },
   {
@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
   {
     heading: "Model training and improvement",
     body: [
-      "We do not currently use the content you submit — including code processed by Diffuse or Solo — to train or improve our models. If that changes, we will ask for your affirmative opt-in consent before any such use begins; continuing to use the Services without opting in will not affect your access.",
+      "We do not currently use the content you submit — including code processed by Diffuse, Runframe, or 𝑒 — to train or improve our models. If that changes, we will ask for your affirmative opt-in consent before any such use begins; continuing to use the Services without opting in will not affect your access.",
     ],
   },
   {
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
   return (
     <LegalDocument
       title="Privacy Policy"
-      updated="July 1, 2026"
+      updated="August 25, 2026"
       intro={`This policy explains what ${LEGAL_ENTITY} collects when you use our sites and products, why we collect it, and the control you keep over it. Our bias is to gather as little as the work requires, and to treat what we hold as a liability to minimize rather than an asset to mine.`}
       sections={sections}
     />
