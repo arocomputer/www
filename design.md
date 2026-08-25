@@ -88,6 +88,8 @@ uses a smaller lockup and a compact monospaced legal index. It has no separating
 | --- | --- |
 | `--shell-w` | `1288px` |
 | `--page-margin` | `clamp(20px, 5vw, 64px)` |
+| `--page-content-x` | `clamp(24px, 5vw, 64px)` |
+| `--page-content-y` | `clamp(72px, 10vw, 136px)` |
 | `--nav-pad` | `clamp(24px, 2.5vw, 44px)` |
 | `--section-y` | `clamp(64px, 8vw, 104px)` |
 | `--gutter` | `24px` |
