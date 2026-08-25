@@ -16,9 +16,9 @@ const posts = [
   },
   {
     date: "Apr 2026",
-    title: "Solo and the end of syntax-first tooling",
+    title: "Factories as code",
     excerpt:
-      "Editing as inference, not autocomplete — and why a development environment should be able to justify the change it proposes before you accept it.",
+      "Why agent-driven software delivery should be reviewable, portable, and controlled by the teams running it.",
   },
   {
     date: "Feb 2026",
