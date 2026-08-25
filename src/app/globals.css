@@ -1,26 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  /* "Page & Graphite" — a light-only system built off the mark's own black.
-     Neutrals are truly achromatic (no warm or cool cast) so the single blue is
-     the only hue on the page and always reads as deliberate. There is no dark
-     theme and no light-dark() pairing: one page, one set of tokens. */
-  --color-paper: #fafafa;
+  /* A crisp light-only palette. Pure black matches the supplied brand assets;
+     the blue remains reserved for links and active states. */
+  --color-paper: #ffffff;
   --color-paper-raised: #ffffff;
-  --color-paper-sunken: #f1f1f1;
-  --color-ink: #242424;
-  --color-ink-muted: #5a5a5a;
+  --color-paper-sunken: #f4f4f4;
+  --color-ink: #000000;
+  --color-ink-muted: #525252;
   --color-ink-faint: #737373;
-  --color-rule: #e6e6e6;
-  --color-rule-strong: #d2d2d2;
-  --color-accent: #1e4fd8;
-  --color-accent-soft: #5077e8;
+  --color-rule: #e8e8e8;
+  --color-rule-strong: #cfcfcf;
+  --color-accent: #2457e6;
+  --color-accent-soft: #5278ec;
 
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --radius: 2px;
+  --radius: 10px;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -33,21 +32,15 @@
   --measure-max: 1440px;
   --gutter: 24px;
   --page-margin: clamp(20px, 5vw, 64px);
-  --sidebar-w: 232px;
-  /* Sidebar (232) + content frame (824) + a matching 232 margin on the right.
-     Centering this shell puts the frame's vertical rules an equal distance
-     from both viewport edges, with the sidebar in the left margin. */
   --shell-w: 1288px;
-  /* Sidebar's horizontal padding — also where the logo starts. The outer
-     rules use it so the left rule sits flush against the logo. */
   --nav-pad: clamp(24px, 2.5vw, 44px);
-  --section-y: clamp(56px, 7vw, 88px);
+  --section-y: clamp(64px, 8vw, 104px);
 
-  /* Restrained editorial scale — sans headings, serif body. Sized to match
-     Cognition's desktop scale: hero ~36px, section ~20px, body 15px. */
-  --text-h1: clamp(1.75rem, 2.6vw, 2.25rem);
-  --text-h2: clamp(1.125rem, 1.35vw, 1.25rem);
-  --text-lead: clamp(1rem, 1.05vw, 1.0625rem);
+  /* Space Grotesk gives titles the blunt, compact scale used by modern
+     developer tools while the serif body keeps the site editorial. */
+  --text-h1: clamp(2.75rem, 5.8vw, 5rem);
+  --text-h2: clamp(1.35rem, 2vw, 1.75rem);
+  --text-lead: clamp(1.05rem, 1.35vw, 1.1875rem);
 }
 
 html {
@@ -79,44 +72,42 @@ body {
   color: var(--color-paper);
 }
 
-/* Type roles. Headings are sans, regular weight, tight tracking. */
-/* Large page title for inner index pages (Blog, Research, Contact). */
+/* Display roles use Space Grotesk. Interface text stays in Geist. */
 .t-page {
-  font-family: var(--font-sans);
-  font-size: clamp(2rem, 3.2vw, 2.625rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-}
-/* Row heading in editorial index lists. */
-.t-row-title {
-  font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.t-row-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 .t-h1 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: var(--text-h1);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
 }
 .t-h2 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: var(--text-h2);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
 .t-h3 {
-  font-family: var(--font-sans);
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 .t-lead {
   font-family: var(--font-serif);
