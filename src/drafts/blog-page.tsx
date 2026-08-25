@@ -51,7 +51,7 @@ export default function BlogPage() {
                 <div className="grid gap-x-10 gap-y-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
                   <time className="t-meta sm:pt-1.5">{p.date}</time>
                   <div className="max-w-[44rem]">
-                    <h2 className="t-row-title transition-colors duration-150 group-hover:text-accent">
+                    <h2 className="t-row-title transition-colors duration-150 group-hover:text-ink-muted">
                       {p.title}
                     </h2>
                     <p className="t-body mt-3 text-[0.9375rem] text-ink-muted">

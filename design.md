@@ -16,7 +16,7 @@ as current and fix this file in the same change.
 
 1. Pages are documents, not feature grids. Type and structure carry the page.
 2. The brand artwork is exact. Do not redraw or recompose supplied assets.
-3. The palette is monochrome except for one interaction color.
+3. The palette is monochrome, including every interaction state.
 4. Space is structural. Add less before adding more.
 5. Motion explains state and interaction. It does not perform for its own sake.
 
@@ -35,11 +35,10 @@ stock imagery, or a dark theme.
 | `--color-ink-faint` | `#737373` | Metadata |
 | `--color-rule` | `#E8E8E8` | Hairline structure |
 | `--color-rule-strong` | `#CFCFCF` | Emphasized rules |
-| `--color-accent` | `#2457E6` | Links and active states |
-| `--color-accent-soft` | `#5278EC` | Secondary accent states |
 
-The supplied logo uses pure black, so `--color-ink` does too. Blue is an interaction
-color. The Intuitum mark is never blue.
+The supplied logo uses pure black, so `--color-ink` does too. Interactions use black,
+white, and the neutral tokens above. Text selection keeps the browser default instead
+of imposing a brand highlight.
 
 ## Typography
 
@@ -140,9 +139,12 @@ sampled artwork is the 700px square mark. Every interaction must honor
 ## Components
 
 - The header uses paper, ink, and one dark Contact action.
-- Active desktop navigation uses `--color-paper-sunken`, not the blue accent.
+- Active desktop navigation uses `--color-paper-sunken`.
 - The footer reads as a compact colophon and has no headings.
-- Text links use ink and accent for interaction.
+- The products index presents each product as a split editorial specimen. A specimen
+  may use the product's committed mark and brand color; everything around it stays in
+  Intuitum's system.
+- Text links use underlines, neutral contrast, or opacity for interaction.
 - Prefer open layouts and ruled rows to cards.
 - `LegalDocument.tsx` keeps every legal route typographically consistent.
 - Code blocks use Geist Mono, `--color-paper-raised`, and a hairline border.
@@ -155,14 +157,14 @@ claims the page cannot support. Headings use sentence case. A sparse page is val
 ## Brand separation
 
 Intuitum is the lab. Diffuse, Runframe, and 𝑒 are products with separate identities.
-Mentions of these products use Intuitum typography and colors. Do not import a product
-palette, mark, or typeface into `intuitum.xyz`.
+Mentions of these products use Intuitum typography and colors. Product specimens on
+`/products` may additionally use each product's committed mark and brand color.
 
 ## Things that do not belong
 
 - A dark theme or theme toggle
-- Product colors or a second site accent
-- An accent-colored logo
+- Product colors or an accent color
+- A colored logo
 - Generic SaaS card grids
 - Decorative gradients and shadows
 - Stock AI imagery, background video, or scroll hijacking

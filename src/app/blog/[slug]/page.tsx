@@ -8,7 +8,7 @@ import { getPost, posts } from "@/lib/posts";
 // Quiet mono control — same register as footer index links and legal metadata.
 // (preview does not yet have the shared BackLink used on main.)
 const backLinkClass =
-  "inline-block font-mono text-[0.8125rem] leading-[normal] text-ink-muted transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:text-accent";
+  "inline-block font-mono text-[0.8125rem] leading-[normal] text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
