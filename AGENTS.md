@@ -46,16 +46,16 @@ out of date.
 
 | Path | What's there |
 | --- | --- |
-| `src/app/layout.tsx` | Root layout — fonts (`next/font/google`: Geist, Geist Mono, Source Serif 4, EB Garamond), metadata/viewport, persistent `<Sidebar />` and `<Footer />` |
+| `src/app/layout.tsx` | Root layout — fonts (`next/font/google`: Space Grotesk, Geist, Geist Mono, Source Serif 4, EB Garamond), metadata/viewport, persistent `<Header />` and `<Footer />` |
 | `src/app/page.tsx` | `/` — hero only (headline + `<ParticleLogo />`). The fuller homepage is parked in drafts |
 | `src/app/contact/` | `/contact` — `ContactForm.tsx` POSTs to `/api/contact` |
 | `src/app/api/contact/` | Sends the contact form via Resend. Rate-limited, size-capped, honeypot. **503s cleanly if `RESEND_API_KEY` / `CONTACT_FROM` are unset** rather than pretending to send |
 | `src/lib/rate-limit.ts` | Shared limiter for public endpoints — durable via Upstash REST when configured, in-process fallback otherwise |
 | `src/app/api/unsubscribe/`, `src/app/unsubscribe/` | Signed unsubscribe links (`src/lib/unsubscribe.ts`, `UNSUBSCRIBE_SECRET`) |
 | Legal routes | `/terms`, `/privacy`, `/dpa`, `/subprocessors`, `/acceptable-use`, `/security`, `/report-vulnerability` — all share `LegalDocument.tsx` |
-| `src/components/` | `Sidebar.tsx` (nav), `Footer.tsx`, `Logo.tsx` (mark), `Lockup.tsx` (mark + wordmark), `ParticleLogo.tsx`, `PageFrame.tsx`, `LegalDocument.tsx`, `Section.tsx` |
+| `src/components/` | `Header.tsx` (nav), `Footer.tsx`, `Logo.tsx` (mark), `Lockup.tsx` (mark + wordmark), `ParticleLogo.tsx`, `PageFrame.tsx`, `LegalDocument.tsx`, `Section.tsx` |
 | `src/drafts/` | Real, working code for a future fuller site (`home-full.tsx`, `research-page.tsx`, `blog-page.tsx`) — deliberately excluded from the build graph and from lint/typecheck. **Not dead code** — staged for later rollout, don't delete casually |
-| `src/app/globals.css` | Tailwind v4 CSS-first config — **no `tailwind.config.js/ts`**. All design tokens (`--color-*`, `--font-*`, `--radius`, `--ease*`, layout vars like `--shell-w`/`--sidebar-w`) live in the `@theme {}` block here |
+| `src/app/globals.css` | Tailwind v4 CSS-first config — **no `tailwind.config.js/ts`**. All design tokens (`--color-*`, `--font-*`, `--radius`, `--ease*`, and layout vars like `--shell-w`) live in the `@theme {}` block here |
 | `design.md` | The design system — kept in sync with `globals.css` 1:1. If the two disagree, the CSS wins and `design.md` is stale; fix it |
 
 Env vars live in `.env.example`. Nothing has a database.
@@ -172,7 +172,7 @@ Read a couple of real components before writing new ones — don't invent conven
 
 - Components are plain exported functions (`export function Foo(...)`), typed props via
   a local `type FooProps = {...}` above the component, not inline destructured types.
-- Client components get an explicit `"use client"` (e.g. `Sidebar.tsx`, `ContactForm.tsx`);
+- Client components get an explicit `"use client"` (e.g. `Header.tsx`, `ContactForm.tsx`);
   everything else is a server component by default.
 - Styling is Tailwind utility classes plus inline `style={}` for values driven by CSS
   custom properties (e.g. `style={{ maxWidth: "var(--shell-w)" }}`) — this repo mixes both
@@ -196,19 +196,19 @@ Read a couple of real components before writing new ones — don't invent conven
   Cognition's site is not Devin's. Do **not** import a product's palette, mark or type
   here — Diffuse's accent is dark-only and documented as failing on light surfaces. Name
   products in prose, in our palette; link out rather than restyle. See design.md §10.
-- **The mark lives in five places** and they must be updated together: `Logo.tsx`,
-  `Lockup.tsx`, `ParticleLogo.tsx` (sampler path data), `src/app/icon.svg`, and
-  `public/logo.svg`. Its three arcs **overlap** — keep them as three separate `<path>`
-  elements; merging them into one `d` lets the winding rules punch holes in the shared
-  regions.
+- **Use the supplied brand artwork without recomposing it.** The standalone mark is a
+  700px square. `Lockup.tsx` preserves the original `0 0 4507 709` coordinate system and
+  its 189-unit mark-to-word gap. `ParticleLogo.tsx` samples the square. The favicon is the
+  deliberate exception: `src/app/icon.svg` combines a black circle and white square for
+  legibility at tab size.
 - **Never derive canvas geometry from `getBoundingClientRect().top` outside first paint.**
   It is viewport-relative, so it changes with scroll — and mobile browsers fire `resize`
   *during* scroll as the URL bar collapses. `ParticleLogo` did this and the whole field
   jumped on every scroll on mobile while looking perfectly still on desktop, which has no
   URL bar. `resize()` now early-returns unless the wrapper's own box or the DPR changed.
 - **Favicon rasters are generated.** `src/app/favicon.ico` and `src/app/apple-icon.png`
-  are built from `src/app/icon.svg` by `scripts/gen-favicons.sh` (needs `rsvg-convert`
-  and ImageMagick). Don't hand-edit them.
+  are built from `src/app/icon.svg` and `scripts/apple-icon.svg` by
+  `scripts/gen-favicons.sh` (needs ImageMagick). Don't hand-edit them.
 
 ## 6. Deploy gotchas
 
