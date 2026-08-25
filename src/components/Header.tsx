@@ -124,7 +124,7 @@ export function Header() {
               href={item.href}
               onClick={() => setOpen(false)}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`border-b border-rule py-5 font-display text-3xl tracking-[-0.04em] ${
+              className={`py-5 font-display text-3xl tracking-[-0.04em] ${
                 isActive(item.href) ? "text-ink" : "text-ink-muted"
               }`}
             >
