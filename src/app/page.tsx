@@ -1,5 +1,5 @@
 /**
- * Homepage — currently just the opening statement (section 01).
+ * Homepage with the opening statement and interactive Intuitum mark.
  *
  * Fuller sections (research, careers, etc.) remain parked in `src/drafts/`
  * for a later pass. Blog is live under `/blog`.
@@ -26,12 +26,9 @@ export default function Home() {
             Intuitum builds software that reasons.
           </h1>
           <p className="t-lead mt-7 text-ink-muted">
-            Intuitum is an applied research lab. Machines now write code faster
-            than teams can confidently review it. We build Diffuse, a code
-            reviewer that reasons about the whole system a change lands in, and
-            Solo, a development environment that reasons about code — and the
-            systems beneath them that make software legible to the machines that
-            write it.
+            Intuitum is an applied research lab. We build Diffuse for
+            pull-request review, Runframe for agent-driven software delivery,
+            and 𝑒, an extensible coding agent for the terminal.
           </p>
           {/* The square footprint follows the mark and leaves room for
               displaced particles to settle without clipping. */}

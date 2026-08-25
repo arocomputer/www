@@ -1,7 +1,8 @@
 # intuitum.xyz
 
-The marketing site for Intuitum, an applied research lab building Diffuse and
-Solo. The site uses Next.js 16, React 19, TypeScript 5, Tailwind CSS v4, and Vercel.
+The marketing site for Intuitum, an applied research lab building Diffuse,
+Runframe, and 𝑒. The site uses Next.js 16, React 19, TypeScript 5, Tailwind CSS v4,
+and Vercel.
 
 ## Local development
 

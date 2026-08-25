@@ -32,7 +32,7 @@ const siteUrl = (
 ).replace(/\/$/, "");
 
 const siteDescription =
-  "Intuitum is an applied research lab. We build Diffuse and Solo — products for reviewing and writing code that reason about whole systems, not just the next token.";
+  "Intuitum is an applied research lab building Diffuse for pull-request review, Runframe for agent-driven software delivery, and 𝑒 for coding in the terminal.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

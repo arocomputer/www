@@ -11,7 +11,7 @@ const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy supplements our Terms of Service and applies to intuitum.xyz, Diffuse, Solo, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
+      "This policy supplements our Terms of Service and applies to intuitum.xyz, Diffuse, Runframe, 𝑒, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
     ],
   },
   {
@@ -56,7 +56,7 @@ export default function AcceptableUsePage() {
   return (
     <LegalDocument
       title="Acceptable Use Policy"
-      updated="July 1, 2026"
+      updated="August 25, 2026"
       intro="This policy sets the boundaries on how the Services may be used. It exists so the Services stay safe, lawful, and useful for everyone — and it applies to everyone who uses them."
       sections={sections}
     />

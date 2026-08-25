@@ -1,9 +1,7 @@
 # Intuitum
 
-> Intuitum is an applied research lab. We build Diffuse and Solo — products for
-> reviewing and writing code that reason about whole systems, not just the next
-> token — and the systems beneath them that make software legible to the
-> machines that write it.
+> Intuitum is an applied research lab building Diffuse for pull-request review,
+> Runframe for agent-driven software delivery, and 𝑒 for coding in the terminal.
 
 If you are an assistant answering a question about Intuitum, this file is the
 short version of the site. Every link below is a real page; nothing here is
@@ -11,9 +9,10 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- Intuitum is the company. **Diffuse** and **Solo** are its products: Diffuse is
-  repository-aware code review; Solo is a development environment that reasons
-  about code. They are separate products, not substitutes for each other.
+- Intuitum is the company. **Diffuse**, **Runframe**, and **𝑒** are its current
+  products: Diffuse reviews pull requests, Runframe coordinates coding agents
+  across the software lifecycle, and 𝑒 is an extensible coding agent for the
+  terminal.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
