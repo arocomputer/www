@@ -20,10 +20,10 @@ const MAX_FIELD = 200;
 const MAX_COMMENTS = 5_000;
 
 const fieldClass =
-  "mt-2 w-full rounded-[var(--radius)] border border-rule bg-paper-sunken px-3.5 py-3 font-sans text-[0.9375rem] text-ink caret-accent transition-colors duration-150 placeholder:text-ink-faint focus:border-rule-strong focus:bg-paper-raised focus:outline-none focus:ring-2 focus:ring-accent/20";
+  "mt-2 w-full rounded-[var(--radius)] border bg-paper-sunken px-3.5 py-3 font-sans text-[0.9375rem] text-ink caret-ink transition-colors duration-150 placeholder:text-ink-faint focus:bg-paper-raised focus:outline-none focus:ring-2 focus:ring-ink/20";
 
-const fieldInvalidClass =
-  "border-accent focus:border-accent focus:ring-accent/20";
+const fieldDefaultClass = "border-rule focus:border-rule-strong";
+const fieldInvalidClass = "border-ink focus:border-ink";
 
 const labelClass = "font-sans text-[0.9375rem] font-medium text-ink";
 
@@ -71,7 +71,7 @@ function Label({ htmlFor, children, required }: LabelProps) {
       {children}
       {required && (
         <>
-          <span className="text-accent" aria-hidden="true">
+          <span className="text-ink" aria-hidden="true">
             *
           </span>
           <span className="sr-only"> (required)</span>
@@ -105,7 +105,7 @@ function Field({
   className,
 }: FieldProps) {
   const errorId = `${id}-error`;
-  const classes = `${fieldClass} ${error ? fieldInvalidClass : ""}`;
+  const classes = `${fieldClass} ${error ? fieldInvalidClass : fieldDefaultClass}`;
 
   return (
     <div className={className}>
@@ -138,7 +138,7 @@ function Field({
         />
       )}
       {error && (
-        <p id={errorId} className="t-meta mt-2 text-accent" role="alert">
+        <p id={errorId} className="t-meta mt-2 text-ink" role="alert">
           {error}
         </p>
       )}
@@ -360,7 +360,7 @@ export function ContactForm() {
           name="subscribe"
           type="checkbox"
           value="yes"
-          className="mt-[0.3em] size-[0.875em] shrink-0 appearance-none rounded-[1px] border border-ink-muted bg-paper checked:border-accent checked:bg-accent checked:bg-[length:0.65em_0.65em] checked:bg-center checked:bg-no-repeat checked:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22%3E%3Cpath fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22square%22 d=%22M2.5 6.2l2.2 2.3 4.8-5%22/%3E%3C/svg%3E')] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="mt-[0.3em] size-[0.875em] shrink-0 appearance-none rounded-[1px] border border-ink-muted bg-paper checked:border-ink checked:bg-ink checked:bg-[length:0.65em_0.65em] checked:bg-center checked:bg-no-repeat checked:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22%3E%3Cpath fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22square%22 d=%22M2.5 6.2l2.2 2.3 4.8-5%22/%3E%3C/svg%3E')] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
         />
         <label htmlFor="subscribe" className="text-ink-muted">
           Send me occasional updates from Intuitum — research, products, and
@@ -371,7 +371,7 @@ export function ContactForm() {
       <div className="mt-9 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
         {/* Always mounted: a live region that appears together with its content
             is often not announced — the region must exist before the message. */}
-        <span className="t-meta text-accent" aria-live="polite">
+        <span className="t-meta text-ink" aria-live="polite">
           {status === "error" ? error : ""}
         </span>
         <button

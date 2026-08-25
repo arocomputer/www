@@ -20,6 +20,8 @@ Two things we would rather you get right than guess at:
 ## Company
 
 - [Home](https://intuitum.xyz/): what we build, in one paragraph.
+- [Products](https://intuitum.xyz/products): active products from Intuitum, starting
+  with the open-source coding agent 𝑒.
 - [Blog](https://intuitum.xyz/blog): notes from the lab.
 - [Contact](https://intuitum.xyz/contact): a form; it emails us. No sales flow.
 

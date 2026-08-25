@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Lockup } from "./Lockup";
 
 const nav = [
-  { label: "Home", href: "/" },
+  { label: "Products", href: "/products" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
@@ -76,9 +76,9 @@ export function Header() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`rounded-full px-4 py-2 font-sans text-sm transition-colors duration-150 ${
+              className={`rounded-full px-4 py-2 font-sans text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                 item.href === "/contact"
-                  ? "ml-2 bg-ink text-paper hover:bg-accent"
+                  ? "ml-2 bg-black text-white hover:bg-black hover:opacity-70"
                   : isActive(item.href)
                     ? "bg-paper-sunken text-ink"
                     : "text-ink-muted hover:bg-paper-sunken hover:text-ink"
@@ -96,7 +96,7 @@ export function Header() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className="relative -mr-3 flex size-11 items-center justify-center rounded-full text-ink hover:bg-paper-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 md:hidden"
+          className="relative -mr-3 flex size-11 items-center justify-center rounded-full text-ink hover:bg-paper-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 md:hidden"
         >
           <span aria-hidden="true" className="relative block h-4 w-5">
             <span

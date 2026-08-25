@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 // Quiet mono control — same register as footer index links and legal metadata.
 const backLinkClass =
-  "inline-block font-mono text-[0.8125rem] leading-[normal] text-ink-muted transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:text-accent";
+  "inline-block font-mono text-[0.8125rem] leading-[normal] text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /**
  * Return to the previous page (e.g. wherever the footer was clicked from).
