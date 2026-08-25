@@ -18,20 +18,21 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#FAFAFA",
-          color: "#242424",
+          background: "#FFFFFF",
+          color: "#000000",
           padding: "72px 80px",
         }}
       >
         <div
           style={{
             display: "flex",
+            alignItems: "center",
+            gap: 18,
             fontSize: 28,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#737373",
+            color: "#000000",
           }}
         >
+          <div style={{ display: "flex", width: 28, height: 28, background: "#000000" }} />
           Intuitum
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>

@@ -19,8 +19,7 @@ weakens the visual system is not done.
   TypeScript do not catch visual regressions.
 - Preserve the restrained editorial direction. Do not default to generic SaaS cards,
   oversized calls to action, gradients, decorative shadows, or extra copy.
-- The site is light-only. The adaptive favicon may respond to browser chrome, but the
-  site has no dark palette or theme control.
+- The site is light-only. It has no dark palette or theme control.
 - Intuitum is the lab, not a product skin. Mention Diffuse and Solo in Intuitum's type
   and palette. Never import a product's colors, mark, or typography.
 - Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
@@ -69,7 +68,7 @@ runner is online.
 
 | Path | Purpose |
 | --- | --- |
-| `src/app/layout.tsx` | Fonts, metadata, viewport, persistent `Sidebar` and `Footer` |
+| `src/app/layout.tsx` | Fonts, metadata, viewport, persistent `Header` and `Footer` |
 | `src/app/page.tsx` | Homepage statement and `ParticleLogo` |
 | `src/app/blog/` | Blog index and post route, backed by `src/lib/posts.ts` |
 | `src/app/contact/` | Contact page and client form |
@@ -170,9 +169,11 @@ legal copy. `LEGAL_ENTITY` remains `Intuitum` until incorporation.
 
 ### Brand and canvas details
 
-The mark's editable path data lives in six files listed in `design.md`. Keep its three
-overlapping arcs as separate paths, then regenerate the raster icons with
-`scripts/gen-favicons.sh`.
+Use the committed brand artwork without recomposing it. `Lockup.tsx` preserves the
+original `0 0 4507 709` coordinate system and 189-unit mark-to-word gap. The standalone
+mark and `ParticleLogo` sampler are 700px squares. The favicon deliberately uses a black
+circle with a white square so both shapes resolve at 16px. Regenerate the raster icons
+with `scripts/gen-favicons.sh`, which requires ImageMagick.
 
 Do not derive `ParticleLogo` canvas geometry from `getBoundingClientRect().top` after
 first paint. That value moves with scroll, and mobile browsers emit resize events while

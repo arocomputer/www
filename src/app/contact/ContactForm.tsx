@@ -360,7 +360,7 @@ export function ContactForm() {
           name="subscribe"
           type="checkbox"
           value="yes"
-          className="mt-[0.3em] size-[0.875em] shrink-0 appearance-none rounded-[1px] border border-ink-muted bg-paper checked:border-accent checked:bg-accent checked:bg-[length:0.65em_0.65em] checked:bg-center checked:bg-no-repeat checked:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22%3E%3Cpath fill=%22none%22 stroke=%22%23fafafa%22 stroke-width=%222%22 stroke-linecap=%22square%22 d=%22M2.5 6.2l2.2 2.3 4.8-5%22/%3E%3C/svg%3E')] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="mt-[0.3em] size-[0.875em] shrink-0 appearance-none rounded-[1px] border border-ink-muted bg-paper checked:border-accent checked:bg-accent checked:bg-[length:0.65em_0.65em] checked:bg-center checked:bg-no-repeat checked:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22%3E%3Cpath fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22square%22 d=%22M2.5 6.2l2.2 2.3 4.8-5%22/%3E%3C/svg%3E')] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
         />
         <label htmlFor="subscribe" className="text-ink-muted">
           Send me occasional updates from Intuitum — research, products, and
