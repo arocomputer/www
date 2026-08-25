@@ -1,111 +1,79 @@
-# Branch & Deploy Workflow
+# Branch and deploy workflow
 
-This repo runs **many agents in parallel** against a shared Vercel project. To keep
-Production safe, work flows through a protected **Preview** branch before it is
-promoted to **Production**. Read this before pushing anything.
+`main` is the only long-lived branch. Every merged pull request deploys to
+[intuitum.xyz](https://intuitum.xyz). There is no shared integration or preview
+branch.
 
-## Environments
+## Make a change
 
-| Branch    | Vercel environment | URL                                              | Public?              |
-| --------- | ------------------ | ------------------------------------------------ | -------------------- |
-| `main`    | **Production**     | `intuitum.xyz`                                   | Yes                  |
-| `preview` | **Preview**        | `intuitumxyz-git-preview-intuitum.vercel.app`    | **Org members only** |
+1. Start from the latest `main`:
 
-- `main` deploys to the live site. Never push to it directly.
-- `preview` is the long-lived integration branch. It is the default target for all
-  feature work and gets a stable Preview deployment that only logged-in members of
-  the Intuitum Vercel org can reach.
-
-## The loop (do this)
-
-1. **Branch off `preview`**, not `main`:
    ```bash
    git fetch origin
-   git switch -c <tool>/<short-slug> origin/preview   # e.g. claude/hero-copy, cursor/nav-fix
+   git switch -c <tool>/<short-slug> origin/main
    ```
-2. Make your change. Keep PRs small and focused.
-3. **Open a PR into `preview`** (never into `main`):
+
+2. Make one focused change. For interface work, review it locally at the relevant
+   desktop and mobile sizes.
+
+3. Run the checks that apply:
+
    ```bash
-   gh pr create --base preview --fill
+   npm run lint
+   npx tsc --noEmit
+   npm run build
    ```
-4. Wait for the **`Vercel`** status check to go green (it builds your branch's
-   Preview deployment). Review the Preview URL in the PR.
-5. **Merge once `Vercel` is green.** No human approval is required — agents
-   self-merge. A red `Vercel` check blocks the merge.
 
-## Promoting Preview → Production
+4. Open a pull request into `main`:
 
-When `preview` is ready to ship, open a PR from `preview` into `main`:
+   ```bash
+   gh pr create --base main --fill
+   ```
 
-```bash
-gh pr create --base main --head preview --title "Release: preview → main"
-```
+5. Merge when all required checks pass. No approval is required, so agents may
+   merge their own pull requests.
 
-Merging it deploys to Production (`intuitum.xyz`). Same rule: the `Vercel` check
-must be green.
+Merging to `main` deploys straight to production. Keep pull requests small enough
+that a production change is easy to review and easy to revert.
 
-## Branch protection (why direct pushes fail)
+## Required checks
 
-Both `main` and `preview` are protected with identical rules:
+GitHub protects `main` from direct pushes, deletion, and force-pushes. These checks
+must pass:
 
-- Pull request required — **no direct pushes** (enforced for admins too).
-- **0 required approvals** — agents self-merge.
-- Required status check: **`Vercel`** must pass.
-- No force-pushes, no branch deletion.
+- `Vercel`
+- `Lint & typecheck`
+- `Secret scan`
 
-If you get a push rejection, that's working as intended — open a PR. Emergencies
-(direct hotfix to `main`) require an org admin to temporarily lift
-`enforce_admins` on the branch in GitHub settings.
+The check names are part of the branch rules. Do not rename the jobs in
+`.github/workflows/` without updating the GitHub ruleset at the same time.
 
-## Previewing your work
+## Review the site locally
 
-**Preview your own branch work on `localhost`, not on a deployment.** While you're
-building on a feature branch, run the site locally:
+Use the local server while designing and building:
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000 — live-reloads your branch
+npm run dev
 ```
 
-That is *your* preview. The shared `preview` environment is **not** a personal
-sandbox — many people and agents contribute to it, so treat it as the integration
-target you branch off and PR into, never as a place to eyeball your own in-progress
-work.
+Open <http://localhost:3000>. Lint and TypeScript cannot catch visual regressions,
+so inspect interface changes in a browser before opening the pull request. The
+Vercel check also creates a deployment for the pull request, but it is not an
+integration branch or a second release stage.
 
-**When you want the shared/integrated Preview, use the git integration — open a PR
-into `preview`** (see "The loop" above). Vercel automatically builds a Preview
-deployment for your branch *on the existing `intuitum.xyz` project* and reports it
-as the `Vercel` status check. You never create or deploy anything by hand.
+## Vercel safety
 
-**Never run `vercel deploy` / `vercel pull --yes` from CLI to "make a preview."**
-`vercel pull --yes` matches by directory name, and when it finds no match it
-**silently creates a brand-new Vercel project** named after the folder. That is
-never what you want — it litters the Intuitum team with throwaway projects and the
-deployment lands outside the real project entirely.
+Use the Git integration. Do not run `vercel deploy` or `vercel pull --yes` to make
+a deployment. Vercel can match the worktree directory name instead of the existing
+project and silently create a stray project.
 
-If you ever genuinely must use the CLI (you almost never should):
+If a task explicitly requires the CLI, link the real project first and inspect
+`.vercel/project.json` before doing anything else:
 
-- **Link to the existing project explicitly** — do not let it auto-create:
-  ```bash
-  vercel link --yes --project intuitum.xyz --scope intuitum --token "$VERCEL_API_TOKEN"
-  ```
-- Deploy as a **Preview**, never `--prod`. A preview gets its own URL and never
-  touches the Production alias.
-- Confirm `.vercel/project.json` points at the real project
-  (`"projectId": "prj_1BmoCSzk14G9tbozBaOOOFmv41x5"`, the `intuitum.xyz` project)
-  before deploying. If it shows a different project, you created the wrong thing —
-  stop and remove it.
+```bash
+vercel link --yes --project intuitum.xyz --scope intuitum --token "$VERCEL_API_TOKEN"
+```
 
-When in doubt, just push the branch and open the PR. The git integration is the
-source of truth for previews.
-
-## Vercel notes for agents
-
-- **Don't change the Framework Preset.** It must stay **Next.js**. Setting it to
-  `null`/Other breaks every build with `STATIC_BUILD_NO_OUT_DIR`, which keeps the
-  `Vercel` gate permanently red and blocks all merges.
-- **Don't attach a custom domain to a preview branch** (e.g. `preview.intuitum.xyz`).
-  Vercel "Standard Protection" exempts custom domains, so it would be **publicly
-  reachable**. Use the org-only `intuitumxyz-git-preview-...vercel.app` URL instead.
-- Preview deployments are private to the Vercel org by design (Standard Protection).
-  Share the PR, not a raw link, with people outside the org.
+The real project ID is `prj_1BmoCSzk14G9tbozBaOOOFmv41x5`. Stop if the file shows
+a different ID. Never change the Vercel Framework Preset from Next.js.

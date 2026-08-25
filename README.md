@@ -1,20 +1,24 @@
 # intuitum.xyz
 
-Marketing site for Intuitum — [Next.js](https://nextjs.org) 16 (App Router) + Tailwind CSS v4, deployed on Vercel.
+The marketing site for Intuitum, an applied research lab building Diffuse and
+Solo. The site uses Next.js 16, React 19, TypeScript 5, Tailwind CSS v4, and Vercel.
 
-## Quick start
+## Local development
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+npm run dev
 ```
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`.
+Open <http://localhost:3000>.
+
+See [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) for every check and local setup
+note. The visual system is documented in [design.md](./design.md).
 
 ## Contributing
 
-Agents and humans both follow the same branch/deploy flow — branch off `preview`,
-PR into `preview`, self-merge when the `Vercel` check is green, then promote
-`preview` → `main` to ship to Production.
+`main` is the only long-lived branch. Branch from `main`, open a pull request back
+into `main`, and merge after the required checks pass. A merge deploys directly to
+[intuitum.xyz](https://intuitum.xyz).
 
-**See [WORKFLOW.md](./WORKFLOW.md) for the full process and the rules to follow.**
+Read [WORKFLOW.md](./WORKFLOW.md) before pushing or deploying.

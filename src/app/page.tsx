@@ -33,12 +33,9 @@ export default function Home() {
               and the systems beneath them that make software legible to the
               machines that write it.
             </p>
-            {/* Width-driven and centered: the box fills the column up to a
-                cap and shrinks with it on narrow phones, so it never spills
-                past the frame rules. The mark keeps its 797:791 proportions;
-                ParticleLogo insets it, leaving room for dots to be pushed
-                out without clipping. */}
-            <ParticleLogo className="mx-auto mt-8 aspect-[797/791] w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
+            {/* The square footprint follows the new mark and leaves room for
+                displaced particles to settle without clipping. */}
+            <ParticleLogo className="mx-auto mt-8 aspect-square w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
           </div>
         </div>
       </section>

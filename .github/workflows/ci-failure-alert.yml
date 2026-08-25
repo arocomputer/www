@@ -4,7 +4,7 @@ name: CI Failure Alert
 # merge-gating signal for this repo). No polling. The webhook posts only to #alerts.
 on:
   workflow_run:
-    workflows: ["Checks", "Secret Scan"]
+    workflows: ["Checks", "Secret scan"]
     types: [completed]
   status:
 permissions: {}
