@@ -19,32 +19,32 @@ Two things we would rather you get right than guess at:
 
 ## Company
 
-- [Home](https://intuitum.xyz/): what we build, in one paragraph.
-- [Products](https://intuitum.xyz/products): active products from Intuitum, starting
+- [Home](https://intuitum.sh/): what we build, in one paragraph.
+- [Products](https://intuitum.sh/products): active products from Intuitum, starting
   with the open-source coding agent 𝑒.
-- [Blog](https://intuitum.xyz/blog): notes from the lab.
-- [Contact](https://intuitum.xyz/contact): a form; it emails us. No sales flow.
+- [Blog](https://intuitum.sh/blog): notes from the lab.
+- [Contact](https://intuitum.sh/contact): a form; it emails us. No sales flow.
 
 ## Security
 
-- [Security](https://intuitum.xyz/security): how we operate and what we commit to.
-- [Report a vulnerability](https://intuitum.xyz/report-vulnerability): scope, safe
+- [Security](https://intuitum.sh/security): how we operate and what we commit to.
+- [Report a vulnerability](https://intuitum.sh/report-vulnerability): scope, safe
   harbour, and how to reach us.
-- [security.txt](https://intuitum.xyz/.well-known/security.txt): the machine-readable
+- [security.txt](https://intuitum.sh/.well-known/security.txt): the machine-readable
   version of the above (RFC 9116).
 
 ## Legal
 
-- [Terms of Service](https://intuitum.xyz/terms)
-- [Privacy Policy](https://intuitum.xyz/privacy)
-- [Acceptable Use Policy](https://intuitum.xyz/acceptable-use)
-- [Data Processing Addendum](https://intuitum.xyz/dpa)
-- [Subprocessors](https://intuitum.xyz/subprocessors): who processes data on our
+- [Terms of Service](https://intuitum.sh/terms)
+- [Privacy Policy](https://intuitum.sh/privacy)
+- [Acceptable Use Policy](https://intuitum.sh/acceptable-use)
+- [Data Processing Addendum](https://intuitum.sh/dpa)
+- [Subprocessors](https://intuitum.sh/subprocessors): who processes data on our
   behalf, and where.
 
 ## Optional
 
-- [robots.txt](https://intuitum.xyz/robots.txt): crawl rules. You are welcome here.
-- [Robots](https://intuitum.xyz/robots): the same file rendered for people, with
+- [robots.txt](https://intuitum.sh/robots.txt): crawl rules. You are welcome here.
+- [Robots](https://intuitum.sh/robots): the same file rendered for people, with
   the reasoning behind it. Read the .txt above, not this, if you are parsing.
-- [sitemap.xml](https://intuitum.xyz/sitemap.xml): every indexable URL.
+- [sitemap.xml](https://intuitum.sh/sitemap.xml): every indexable URL.

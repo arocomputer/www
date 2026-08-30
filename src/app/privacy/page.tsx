@@ -12,14 +12,14 @@ const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy covers intuitum.xyz, Diffuse, Runframe, and 𝑒, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
+      "This policy covers intuitum.sh, Diffuse, Runframe, and 𝑒, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
     ],
   },
   {
     heading: "What we collect",
     body: [
       "Information you give us. When you contact us or sign up for something, we receive what you send — typically your name, email address, and the contents of your message.",
-      "Information we collect automatically. Our hosting and security providers generate basic technical logs, such as IP address, device and browser type, requested URL, and request time. We do not currently run product analytics on intuitum.xyz, and we do not build advertising profiles or sell personal information.",
+      "Information we collect automatically. Our hosting and security providers generate basic technical logs, such as IP address, device and browser type, requested URL, and request time. We do not currently run product analytics on intuitum.sh, and we do not build advertising profiles or sell personal information.",
     ],
   },
   {

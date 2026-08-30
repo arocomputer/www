@@ -18,7 +18,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 // Contacts are global in Resend (the audience-scoped model was deprecated in the
 // 2025 migration), so unsubscribe hits PATCH /contacts/{email} — no audience id.
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz").replace(/\/+$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.sh").replace(/\/+$/, "");
 const SECRET = process.env.UNSUBSCRIBE_SECRET;
 const RESEND_API_KEY =
   process.env.RESEND_CONTACTS_API_KEY || process.env.RESEND_API_KEY;
@@ -117,7 +117,7 @@ export function unsubscribeHeaders(email: string): Record<string, string> {
   };
 }
 
-/** Mask an address for display: jane.doe@intuitum.xyz -> j••••e@intuitum.xyz */
+/** Mask an address for display: jane.doe@intuitum.sh -> j••••e@intuitum.sh */
 export function maskEmail(email: string): string {
   const [user, domain] = normalize(email).split("@");
   if (!domain) return email;

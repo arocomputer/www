@@ -20,7 +20,7 @@ const GROUPS = [
     vars: [
       { key: "RESEND_API_KEY", missing: "/api/contact returns 503 to every visitor" },
       { key: "CONTACT_FROM", missing: "/api/contact returns 503 to every visitor" },
-      { key: "CONTACT_TO", optional: true, missing: "falls back to hi@intuitum.xyz" },
+      { key: "CONTACT_TO", optional: true, missing: "falls back to hi@intuitum.sh" },
     ],
   },
   {

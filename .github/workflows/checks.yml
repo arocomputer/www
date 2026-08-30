@@ -1,4 +1,4 @@
-# PR gate for intuitum.xyz. Vercel already builds + deploys the site (with real
+# PR gate for intuitum.sh. Vercel already builds + deploys the site (with real
 # env), so CI here does the env-free static checks Vercel doesn't surface: lint +
 # typecheck. Runs on a GitHub-hosted runner.
 name: Checks

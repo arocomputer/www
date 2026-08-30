@@ -38,10 +38,10 @@ Those warnings are expected locally and do not fail the build.
 
 Without `RESEND_API_KEY` and `CONTACT_FROM`, the contact endpoint returns its
 designed 503 response. To test successful delivery without emailing a real inbox,
-use a Resend sending key for the verified `intuitum.xyz` domain with:
+use a Resend sending key for the verified `intuitum.sh` domain with:
 
 ```bash
-CONTACT_FROM="Intuitum <noreply@intuitum.xyz>"
+CONTACT_FROM="Intuitum <noreply@intuitum.sh>"
 CONTACT_TO="delivered@resend.dev"
 ```
 
