@@ -3,7 +3,7 @@ import { posts } from "@/lib/posts";
 
 // robots.txt hardcodes the production host, so this falls back to the same one
 // rather than emitting localhost URLs into a sitemap during a preview build.
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz").replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.sh").replace(/\/$/, "");
 
 // Every indexable route. /unsubscribe is deliberately absent — it sends
 // `noindex` and only exists behind a signed token in an email, so listing it

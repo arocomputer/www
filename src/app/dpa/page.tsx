@@ -30,7 +30,7 @@ const sections: LegalSection[] = [
         The customer authorizes Intuitum to engage subprocessors to deliver the
         Services. Our current subprocessors are listed at{" "}
         <Link href="/subprocessors" className={inlineLink}>
-          intuitum.xyz/subprocessors
+          intuitum.sh/subprocessors
         </Link>
         ; each is bound to obligations no less protective than these, and we
         remain responsible for their performance. We will update that list and

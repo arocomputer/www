@@ -35,7 +35,7 @@ export default function RobotsPage() {
           href="/robots.txt"
           className="transition-colors duration-150 hover:text-ink-muted"
         >
-          intuitum.xyz/robots.txt
+          intuitum.sh/robots.txt
         </a>
       </p>
 

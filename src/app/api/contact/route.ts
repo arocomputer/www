@@ -7,7 +7,7 @@ import { subscribeContact } from "@/lib/contacts";
 // Configuration lives entirely in env vars — see .env.example. If the key is
 // absent the route fails cleanly with a 503 rather than pretending to send.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const CONTACT_TO = process.env.CONTACT_TO || "hi@intuitum.xyz";
+const CONTACT_TO = process.env.CONTACT_TO || "hi@intuitum.sh";
 // No fallback: a missing CONTACT_FROM must 503 like a missing key, not
 // silently send from Resend's sandbox domain (which masks misconfiguration).
 const CONTACT_FROM = process.env.CONTACT_FROM;
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
   const optedIn = data.subscribe === "yes" || data.subscribe === true;
 
   const text = [
-    "New contact from intuitum.xyz",
+    "New contact from intuitum.sh",
     "",
     `Name:      ${fields.firstName} ${fields.lastName}`,
     `Job title: ${fields.jobTitle}`,

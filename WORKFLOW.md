@@ -1,7 +1,7 @@
 # Branch and deploy workflow
 
 `main` is the only long-lived branch. Every merged pull request deploys to
-[intuitum.xyz](https://intuitum.xyz). There is no shared integration or preview
+[intuitum.sh](https://intuitum.sh). There is no shared integration or preview
 branch.
 
 ## Make a change
@@ -72,7 +72,7 @@ If a task explicitly requires the CLI, link the real project first and inspect
 `.vercel/project.json` before doing anything else:
 
 ```bash
-vercel link --yes --project intuitum.xyz --scope intuitum --token "$VERCEL_API_TOKEN"
+vercel link --yes --project intuitum.sh --scope intuitum --token "$VERCEL_API_TOKEN"
 ```
 
 The real project ID is `prj_1BmoCSzk14G9tbozBaOOOFmv41x5`. Stop if the file shows
