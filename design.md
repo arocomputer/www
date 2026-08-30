@@ -20,8 +20,8 @@ as current and fix this file in the same change.
 4. Space is structural. Add less before adding more.
 5. Motion explains state and interaction. It does not perform for its own sake.
 
-The site is light-only. It does not use product colors, product marks, gradients,
-stock imagery, or a dark theme.
+The site is strictly monochrome in both themes. It does not use product colors,
+product marks, gradients, or stock imagery.
 
 ## Color
 
@@ -39,6 +39,33 @@ stock imagery, or a dark theme.
 The supplied logo uses pure black, so `--color-ink` does too. Interactions use black,
 white, and the neutral tokens above. Text selection inverts the palette — a black
 highlight with white text — instead of the browser's default blue.
+
+## Themes
+
+Two themes, hard black and hard white at the poles in both. The poles are named
+tokens — `--light: #FFFFFF` and `--dark: #000000` — and every paper/ink mapping
+derives from them, so a theme is a remapping of two names, not a restatement of
+hex values. No off-blacks like `#0A0A0A` for the page field.
+
+Dark is driven by a `dark` class on `<html>`, set before first paint by a boot
+script in `layout.tsx` from the stored choice (`localStorage.theme`) or the OS
+preference, and flipped by `ThemeToggle` in the header. `color-scheme` follows so
+native controls match. Components only use semantic tokens, so the flip is a
+token swap — no per-component dark variants.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--color-paper` | `#FFFFFF` | `#000000` | Main background |
+| `--color-paper-raised` | `#FFFFFF` | `#000000` | Cards and raised fields |
+| `--color-paper-sunken` | `#F4F4F4` | `#111111` | Inputs, active navigation, and quiet fills |
+| `--color-ink` | `#000000` | `#FFFFFF` | Text and supplied brand assets |
+| `--color-ink-muted` | `#525252` | `#A1A1A1` | Secondary copy |
+| `--color-ink-faint` | `#737373` | `#8A8A8A` | Metadata |
+| `--color-rule` | `#E8E8E8` | `#262626` | Hairline structure |
+| `--color-rule-strong` | `#CFCFCF` | `#414141` | Emphasized rules |
+
+The dark neutrals are lifted, not hard-inverted: the light values are too dark to
+read as text on black and too bright to sit as hairlines.
 
 ## Typography
 
@@ -72,7 +99,7 @@ arbitrary Tailwind font sizes.
 ## Layout
 
 `Header.tsx` is sticky and 72px tall. The supplied lockup sits on the left and desktop
-links sit on the right. Contact is the only dark navigation action. Below `md`, a
+links sit on the right. Contact is the only ink-filled navigation action. Below `md`, a
 two-line control opens an opaque full-height menu. Escape closes it, focus stays inside,
 and page scrolling locks while it is open.
 
@@ -138,9 +165,10 @@ sampled artwork is the 700px square mark. Every interaction must honor
 
 ## Components
 
-- The header uses paper, ink, and one dark Contact action.
+- The header uses paper and ink tokens: lockup, links, Contact action.
 - Active desktop navigation uses `--color-paper-sunken`.
-- The footer reads as a compact colophon and has no headings.
+- The footer reads as a compact colophon and has no headings. The theme toggle
+  sits on its baseline, opposite the copyright.
 - The products index presents each product as a split editorial specimen. A specimen
   may use the product's committed mark and brand color; everything around it stays in
   Intuitum's system.
@@ -162,7 +190,6 @@ Mentions of these products use Intuitum typography and colors. Product specimens
 
 ## Things that do not belong
 
-- A dark theme or theme toggle
 - Product colors or an accent color
 - A colored logo
 - Generic SaaS card grids

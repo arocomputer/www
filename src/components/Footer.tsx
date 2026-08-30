@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lockup } from "./Lockup";
+import { ThemeToggle } from "./ThemeToggle";
 import { LEGAL_ENTITY } from "@/lib/entity";
 
 // Legal + security index — no headings, mono links, in the style of a colophon.
@@ -58,11 +59,13 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Baseline — quiet copyright line in Geist, like the headers. */}
-        <div className="mt-[clamp(28px,3.5vw,44px)]">
+        {/* Baseline — quiet copyright line in Geist, like the headers, with
+            the theme toggle at the far end. */}
+        <div className="mt-[clamp(28px,3.5vw,44px)] flex items-center justify-between">
           <span className="font-sans text-[0.8125rem] text-ink-faint">
             © 2026 {LEGAL_ENTITY}
           </span>
+          <ThemeToggle />
         </div>
       </div>
     </footer>

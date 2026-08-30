@@ -60,10 +60,20 @@ export const metadata: Metadata = {
   // emits the icon and OG endpoints used by browsers and link previews.
 };
 
-// Light-only system — one theme color, no prefers-color-scheme variants.
+// Native browser UI (scrollbars, form controls, autofill, status bar) follows
+// the active palette via the `color-scheme` property in globals.css.
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
+
+/** Runs before first paint so the dark class is present before any stylesheet
+ *  application can flash the wrong background. Stored choice wins; otherwise
+ *  the OS preference decides. Keep this in lockstep with ThemeToggle, which
+ *  persists the same key. */
+const themeBoot = `try{var t=localStorage.getItem("theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -73,9 +83,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      /* The theme boot script mutates this element's class before hydration;
+         suppress the expected attribute mismatch (children still hydrate
+         strictly). */
+      suppressHydrationWarning
       className={`${geist.variable} ${garamond.variable} ${geistMono.variable} ${sourceSerif.variable} ${spaceGrotesk.variable}`}
     >
       <body>
+        {/* Blocking script, first in the body: sets the theme class before
+            first paint so the wrong background never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <Header />
         {children}
         <Footer />
