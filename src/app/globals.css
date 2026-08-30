@@ -66,6 +66,14 @@ body {
   overflow-x: clip;
 }
 
+/* Selected text inverts the palette: black highlight, white text. Keeps the
+   monochrome system intact where the browser would otherwise impose its
+   default blue. */
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
 /* Display roles use Space Grotesk. Interface text stays in Geist. */
 .t-page {
   font-family: var(--font-display);

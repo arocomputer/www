@@ -37,8 +37,8 @@ stock imagery, or a dark theme.
 | `--color-rule-strong` | `#CFCFCF` | Emphasized rules |
 
 The supplied logo uses pure black, so `--color-ink` does too. Interactions use black,
-white, and the neutral tokens above. Text selection keeps the browser default instead
-of imposing a brand highlight.
+white, and the neutral tokens above. Text selection inverts the palette — a black
+highlight with white text — instead of the browser's default blue.
 
 ## Typography
 
