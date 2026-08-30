@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
+/* The dark variant follows the `dark` class on <html>, set by the boot script
+   in layout.tsx from the stored choice or the OS preference — not the media
+   query directly, so a manual override can win. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* A crisp monochrome palette. Pure black matches the supplied brand assets. */
-  --color-paper: #ffffff;
-  --color-paper-raised: #ffffff;
+  /* A crisp monochrome palette. Pure black matches the supplied brand assets.
+     The poles are named tokens (--light / --dark, defined on :root below);
+     paper and ink derive from them, so a theme is a remapping of two names,
+     not a restatement of hex values. */
+  --color-paper: var(--light);
+  --color-paper-raised: var(--light);
   --color-paper-sunken: #f4f4f4;
-  --color-ink: #000000;
+  --color-ink: var(--dark);
   --color-ink-muted: #525252;
   --color-ink-faint: #737373;
   --color-rule: #e8e8e8;
@@ -22,8 +30,15 @@
 }
 
 :root {
-  /* Light only — pinned, so the OS dark setting never restyles native form
-     controls, scrollbars or autofill against a page that has no dark palette. */
+  /* The palette poles. Light maps paper→--light and ink→--dark; the dark
+     theme inverts the mapping. */
+  --light: #ffffff;
+  --dark: #000000;
+
+  /* Light is the default theme. The boot script in layout.tsx adds `dark` to
+     <html> before first paint from the stored choice or the OS preference.
+     color-scheme follows the theme so native form controls, scrollbars and
+     autofill match whichever palette is active. */
   color-scheme: light;
 
   --measure-max: 1440px;
@@ -64,6 +79,30 @@ body {
   font-size: 0.9375rem;
   line-height: 1.6;
   overflow-x: clip;
+}
+
+/* Selected text inverts the active palette — black highlight, white text in
+   light; white highlight, black text in dark. Keeps the monochrome system
+   intact where the browser would otherwise impose its default blue. */
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Dark theme. Hard black and hard white at the poles, same as light. The
+   neutrals are lifted rather than hard-inverted: the light values are too
+   dark to read as text on black and too bright to sit as hairlines. */
+html.dark {
+  color-scheme: dark;
+
+  --color-paper: var(--dark);
+  --color-paper-raised: var(--dark);
+  --color-paper-sunken: #111111;
+  --color-ink: var(--light);
+  --color-ink-muted: #a1a1a1;
+  --color-ink-faint: #8a8a8a;
+  --color-rule: #262626;
+  --color-rule-strong: #414141;
 }
 
 /* Display roles use Space Grotesk. Interface text stays in Geist. */

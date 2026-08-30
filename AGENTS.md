@@ -19,7 +19,10 @@ weakens the visual system is not done.
   TypeScript do not catch visual regressions.
 - Preserve the restrained editorial direction. Do not default to generic SaaS cards,
   oversized calls to action, gradients, decorative shadows, or extra copy.
-- The site is light-only. It has no dark palette or theme control.
+- The site has exactly two themes — light and dark — hard black `#000000` and hard
+  white `#FFFFFF` at the poles in both. Components use only semantic tokens, never
+  per-component dark variants; the theme is a token swap driven by the `dark` class
+  on `<html>`.
 - Intuitum is the lab, not a product skin. Mention Diffuse, Runframe, and 𝑒 in
   Intuitum's type and palette.
 - Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
