@@ -1,4 +1,4 @@
-# intuitum.xyz — crawl it.
+# intuitum.sh — crawl it.
 #
 # We build systems that make software legible to the machines that write it.
 # Hiding the site from those machines would be a strange way to start.
@@ -53,7 +53,7 @@ Disallow: /api/
 # ends up listed in search results with no content behind it. Letting it be
 # crawled is what keeps it out of the index.
 
-Sitemap: https://intuitum.xyz/sitemap.xml
+Sitemap: https://intuitum.sh/sitemap.xml
 
 #
 #                           =#@@@@@@@@@@@@%=.

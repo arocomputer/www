@@ -1,7 +1,7 @@
 # Agent guide
 
 Marketing site for Intuitum, the applied research lab behind Diffuse, Runframe, and 𝑒.
-Production is [intuitum.xyz](https://intuitum.xyz). The stack is Next.js 16 with
+Production is [intuitum.sh](https://intuitum.sh). The stack is Next.js 16 with
 the App Router, React 19, strict TypeScript 5, and Tailwind CSS v4.
 
 The `next-stack` name in `package.json` is leftover scaffolding. Do not use it as
@@ -198,8 +198,8 @@ The only service is the Next.js development server. No environment variables are
 for development, lint, TypeScript, or builds.
 
 Without Resend configuration, the contact form returns the expected 503 message. For a
-successful local send, use a Resend key on the verified `intuitum.xyz` domain with
-`CONTACT_FROM="Intuitum <noreply@intuitum.xyz>"` and
+successful local send, use a Resend key on the verified `intuitum.sh` domain with
+`CONTACT_FROM="Intuitum <noreply@intuitum.sh>"` and
 `CONTACT_TO=delivered@resend.dev`. Build warnings about missing `RESEND_*` and
 `MARKETING_*` variables are expected locally.
 

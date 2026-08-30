@@ -3,7 +3,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { inlineLink } from "@/lib/ui";
 import { ContactForm } from "./ContactForm";
 
-const EMAIL = "hi@intuitum.xyz";
+const EMAIL = "hi@intuitum.sh";
 
 export const metadata: Metadata = {
   title: "Contact",

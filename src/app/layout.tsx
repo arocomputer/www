@@ -28,7 +28,7 @@ const garamond = EB_Garamond({
 });
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.xyz"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.sh"
 ).replace(/\/$/, "");
 
 const siteDescription =

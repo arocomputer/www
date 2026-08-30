@@ -14,7 +14,7 @@ import { unsubscribeHeaders, unsubscribeUrl } from "./unsubscribe";
 //
 //   • RFC 8058 one-click headers, so Gmail and Apple Mail render a native
 //     Unsubscribe button. Part of the Gmail/Yahoo bulk-sender rules, alongside
-//     the DMARC record on intuitum.xyz.
+//     the DMARC record on intuitum.sh.
 //   • A visible unsubscribe link in the body. CAN-SPAM requires a clear opt-out;
 //     the header alone does not satisfy it, and not every client shows one.
 //

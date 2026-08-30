@@ -11,7 +11,7 @@ const sections: LegalSection[] = [
   {
     heading: "Current subprocessors",
     body: [
-      "Vercel, Inc. — hosting and infrastructure for intuitum.xyz and our products. United States.",
+      "Vercel, Inc. — hosting and infrastructure for intuitum.sh and our products. United States.",
       "Resend — delivery of transactional email, including messages sent through our contact form. United States.",
     ],
   },
