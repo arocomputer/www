@@ -1,0 +1,36 @@
+INTUITUM █
+WEBSITE [TYPESCRIPT]
+
+///
+
+SITE: INTUITUM.SH
+STATUS: ONLINE
+
+///
+
+OVERVIEW:
+ - Applied research lab building software for people and agents.
+ - Public website, writing, contact, and legal pages.
+
+PROJECTS:
+ - [Diffuse](https://diffuse.website)
+ - [Runframe](https://runframe.app)
+ - 𝑒
+
+///
+
+DEVELOPMENT:
+ npm install
+ npm run dev
+
+CHECKS:
+ npm run lint
+ npx tsc --noEmit
+ npm run build
+
+///
+
+REFERENCE:
+ - [Design](./design.md)
+ - [Development](./docs/DEVELOPMENT.md)
+ - [Workflow](./WORKFLOW.md)
