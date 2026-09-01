@@ -12,7 +12,7 @@ the project name.
 Design quality is the first constraint in this repository. A change that works but
 weakens the visual system is not done.
 
-- Read [design.md](./design.md) before changing layout, type, color, motion, copy,
+- Read [DESIGN.md](./DESIGN.md) before changing layout, type, color, motion, copy,
   or brand assets.
 - Read the existing component and its surrounding page before writing a new pattern.
 - Review interface changes in a browser at desktop and mobile widths. Lint and
@@ -27,7 +27,7 @@ weakens the visual system is not done.
   Intuitum's type and palette.
 - Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
   there is no `tailwind.config.js` or `tailwind.config.ts`.
-- Keep `design.md` aligned with the implementation. If they disagree, the code is
+- Keep `DESIGN.md` aligned with the implementation. If they disagree, the code is
   current and the documentation must be fixed in the same change.
 
 ## 2. Commands
@@ -83,7 +83,7 @@ runner is online.
 | `src/drafts/` | Working future pages kept outside the build graph; do not delete them as dead code |
 | `src/lib/` | Email, contacts, campaign, rate-limit, entity, posts, and token logic |
 | `src/app/globals.css` | Tailwind import, design tokens, global type roles, and motion policy |
-| `design.md` | Visual and brand rules |
+| `DESIGN.md` | Visual and brand rules |
 
 Environment variables are documented in `.env.example`. The project has no database.
 
@@ -208,5 +208,5 @@ successful local send, use a Resend key on the verified `intuitum.sh` domain wit
 
 ## References
 
-- [design.md](./design.md)
+- [DESIGN.md](./DESIGN.md)
 - [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)
