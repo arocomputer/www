@@ -1,25 +1,40 @@
-# intuitum.sh
+INTUITUM █
+PROJECT: WEBSITE
 
-The marketing site for Intuitum, an applied research lab building Diffuse,
-Runframe, and 𝑒. The site uses Next.js 16, React 19, TypeScript 5, Tailwind CSS v4,
-and Vercel.
+```text
+SITE:   https://intuitum.sh
+STATUS: LIVE
+STACK:  NEXT.JS / REACT / TYPESCRIPT / TAILWIND CSS
+```
 
-## Local development
+Overview:
+
+Intuitum is an applied research lab building [Diffuse](https://diffuse.website),
+[Runframe](https://runframe.app), and 𝑒. This repository contains the public site,
+blog, contact flow, and legal pages.
+
+Development:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open [localhost:3000](http://localhost:3000).
 
-See [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) for every check and local setup
-note. The visual system is documented in [design.md](./design.md).
+Checks:
 
-## Contributing
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-`main` is the only long-lived branch. Branch from `main`, open a pull request back
-into `main`, and merge after the required checks pass. A merge deploys directly to
+Reference:
+
+- [Design system](./design.md)
+- [Development notes](./docs/DEVELOPMENT.md)
+- [Branch and deployment workflow](./WORKFLOW.md)
+
+Changes land through pull requests to `main`. A merged pull request deploys
 [intuitum.sh](https://intuitum.sh).
-
-Read [WORKFLOW.md](./WORKFLOW.md) before pushing or deploying.
