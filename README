@@ -1,5 +1,4 @@
 ■ INTUITUM
-PROJECT: INTUITUM
 
 ///
 
@@ -12,13 +11,6 @@ STATUS: ONLINE
 OVERVIEW:
  - Applied research lab building software for people and agents.
  - Public website, writing, contact, and legal pages.
-
-///
-
-CHECKS:
- npm run lint
- npx tsc --noEmit
- npm run build
 
 ///
 
