@@ -184,8 +184,8 @@ the address bar collapses. Resize only when the wrapper box or device pixel rati
 
 ## 7. Branches and deployment
 
-Read [WORKFLOW.md](./WORKFLOW.md) before pushing. `main` is the only long-lived branch.
-Branch from `origin/main`, open the pull request into `main`, and merge only after all
+`main` is the only long-lived branch. Branch from `origin/main`, open the pull request
+into `main`, and merge only after all
 required checks pass. Direct pushes, force-pushes, and deletion are blocked.
 
 A merge to `main` deploys production. There is no shared preview branch or promotion
@@ -209,5 +209,4 @@ successful local send, use a Resend key on the verified `intuitum.sh` domain wit
 ## References
 
 - [design.md](./design.md)
-- [WORKFLOW.md](./WORKFLOW.md)
 - [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)

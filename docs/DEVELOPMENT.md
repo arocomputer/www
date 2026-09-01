@@ -54,5 +54,3 @@ missing route module under `.next/types`, remove `.next` and run the check again
 rm -rf .next
 npx tsc --noEmit
 ```
-
-Read [WORKFLOW.md](../WORKFLOW.md) for the pull request and deployment process.
