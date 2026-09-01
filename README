@@ -1,4 +1,4 @@
-■ Intuitum
+■ INTUITUM
 PROJECT: INTUITUM
 
 ///
@@ -15,10 +15,6 @@ OVERVIEW:
 
 ///
 
-DEVELOPMENT:
- npm install
- npm run dev
-
 CHECKS:
  npm run lint
  npx tsc --noEmit
@@ -29,4 +25,3 @@ CHECKS:
 REFERENCE:
  - [Design](./design.md)
  - [Development](./docs/DEVELOPMENT.md)
- - [Workflow](./WORKFLOW.md)
