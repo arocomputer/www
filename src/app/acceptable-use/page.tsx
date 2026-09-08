@@ -59,6 +59,7 @@ export default function AcceptableUsePage() {
       updated="August 25, 2026"
       intro="This policy sets the boundaries on how the Services may be used. It exists so the Services stay safe, lawful, and useful for everyone — and it applies to everyone who uses them."
       sections={sections}
+      contactEmail="legal@intuitum.sh"
     />
   );
 }
