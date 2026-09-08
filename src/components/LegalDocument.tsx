@@ -13,17 +13,23 @@ const sectionHeading =
  * Shared layout for legal documents (Privacy, Terms, Security, …). A single
  * hairline sits under the header; sections run as plain prose with the number
  * inline in the heading — no per-section rules.
+ *
+ * `contactEmail` overrides the closing "Contact us" link for documents whose
+ * questions belong to a specific team (legal@ for the legal documents) instead
+ * of the general contact page.
  */
 export function LegalDocument({
   title,
   updated,
   intro,
   sections,
+  contactEmail,
 }: {
   title: string;
   updated: string;
   intro: string;
   sections: LegalSection[];
+  contactEmail?: string;
 }) {
   return (
     <PageFrame padded>
@@ -55,11 +61,23 @@ export function LegalDocument({
       </div>
 
       <p className={`${bodyText} mt-14`}>
-        Questions about this document?{" "}
-        <Link href="/contact" className={inlineLink}>
-          Contact us
-        </Link>
-        .
+        {contactEmail ? (
+          <>
+            Questions about this document? Email{" "}
+            <a href={`mailto:${contactEmail}`} className={inlineLink}>
+              {contactEmail}
+            </a>
+            .
+          </>
+        ) : (
+          <>
+            Questions about this document?{" "}
+            <Link href="/contact" className={inlineLink}>
+              Contact us
+            </Link>
+            .
+          </>
+        )}
       </p>
     </PageFrame>
   );

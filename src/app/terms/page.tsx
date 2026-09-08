@@ -102,6 +102,7 @@ export default function TermsPage() {
       updated="August 25, 2026"
       intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of our sites, Diffuse, Runframe, 𝑒, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
       sections={sections}
+      contactEmail="legal@intuitum.sh"
     />
   );
 }

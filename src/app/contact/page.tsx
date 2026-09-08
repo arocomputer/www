@@ -31,6 +31,10 @@ export default function ContactPage() {
           <a href={`mailto:${EMAIL}`} className={`${inlineLink} text-ink`}>
             {EMAIL}
           </a>
+          . Licensing questions go straight to{" "}
+          <a href="mailto:legal@intuitum.sh" className={`${inlineLink} text-ink`}>
+            legal@intuitum.sh
+          </a>
           .
         </p>
       </div>

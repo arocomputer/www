@@ -14,6 +14,13 @@ OVERVIEW:
 
 ///
 
+LICENSE:
+ Proprietary; all rights reserved (see LICENSE). Products are licensed
+ separately under their own terms.
+ Licensing inquiries: legal@intuitum.sh
+
+///
+
 REFERENCE:
  - [Design](./DESIGN.md)
  - [Development](./docs/DEVELOPMENT.md)

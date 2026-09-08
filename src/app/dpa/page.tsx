@@ -84,6 +84,7 @@ export default function DPAPage() {
       updated="July 1, 2026"
       intro="This addendum governs how Intuitum processes personal data on behalf of customers who use the Services, and forms part of the agreement between us. It is written to meet the requirements of the GDPR and comparable laws."
       sections={sections}
+      contactEmail="legal@intuitum.sh"
     />
   );
 }
