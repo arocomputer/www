@@ -1,84 +1,46 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { BackLink } from "./BackLink";
+import type { ReactNode } from "react";
 import { PageFrame } from "./PageFrame";
-import { bodyText, inlineLink } from "@/lib/ui";
 
 export type LegalSection = { heading: string; body: ReactNode[] };
 
-const sectionHeading =
-  "font-sans text-[clamp(1.25rem,1.5vw,1.375rem)] font-normal tracking-[-0.02em] text-ink";
+type LegalDocumentProps = {
+  title: string;
+  updated: string;
+  intro: string;
+  sections: LegalSection[];
+  contactEmail?: string;
+};
 
-/**
- * Shared layout for legal documents (Privacy, Terms, Security, …). A single
- * hairline sits under the header; sections run as plain prose with the number
- * inline in the heading — no per-section rules.
- *
- * `contactEmail` overrides the closing "Contact us" link for documents whose
- * questions belong to a specific team (legal@ for the legal documents) instead
- * of the general contact page.
- */
+/** Numbered legal prose. An optional email routes questions to the right team. */
 export function LegalDocument({
   title,
   updated,
   intro,
   sections,
   contactEmail,
-}: {
-  title: string;
-  updated: string;
-  intro: string;
-  sections: LegalSection[];
-  contactEmail?: string;
-}) {
+}: LegalDocumentProps) {
   return (
-    <PageFrame padded>
-      <BackLink />
-      <h1 className="t-page mt-5">{title}</h1>
-      <p className="mt-5 font-mono text-[0.8125rem] text-ink-faint">
-        Last updated: {updated}
-      </p>
-
-      <div className="mt-8 border-t border-rule" />
-
-      <p className={`${bodyText} mt-10`}>{intro}</p>
-
-      <div className="mt-14 space-y-14">
+    <PageFrame>
+      <div className="document-flow">
+        <h1 className="t-page">{title}</h1>
+        <p>Last updated: {updated}</p>
+        <p>{intro}</p>
         {sections.map((section, i) => (
-          <section key={section.heading}>
-            <h2 className={sectionHeading}>
-              {i + 1}. {section.heading}
-            </h2>
-            <div className="mt-5 space-y-4">
-              {section.body.map((para, j) => (
-                <p key={j} className={bodyText}>
-                  {para}
-                </p>
-              ))}
-            </div>
+          <section key={section.heading} className="document-flow">
+            <h2 className="t-h2">{i + 1}. {section.heading}</h2>
+            {section.body.map((para, j) => <p key={j}>{para}</p>)}
           </section>
         ))}
+        <p>
+          Questions about this document?{" "}
+          {contactEmail ? (
+            <>Email <a href={`mailto:${contactEmail}`} className="underline underline-offset-2">{contactEmail}</a>.</>
+          ) : (
+            <><Link href="/contact" className="underline underline-offset-2">Contact us</Link>.</>
+          )}
+        </p>
       </div>
-
-      <p className={`${bodyText} mt-14`}>
-        {contactEmail ? (
-          <>
-            Questions about this document? Email{" "}
-            <a href={`mailto:${contactEmail}`} className={inlineLink}>
-              {contactEmail}
-            </a>
-            .
-          </>
-        ) : (
-          <>
-            Questions about this document?{" "}
-            <Link href="/contact" className={inlineLink}>
-              Contact us
-            </Link>
-            .
-          </>
-        )}
-      </p>
     </PageFrame>
   );
 }

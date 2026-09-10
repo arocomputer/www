@@ -1,21 +1,20 @@
+import Image from "next/image";
+
 type LogoProps = {
   className?: string;
   title?: string | null;
 };
 
-/** The standalone Intuitum square, rendered in the current text color. */
+/** The native continuous-corner squircle, loaded from its canonical SVG. */
 export function Logo({ className, title = "Intuitum" }: LogoProps) {
   return (
-    <svg
+    <Image
+      src="/logo.svg"
+      width={700}
+      height={700}
+      alt={title ?? ""}
       className={className}
-      viewBox="0 0 700 700"
-      fill="currentColor"
-      role={title ? "img" : undefined}
-      aria-label={title ?? undefined}
-      aria-hidden={title ? undefined : true}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect width="700" height="700" />
-    </svg>
+      unoptimized
+    />
   );
 }

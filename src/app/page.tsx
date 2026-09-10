@@ -1,39 +1,81 @@
-/**
- * Homepage with the opening statement and interactive Intuitum mark.
- *
- * Fuller sections (research, careers, etc.) remain parked in `src/drafts/`
- * for a later pass. Blog is live under `/blog`.
- */
+import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
-import { ParticleLogo } from "@/components/ParticleLogo";
+import { posts } from "@/lib/posts";
 
+/** Lab introduction, product directory, and writing in a compact editorial column. */
 export default function Home() {
   return (
-    // The homepage controls its bottom spacing and particle clipping, while
-    // sharing the same header-to-content gap as the document pages.
     <PageFrame>
-      {/* The particle canvas overflows its footprint. Clip it here so the
-          displaced particles do not add page scroll below the fold. */}
-      <section className="overflow-clip">
-        <div
-          className="pb-[clamp(48px,11vw,156px)]"
-          style={{
-            paddingInline: "var(--page-content-x)",
-            paddingTop: "var(--page-content-y)",
-          }}
-        >
-          <h1 className="t-h1 max-w-[18ch]">
-            Intuitum builds software that reasons.
-          </h1>
-          <p className="t-lead mt-7 text-ink-muted">
-            Intuitum is an applied research lab. We build Diffuse for
-            pull-request review, Runframe for agent-driven software delivery,
-            and 𝑒, an extensible coding agent for the terminal.
-          </p>
-          {/* The square footprint follows the mark and leaves room for
-              displaced particles to settle without clipping. */}
-          <ParticleLogo className="mx-auto mt-8 aspect-square w-full max-w-[440px] md:mt-14 md:max-w-[500px]" />
-        </div>
+      <div className="home-intro home-copy">
+        <h1 className="t-h1">
+          we build tools for the age of AI, in the{" "}
+          <a href="https://github.com/intuitums" className="underline underline-offset-2">open</a>.
+        </h1>
+        <p>
+          Intuitum is an applied research lab working on how software understands
+          and acts on complex systems.
+        </p>
+      </div>
+
+      <section className="home-section" aria-labelledby="products-heading">
+        <h2 id="products-heading" className="t-h2">Our products</h2>
+        <ul className="mt-3">
+          <li>
+            <a className="index-row group hover:text-ink-muted" href="https://github.com/intuitums/diffuse">
+              <span>Diffuse</span><span className="transition-colors group-hover:text-highlight">pull-request review</span>
+            </a>
+          </li>
+          <li>
+            <a className="index-row group hover:text-ink-muted" href="https://runframe.app">
+              <span>Runframe</span><span className="transition-colors group-hover:text-highlight">software delivery</span>
+            </a>
+          </li>
+          <li>
+            <a className="index-row group hover:text-ink-muted" href="https://github.com/intuitums/e">
+              <span className="product-e">𝑒</span><span className="transition-colors group-hover:text-highlight">agent harness</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section className="home-section" aria-labelledby="research-heading">
+        <h2 id="research-heading" className="t-h2">Our research</h2>
+        <p className="home-copy">
+          can a tool justify a decision in terms of the codebase you actually
+          maintain, and can it say when it cannot? that is the bar our work is
+          organized around.
+        </p>
+        <p className="home-copy">
+          the lab is where we decide which parts of the problem are worth
+          hardening. our products are how that work meets a developer.
+        </p>
+      </section>
+
+      <section id="writings" className="home-section" aria-labelledby="writing-heading">
+        <h2 id="writing-heading" className="t-h2">Our Writing</h2>
+        <ul className="mt-3">
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <Link href={`/writings/${post.slug}`} className="index-row group hover:text-ink-muted">
+                <span>{post.title}</span>
+                <time dateTime={post.dateISO} className="transition-colors group-hover:text-highlight">{post.date}</time>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-section" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" className="t-h2">Get in touch</h2>
+        <p className="home-copy">
+          research, products, press, hiring, or anything else. tell us why
+          you&apos;re reaching out and we&apos;ll get back to you.
+        </p>
+        <p>
+          <Link href="/contact" className="underline underline-offset-2">send us a note</Link>
+          {" or "}
+          <a href="mailto:hi@intuitum.sh" className="underline underline-offset-2">hi@intuitum.sh</a>
+        </p>
       </section>
     </PageFrame>
   );

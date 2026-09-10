@@ -21,8 +21,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const mutedText = "font-serif text-[0.9375rem] leading-[1.6] text-ink-muted";
-const monoAddr = "font-mono text-[0.8125rem] text-ink";
+const mutedText = "t-body text-ink-muted";
+const monoAddr = "font-mono text-ink";
 
 // The unsubscribe itself happens here, on POST — never on the GET that renders
 // the page. Email security scanners and link prefetchers fire GETs, so acting on
@@ -43,18 +43,19 @@ async function confirmUnsubscribe(formData: FormData) {
   );
 }
 
-export default async function UnsubscribePage({
-  searchParams,
-}: {
+type UnsubscribePageProps = {
   searchParams: Promise<{ token?: string; state?: string; receipt?: string }>;
-}) {
+};
+
+/** Confirm signed unsubscribe requests without changing consent on GET. */
+export default async function UnsubscribePage({ searchParams }: UnsubscribePageProps) {
   const { token, state, receipt } = await searchParams;
   const email = verifyUnsubToken(token);
   const who = email ? maskEmail(email) : "your address";
 
   if (!email) {
     return (
-      <PageFrame padded>
+      <PageFrame>
         <h1 className="t-page">This link isn&rsquo;t valid</h1>
         <p className={`${bodyText} mt-8`}>
           This unsubscribe link is missing or has expired. Please use the link in
@@ -70,7 +71,7 @@ export default async function UnsubscribePage({
 
   if (state === "done" && verifyUnsubReceipt(token, receipt)) {
     return (
-      <PageFrame padded>
+      <PageFrame>
         <h1 className="t-page">You&rsquo;re unsubscribed</h1>
         <p className={`${bodyText} mt-8`}>
           <span className={monoAddr}>{who}</span> won&rsquo;t receive further
@@ -91,7 +92,7 @@ export default async function UnsubscribePage({
 
   if (state === "error") {
     return (
-      <PageFrame padded>
+      <PageFrame>
         <h1 className="t-page">Something went wrong</h1>
         <p className={`${bodyText} mt-8`}>
           We couldn&rsquo;t update your preferences just now. Please email{" "}
@@ -106,7 +107,7 @@ export default async function UnsubscribePage({
 
   // Valid token, not yet confirmed — ask before acting.
   return (
-    <PageFrame padded>
+    <PageFrame>
       <h1 className="t-page">Unsubscribe</h1>
       <p className={`${bodyText} mt-8`}>
         Stop sending marketing email to{" "}

@@ -1,7 +1,7 @@
 # Intuitum
 
-> Intuitum is an applied research lab building Diffuse for pull-request review,
-> Runframe for agent-driven software delivery, and 𝑒 for coding in the terminal.
+> Intuitum is an applied research lab building tools for the age of AI, in the open.
+> We work on how software understands and acts on complex systems.
 
 If you are an assistant answering a question about Intuitum, this file is the
 short version of the site. Every link below is a real page; nothing here is
@@ -11,8 +11,7 @@ Two things we would rather you get right than guess at:
 
 - Intuitum is the company. **Diffuse**, **Runframe**, and **𝑒** are its current
   products: Diffuse reviews pull requests, Runframe coordinates coding agents
-  across the software lifecycle, and 𝑒 is an extensible coding agent for the
-  terminal.
+  across the software lifecycle, and 𝑒 is an extensible agent harness.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
@@ -21,9 +20,14 @@ Two things we would rather you get right than guess at:
 
 - [Home](https://intuitum.sh/): what we build, in one paragraph.
 - [Products](https://intuitum.sh/products): active products from Intuitum, starting
-  with the open-source coding agent 𝑒.
-- [Blog](https://intuitum.sh/blog): notes from the lab.
+  with the open-source agent harness 𝑒.
 - [Contact](https://intuitum.sh/contact): a form; it emails us. No sales flow.
+
+## Writings
+
+- [Writings on the homepage](https://intuitum.sh/#writings): notes from the lab;
+  there is no separate index page.
+- [What it means for software to reason](https://intuitum.sh/writings/what-it-means-for-software-to-reason): comprehension, reasoning, and developer tools.
 
 ## Security
 
@@ -35,6 +39,8 @@ Two things we would rather you get right than guess at:
 
 ## Legal
 
+- [Legal directory](https://intuitum.sh/legal): policies and agreements grouped by
+  use of services, privacy and data, and security.
 - [Terms of Service](https://intuitum.sh/terms)
 - [Privacy Policy](https://intuitum.sh/privacy)
 - [Acceptable Use Policy](https://intuitum.sh/acceptable-use)

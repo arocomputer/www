@@ -49,7 +49,7 @@ const sections: LegalSection[] = [
   {
     heading: "Cookies and tracking",
     body: [
-      "The Services do not set cookies. Preferences such as your chosen theme are stored locally in your browser rather than on our servers or in a cookie. If we introduce cookies for essential functionality in the future, we will not use them for advertising or cross-site tracking, and we will update this policy first.",
+      "The Services do not set cookies. If we introduce cookies for essential functionality in the future, we will not use them for advertising or cross-site tracking, and we will update this policy first.",
     ],
   },
   {

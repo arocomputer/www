@@ -19,10 +19,12 @@ weakens the visual system is not done.
   TypeScript do not catch visual regressions.
 - Preserve the restrained editorial direction. Do not default to generic SaaS cards,
   oversized calls to action, gradients, decorative shadows, or extra copy.
-- The site has exactly two themes — light and dark — hard black `#000000` and hard
-  white `#FFFFFF` at the poles in both. Components use only semantic tokens, never
-  per-component dark variants; the theme is a token swap driven by the `dark` class
-  on `<html>`.
+- The site is light-only, with black `#000000` text on Pierre's gray `#F7F7F8` paper.
+  Use semantic tokens. Do not restore a theme toggle, dark variants, or stored
+  theme preferences. Pages use a compact Calibri/Carlito column pinned left on
+  desktop. Text selection is orange `#E29749`. Homepage row hover turns only
+  product descriptions or writing dates orange, leaving names and titles
+  unchanged. Other links dim on hover without a fill.
 - Intuitum is the lab, not a product skin. Mention Diffuse, Runframe, and 𝑒 in
   Intuitum's type and palette.
 - Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
@@ -42,7 +44,7 @@ npm run dev          # http://localhost:3000
 | Lint | `npm run lint` | ESLint flat config in `eslint.config.mjs` |
 | TypeScript | `npx tsc --noEmit` | There is no `typecheck` script |
 | Build | `npm run build` | Matches the Vercel production build |
-| Tests | None | No test framework or `test` script is configured |
+| Contact tests | `npm run test:contact` | Node 22 built-in tests for note validation and subjects |
 
 Do not add a test framework for an unrelated change. The required gates are lint,
 strict TypeScript, secret scanning, and the Vercel build.
@@ -61,7 +63,7 @@ Pull requests into `main` require these exact check names:
 The names are part of the GitHub ruleset. Renaming a job can leave every pull request
 blocked even when the visible checks pass.
 
-`.github/workflows/checks.yml` runs `npm ci`, lint, and TypeScript on Node 22.
+`.github/workflows/checks.yml` runs `npm ci`, lint, TypeScript, and contact tests on Node 22.
 `.github/workflows/secret-scan.yml` runs Gitleaks over the full history. Both use
 GitHub-hosted runners. The old `linux-ci` and `intuitum-automation` self-hosted runner
 labels were decommissioned on 2026-07-28. Do not restore them without confirming a
@@ -72,12 +74,13 @@ runner is online.
 | Path | Purpose |
 | --- | --- |
 | `src/app/layout.tsx` | Fonts, metadata, viewport, persistent `Header` and `Footer` |
-| `src/app/page.tsx` | Homepage statement and `ParticleLogo` |
-| `src/app/blog/` | Blog index and post route, backed by `src/lib/posts.ts` |
+| `src/app/page.tsx` | Lab introduction, product directory, research, writing, and contact |
+| `src/app/writings/[slug]/` | Individual writings, backed by `src/lib/posts.ts`; the homepage is their only index |
 | `src/app/contact/` | Contact page and client form |
 | `src/app/api/contact/` | Public email endpoint |
 | `src/app/api/form-token/` | Signed timing-token endpoint |
 | `src/app/api/unsubscribe/` | Signed unsubscribe endpoint |
+| `src/app/legal/` | Grouped legal directory, reached through the footer's single Legal link |
 | Legal routes | Terms, privacy, DPA, subprocessors, acceptable use, security, and vulnerability reporting |
 | `src/components/` | Shared page, navigation, legal, logo, and section components |
 | `src/drafts/` | Working future pages kept outside the build graph; do not delete them as dead code |
@@ -108,6 +111,12 @@ it. Keep `Disallow: /api/` in both places. Do not block `/unsubscribe`; the rout
 
 `/api/contact` is an unauthenticated email sender. Its main risk is relay abuse that
 burns the sending domain or Resend account.
+
+Both contact paths send `name`, `email`, `subject`, `comments`, `subscribe`,
+`company_website`, and `form_token`. `src/lib/contact-note.ts` shares field caps
+and validation between the browser and endpoint. Name, email, and message are
+required; subject is optional. The guided chat's addition question is not a
+security boundary.
 
 The endpoint has four separate protections:
 
@@ -145,7 +154,9 @@ secret in a `NEXT_PUBLIC_` variable.
 ### Consent and marketing mail
 
 - The contact form subscribes a person only when they tick the unchecked consent box.
-  Submitting a message alone is not marketing consent.
+  Submitting a message alone is not marketing consent. Both paths use the same
+  review checkbox. Reset clears it. Marketing contacts receive only the email
+  address; do not guess given and family names from the single name field.
 - The contacts write happens after the notification sends. A contacts API failure must
   not discard a person's message.
 - Campaigns go through `src/lib/campaign.ts`. It skips every contact not explicitly
@@ -170,17 +181,23 @@ legal copy. `LEGAL_ENTITY` remains `Intuitum` until incorporation.
 - Keep touched comments and docs accurate.
 - The `@/*` alias maps to `./src/*`.
 
-### Brand and canvas details
+### Brand details
 
-Use the committed brand artwork without recomposing it. `Lockup.tsx` preserves the
-original `0 0 4507 709` coordinate system and 189-unit mark-to-word gap. The standalone
-mark and `ParticleLogo` sampler are 700px squares. The favicon deliberately uses a black
-circle with a white square so both shapes resolve at 16px. Regenerate the raster icons
-with `scripts/gen-favicons.sh`, which requires ImageMagick.
+Use `public/logo.svg`, `public/lockup.svg`, and `public/wordmark.svg` as the
+canonical artwork. The 700px squircle uses Apple's native SwiftUI continuous
+corner path at radius 157.5, not circular `border-radius` corners. The lowercase
+wordmark reuses the original heavier letters with true circular dots on both i's.
+The lockup is `0 0 4523 709`, with a 189-unit visual gap. All artwork is black.
+`Logo.tsx` and `Lockup.tsx` load the canonical files; there is no version selector.
 
-Do not derive `ParticleLogo` canvas geometry from `getBoundingClientRect().top` after
-first paint. That value moves with scroll, and mobile browsers emit resize events while
-the address bar collapses. Resize only when the wrapper box or device pixel ratio changes.
+`PageFrame.tsx` owns all page entrances. A fresh homepage load uses the centered
+logo sequence from `HomeEntrance.tsx`; later navigation, including back to home,
+uses the blur/fade/rise entrance. Keep reduced-motion and interaction cancellation
+behavior. Automatic route focus on the main landmark must not cancel entry.
+
+Regenerate browser and iOS icons with `scripts/gen-favicons.sh`, which requires
+Node.js and ImageMagick. It reverses the canonical squircle inside the original
+black circular badge. The social image embeds the canonical lockup.
 
 ## 7. Branches and deployment
 
