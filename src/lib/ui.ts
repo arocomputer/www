@@ -1,14 +1,9 @@
-// Class recipes shared across pages — kept here (not globals.css) because they
-// compose Tailwind utilities. One definition each, so the legal pages, the
-// unsubscribe flow, and the contact form can't drift apart.
+/** Shared prose role for legal and preference pages. */
+export const bodyText = "t-body text-ink";
 
-/** Prose paragraph — the legal/preferences body style. */
-export const bodyText = "font-serif text-[0.9375rem] leading-[1.6] text-ink";
+/** Inline prose link with the site's standard underline. */
+export const inlineLink = "underline underline-offset-2";
 
-/** Inline text link inside prose. */
-export const inlineLink =
-  "underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:decoration-ink";
-
-/** Primary action button (contact submit, unsubscribe confirm). */
+/** Underlined text action with a touch-sized target and no hover fill. */
 export const buttonClass =
-  "inline-flex items-center justify-center rounded-[var(--radius)] bg-ink px-6 py-3 font-sans text-[0.9375rem] font-medium text-paper transition-opacity duration-150 hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center bg-transparent py-2 font-sans text-sm text-ink underline underline-offset-4 transition-colors hover:text-ink-faint disabled:opacity-50";

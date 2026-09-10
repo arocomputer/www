@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
-import { BackLink } from "@/components/BackLink";
 import { PageFrame } from "@/components/PageFrame";
 import { bodyText, inlineLink } from "@/lib/ui";
 
@@ -25,12 +24,12 @@ const source = readFileSync(join(process.cwd(), "public", "robots.txt"), "utf8")
 // commentary drops back to faint and the mark at the foot recedes with it.
 const lines = source.split("\n");
 
+/** Crawl policy with a horizontally scrollable, verbatim source transcript. */
 export default function RobotsPage() {
   return (
-    <PageFrame padded>
-      <BackLink />
-      <h1 className="t-page mt-5">Robots</h1>
-      <p className="mt-5 font-mono text-[0.8125rem] text-ink-faint">
+    <PageFrame>
+      <h1 className="t-page">Robots</h1>
+      <p className="mt-5">
         <a
           href="/robots.txt"
           className="transition-colors duration-150 hover:text-ink-muted"
@@ -39,9 +38,7 @@ export default function RobotsPage() {
         </a>
       </p>
 
-      <div className="mt-8 border-t border-rule" />
-
-      <p className={`${bodyText} mt-10`}>
+      <p className={`${bodyText} mt-5`}>
         Most sites treat <code className="font-mono text-[0.875em]">robots.txt</code>{" "}
         as a locked door. Ours is closer to a note left on an unlocked one. We
         build systems that make software legible to the machines that write it,
@@ -58,12 +55,9 @@ export default function RobotsPage() {
         is a better map — the same site in markdown, without the chrome.
       </p>
 
-      {/* The file runs to ~80 columns and the mark at its foot is fixed-width
-          ASCII, so it cannot reflow. PageFrame's padded interior clips
-          horizontal overflow; this scroller re-establishes it as scroll, so
-          narrow screens pan across the art instead of losing its right edge. */}
-      <div className="mt-10 overflow-x-auto border-t border-b border-rule py-8">
-        <pre className="w-fit font-mono text-[0.75rem] leading-[1.55] text-ink">
+      {/* Preserve source formatting without widening the document column. */}
+      <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="robots.txt source">
+        <pre className="w-fit font-mono text-xs leading-5 text-ink">
           {lines.map((line, i) => (
             <span
               key={i}
@@ -76,7 +70,7 @@ export default function RobotsPage() {
         </pre>
       </div>
 
-      <p className={`${bodyText} mt-14`}>
+      <p className={`${bodyText} mt-5`}>
         Think a rule here is wrong, or crawling us and hitting something you did
         not expect?{" "}
         <Link href="/contact" className={inlineLink}>

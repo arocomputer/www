@@ -1,261 +1,259 @@
 ---
 name: intuitum-website-design
-description: "Design, build, or substantially improve the official Intuitum website. Use for layout, typography, color, motion, brand assets, editorial structure, data presentation, and responsive behavior."
+description: "Visual rules for Intuitum's compact, light-only editorial website."
 ---
 
 # Design the Intuitum website
 
-Act as Intuitum's designer, editor, information architect, and design engineer. Shape the argument and the interface together. Do not merely restyle supplied copy or assemble generic components.
+Intuitum is an applied research lab behind Diffuse, Runframe, and 𝑒. The site
+follows the compact editorial layout of [Silicon Mania](https://www.siliconmania.tv/),
+with Intuitum's content, selection color, and font choice. The background is
+Pierre Computer Company's gray, sampled from [pierre.computer](https://pierre.computer/).
 
-Intuitum is an applied research lab, not a product landing page. The site pairs the structure and restraint of an editorial document with the crisp geometry of modern developer tools. It uses a compact header, large display type, monochrome brand artwork, soft controls, and generous space.
+The reference supplies the column proportions, small mark and navigation,
+body-sized headings, paragraph spacing, paired directory rows, entrance timing,
+and editorial rhythm. The contact page follows [Fischer Hunt's contact flow](https://fschrhunt.com/contact),
+including its choice of paths and editable email sheet, aligned to Intuitum's left column.
+Neither reference supplies Intuitum's company claims, portraits, or videos.
 
-Design decisions are product decisions here. Do not trade visual quality for a faster implementation.
+This file documents `src/app/globals.css` and the shared components. Keep it
+aligned with the implementation.
 
-This file documents `src/app/globals.css`, shared components, and committed brand assets. If the implementation and this file disagree, treat the implementation as current and fix this file in the same change.
+## Layout
 
-## Use this priority order
+- `.site-shell` is a 480px outer column, including 40px horizontal padding. The
+  desktop text measure is 400px, with its left edge 40px from the viewport.
+- The column stays pinned left at desktop widths. Below 640px it centers within
+  the viewport with 24px horizontal padding and 32px vertical padding.
+- The shell has a minimum height of one dynamic viewport. Copyright sits at the
+  foot of short pages, while longer pages scroll naturally. Contact instead fills
+  the visible viewport, uses the same left-aligned 480px outer column and
+  horizontal padding, hides the footer, and scrolls its conversation above the
+  composer. Its desktop top and bottom padding are 40px and 22px. Below 640px
+  it uses 24px horizontal and 32px top padding. The header mark shares the same
+  top alignment as the other pages. The review sheet also aligns left.
+- The homepage header has the Intuitum squircle in a 40px link target and
+  products and contact links. On mobile the target is 48px and navigation sits
+  below the mark with a 16px gap. Inner pages use a 40px target and one back link.
+  The back link uses Fischer's curved return arrow at 14px, beside the label.
+  Contact keeps its header in one row at every width, with a 40px height and
+  48px gap below it on desktop, 28px on mobile.
+  The homepage's `#writings` section contains only the heading "Our Writing"
+  and post links, with a 12px gap and no introductory paragraph. Individual
+  posts live at `/writings/[slug]` and use only the shared header back link.
+  There is no separate index page. `/blog` and `/writings` redirect to the home
+  section; former `/blog/[slug]` links redirect to their matching writings.
+- Other pages begin 48px below the header. There is no sticky header or menu
+  overlay.
+- The homepage introduces the lab with "we build tools for the age of AI, in
+  the open." Only "open" is underlined and linked to `https://github.com/intuitums`.
+  One supporting paragraph describes the research focus, not a product list.
+- The homepage introduction has 12px paragraph gaps. Its first section follows
+  by 28px; subsequent sections follow by 52px. Headings stay 12px from their
+  opening paragraph. Lists and supporting paragraphs follow by 28px.
+- Homepage paragraphs use justified text, as in the reference. Long-form
+  articles, legal prose, and forms stay left-aligned.
+- `.document-flow` uses 28px gaps and 48px between adjacent document sections.
+- Product and writing rows align their name left and their description or date
+  right. Homepage rows have 4px gaps, without extra vertical padding. The product
+  list follows its heading by 12px with no introductory sentence. Rows have no
+  borders, cards, brackets, or visible URLs.
+- The footer is one row, with copyright on the left and a single "Legal" link
+  on the right, aligned to the content column. It keeps at least 40px separation
+  from the content. Contact still hides the footer.
+- `/legal` groups the seven existing footer destinations under "Using our services",
+  "Privacy and data", and "Security". Each plain link has one short description
+  beneath it. Groups are 32px apart, with 12px from heading to list and between
+  entries. The existing policy and security pages keep their original URLs.
 
-When requirements compete, protect them in this order:
+Use semantic HTML. Prose and long links wrap; fixed-width source transcripts
+have their own horizontal scroller. Never conceal page overflow to fix a
+layout problem.
 
-1. Preserve supplied facts, qualifiers, privacy requirements, legal meaning, and task constraints.
-2. Preserve the framework, routes, component conventions, and established visual system.
-3. Make the visitor's question and the strongest supported answer clear.
-4. Establish Intuitum authorship through its artwork, typography, grid, and restraint.
-5. Choose a composition specific to the material instead of a stock landing-page pattern.
-6. Refine responsive behavior, interaction, and detail without weakening the hierarchy.
+## Color and interaction
 
-Ask questions only when an unknown could change legal or commercial meaning, privacy, customer identity, a formula, an approval, or a call to action. Otherwise omit the unknown, label it honestly, and proceed.
+The site remains light-only. There is no dark class mapping, theme script,
+localStorage preference, or theme control. Native controls and viewport
+metadata stay light regardless of OS preference.
 
-## Project identity
-
-1. Pages are documents, not feature grids. Type and structure carry the page.
-2. Brand artwork is exact. Do not redraw or recompose supplied assets.
-3. The palette is monochrome, including interaction states.
-4. Space is structural. Remove before adding.
-5. Motion explains state and interaction. It does not perform for its own sake.
-
-The site is strictly monochrome in both themes. It does not use product colors, gradients, stock imagery, or decorative product marks.
-
-### Color and themes
-
-The two poles are `--light: #FFFFFF` and `--dark: #000000`. Every paper and ink mapping derives from them. Do not use off-black for the main field.
-
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--color-paper` | `#FFFFFF` | `#000000` | Main background |
-| `--color-paper-raised` | `#FFFFFF` | `#000000` | Raised fields |
-| `--color-paper-sunken` | `#F4F4F4` | `#111111` | Inputs, active navigation, quiet fills |
-| `--color-ink` | `#000000` | `#FFFFFF` | Text and brand assets |
-| `--color-ink-muted` | `#525252` | `#A1A1A1` | Secondary copy |
-| `--color-ink-faint` | `#737373` | `#8A8A8A` | Metadata |
-| `--color-rule` | `#E8E8E8` | `#262626` | Hairline structure |
-| `--color-rule-strong` | `#CFCFCF` | `#414141` | Emphasized rules |
-
-A `dark` class on `<html>` controls the theme. The boot script in `layout.tsx` applies the stored choice or OS preference before first paint. `ThemeToggle` changes it. Components use semantic tokens, never per-component dark variants. Text selection inverts the palette.
-
-### Typography
-
-| Role | Typeface | Use |
+| Token | Value | Use |
 | --- | --- | --- |
-| Display | Space Grotesk | Page, hero, section, and row titles |
-| Interface | Geist | Navigation, labels, buttons, and controls |
-| Body | Source Serif 4 | Leads, articles, legal text, longer descriptions |
-| Mono | Geist Mono | Uppercase labels and footer links |
-| Meta | EB Garamond | Section numbers and dates |
-
-Fonts load through `next/font/google` in `src/app/layout.tsx`.
-
-| Class | Size | Weight | Use |
-| --- | --- | --- | --- |
-| `.t-page` | `clamp(2.75rem, 5vw, 4.5rem)` | 500 | Inner page title |
-| `.t-h1` | `clamp(2.75rem, 5.8vw, 5rem)` | 500 | Main page statement |
-| `.t-h2` | `clamp(1.35rem, 2vw, 1.75rem)` | 500 | Section title |
-| `.t-h3` | `1.0625rem` | 500 | Subsection title |
-| `.t-row-title` | `1.125rem` | 500 | Index row title |
-| `.t-lead` | `clamp(1.05rem, 1.35vw, 1.1875rem)` | 400 | Introductory copy |
-| `.t-body` | `0.9375rem` | 400 | Body copy |
-| `.t-nav` | `0.9375rem` | 400 | Navigation and controls |
-| `.t-meta` | `0.875rem` | 400 | Indices and dates |
-| `.t-label` | `0.75rem` | 500 | Uppercase label |
-
-Display type is large, compact, and tightly tracked. Body and lead text stop at `38rem`. `.t-label` is the only uppercase type role. Do not replace these roles with arbitrary Tailwind sizes.
-
-### Layout
-
-`Header.tsx` is sticky and 72px tall. The lockup sits left and desktop links sit right. Contact is the only ink-filled navigation action. Below `md`, a two-line control opens an opaque full-height menu. Escape closes it, focus stays inside, and page scrolling locks while it is open.
-
-`PageFrame.tsx` centers routes in a 1040px container with responsive outer margins. Padded document routes use one responsive inset. The homepage manages its own interior so the particle mark can clip decorative overflow.
-
-The shared header, page container, and footer have no global framing rules. The footer is a compact colophon with no heading or separating rule. Its theme control shares the copyright baseline.
-
-| Token | Value |
-| --- | --- |
-| `--shell-w` | `1288px` |
-| `--page-margin` | `clamp(20px, 5vw, 64px)` |
-| `--page-content-x` | `clamp(24px, 5vw, 64px)` |
-| `--page-content-y` | `clamp(72px, 10vw, 136px)` |
-| `--nav-pad` | `clamp(24px, 2.5vw, 44px)` |
-| `--section-y` | `clamp(64px, 8vw, 104px)` |
-| `--gutter` | `24px` |
-| `--radius` | `10px` |
-
-Major sections may use zero-padded EB Garamond indices such as `00` and `01`. Let spacing establish hierarchy before adding a border or container.
-
-### Brand assets
-
-| File | Artwork |
-| --- | --- |
-| `public/logo.svg` | Solid 700 by 700 square |
-| `public/wordmark.svg` | Outlined wordmark, view box `0 0 3618 709` |
-| `public/lockup.svg` | Square and wordmark, view box `0 0 4507 709` |
-| `public/intuitum-square.png` | Black application tile with a white square |
-
-`Lockup.tsx` preserves the complete supplied coordinate system. Keep the square, wordmark, and 189-unit gap in one vector. Do not recreate that spacing in CSS.
-
-`Logo.tsx`, `Lockup.tsx`, and `ParticleLogo.tsx` are the React renderers. The browser icon uses a black circle with a white square so both shapes remain legible at 16px. `scripts/gen-favicons.sh` generates raster icons from the committed sources. Do not hand-edit generated files.
-
-Intuitum is the lab. Diffuse, Runframe, and 𝑒 are products with separate identities. Ordinary mentions use Intuitum typography and colors. A product specimen on `/products` may use that product's committed mark and brand color inside the specimen only.
-
-## Work in four passes
-
-### 1. Frame the visitor's job
-
-Inspect the available material before designing. Establish:
-
-- Who opens this page, in what context, to understand or decide what?
-- What is the strongest supported answer?
-- What evidence earns that answer?
-- What uncertainty or limit changes its interpretation?
-- What belongs in the first read, and what can remain available for audit?
-
-Normalize facts, dates, sources, contradictions, and unknowns. Distinguish observation, projection, recommendation, and causation. Never invent intent, urgency, ownership, certainty, future behavior, or confidentiality.
-
-Order content by visitor need, not source order. A quick read through the title, headings, decisive values, captions, and conclusion should communicate the argument. Exact methods, caveats, and sources can follow without dominating it.
-
-Write in plain language. Keep exact technical terms where precision matters and define unfamiliar terms at first use. Preserve every qualifier that changes a claim. Do not turn a test condition into a broader claim about people or production systems.
-
-Every section must answer a new question. Combine duplicates. Remove ceremony. Keep one home for each claim instead of repeating it in cards, charts, and conclusion copy.
-
-### 2. Choose the composition
-
-The first viewport is the argument, not a masthead followed by setup. It should expose identity, the visitor's question, and the strongest answer or evidence. If someone saw only that viewport, they should remember the central idea rather than only the title.
-
-Name the obvious layout for the page and reject it unless the material earns it. Compare two genuinely different compositions when the material supports more than one. Change topology, density, and evidence placement, not merely colors or component choices.
-
-Choose geometry before components:
-
-- Magnitude or rank uses position or length on a common scale.
-- Change over time uses horizontal order and aligned position.
-- Composition uses proportion.
-- Threshold or range uses distance from a boundary.
-- Process or dependency uses connection and sequence.
-- Qualitative alternatives use aligned rows or deliberately contrasted columns.
-
-Use tables for exact lookup, prose for a conclusion, and charts only when a relationship becomes faster to understand visually. Do not default to bars because values exist.
-
-Compose the page as one field rather than a stack of components. Give each major section one focal relationship and a few supporting objects. Vary density across the scroll while keeping one visual grammar. Repetition is useful only for true peers.
-
-Open space must amplify something. An underfilled split, orphaned item, or delayed proof is not useful restraint. Reflow it. When a page feels weak, strengthen proportion, hierarchy, line breaks, or evidence placement before adding effects.
-
-### 3. Build with the existing system
-
-Preserve the framework, routes, file structure, rendering model, and component conventions. Edit the files that naturally own the experience. Reuse the typography roles, semantic tokens, shared shell, and controls already in the repository. Do not add a parallel theme or component system.
-
-Use semantic HTML. Keep server rendering unless interaction requires client state. Add dependencies only when the task cannot be solved cleanly with the existing stack.
-
-#### Grid and alignment
-
-Use the shared outer edges for masthead, title, sections, evidence, and footer. Every object aligns to an edge, baseline, grid line, or deliberate optical center. Equivalent blocks share type roles, value positions, internal rows, and action alignment.
-
-Give prose a readable measure. Let tables, diagrams, and major comparisons use more width. Do not strand dense evidence in a narrow column while empty columns remain beside it.
-
-Wrapped headings and adjacent columns need unmistakable gutters. If they can read as one sentence, widen the gutter, rebalance the content, or stack the columns.
-
-Do not force unequal findings into equal cards. Rank them, group them, or give the decisive item more room so geometry matches meaning.
-
-#### Typography and rhythm
-
-Use the published type roles and weights. Equivalent peers always share role, size, weight, line height, and numeric treatment. Do not resize one value because its string is longer.
-
-Build spacing from relationships:
-
-- A heading stays close to its first paragraph.
-- Paragraphs follow one body rhythm.
-- Labels, values, and details repeat the same internal rhythm across peers.
-- A new section gets a clearly larger break.
-- A caption or source stays close to the evidence it qualifies.
-
-Give every gap one owner. A parent flow, stack, or grid sets the gap. Children must not add competing margins. Repair awkward grouping rather than adding a one-off margin.
-
-Use sentence-case headings that say what happened, what changes, or what question needs an answer. Avoid decorative overlines, forced section numbering, repetitive cadence, and internal design language. Rewrite before shrinking type.
-
-#### Color, shape, and boundaries
-
-Use monochrome semantic tokens. A product specimen is the only place product color may appear. Pair any meaningful color with a non-color cue.
-
-The page is one continuous canvas. Add a surface or border only when it communicates interaction, selection, warning, contrast, or a grouping that spacing cannot express. Avoid nested panels.
-
-Use pills when the shape identifies a control, such as navigation state or a button. Form fields use the shared 10px radius. Content rules stay square. Do not use decorative shadows.
-
-#### Data and evidence
-
-Show units, periods, populations, bases, and comparators near the evidence they qualify. Use a zero baseline for length encodings unless a marked range or delta better answers the question. Never crop a bar to exaggerate a small difference.
-
-Repeated bars share one label lane, plot lane, scale, value lane, and annotation lane. Only fill length varies. Prefer direct labels to legends. Provide a semantic table or concise text alternative for important chart data.
-
-Tables use `<table>`, `<caption>`, `<thead>`, `<tbody>`, and scopes. Left-align text columns and their headers. Right-align numeric columns and their headers. Keep units and precision consistent. Give the row-label column enough width for ordinary labels. Move the introduction above a dense table instead of compressing the table beside prose.
-
-#### Interaction and motion
-
-Treat interaction as a way to inspect information or change state, not as decoration. One control owns each variable. Label controls visibly, keep units clear, preserve invalid input for correction, and update related output atomically from full-precision state.
-
-Default to stillness. Motion may explain a state change, preserve continuity, or confirm an action. Do not gate reading behind animation, reveal every section on scroll, add parallax, simulate typing, or move imagery on hover. Honor `prefers-reduced-motion`.
-
-The particle field is the one established expressive motion system. Preserve its rain, drag, spring, and reduced-motion behavior. Its sampled artwork is the 700px square mark.
-
-#### Media and icons
-
-Use supplied screenshots, diagrams, and marks only when they are evidence or improve understanding. Do not add stock imagery, decorative AI illustration, abstract blobs, fake screenshots, background video, or icon tiles. Prefer a text label unless an established icon makes an action faster to recognize.
-
-### 4. Inspect and revise
-
-Render the result. Inspect the first viewport and full page in both themes, then at desktop and narrow widths. Review in this order:
-
-1. Is Intuitum authorship immediate, and does the first viewport communicate the central idea?
-2. Can a non-specialist understand the headings and captions without losing material qualifiers?
-3. Is there one dominant object, and does every section advance the page?
-4. Are type roles, baselines, gutters, line lengths, and gaps consistent?
-5. Does evidence geometry support the claim, and is anything repeated without a new task?
-6. Can a surface, border, pill, label, paragraph, or section be removed without losing meaning?
-7. Do both themes preserve hierarchy and contrast? Does the layout reflow without overflow?
-8. Are landmarks, focus, labels, sources, caveats, and reduced-motion behavior sound?
-
-Fix the highest-impact problem, render again, and repeat. Deliver the implementation, not a critique diary.
-
-## Voice
-
-Copy is short, declarative, and specific. Avoid hype, exclamation marks, unsupported claims, and authoring-process narration. Headings use sentence case. A sparse page is valid.
-
-## Reject generated-design defaults
-
-Do not ship:
-
-- Decorative gradients, glows, blobs, stripes, textures, glass, or ornamental shadows.
-- A generic centered hero followed by a card grid.
-- Repeated metric boxes when one relationship would be clearer.
-- Badges or pills for ordinary metadata.
-- Cards nested inside cards, or borders used to repair weak hierarchy.
-- Arbitrary icon tiles, oversized icons, or mixed icon styles.
-- Tiny muted prose, arbitrary type sizes, or misaligned peer values.
-- Decorative charts, legends in place of direct labels, or color without meaning.
-- Identical section silhouettes for unrelated questions.
-- Repeated summary, rationale, and conclusion sections that say the same thing.
-- Visible authoring narration, stock imagery, fake screenshots, background video, or scroll hijacking.
-
-Restraint is precise hierarchy, readable typography, strong alignment, and deliberate tension. It is not merely black, white, thin rules, and empty margins.
-
-## Accessibility and responsive behavior
-
-Use landmarks, one descriptive `h1`, ordered headings, a skip link, native controls, semantic tables, captions, accessible names, visible focus, and text alternatives. Meet WCAG AA and never rely on color alone. Source order is reading order.
-
-Do not hide page overflow. Give grid and flex children `min-width: 0`, then reflow before shrinking. Keep text and controls readable across desktop and narrow screens. Both themes must remain usable without a flash of the wrong theme.
+| `--color-paper` | `#F7F7F8` | Pierre's background gray, used for page and fields |
+| `--color-paper-raised` | `#F7F7F8` | Neutral field alias |
+| `--color-paper-sunken` | `#EEEEEE` | Quiet neutral fill when needed |
+| `--color-ink` | `#000000` | Primary text and sent chat bubbles |
+| `--color-on-ink` | `#FFFFFF` | Text on black chat bubbles and send control |
+| `--color-bubble` | `#E9E9EB` | Incoming chat bubbles and reply field |
+| `--color-ink-muted` | `#525252` | Metadata and secondary text |
+| `--color-ink-faint` | `#6B6B6B` | Dimmed hover text and source comments |
+| `--color-highlight` | `#E29749` | Text selection and homepage directory-detail hover |
+| `--color-rule` | `#DDDDDD` | Quiet neutral rules when needed |
+| `--color-rule-strong` | `#8A8A8A` | Neutral form field rules |
+
+Selection uses orange with black text. Hovering a homepage product row turns
+only its description orange; hovering a writing row turns only its date orange.
+Product names and writing titles stay `--color-ink-muted`. Other links and
+enabled buttons dim to `--color-ink-faint` on hover, without a box,
+background change, or movement. Links start at `--color-ink-muted`, darker
+than the reference's grey to retain readable contrast on our paper. The circular
+chat send control dims through opacity without changing its fill. Keyboard focus
+normally retains a visible outline. The contact composer has no focus ring;
+its caret and a quiet sunken fill show focus. "Review your note" stays plain,
+with no focus underline or outline. The opt-in checkbox has no extra focus ring;
+its checked state is the black circle with a white check.
+
+Use semantic tokens. Do not add product colors, decorative gradients, or a custom
+cursor artwork. The contact review sheet alone uses a quiet black-derived shadow
+and a 12% black, 2px-blurred backdrop to separate it from the conversation. The native arrow stays constant everywhere through a global
+`cursor: default !important` rule, including links, text, pseudo-elements, and
+enabled or disabled controls. Do not add hand, text, or disabled-state cursors.
+Keep text selection, editing, and keyboard navigation behavior unchanged.
+
+## Typography
+
+The requested typeface is Calibri by Luc(as) de Groot. It is not licensed for
+free webfont redistribution. The site names Calibri first in its CSS font
+stack, so devices with it installed use it without a font download.
+
+Carlito is the self-hosted fallback, loaded through `next/font/google` in
+`src/app/layout.tsx`. It is licensed under the SIL Open Font License and is
+metric-compatible with Calibri. Do not copy or convert Calibri files from a
+Microsoft installation into this project.
+
+The reference uses Suisse Intl. Swiss Typefaces requires a paid license for
+web embedding, so it does not replace the requested free font stack.
+
+References:
+- [Suisse licensing](https://www.swisstypefaces.com/fonts/suisse/)
+- [Microsoft's webfont and font-stack rules](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
+- [Carlito source and license](https://github.com/googlefonts/carlito)
+
+The type rules are:
+
+- Body text is 14px with a 1.7 line height, matching the reference's CSS size and
+  rhythm while using the requested Calibri family rather than Suisse.
+- Headings stay at 14px, weight 700. There is no display-size hero.
+- `.t-page`, `.t-h1`, `.t-h2`, `.t-h3`, `.t-row-title`, and `.t-label` share that
+  heading role. They do not add uppercase transformation or Markdown prefixes.
+- Body, lead, navigation, and metadata inherit the main face and size. Display,
+  sans, and serif aliases resolve to the same Calibri/Carlito stack.
+- Product labels render 𝑒 at 1.15em to balance its smaller math glyph against the
+  other names. Its zero inline line height keeps row and heading spacing unchanged.
+- Monospace is reserved for actual code and source transcripts.
+- Text fields use 16px below 640px to avoid automatic mobile zoom on focus.
+
+Keep proper names and legal capitalization intact. Homepage prose can use the
+reference's conversational lowercase openings, but do not apply a blanket
+lowercase transform to documents.
+
+## Links and forms
+
+Directory and navigation links use plain labels. Inline prose links use an
+underline where they need to stand apart from surrounding text. Remove the
+old `[Label](destination)` notation rather than wrapping it in a new style.
+
+Contact is scripted, not an AI chat. After three timed greeting bubbles, visitors
+choose "fun way" or "im boring". The guided path asks for a name, email, message,
+and a small addition answer, then opens an editable email draft. The direct path
+opens the same draft immediately. The addition question is playful UI, not a
+security boundary. Subject suggestions use local rules, not a model or service.
+There are no required company or job-title fields.
+
+Incoming bubbles are at most 82% wide, with 16px corners, one 5px corner, 7px
+vertical padding, 14px horizontal padding, and 21px line height. Replies align
+right in black. Three animated dots mark the delay before each prompt. The
+44px composer stays at the bottom with a circular send control. Enter submits
+a chat reply, Shift+Enter adds a message line, and / focuses the composer when
+not already editing. Reply fields use 16px type at all widths.
+
+The 490px review sheet has editable name, email, subject, and message fields.
+On mobile, name and email become separate labelled rows. The sheet scrolls
+inside the visible viewport while keeping its send control reachable. Closing
+it by the back icon, Escape, or backdrop keeps the draft and restores focus.
+Both paths require a name, valid email, and message. Name and email are capped
+at 200 characters, subject at 120, and message at 5,000. Subject is optional.
+`src/lib/contact-note.ts` shares these limits and validation with the endpoint.
+
+Nothing is sent until the final send control is used. Marketing consent sits
+in the action row beside the send circle, outside the scrolling letter. A 16px
+circular checkbox accompanies "email me Intuitum updates" in 12px type, with
+"monthly at most. unsubscribe anytime." below in 11px type. The whole label is
+clickable with a 44px minimum height. It starts unchecked, disables during send,
+and resets for a new note. The API receives `name`, `email`, `subject`,
+`comments`, `subscribe`, `company_website`, and `form_token`. Keep timing-token
+refresh, the honeypot, both rate limits, validation, and error announcements.
+Failure leaves the draft intact. Confirmed delivery plays a short synthesized
+whoosh and sends the sheet upward, then offers a reset. Direct email remains
+linked in the sheet's To row and a no-JavaScript fallback. Unsubscribe behavior
+is unchanged. The visual viewport follows mobile keyboards without reacting to
+pinch zoom.
+
+## Brand and content
+
+The approved artwork is `public/logo.svg`, `public/lockup.svg`, and
+`public/wordmark.svg`. There is one brand version, with no query-based selector.
+`Logo.tsx` and `Lockup.tsx` load these canonical assets rather than duplicating
+path data in React.
+
+`logo.svg` is a black 700px squircle. Its path comes from Apple's native SwiftUI
+`RoundedRectangle(cornerRadius: 157.5, style: .continuous)` on a 700px square.
+The radius is 22.5% of the side, the app-icon proportion documented in
+[Liam Rosenfeld's mask comparison](https://liamrosenfeld.com/posts/apple_icon_quest/).
+This is a continuous-corner Bézier path, not an SVG `rx` rounded rectangle or a
+CSS superellipse approximation. No Apple design-template artwork is embedded.
+
+`wordmark.svg` returns to the original heavier letterforms, with a lowercase
+first i. Both i dots are true 140-unit circles centered on their 103-unit stems.
+Its viewBox is `-16 0 3634 709`. `lockup.svg` combines the 700px mark with those
+same letters in a `0 0 4523 709` canvas. The visible mark-to-word gap remains
+189 units. All brand artwork uses hard black `#000000`.
+
+The visible header mark is 20px on desktop and inner pages, 24px on the mobile
+homepage, within the existing 40px/48px link targets. Hover dims it through
+opacity. The page font, colors, and layout remain unchanged. Social previews
+embed the canonical lockup.
+
+Run `scripts/gen-favicons.sh` to regenerate browser and iOS SVG and raster icons
+from `public/logo.svg`. They return to the original high-contrast black circle,
+now with the white squircle inside instead of a sharp square. The iOS source
+has an opaque white background for the system's app-icon mask. Do not edit the
+generated icons by hand.
+
+Use Intuitum's existing facts. Preserve legal qualifiers and the entity constant
+in `src/lib/entity.ts`. Do not add unsupported product status, customer claims,
+metrics, investors, or job openings. Drafts in `src/drafts/` are archived work
+outside the build graph, not examples of the current design.
+
+## Review
+
+Inspect desktop and mobile views of the homepage, products, writing, contact,
+and legal pages. Check left alignment, text measure, paragraph rhythm, selection
+color, hover dimming, keyboard focus, and long-link wrapping. Test required-field
+errors, unchecked consent, and both submission outcomes without sending real mail.
+
+Preserve one descriptive `h1`, ordered headings, landmarks, the skip link, native
+controls, and reduced-motion support.
+
+`PageFrame.tsx` chooses and owns every page entrance. A fresh document loaded
+at `/` uses the opening logo sequence from `HomeEntrance.tsx`: the mark opens
+over 780ms at 2.8× scale in the viewport center, then moves to the header after
+1330ms over 800ms. Text starts at 1850ms with 70ms staggering and an 800ms
+blur/fade/20px rise. Content remains visible without JavaScript.
+Every later navigation uses the appear entrance, including the header back link
+and browser back/forward to the homepage. The logo intro does not replay when
+returning home. Other routes also use appear on direct entry. Content rises 20px while fading
+from a 10px blur over 800ms, with 70ms staggering and the homepage's easing.
+The shared header mark stays anchored; its navigation fades without moving.
+Contact uses the same frame without adding a wrapper around its viewport layout.
+Reduced motion skips the entrance. Resize, keyboard or pointer interaction, and
+focus on a control finish it immediately. Next.js's automatic main-landmark focus
+does not cancel it. No focus outlines, underlines, or hover effects are added.
+
+Contact bubbles enter over 360ms. The review opens over 380ms and leaves over
+440ms only after a confirmed send. Reduced motion skips chat delays, typing loops,
+and both sheet animations.
+
+There are no copied sponsor assets, investor portraits, videos, or custom cursor.
+
+Run lint, strict TypeScript, `npm run test:contact`, source and history secret
+scans, and the production build. Check browser errors and accessibility before delivery.

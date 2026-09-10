@@ -22,11 +22,13 @@ The development server runs at <http://localhost:3000> and reloads changes.
 | --- | --- |
 | Lint | `npm run lint` |
 | TypeScript | `npx tsc --noEmit` |
+| Contact validation and subjects | `npm run test:contact` |
 | Production build | `npm run build` |
 | Production server | `npm run start` |
 
-Run `npm run build` before `npm run start`. There is no test framework and no
-`typecheck` script.
+Run `npm run build` before `npm run start`. Contact tests use Node 22's built-in
+test runner and TypeScript stripping, with no test framework dependency. There
+is no `typecheck` script.
 
 GitHub Actions installs dependencies with `npm ci`. Use that command when you need
 to verify the lockfile from a clean dependency tree.

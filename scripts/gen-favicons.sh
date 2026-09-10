@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the raster favicon and iOS icon from their SVG sources.
+# Regenerate browser and iOS icons from the approved public/logo.svg.
 
 set -euo pipefail
 
@@ -15,6 +15,24 @@ command -v magick >/dev/null 2>&1 || {
   echo "error: 'magick' not found on PATH" >&2
   exit 1
 }
+
+# Keep the original high-contrast badge, with the new squircle reversed inside.
+node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const logo = readFileSync('public/logo.svg', 'utf8');
+const mark = logo.match(/<path\b[^>]*\/>/g)?.join('\n').replaceAll('#000000', '#ffffff');
+if (!mark) throw new Error('Expected the canonical squircle path in public/logo.svg');
+writeFileSync('src/app/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="32" r="30" fill="#000000"/>
+  <g transform="translate(22 22) scale(${20 / 700})">${mark}</g>
+</svg>\n`);
+writeFileSync('scripts/apple-icon.svg', `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="210" fill="#000000"/>
+  <g transform="translate(186 186) scale(0.2)">${mark}</g>
+</svg>\n`);
+JS
 
 for size in 16 32 48; do
   magick -background none "$FAVICON_SRC" -resize "${size}x${size}" -depth 8 "$TMP/icon-$size.png"

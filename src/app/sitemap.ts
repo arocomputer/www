@@ -7,13 +7,13 @@ const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.sh").replace
 
 // Every indexable route. /unsubscribe is deliberately absent — it sends
 // `noindex` and only exists behind a signed token in an email, so listing it
-// would advertise a page nobody can usefully reach. Blog post slugs come from
-// src/lib/posts.ts — keep both in lockstep when a post ships or retires.
+// would advertise a page nobody can usefully reach. Writing slugs come from
+// src/lib/posts.ts. The homepage is their only index; /writings redirects there.
 const routes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/legal", priority: 0.5, changeFrequency: "monthly" },
   { path: "/security", priority: 0.6, changeFrequency: "monthly" },
   { path: "/report-vulnerability", priority: 0.6, changeFrequency: "monthly" },
   // The readable rendering of /robots.txt. The .txt itself doesn't belong in a
@@ -37,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
   }));
   const postEntries = posts.map((post) => ({
-    url: `${BASE}/blog/${post.slug}`,
+    url: `${BASE}/writings/${post.slug}`,
     lastModified: new Date(post.dateISO),
     changeFrequency: "monthly" as const,
     priority: 0.7,

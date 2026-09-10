@@ -1,6 +1,5 @@
-# PR gate for intuitum.sh. Vercel already builds + deploys the site (with real
-# env), so CI here does the env-free static checks Vercel doesn't surface: lint +
-# typecheck. Runs on a GitHub-hosted runner.
+# PR gate for intuitum.sh. Vercel builds the site with deployment configuration.
+# This GitHub-hosted job runs lint, typecheck, and the contact-note tests.
 name: Checks
 
 on:
@@ -36,3 +35,6 @@ jobs:
 
       - name: Typecheck
         run: npx --no-install tsc --noEmit
+
+      - name: Contact note tests
+        run: npm run test:contact

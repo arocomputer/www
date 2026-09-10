@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { isConfigured, verifyFormToken } from "@/lib/form-token";
 import { subscribeContact } from "@/lib/contacts";
+import { validateNote, type ContactNote } from "@/lib/contact-note";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives entirely in env vars — see .env.example. If the key is
@@ -12,13 +13,7 @@ const CONTACT_TO = process.env.CONTACT_TO || "hi@intuitum.sh";
 // silently send from Resend's sandbox domain (which masks misconfiguration).
 const CONTACT_FROM = process.env.CONTACT_FROM;
 
-const REQUIRED = ["firstName", "lastName", "jobTitle", "email", "company"] as const;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Keep submissions at human scale — each POST triggers an email, so without
-// caps anyone can relay megabytes through us or drain the Resend quota.
-const MAX_FIELD = 200;
-const MAX_COMMENTS = 5_000;
+// Limit the request before parsing; validateNote also caps every editable field.
 const MAX_BODY_BYTES = 25_000;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
@@ -106,34 +101,14 @@ export async function POST(request: Request) {
     }
   }
 
-  const fields: Record<string, string> = {};
-  for (const key of REQUIRED) {
-    const value = data[key];
-    if (typeof value !== "string" || !value.trim()) {
-      return NextResponse.json(
-        { error: "Please complete the required fields." },
-        { status: 400 },
-      );
-    }
-    if (value.trim().length > MAX_FIELD) {
-      return NextResponse.json(
-        { error: "One of the fields is too long." },
-        { status: 400 },
-      );
-    }
-    fields[key] = value.trim();
-  }
-  if (!EMAIL_RE.test(fields.email)) {
-    return NextResponse.json({ error: "Please enter a valid email." }, { status: 400 });
-  }
-  const comments =
-    typeof data.comments === "string" ? data.comments.trim() : "";
-  if (comments.length > MAX_COMMENTS) {
-    return NextResponse.json(
-      { error: "Comments are too long (5,000 characters max)." },
-      { status: 400 },
-    );
-  }
+  const note: ContactNote = {
+    name: typeof data.name === "string" ? data.name.trim() : "",
+    email: typeof data.email === "string" ? data.email.trim() : "",
+    subject: typeof data.subject === "string" ? data.subject.trim() : "",
+    comments: typeof data.comments === "string" ? data.comments.trim() : "",
+  };
+  const validation = validateNote(note);
+  if (validation) return NextResponse.json({ error: validation }, { status: 400 });
 
   if (!RESEND_API_KEY || !CONTACT_FROM) {
     console.error(
@@ -150,16 +125,15 @@ export async function POST(request: Request) {
   const text = [
     "New contact from intuitum.sh",
     "",
-    `Name:      ${fields.firstName} ${fields.lastName}`,
-    `Job title: ${fields.jobTitle}`,
-    `Email:     ${fields.email}`,
-    `Company:   ${fields.company}`,
+    `Name:      ${note.name}`,
+    `Email:     ${note.email}`,
+    `Subject:   ${oneLine(note.subject || "A note for Intuitum")}`,
     // Recorded in the notification too, so there's a durable record of consent
     // outside Resend — which matters if anyone ever asks why they're on the list.
     `Updates:   ${optedIn ? "YES — opted in to marketing" : "no"}`,
     "",
-    "Comments:",
-    comments || "—",
+    "Message:",
+    note.comments,
   ].join("\n");
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -171,8 +145,8 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       from: CONTACT_FROM,
       to: [CONTACT_TO],
-      reply_to: fields.email,
-      subject: oneLine(`Intuitum · ${fields.firstName} ${fields.lastName} — ${fields.company}`),
+      reply_to: note.email,
+      subject: oneLine(`Intuitum · ${note.name} · ${note.subject || "A note for Intuitum"}`),
       text,
     }),
   });
@@ -190,11 +164,8 @@ export async function POST(request: Request) {
   // has already sent, and its failure is swallowed: someone trying to reach a
   // human must not lose their message because the contacts API was unhappy.
   if (optedIn) {
-    const sub = await subscribeContact({
-      email: fields.email,
-      firstName: fields.firstName,
-      lastName: fields.lastName,
-    });
+    // A single name field does not tell us which parts are given or family names.
+    const sub = await subscribeContact({ email: note.email });
     if (!sub.ok) {
       console.error(`Contact form: opt-in not recorded (${sub.reason}).`);
     }
