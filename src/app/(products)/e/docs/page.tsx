@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocArticle } from "./article";
+import { Installer } from "../installer";
 import { CodeBlock } from "./code-block";
 
 export const metadata: Metadata = {
@@ -35,14 +36,7 @@ export default function GuidePage() {
                 release, verifies its checksum, and installs the binary to
                 <code> ~/.local/bin</code>.
               </p>
-              <CodeBlock label="curl">
-                {"curl -fsSL https://e.intuitum.sh/install.sh | sh"}
-              </CodeBlock>
-              <CodeBlock label="npm">{"npm install -g @intuitums/e"}</CodeBlock>
-              <CodeBlock label="bun">{"bun add -g @intuitums/e"}</CodeBlock>
-              <CodeBlock label="brew">
-                {"brew install intuitums/tap/e"}
-              </CodeBlock>
+              <Installer />
               <p>
                 npm and bun install the same native binary package. No install
                 scripts or JavaScript runtime are needed to run e.

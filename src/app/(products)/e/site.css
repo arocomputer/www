@@ -95,8 +95,14 @@ body {
 }
 .e-header nav {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 24px;
   font-size: 16px;
+}
+.e-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .e-button {
   display: inline-flex;
@@ -174,7 +180,7 @@ body {
   justify-content: space-between;
   gap: 22px;
   padding: 17px 18px;
-  background: var(--field);
+  background: var(--paper);
 }
 .e-install-command code {
   font:
@@ -199,11 +205,13 @@ body {
 .e-copy:hover,
 .e-site .e-copy:focus-visible {
   color: var(--ink);
-  background: color-mix(in srgb, var(--highlight) 25%, var(--paper));
+  background: var(--field);
   outline: none;
 }
 .e-site .e-copy:focus-visible {
-  background: color-mix(in srgb, var(--highlight) 45%, var(--paper));
+  background: var(--field);
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
 }
 .e-copy svg {
   flex: 0 0 20px;
@@ -442,7 +450,7 @@ body {
     min-height: 70px;
   }
   .e-header nav {
-    gap: 6px;
+    gap: 16px;
     font-size: 13px;
   }
   .e-header .e-button {

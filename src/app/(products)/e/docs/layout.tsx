@@ -21,7 +21,12 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Main">
           <Link href="/e">Home</Link>
           <Link href="/e/changelog">Changelog</Link>
-          <a href="https://github.com/intuitums/e">GitHub</a>
+          <a
+            className="e-button e-button-primary"
+            href="https://github.com/intuitums/e"
+          >
+            GitHub
+          </a>
         </nav>
       </header>
       <div className="e-doc-workspace">
