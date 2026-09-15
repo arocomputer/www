@@ -119,3 +119,7 @@ through a subsection, and the final heading.
 Every heading in the active page-index range uses the same bold weight. The link
 at the dot carries `aria-current`; a connected earlier heading must not prevent
 the final heading from being emphasized. Check this on each documentation page.
+
+Code blocks keep the copy icon beside single-line commands and in the header for
+multiline examples. Text remains clickable in either layout. Copy preserves the
+original whitespace, including trailing newlines.

@@ -92,7 +92,7 @@ export default function GuidePage() {
                 {"bun add -g @intuitums/e@latest"}
               </CodeBlock>
               <CodeBlock label="brew">
-                {"brew update\nbrew upgrade intuitums/tap/e"}
+                {"brew update && brew upgrade intuitums/tap/e"}
               </CodeBlock>
               <p>
                 Check your installed version with <code>e --version</code>.
