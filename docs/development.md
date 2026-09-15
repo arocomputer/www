@@ -86,4 +86,8 @@ when adding a guide. Run a build to regenerate the search index.
 The product changelog lives in `src/app/(products)/e/changelog/page.tsx`.
 Show published releases only. Use the actual GitHub release notes and publication
 date. Leave development notes in the e repository.
-Summarize user-visible changes and link to the full release.
+Each release has a version, publication date, short title, and introduction,
+then New features, Improvements, and Fixes. Omit empty groups. Put migration
+instructions first under Improvements and identify security fixes under Fixes.
+Use the repository release title and summarize user-visible changes. Link to the
+full release; keep Unreleased and development notes out of the public page.

@@ -30,19 +30,31 @@ export default function GuidePage() {
           content: (
             <>
               <p>
-                The installer supports macOS and Linux on ARM64 and x86-64. It
-                downloads the release for your platform, verifies its checksum,
-                and installs the binary to <code>~/.local/bin</code>.
+                e supports macOS and glibc Linux on ARM64 and x86-64. Choose one
+                installation method. The curl installer downloads the latest
+                release, verifies its checksum, and installs the binary to
+                <code> ~/.local/bin</code>.
               </p>
-              <CodeBlock>
+              <CodeBlock label="curl">
                 {"curl -fsSL https://e.intuitum.sh/install.sh | sh"}
               </CodeBlock>
+              <CodeBlock label="npm">{"npm install -g @intuitums/e"}</CodeBlock>
+              <CodeBlock label="bun">{"bun add -g @intuitums/e"}</CodeBlock>
+              <CodeBlock label="brew">
+                {"brew install intuitums/tap/e"}
+              </CodeBlock>
+              <p>
+                npm and bun install the same native binary package. No install
+                scripts or JavaScript runtime are needed to run e.
+                Package-manager installs become available with the first
+                package-enabled release.
+              </p>
               <p>
                 Prefer to install manually? Use the{" "}
                 <a href="https://github.com/intuitums/e/releases">
                   release archives
                 </a>
-                . To build from source, install Rust and run:
+                .
               </p>
               <p>
                 These guides follow current development. See the{" "}
@@ -50,9 +62,36 @@ export default function GuidePage() {
                 or run <code>e docs</code> for the reference bundled with your
                 installed version.
               </p>
+              <p>To build from source, install Rust and run:</p>
               <CodeBlock label="Build from source">
                 {"cargo install --git https://github.com/intuitums/e"}
               </CodeBlock>
+            </>
+          ),
+        },
+        {
+          id: "update",
+          title: "Update",
+          content: (
+            <>
+              <p>
+                Update with the method you used to install e. For a curl or
+                release-archive installation, run <code>e update</code>. For a
+                package-manager installation, use its command below. e leaves
+                package-managed binaries to their package manager.
+              </p>
+              <CodeBlock label="npm">
+                {"npm install -g @intuitums/e@latest"}
+              </CodeBlock>
+              <CodeBlock label="bun">
+                {"bun add -g @intuitums/e@latest"}
+              </CodeBlock>
+              <CodeBlock label="brew">
+                {"brew update\nbrew upgrade intuitums/tap/e"}
+              </CodeBlock>
+              <p>
+                Check your installed version with <code>e --version</code>.
+              </p>
             </>
           ),
         },
@@ -131,8 +170,10 @@ export default function GuidePage() {
                 <div>
                   <dt>Command not found</dt>
                   <dd>
-                    Add <code>~/.local/bin</code> to your shell&apos;s PATH,
-                    then reopen the terminal.
+                    For curl installs, add <code>~/.local/bin</code> to your
+                    shell&apos;s PATH. For npm, bun, or brew, make sure that
+                    package manager&apos;s executable directory is on PATH. Then
+                    reopen the terminal.
                   </dd>
                 </div>
                 <div>
