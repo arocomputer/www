@@ -7,32 +7,32 @@
   width: 210px;
   height: 36px;
   padding: 0 16px;
-  border: 1px solid #d1d1d1;
+  border: 1px solid var(--rule-strong);
   border-radius: 6px;
-  color: #74747b;
+  color: var(--muted);
   background: var(--paper);
   font-size: 15px !important;
   line-height: 1;
 }
 .e-search-trigger:hover {
-  border-color: #999;
+  border-color: var(--muted);
   color: var(--ink);
 }
 .e-site .e-search-trigger:focus-visible {
   outline: none;
-  border-color: #999;
+  border-color: var(--muted);
   color: var(--ink);
 }
 .e-search-trigger kbd {
   font: inherit;
-  color: #929295;
+  color: var(--muted);
 }
 .e-search-dialog {
   padding: 0;
   margin: 14vh auto 0;
   width: min(680px, calc(100vw - 32px));
   max-height: min(680px, 78dvh);
-  border: 1px solid #d4d4d1;
+  border: 1px solid var(--rule);
   border-radius: 9px;
   background: var(--paper);
   color: var(--ink);
