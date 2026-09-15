@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "E / AI Agent Harness",
   description,
   alternates: { canonical: "https://e.intuitum.sh" },
-  icons: { icon: "/e/icon.svg?v=blocks" },
+  icons: { icon: "/e/icon.svg?v=header-colors" },
   openGraph: {
     title: "E / AI Agent Harness",
     description,
