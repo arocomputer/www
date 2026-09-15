@@ -23,23 +23,31 @@ export function OnThisPage({ sections }: Props) {
     let visible = sections.map(() => false);
     let first = 0;
     let last = 0;
+    let hasScrolled = window.scrollY > 0;
     let previousRange: { first: number; last: number; up: boolean } | undefined;
     const headings = sections.map(({ id }) => document.getElementById(id));
     const measure = () => {
       frame = 0;
+      hasScrolled ||= window.scrollY > 0;
+      const initial = !hasScrolled;
+      const returnedToTop = hasScrolled && window.scrollY <= 0;
       const up =
-        previousRange !== undefined &&
-        (first < previousRange.first ||
-          last < previousRange.last ||
-          (first === previousRange.first &&
-            last === previousRange.last &&
-            previousRange.up));
+        returnedToTop ||
+        (previousRange !== undefined &&
+          (first < previousRange.first ||
+            last < previousRange.last ||
+            (first === previousRange.first &&
+              last === previousRange.last &&
+              previousRange.up)));
       previousRange = { first, last, up };
-      const atTop = window.scrollY <= 0;
-      let startIndex = atTop ? 0 : first;
-      let endIndex = atTop ? 0 : last;
-      // Keep a connection while reading, with the leading endpoint in the travel direction.
-      if (!atTop && startIndex === endIndex && sections.length > 1) {
+      let startIndex = initial || returnedToTop ? 0 : first;
+      let endIndex = initial
+        ? 0
+        : returnedToTop
+          ? Math.min(1, sections.length - 1)
+          : last;
+      // First load highlights only the first link; returning to the top keeps the connection.
+      if (!initial && startIndex === endIndex && sections.length > 1) {
         if (up && endIndex < sections.length - 1) endIndex += 1;
         else if (startIndex > 0) startIndex -= 1;
         else endIndex += 1;
@@ -73,14 +81,10 @@ export function OnThisPage({ sections }: Props) {
         return { start, end: distance };
       });
       const height = positions.at(-1)!.bottom;
-      const initial = (positions[0].top + positions[0].bottom) / 2;
-      const top = atTop ? initial : positions[startIndex].top;
-      const bottom = height - (atTop ? initial : positions[endIndex].bottom);
-      const end = atTop
-        ? (lengths[0].start + lengths[0].end) / 2
-        : up
-          ? lengths[startIndex].start
-          : lengths[endIndex].end;
+      const top = positions[startIndex].top;
+      const bottom = height - positions[endIndex].bottom;
+      const end =
+        !initial && up ? lengths[startIndex].start : lengths[endIndex].end;
       setLine((previous) =>
         previous.path === path &&
         previous.height === height &&

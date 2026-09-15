@@ -109,8 +109,9 @@ tracks headings visible in the viewport; its endpoints animate along a fixed
 square-step track, with animation disabled for reduced motion.
 
 The page-index dot leads in the scroll direction: lower endpoint going down,
-upper endpoint going up. At scroll position zero, only the first heading is active,
-with its dot centered beside the text and no active connecting line. After scrolling,
-the line connects at least two headings where the article has them. Link padding
-is excluded from both ends. Check the top exception, both directions through a
-subsection, and the final heading.
+upper endpoint going up. Before the first scroll, the active line covers only the
+first heading and the dot sits at its lower end. After scrolling, the line connects
+at least two headings. Returning to the top highlights the first two headings with
+the dot at the upper end; it does not reset the initial state. Link padding is
+excluded from both ends. Check first load, returning to the top, both directions
+through a subsection, and the final heading.
