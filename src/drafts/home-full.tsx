@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Section } from "@/components/Section";
+import { Section } from "@/components/section";
 
 const writing = [
   {
@@ -31,7 +31,7 @@ const research = [
   {
     n: "02",
     title: "Reasoning over syntax",
-    body: "Diffuse, Runframe, and 𝑒 each work at a different point in the software lifecycle.",
+    body: "Diffuse and 𝑒 each work at a different point in the software lifecycle.",
   },
   {
     n: "03",
@@ -63,7 +63,7 @@ function Hero() {
           </h1>
           <p className="t-lead mt-7 text-ink-muted">
             Intuitum is an applied research lab. We build Diffuse for
-            pull-request review, Runframe for agent-driven software delivery,
+            pull-request review
             and 𝑒, an extensible coding agent for the terminal.
           </p>
           <div className="mt-9">
@@ -91,20 +91,18 @@ export default function Home() {
 
           <Section id="products" index="02" label="Products">
             <h2 className="t-h2 max-w-[24ch]">
-              Three tools across the software lifecycle.
+              Tools for writing and reviewing code.
             </h2>
             <div className="mt-7 max-w-[38rem] space-y-5">
               <p className="t-body text-ink-muted">
                 Diffuse reviews pull requests against the systems they change.
               </p>
               <p className="t-body text-ink-muted">
-                Runframe coordinates coding agents through staged software
-                delivery. 𝑒 brings an extensible coding agent to the terminal.
+                𝑒 brings an extensible coding agent to the terminal.
               </p>
             </div>
             <pre className="mt-8 max-w-[42rem] overflow-x-auto rounded-[var(--radius)] border border-rule bg-paper-raised p-5 font-mono text-[0.8125rem] leading-relaxed text-ink-muted">
 {`diffuse    pull-request review
-runframe   agent-driven software delivery
 𝑒          coding agent for the terminal`}
             </pre>
           </Section>

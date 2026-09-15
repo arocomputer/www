@@ -5,7 +5,10 @@ description: "Visual rules for Intuitum's compact, light-only editorial website.
 
 # Design the Intuitum website
 
-Intuitum is an applied research lab behind Diffuse, Runframe, and 𝑒. The site
+These rules apply to the lab's `src/app/(lab)` routes. e has an independent
+root layout and visual identity; see [e-site.md](docs/e-site.md).
+
+Intuitum is an applied research lab behind Diffuse and 𝑒. The site
 follows the compact editorial layout of [Silicon Mania](https://www.siliconmania.tv/),
 with Intuitum's content, selection color, and font choice. The background is
 Pierre Computer Company's gray, sampled from [pierre.computer](https://pierre.computer/).
@@ -16,7 +19,7 @@ and editorial rhythm. The contact page follows [Fischer Hunt's contact flow](htt
 including its choice of paths and editable email sheet, aligned to Intuitum's left column.
 Neither reference supplies Intuitum's company claims, portraits, or videos.
 
-This file documents `src/app/globals.css` and the shared components. Keep it
+This file documents `src/app/(lab)/globals.css` and the shared components. Keep it
 aligned with the implementation.
 
 ## Layout
@@ -116,7 +119,7 @@ free webfont redistribution. The site names Calibri first in its CSS font
 stack, so devices with it installed use it without a font download.
 
 Carlito is the self-hosted fallback, loaded through `next/font/google` in
-`src/app/layout.tsx`. It is licensed under the SIL Open Font License and is
+`src/app/(lab)/layout.tsx`. It is licensed under the SIL Open Font License and is
 metric-compatible with Calibri. Do not copy or convert Calibri files from a
 Microsoft installation into this project.
 
@@ -192,7 +195,7 @@ pinch zoom.
 
 The approved artwork is `public/logo.svg`, `public/lockup.svg`, and
 `public/wordmark.svg`. There is one brand version, with no query-based selector.
-`Logo.tsx` and `Lockup.tsx` load these canonical assets rather than duplicating
+`logo.tsx` and `lockup.tsx` load these canonical assets rather than duplicating
 path data in React.
 
 `logo.svg` is a black 700px squircle. Its path comes from Apple's native SwiftUI
@@ -234,8 +237,8 @@ errors, unchecked consent, and both submission outcomes without sending real mai
 Preserve one descriptive `h1`, ordered headings, landmarks, the skip link, native
 controls, and reduced-motion support.
 
-`PageFrame.tsx` chooses and owns every page entrance. A fresh document loaded
-at `/` uses the opening logo sequence from `HomeEntrance.tsx`: the mark opens
+`page-frame.tsx` chooses and owns every page entrance. A fresh document loaded
+at `/` uses the opening logo sequence from `home-entrance.tsx`: the mark opens
 over 780ms at 2.8× scale in the viewport center, then moves to the header after
 1330ms over 800ms. Text starts at 1850ms with 70ms staggering and an 800ms
 blur/fade/20px rise. Content remains visible without JavaScript.

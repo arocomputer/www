@@ -5,9 +5,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-FAVICON_SRC="src/app/icon.svg"
+FAVICON_SRC="src/app/(lab)/icon.svg"
 APPLE_SRC="scripts/apple-icon.svg"
-OUT_DIR="src/app"
+OUT_DIR="src/app/(lab)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const logo = readFileSync('public/logo.svg', 'utf8');
 const mark = logo.match(/<path\b[^>]*\/>/g)?.join('\n').replaceAll('#000000', '#ffffff');
 if (!mark) throw new Error('Expected the canonical squircle path in public/logo.svg');
-writeFileSync('src/app/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+writeFileSync('src/app/(lab)/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
   <circle cx="32" cy="32" r="30" fill="#000000"/>
   <g transform="translate(22 22) scale(${20 / 700})">${mark}</g>
 </svg>\n`);
@@ -38,7 +38,7 @@ for size in 16 32 48; do
   magick -background none "$FAVICON_SRC" -resize "${size}x${size}" -depth 8 "$TMP/icon-$size.png"
 done
 
-magick "$TMP/icon-16.png" "$TMP/icon-32.png" "$TMP/icon-48.png" "$OUT_DIR/favicon.ico"
+magick "$TMP/icon-16.png" "$TMP/icon-32.png" "$TMP/icon-48.png" "src/app/favicon.ico"
 magick -background white "$APPLE_SRC" -resize 180x180 -depth 8 "$OUT_DIR/apple-icon.png"
 
-echo "Generated $OUT_DIR/favicon.ico and $OUT_DIR/apple-icon.png"
+echo "Generated src/app/favicon.ico and $OUT_DIR/apple-icon.png"

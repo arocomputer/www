@@ -1,10 +1,11 @@
 {
-  "name": "next-stack",
+  "name": "intuitum-sh",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/check-env.mjs && next build",
+    "postbuild": "node scripts/sub/e/index-docs.mjs",
     "start": "next start",
     "lint": "eslint",
     "test:contact": "node --experimental-strip-types --test scripts/contact-note.test.mjs"
@@ -21,6 +22,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "pagefind": "1.5.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

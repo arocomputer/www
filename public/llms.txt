@@ -9,9 +9,8 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- Intuitum is the company. **Diffuse**, **Runframe**, and **𝑒** are its current
-  products: Diffuse reviews pull requests, Runframe coordinates coding agents
-  across the software lifecycle, and 𝑒 is an extensible agent harness.
+- Intuitum is the company. **Diffuse** and **𝑒** are its current products:
+  Diffuse reviews pull requests, and 𝑒 is an extensible agent harness.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
@@ -22,6 +21,9 @@ Two things we would rather you get right than guess at:
 - [Products](https://intuitum.sh/products): active products from Intuitum, starting
   with the open-source agent harness 𝑒.
 - [Contact](https://intuitum.sh/contact): a form; it emails us. No sales flow.
+
+e has its own product website at [e.intuitum.sh](https://e.intuitum.sh/), with
+installation, captured terminal views, and links to its source documentation.
 
 ## Writings
 
