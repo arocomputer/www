@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyUnsubToken, unsubscribeEmail } from "@/lib/unsubscribe";
+import { verifyUnsubToken, unsubscribeEmail } from "@/lib/email/unsubscribe";
 
 // HMAC verification uses Node crypto — pin the Node runtime, not Edge.
 export const runtime = "nodejs";
@@ -15,7 +15,12 @@ export async function POST(request: Request) {
   const email = verifyUnsubToken(token);
   if (email) {
     const result = await unsubscribeEmail(email);
-    if (!result.ok) console.error("One-click unsubscribe failed:", result.reason, "for a token holder");
+    if (!result.ok)
+      console.error(
+        "One-click unsubscribe failed:",
+        result.reason,
+        "for a token holder",
+      );
   }
   return new NextResponse(null, { status: 200 });
 }

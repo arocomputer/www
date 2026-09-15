@@ -1,5 +1,5 @@
 # PR gate for intuitum.sh. Vercel builds the site with deployment configuration.
-# This GitHub-hosted job runs lint, typecheck, and the contact-note tests.
+# GitHub checks formatting, types, and focused behavior tests.
 name: Checks
 
 on:
@@ -30,11 +30,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Formatting
+        run: npm run format:check
+
       - name: Lint
         run: npm run lint
 
       - name: Typecheck
-        run: npx --no-install tsc --noEmit
+        run: npm run typecheck
 
-      - name: Contact note tests
-        run: npm run test:contact
+      - name: Behavior tests
+        run: npm test
+
+      - name: Recording tests
+        run: npm run test:recording

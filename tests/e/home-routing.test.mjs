@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { get } from "node:http";
+
+const origin = process.env.E_TEST_ORIGIN || "http://localhost:3000";
+
+/** Send explicit Host headers without fetch normalizing them to the connection URL. */
+function request(path, host) {
+  return new Promise((resolve, reject) => {
+    const req = get(
+      new URL(path, origin),
+      { headers: host ? { host } : {} },
+      (response) => {
+        response.resume();
+        resolve(response);
+      },
+    );
+    req.on("error", reject);
+    req.setTimeout(10000, () =>
+      req.destroy(new Error("Dev server did not respond")),
+    );
+  });
+}
+
+// Run against the local dev server to exercise host routing through Next's proxy.
+test("product hosts canonicalize the home link and preserve its query", async () => {
+  for (const host of ["e.intuitum.sh", "e.localhost"]) {
+    const response = await request("/e?from=docs", host);
+    assert.equal(response.statusCode, 308);
+    const destination = new URL(response.headers.location, origin);
+    assert.equal(destination.pathname, "/");
+    assert.equal(destination.search, "?from=docs");
+  }
+});
+
+test("preview home keeps its /e route", async () => {
+  const response = await request("/e");
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers.location, undefined);
+});
