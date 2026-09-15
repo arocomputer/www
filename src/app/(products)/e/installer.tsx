@@ -3,17 +3,30 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 const installers = [
-  { name: "curl", command: "curl -fsSL https://e.intuitum.sh/install.sh | sh" },
-  { name: "npm", command: "npm install -g @intuitums/e" },
-  { name: "bun", command: "bun add -g @intuitums/e" },
-  { name: "brew", command: "brew install intuitums/tap/e" },
+  {
+    name: "curl",
+    command: "curl -fsSL https://e.intuitum.sh/install.sh | sh",
+    target: "e.intuitum.sh/install.sh",
+  },
+  {
+    name: "npm",
+    command: "npm install -g @intuitums/e",
+    target: "@intuitums/e",
+  },
+  { name: "bun", command: "bun add -g @intuitums/e", target: "@intuitums/e" },
+  {
+    name: "brew",
+    command: "brew install intuitums/tap/e",
+    target: "intuitums/tap/e",
+  },
 ];
 
 /** Choose and copy an installation command in the hero or setup guide. */
 export function Installer() {
   const id = useId();
   const [method, setMethod] = useState(0);
-  const install = installers[method].command;
+  const { command: install, target } = installers[method];
+  const [prefix, suffix] = install.split(target);
   const [copyState, setCopyState] = useState("");
   const copyReset = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -90,7 +103,11 @@ export function Installer() {
             aria-label="Copy install command"
             data-copied={copyState === "Copied"}
           >
-            <code>{install}</code>
+            <code>
+              {prefix}
+              <strong>{target}</strong>
+              {suffix}
+            </code>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {copyState === "Copied" ? (
                 <path d="m5 12 4 4L19 6" />

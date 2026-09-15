@@ -520,3 +520,8 @@ body {
     scroll-behavior: auto;
   }
 }
+
+.e-install-command strong {
+  color: var(--ink);
+  font-weight: 600;
+}

@@ -56,12 +56,23 @@ export default function GuidePage() {
                 or run <code>e docs</code> for the reference bundled with your
                 installed version.
               </p>
-              <p>To build from source, install Rust and run:</p>
-              <CodeBlock label="Build from source">
-                {"cargo install --git https://github.com/intuitums/e"}
-              </CodeBlock>
             </>
           ),
+          subsections: [
+            {
+              id: "build-from-source",
+              title: "Build from source",
+              content: (
+                <>
+                  {" "}
+                  <p>Install Rust, then run:</p>
+                  <CodeBlock label="Build from source">
+                    {"cargo install --git https://github.com/intuitums/e"}
+                  </CodeBlock>
+                </>
+              ),
+            },
+          ],
         },
         {
           id: "update",

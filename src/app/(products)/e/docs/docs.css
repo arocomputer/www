@@ -159,20 +159,17 @@
   font-size: 12px;
   color: var(--muted);
 }
-.e-doc-code-bar button {
-  padding: 3px 6px;
-  min-height: 28px;
-}
-.e-doc-code pre {
-  padding: 20px;
+.e-doc-code .e-doc-code-text {
+  padding: 0;
+  background: none;
+  color: inherit;
+  user-select: text;
+  min-width: 0;
   overflow-x: auto;
   font:
     13px/1.9 var(--e-mono),
     monospace;
   white-space: pre;
-}
-.e-doc-code pre:focus-visible {
-  outline-offset: -3px;
 }
 .e-doc-definitions > div {
   display: grid;
@@ -222,15 +219,6 @@
 .e-index-track {
   position: relative;
 }
-.e-index-track::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 1px;
-  background: var(--rule);
-}
 .e-index-track ol {
   position: relative;
 }
@@ -249,7 +237,6 @@
   position: absolute;
   left: 0;
   width: 2px;
-  border-radius: 2px;
   background: var(--ink);
   top: 0;
   transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -394,8 +381,10 @@
   .e-doc-section + .e-doc-section {
     margin-top: 40px;
   }
-  .e-doc-code pre {
+  .e-doc-code-body {
     padding: 16px;
+  }
+  .e-doc-code .e-doc-code-text {
     font-size: 12px;
   }
   .e-doc-code-bar {
@@ -416,4 +405,66 @@
   padding: 0;
   font-size: 13px;
   color: inherit;
+}
+
+.e-doc-site .e-installer {
+  background: var(--field);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.e-doc-site .e-install-command {
+  background: transparent;
+}
+.e-doc-site .e-copy:hover {
+  background: var(--rule);
+}
+.e-doc-code-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+}
+.e-doc-code-body .e-copy {
+  min-width: 0;
+  max-width: 100%;
+  align-items: flex-start;
+  padding: 8px;
+  margin: -8px;
+  color: var(--ink);
+}
+.e-doc-code-body .e-copy svg {
+  margin-top: 2px;
+}
+.e-doc-subsection {
+  margin-top: 32px;
+}
+.e-doc-subsection h3 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  scroll-margin-top: 100px;
+}
+.e-index-track li {
+  position: relative;
+  border-left: 1px solid var(--rule);
+}
+.e-index-track li[data-depth="3"] {
+  margin-left: 16px;
+}
+.e-index-track li[data-depth="2"] + li[data-depth="3"]::before,
+.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
+  content: "";
+  position: absolute;
+  left: -17px;
+  width: 16px;
+  border-top: 1px solid var(--rule);
+}
+.e-index-track li[data-depth="2"] + li[data-depth="3"]::before {
+  top: 0;
+}
+.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
+  bottom: 0;
+}
+.e-mobile-toc a[data-depth="3"] {
+  padding-left: 16px;
 }
