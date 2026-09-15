@@ -19,7 +19,8 @@
   font-size: 12px;
 }
 .e-changelog h1,
-.e-changelog h2 {
+.e-changelog h2,
+.e-changelog h3 {
   color: var(--ink);
   font-size: 22px;
   font-weight: 500;
@@ -31,10 +32,15 @@
   color: var(--ink);
   font-size: 15px;
 }
-.e-changelog h2 {
+.e-changelog h2,
+.e-changelog h3 {
   font-size: 17px;
   margin-top: 32px;
   margin-bottom: 14px;
+}
+.e-changelog .e-release-title {
+  font-size: 22px;
+  margin: 0 0 20px;
 }
 .e-changelog ul {
   list-style: disc;

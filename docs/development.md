@@ -83,11 +83,17 @@ Public guides follow the current e source and its bundled `e docs` references.
 Update the sidebar in `docs/navigation.ts`, the product sitemap, and `llms.txt`
 when adding a guide. Run a build to regenerate the search index.
 
-The product changelog lives in `src/app/(products)/e/changelog/page.tsx`.
-Show published releases only. Use the actual GitHub release notes and publication
-date. Leave development notes in the e repository.
-Each release has a version, publication date, short title, and introduction,
-then New features, Improvements, and Fixes. Omit empty groups. Put migration
-instructions first under Improvements and identify security fixes under Fixes.
-Use the repository release title and summarize user-visible changes. Link to the
-full release; keep Unreleased and development notes out of the public page.
+The product changelog renders published stable release assets from e's GitHub
+releases. `scripts/release/notes.py` in e exports reviewed Markdown into
+`release.json`; `src/lib/e/releases.ts` validates the asset and uses GitHub's
+publication date. The page refreshes every five minutes without a deployment.
+The first release predates the asset and lives in `src/lib/e/first-release.json`.
+
+Keep New features, Improvements, and Fixes in that order. Drafts, prereleases,
+channel pointers, and Unreleased never appear. Failed refreshes leave the last
+successful page in Next.js's revalidation cache. A fresh build needs GitHub access.
+Inline code and bold render through escaped React nodes, without raw HTML.
+
+The setup guide documents stable, beta, dev, local, and PR installations. curl
+and brew can install previews beside stable; npm and bun switch the version of
+one package. Keep commands aligned with e's `docs/releases.md`.
