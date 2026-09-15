@@ -8,6 +8,7 @@ type Props = { sections: { id: string; title: string; depth: number }[] };
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
   const [lastVisible, setLastVisible] = useState(0);
+  const [current, setCurrent] = useState(0);
   const [line, setLine] = useState({
     path: "",
     height: 0,
@@ -54,6 +55,7 @@ export function OnThisPage({ sections }: Props) {
       }
       setActive(startIndex);
       setLastVisible(endIndex);
+      setCurrent(initial || up ? startIndex : endIndex);
       const rows = Array.from(list.current?.children ?? []) as HTMLElement[];
       if (!rows.length) return;
       // Measure link text, excluding padding, and share one path for both strokes and the dot.
@@ -182,7 +184,7 @@ export function OnThisPage({ sections }: Props) {
               >
                 <a
                   href={"#" + id}
-                  aria-current={active === i ? "location" : undefined}
+                  aria-current={current === i ? "location" : undefined}
                 >
                   {title}
                 </a>

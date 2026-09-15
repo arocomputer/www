@@ -115,3 +115,7 @@ at least two headings. Returning to the top highlights the first two headings wi
 the dot at the upper end; it does not reset the initial state. Link padding is
 excluded from both ends. Check first load, returning to the top, both directions
 through a subsection, and the final heading.
+
+Every heading in the active page-index range uses the same bold weight. The link
+at the dot carries `aria-current`; a connected earlier heading must not prevent
+the final heading from being emphasized. Check this on each documentation page.

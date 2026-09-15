@@ -228,7 +228,7 @@
   padding: 8px 0 8px 16px;
   line-height: 1.5;
 }
-.e-index-track a[aria-current="location"] {
+.e-index-track li[data-active="true"] a {
   color: var(--ink);
   font-weight: 500;
 }
@@ -447,9 +447,6 @@
 }
 
 /* Slide a visible window over one fixed path so square corners never morph or jump sideways. */
-.e-index-track li[data-active="true"] {
-  color: var(--ink);
-}
 .e-index-base-line,
 .e-index-active-line {
   position: absolute;
