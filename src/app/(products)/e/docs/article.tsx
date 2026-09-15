@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { OnThisPage } from "./on-this-page";
 
-type Section = { id: string; title: string; content: ReactNode };
+type Subsection = { id: string; title: string; content: ReactNode };
+type Section = Subsection & { subsections?: Subsection[] };
 type Props = {
   title: string;
   lead: string;
@@ -13,6 +14,10 @@ type Props = {
 
 /** Render each heading once and derive its in-page navigation from the same sections. */
 export function DocArticle({ title, lead, sections, next, previous }: Props) {
+  const headings = sections.flatMap(({ id, title, subsections }) => [
+    { id, title, depth: 2 },
+    ...(subsections ?? []).map(({ id, title }) => ({ id, title, depth: 3 })),
+  ]);
   return (
     <>
       <main id="main" className="e-doc-article" data-pagefind-body>
@@ -24,18 +29,28 @@ export function DocArticle({ title, lead, sections, next, previous }: Props) {
           <details>
             <summary>On this page</summary>
             <nav aria-label="Page sections">
-              {sections.map(({ id, title }) => (
-                <a href={"#" + id} key={id}>
+              {headings.map(({ id, title, depth }) => (
+                <a href={"#" + id} key={id} data-depth={depth}>
                   {title}
                 </a>
               ))}
             </nav>
           </details>
         </div>
-        {sections.map(({ id, title, content }) => (
+        {sections.map(({ id, title, content, subsections }) => (
           <section className="e-doc-section" key={id} aria-labelledby={id}>
             <h2 id={id}>{title}</h2>
             {content}
+            {subsections?.map(({ id, title, content }) => (
+              <section
+                className="e-doc-subsection"
+                key={id}
+                aria-labelledby={id}
+              >
+                <h3 id={id}>{title}</h3>
+                {content}
+              </section>
+            ))}
           </section>
         ))}
         {(next || previous) && (
@@ -65,7 +80,7 @@ export function DocArticle({ title, lead, sections, next, previous }: Props) {
           </nav>
         )}
       </main>
-      <OnThisPage sections={sections.map(({ id, title }) => ({ id, title }))} />
+      <OnThisPage sections={headings} />
     </>
   );
 }

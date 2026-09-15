@@ -29,6 +29,11 @@ export function CodeBlock({
     <div className="e-doc-code">
       <div className="e-doc-code-bar" data-pagefind-ignore>
         <span>{label}</span>
+      </div>
+      <div className="e-doc-code-body">
+        <pre tabIndex={0} role="group" aria-label={label + " code"}>
+          <code>{children}</code>
+        </pre>
         <button
           className="e-copy"
           onClick={copy}
@@ -48,9 +53,6 @@ export function CodeBlock({
           </svg>
         </button>
       </div>
-      <pre tabIndex={0} role="group" aria-label={label + " code"}>
-        <code>{children}</code>
-      </pre>
       <span className="e-visually-hidden" role="status" data-pagefind-ignore>
         {status}
       </span>

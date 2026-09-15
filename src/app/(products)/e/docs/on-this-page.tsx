@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { sections: { id: string; title: string }[] };
+type Props = { sections: { id: string; title: string; depth: number }[] };
 
 /** Follow document scroll with one scheduled measurement; links remain ordinary anchors. */
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
-  const [marker, setMarker] = useState({ top: 7, height: 24 });
+  const [marker, setMarker] = useState({ top: 7, height: 24, left: 0 });
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -32,6 +32,7 @@ export function OnThisPage({ sections }: Props) {
         setMarker({
           top: row.offsetTop + (row.offsetHeight - 24) / 2,
           height: 24,
+          left: sections[index].depth === 3 ? 16 : 0,
         });
     };
     const schedule = () => {
@@ -61,13 +62,13 @@ export function OnThisPage({ sections }: Props) {
             className="e-index-marker"
             aria-hidden="true"
             style={{
-              transform: `translateY(${marker.top}px)`,
+              transform: `translate(${marker.left}px, ${marker.top}px)`,
               height: marker.height,
             }}
           />
           <ol ref={list}>
-            {sections.map(({ id, title }, i) => (
-              <li key={id}>
+            {sections.map(({ id, title, depth }, i) => (
+              <li key={id} data-depth={depth}>
                 <a
                   href={"#" + id}
                   aria-current={active === i ? "location" : undefined}
