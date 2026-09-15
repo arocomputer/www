@@ -186,18 +186,23 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  max-width: 100%;
+  max-width: calc(100% + 16px);
   min-height: 44px;
+  padding-inline: 8px;
+  margin-inline: -8px;
   text-align: left;
   color: var(--muted);
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
 }
 .e-copy:hover,
-.e-copy:focus-visible {
+.e-site .e-copy:focus-visible {
   color: var(--ink);
-  outline: 1px solid currentColor;
-  outline-offset: 6px;
+  background: #fffbdc;
+  outline: none;
+}
+.e-site .e-copy:focus-visible {
+  background: #f5f3bc;
 }
 .e-copy svg {
   flex: 0 0 20px;

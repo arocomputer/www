@@ -126,7 +126,6 @@ export function Home() {
               type="button"
               onClick={copyInstall}
               aria-label="Copy install command"
-              title={copyState || "Copy install command"}
               data-copied={copyState === "Copied"}
             >
               <code>{install}</code>
