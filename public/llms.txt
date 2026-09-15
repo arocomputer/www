@@ -23,6 +23,9 @@ Two things we would rather you get right than guess at:
   with the open-source agent harness 𝑒.
 - [Contact](https://intuitum.sh/contact): a form; it emails us. No sales flow.
 
+e has its own product website at [e.intuitum.sh](https://e.intuitum.sh/), with
+installation, captured terminal views, and links to its source documentation.
+
 ## Writings
 
 - [Writings on the homepage](https://intuitum.sh/#writings): notes from the lab;

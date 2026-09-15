@@ -11,6 +11,7 @@ STATUS: ONLINE
 OVERVIEW:
  - Applied research lab building software for people and agents.
  - Public website, writing, contact, and legal pages.
+ - Independent product sites under src/app/(sub), starting with e.intuitum.sh.
 
 ///
 
@@ -22,5 +23,6 @@ LICENSE:
 ///
 
 REFERENCE:
+ - [Architecture and subdomains](./docs/architecture.md)
  - [Design](./DESIGN.md)
- - [Development](./docs/DEVELOPMENT.md)
+ - [Development](./docs/development.md)

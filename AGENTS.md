@@ -1,11 +1,15 @@
 # Agent guide
 
-Marketing site for Intuitum, the applied research lab behind Diffuse, Runframe, and 𝑒.
+Marketing sites for Intuitum, the applied research lab behind Diffuse, Runframe, and 𝑒.
+The lab lives in `src/app/(lab)`. The independent e site lives in
+`src/app/(sub)/e`, served at `e.intuitum.sh` through `src/proxy.ts` and available
+at `/e` on local and preview deployments. The design rules below apply to the
+lab; e's separate identity is documented in [docs/e-site.md](docs/e-site.md).
 Production is [intuitum.sh](https://intuitum.sh). The stack is Next.js 16 with
 the App Router, React 19, strict TypeScript 5, and Tailwind CSS v4.
 
-The `next-stack` name in `package.json` is leftover scaffolding. Do not use it as
-the project name.
+The package is named `intuitum-sh`. See [architecture](docs/architecture.md) for
+site boundaries, subdomains, and file naming.
 
 ## 1. Design comes first
 
@@ -27,7 +31,7 @@ weakens the visual system is not done.
   unchanged. Other links dim on hover without a fill.
 - Intuitum is the lab, not a product skin. Mention Diffuse, Runframe, and 𝑒 in
   Intuitum's type and palette.
-- Design tokens live in `src/app/globals.css`. Tailwind v4 is configured in CSS, so
+- Design tokens live in `src/app/(lab)/globals.css`. Tailwind v4 is configured in CSS, so
   there is no `tailwind.config.js` or `tailwind.config.ts`.
 - Keep `DESIGN.md` aligned with the implementation. If they disagree, the code is
   current and the documentation must be fixed in the same change.
@@ -73,19 +77,19 @@ runner is online.
 
 | Path | Purpose |
 | --- | --- |
-| `src/app/layout.tsx` | Fonts, metadata, viewport, persistent `Header` and `Footer` |
-| `src/app/page.tsx` | Lab introduction, product directory, research, writing, and contact |
-| `src/app/writings/[slug]/` | Individual writings, backed by `src/lib/posts.ts`; the homepage is their only index |
-| `src/app/contact/` | Contact page and client form |
+| `src/app/(lab)/layout.tsx` | Fonts, metadata, viewport, persistent `Header` and `Footer` |
+| `src/app/(lab)/page.tsx` | Lab introduction, product directory, research, writing, and contact |
+| `src/app/(lab)/writings/[slug]/` | Individual writings, backed by `src/lib/posts.ts`; the homepage is their only index |
+| `src/app/(lab)/contact/` | Contact page and client form |
 | `src/app/api/contact/` | Public email endpoint |
 | `src/app/api/form-token/` | Signed timing-token endpoint |
 | `src/app/api/unsubscribe/` | Signed unsubscribe endpoint |
-| `src/app/legal/` | Grouped legal directory, reached through the footer's single Legal link |
+| `src/app/(lab)/legal/` | Grouped legal directory, reached through the footer's single Legal link |
 | Legal routes | Terms, privacy, DPA, subprocessors, acceptable use, security, and vulnerability reporting |
 | `src/components/` | Shared page, navigation, legal, logo, and section components |
 | `src/drafts/` | Working future pages kept outside the build graph; do not delete them as dead code |
 | `src/lib/` | Email, contacts, campaign, rate-limit, entity, posts, and token logic |
-| `src/app/globals.css` | Tailwind import, design tokens, global type roles, and motion policy |
+| `src/app/(lab)/globals.css` | Tailwind import, design tokens, global type roles, and motion policy |
 | `DESIGN.md` | Visual and brand rules |
 
 Environment variables are documented in `.env.example`. The project has no database.
@@ -97,10 +101,10 @@ them by hand.
 
 | File | Keep aligned with |
 | --- | --- |
-| `src/app/sitemap.ts` | Every indexable route and post |
+| `src/app/(lab)/sitemap.ts` | Every indexable route and post |
 | `public/llms.txt` | Curated map of the same public routes |
 | `public/robots.txt` | Crawl rules and sitemap location |
-| `src/app/robots/page.tsx` | Reads `public/robots.txt` verbatim at build time |
+| `src/app/(lab)/robots/page.tsx` | Reads `public/robots.txt` verbatim at build time |
 | `public/.well-known/security.txt` | Vulnerability route and expiry date |
 
 Named user-agent groups in `robots.txt` replace the `*` group rather than inheriting
@@ -188,10 +192,10 @@ canonical artwork. The 700px squircle uses Apple's native SwiftUI continuous
 corner path at radius 157.5, not circular `border-radius` corners. The lowercase
 wordmark reuses the original heavier letters with true circular dots on both i's.
 The lockup is `0 0 4523 709`, with a 189-unit visual gap. All artwork is black.
-`Logo.tsx` and `Lockup.tsx` load the canonical files; there is no version selector.
+`logo.tsx` and `lockup.tsx` load the canonical files; there is no version selector.
 
-`PageFrame.tsx` owns all page entrances. A fresh homepage load uses the centered
-logo sequence from `HomeEntrance.tsx`; later navigation, including back to home,
+`page-frame.tsx` owns all page entrances. A fresh homepage load uses the centered
+logo sequence from `home-entrance.tsx`; later navigation, including back to home,
 uses the blur/fade/rise entrance. Keep reduced-motion and interaction cancellation
 behavior. Automatic route focus on the main landmark must not cancel entry.
 
@@ -226,4 +230,4 @@ successful local send, use a Resend key on the verified `intuitum.sh` domain wit
 ## References
 
 - [DESIGN.md](./DESIGN.md)
-- [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)
+- [docs/development.md](./docs/development.md)

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Pagefind emits its browser bundle during postbuild.
+    "public/e/pagefind/**",
     // Parked-for-later pages — kept in the repo, not built or linted.
     "src/drafts/**",
   ]),
