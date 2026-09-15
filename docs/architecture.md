@@ -51,15 +51,15 @@ The email and contact modules serve both sites and do not import their UI.
 
 The two sites have separate root layouts and stylesheets. Intuitum uses
 Calibri/Carlito and a narrow left-aligned column. e uses JetBrains Mono and a
-centered page frame. e follows the system light/dark preference automatically,
-using `color-scheme` and `light-dark()` palette values. Its neutral palette matches
-[Cursor](https://cursor.com): light background `#F7F7F4` and text `#26251E`, dark
-background `#14120B` and text `#EDECEC`. Fields use `#F2F1ED` / `#1B1913`;
-secondary text uses the foreground at 60% opacity, and rules at 10%.
-Docs use a slightly brighter reading canvas, `#FDFDFC` / `#191711`, with
-`#F3F3F0` / `#201E18` fields. Text, borders, and accent colors stay shared.
-The terminal video and its container stay pure black in both themes. The pale green `#DEE6D1` accent marks
-text selection and input focus outside the contact form. Intuitum keeps its orange accent.
+centered page frame. e follows the system light/dark preference automatically.
+Semantic custom properties at the top of `site.css` define its colors with
+`rgb()` and `light-dark()`, while page styles refer only to those properties.
+The main background is `rgb(247 247 244)` / `rgb(16 15 12)`. Docs override the
+surface tokens with `rgb(253 253 252)` / `rgb(21 20 16)` for a distinct reading
+canvas. Secondary text and rules derive from the shared foreground with
+`color-mix()`. The terminal stays pure black, and the pale green accent marks
+text selection and input focus outside the contact form. Intuitum keeps its
+orange accent.
 
 Use private folders for code that is part of a feature but not a route.
 The native video player belongs in `_demo`. Source frames and their export tools

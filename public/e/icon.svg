@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Match the header's paper and ink colors in each system theme. -->
+  <!-- Match the current site palette in each system theme. -->
   <style>
-    .paper { fill: #f7f7f4; }
-    .ink { fill: #26251e; }
+    .paper { fill: rgb(247 247 244); }
+    .ink { fill: rgb(38 37 30); }
     @media (prefers-color-scheme: dark) {
-      .paper { fill: #14120b; }
-      .ink { fill: #edecec; }
+      .paper { fill: rgb(16 15 12); }
+      .ink { fill: rgb(237 236 236); }
     }
   </style>
-  <rect class="paper" width="64" height="64" rx="12"/>
+  <rect class="paper" width="64" height="64"/>
   <g class="ink">
     <rect x="24" y="12" width="24" height="8"/>
     <rect x="16" y="28" width="24" height="8"/>

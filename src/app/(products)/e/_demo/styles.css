@@ -1,14 +1,14 @@
 /* Recorded terminal and playback controls. */
 .e-demo {
-  background: #000;
+  background: var(--terminal-paper);
 }
 .e-demo-player {
   user-select: none;
   -webkit-user-select: none;
-  color: #deded8;
+  color: var(--terminal-ink);
 }
 .e-demo-player :focus-visible {
-  outline-color: #eee;
+  outline-color: var(--terminal-focus);
   outline-offset: -3px;
 }
 .e-demo-controls {
@@ -28,7 +28,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: var(--terminal-control);
   cursor: pointer;
 }
 .e-demo-toggle svg {
@@ -49,8 +49,8 @@
   height: 32px;
   background: linear-gradient(
       to right,
-      #fff var(--progress),
-      #ffffff40 var(--progress)
+      var(--terminal-control) var(--progress),
+      var(--terminal-track) var(--progress)
     )
     center / 100% 4px no-repeat;
 }
@@ -81,8 +81,8 @@
   outline: none;
   background-image: linear-gradient(
     to right,
-    #fff var(--progress),
-    #ffffff70 var(--progress)
+    var(--terminal-control) var(--progress),
+    var(--terminal-track-focus) var(--progress)
   );
 }
 

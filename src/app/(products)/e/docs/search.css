@@ -36,10 +36,10 @@
   border-radius: 9px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 16px 70px #0002;
+  box-shadow: 0 16px 70px var(--dialog-shadow);
 }
 .e-search-dialog::backdrop {
-  background: #1c1c1c45;
+  background: var(--dialog-backdrop);
 }
 .e-search-panel {
   display: flex;
