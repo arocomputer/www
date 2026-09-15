@@ -17,13 +17,16 @@ export function PageFrame({ children }: Props) {
             <Logo />
           </Link>
           <nav aria-label="Main">
-            <Link className="e-button" href="/e/docs">
+            <Link className="e-nav-link" href="/e/docs">
               Docs
             </Link>
-            <Link className="e-button" href="/e/changelog">
+            <Link className="e-nav-link" href="/e/changelog">
               Changelog
             </Link>
-            <a className="e-button" href="https://github.com/intuitums/e">
+            <a
+              className="e-button e-button-primary"
+              href="https://github.com/intuitums/e"
+            >
               GitHub
             </a>
           </nav>

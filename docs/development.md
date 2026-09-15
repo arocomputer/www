@@ -54,7 +54,7 @@ Report what was actually inspected.
 | Area            | Verify                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Intuitum layout | Homepage entrance, internal navigation, footer, products, writing, legal directory                    |
-| e layout        | Installer copy, FAQ click/drag behavior, contact and legal links                                      |
+| e layout        | Installer tabs and copy, FAQ click/drag behavior, contact and legal links                             |
 | Terminal demo   | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay            |
 | Public e docs   | Sidebar, Home, logo, Previous/Next, top anchors, code copy, section tracking                          |
 | Docs search     | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration      |
@@ -97,3 +97,6 @@ Inline code and bold render through escaped React nodes, without raw HTML.
 The setup guide documents stable, beta, dev, local, and PR installations. curl
 and brew can install previews beside stable; npm and bun switch the version of
 one package. Keep commands aligned with e's `docs/releases.md`.
+
+The hero and setup guide share `installer.tsx`. Verify all four methods, arrow-key
+selection, copied command text, and clipboard failure feedback when changing it.
