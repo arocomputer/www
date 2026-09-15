@@ -120,16 +120,16 @@ export function Home() {
             id="install-command"
             role="tabpanel"
             aria-labelledby={`install-tab-${installers[method].name}`}
-            tabIndex={0}
           >
-            <code>{install}</code>
             <button
               className="e-copy"
+              type="button"
               onClick={copyInstall}
               aria-label="Copy install command"
               title={copyState || "Copy install command"}
               data-copied={copyState === "Copied"}
             >
+              <code>{install}</code>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {copyState === "Copied" ? (
                   <path d="m5 12 4 4L19 6" />

@@ -183,19 +183,24 @@ body {
   overflow-wrap: anywhere;
 }
 .e-copy {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 44px;
+  text-align: left;
   color: var(--muted);
-  border-radius: 4px;
+  border-radius: 2px;
+  cursor: pointer;
 }
-.e-copy:hover {
+.e-copy:hover,
+.e-copy:focus-visible {
   color: var(--ink);
-  background: #e8e8e8;
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
 }
 .e-copy svg {
+  flex: 0 0 20px;
   width: 20px;
   height: 20px;
   fill: none;
@@ -204,7 +209,7 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.e-copy[data-copied="true"] {
+.e-copy[data-copied="true"] svg {
   color: #228044;
 }
 .e-copy-error {
