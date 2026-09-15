@@ -7,7 +7,6 @@ type Props = { sections: { id: string; title: string; depth: number }[] };
 /** Follow document scroll with one scheduled measurement; links remain ordinary anchors. */
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
-  const [marker, setMarker] = useState({ top: 7, height: 24, left: 0 });
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -27,13 +26,6 @@ export function OnThisPage({ sections }: Props) {
       )
         index = sections.length - 1;
       setActive(index);
-      const row = list.current?.children[index] as HTMLElement | undefined;
-      if (row)
-        setMarker({
-          top: row.offsetTop + (row.offsetHeight - 24) / 2,
-          height: 24,
-          left: sections[index].depth === 3 ? 16 : 0,
-        });
     };
     const schedule = () => {
       if (mounted && !frame) frame = requestAnimationFrame(measure);
@@ -53,22 +45,22 @@ export function OnThisPage({ sections }: Props) {
     };
   }, [sections]);
 
+  // Highlight the parent and the path down to the active subsection.
+  let parent = active;
+  while (parent > 0 && sections[parent].depth > 2) parent--;
+
   return (
     <aside className="e-page-index">
       <nav aria-label="On this page">
         <p>On this page</p>
         <div className="e-index-track">
-          <span
-            className="e-index-marker"
-            aria-hidden="true"
-            style={{
-              transform: `translate(${marker.left}px, ${marker.top}px)`,
-              height: marker.height,
-            }}
-          />
           <ol ref={list}>
             {sections.map(({ id, title, depth }, i) => (
-              <li key={id} data-depth={depth}>
+              <li
+                key={id}
+                data-depth={depth}
+                data-active={i >= parent && i <= active}
+              >
                 <a
                   href={"#" + id}
                   aria-current={active === i ? "location" : undefined}

@@ -104,4 +104,4 @@ selection, copied command text, and clipboard failure feedback when changing it.
 Article sections render as h2 headings. Add `subsections` only for content that
 belongs under that section; they render as h3 headings and indented links in both
 page indexes. Keep unrelated topics as sections. Check the square track steps and
-active marker when navigating into and out of a subsection.
+continuous active line when navigating into and out of a subsection.
