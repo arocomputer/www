@@ -8,7 +8,13 @@ type Props = { sections: { id: string; title: string; depth: number }[] };
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
   const [lastVisible, setLastVisible] = useState(0);
-  const [line, setLine] = useState({ path: "", height: 0, top: 0, bottom: 0 });
+  const [line, setLine] = useState({
+    path: "",
+    height: 0,
+    top: 0,
+    bottom: 0,
+    end: 0,
+  });
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -51,13 +57,23 @@ export function OnThisPage({ sections }: Props) {
       const height = list.current!.offsetHeight;
       const top = rows[index].offsetTop;
       const bottom = height - rows[last].offsetTop - rows[last].offsetHeight;
+      const end = rows
+        .slice(0, last + 1)
+        .reduce(
+          (distance, row, i) =>
+            distance +
+            row.offsetHeight +
+            (i > 0 && sections[i].depth !== sections[i - 1].depth ? 16 : 0),
+          0,
+        );
       setLine((previous) =>
         previous.path === path &&
         previous.height === height &&
         previous.top === top &&
-        previous.bottom === bottom
+        previous.bottom === bottom &&
+        previous.end === end
           ? previous
-          : { path, height, top, bottom },
+          : { path, height, top, bottom, end },
       );
     };
     const schedule = () => {
@@ -92,6 +108,16 @@ export function OnThisPage({ sections }: Props) {
           >
             <path d={line.path} />
           </svg>
+          {line.path && (
+            <span
+              className="e-index-dot"
+              aria-hidden="true"
+              style={{
+                offsetPath: `path('${line.path}')`,
+                offsetDistance: `${line.end}px`,
+              }}
+            />
+          )}
           <ol ref={list}>
             {sections.map(({ id, title, depth }, i) => (
               <li

@@ -472,8 +472,22 @@
   stroke-linejoin: miter;
   transition: clip-path 180ms ease-out;
 }
+/* Follow the same square-step path as the line's moving endpoint. */
+.e-index-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 2;
+  transition: offset-distance 180ms ease-out;
+}
 @media (prefers-reduced-motion: reduce) {
-  .e-index-active-line {
+  .e-index-active-line,
+  .e-index-dot {
     transition: none;
   }
 }
