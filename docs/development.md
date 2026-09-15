@@ -43,7 +43,7 @@ not a build failure. `npm start` serves the completed production build.
 
 Run focused tests while editing, then lint, typecheck, tests, and build before a
 release. CI checks use the same commands. Formatting excludes generated assets,
-recorded terminal cells, and unpublished drafts.
+and recorded terminal cells.
 
 ## Browser review
 
@@ -74,8 +74,6 @@ rebuild after changing public docs content.
   and ImageMagick. The source artwork lives beside the script.
 - The published terminal recording is committed data. Its source and export
   procedure are documented in [Terminal demo](terminal-demo.md).
-- `src/drafts/` is excluded from lint, formatting, and TypeScript. Preserve those
-  unpublished pages; update their imports if a shared file moves.
 
 ## Product documentation and changelog
 

@@ -26,7 +26,6 @@ src/
     contact/                  shared note validation, timing tokens, rate limits
     email/                    subscribers, marketing mail, campaigns, unsubscribe
     operator.ts               legal operator name
-  drafts/                     unpublished pages, excluded from checks and builds
   proxy.ts                    product host routing
 scripts/
   e/                          search indexing and terminal recording tools
@@ -52,7 +51,15 @@ The email and contact modules serve both sites and do not import their UI.
 
 The two sites have separate root layouts and stylesheets. Intuitum uses
 Calibri/Carlito and a narrow left-aligned column. e uses JetBrains Mono and a
-centered page frame.
+centered page frame. e follows the system light/dark preference automatically,
+using `color-scheme` and `light-dark()` palette values. Its neutral palette matches
+[Cursor](https://cursor.com): light background `#F7F7F4` and text `#26251E`, dark
+background `#14120B` and text `#EDECEC`. Fields use `#F2F1ED` / `#1B1913`;
+secondary text uses the foreground at 60% opacity, and rules at 10%.
+Docs use a slightly brighter reading canvas, `#FDFDFC` / `#191711`, with
+`#F3F3F0` / `#201E18` fields. Text, borders, and accent colors stay shared.
+The terminal video and its container stay pure black in both themes. The pale green `#DEE6D1` accent marks
+text selection and input focus outside the contact form. Intuitum keeps its orange accent.
 
 Use private folders for code that is part of a feature but not a route.
 The native video player belongs in `_demo`. Source frames and their export tools

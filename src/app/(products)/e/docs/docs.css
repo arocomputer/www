@@ -5,11 +5,10 @@
     overscroll-behavior-y: none;
   }
 }
+/* A brighter reading canvas distinguishes docs from the product homepage. */
 .e-doc-site {
-  --paper: #fdfdfc;
-  --muted: #62625f;
-  --rule: #e7e7e3;
-  --field: #f3f3f0;
+  --paper: light-dark(#fdfdfc, #191711);
+  --field: light-dark(#f3f3f0, #201e18);
   font-size: 15px;
   line-height: 1.85;
 }
@@ -112,7 +111,7 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #aaa;
+  text-decoration-color: var(--muted);
 }
 .e-doc-section :not(pre) > code {
   color: var(--ink);
@@ -131,7 +130,7 @@
 }
 .e-doc-note {
   margin: 24px 0;
-  border-left: 2px solid #8a8a80;
+  border-left: 2px solid var(--muted);
   padding: 4px 0 4px 20px;
 }
 .e-doc-note strong {
@@ -250,7 +249,7 @@
 }
 .e-branch-example > div {
   margin: 12px 0 0 8px;
-  border-left: 1px solid #aaa;
+  border-left: 1px solid var(--muted);
 }
 .e-branch-example > div span {
   display: flex;
@@ -262,7 +261,7 @@
   content: "";
   width: 20px;
   height: 1px;
-  background: #aaa;
+  background: var(--muted);
 }
 @media (max-width: 1200px) {
   .e-doc-workspace {

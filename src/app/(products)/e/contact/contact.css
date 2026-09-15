@@ -59,7 +59,7 @@
   width: 100%;
   margin-top: 8px;
   padding: 10px 12px;
-  border: 1px solid #c8c8c8;
+  border: 1px solid var(--rule-strong);
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
@@ -94,7 +94,7 @@
 .e-contact-error {
   font-size: 13px;
   margin-top: 16px;
-  color: #9a3428;
+  color: light-dark(#9a3428, #ffaaa0);
 }
 .e-contact-error:empty {
   margin: 0;
