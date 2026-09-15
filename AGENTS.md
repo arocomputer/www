@@ -53,6 +53,11 @@ npm run dev          # http://localhost:3000
 Do not add a test framework for an unrelated change. The required gates are lint,
 strict TypeScript, secret scanning, and the Vercel build.
 
+Behavior changes need focused tests. A regression test must fail against the
+unfixed code for the intended reason. Reuse the existing test setup; do not add
+tests that merely assert the framework works or preserve deleted behavior.
+Fix regressions in the implementation rather than weakening the tests.
+
 `src/drafts/**` is excluded from lint and TypeScript. Hand-check any change there.
 If `.next/types` refers to a deleted route, remove `.next` and run TypeScript again.
 
@@ -175,6 +180,12 @@ legal copy. `LEGAL_ENTITY` remains `Intuitum` until incorporation.
 
 ## 6. Code conventions
 
+- Preserve unrelated changes. Do not revert or reformat code outside the task.
+- Keep the implementation small. Add abstractions, dependencies, or configuration
+  only when the current change needs them.
+- Check every consumer of shared code. Changes to routing, metadata, contact
+  validation, or email delivery need a decision for both the lab and e sites,
+  even when one needs no change. Keep their navigation and visual identities separate.
 - Components are named exported functions.
 - Define a local props type above the component instead of typing destructured props
   inline.
@@ -182,7 +193,10 @@ legal copy. `LEGAL_ENTITY` remains `Intuitum` until incorporation.
 - Use Tailwind utilities. Inline styles are appropriate for values driven by CSS custom
   properties.
 - Comments explain a function, contract, or non-obvious design reason. Do not narrate JSX.
-- Keep touched comments and docs accurate.
+- Rewrite touched comments and docs when behavior changes. Do not append a second
+  explanation beside stale guidance or use documentation as a running PR summary.
+- Record changes to host routing or trust boundaries in the existing architecture
+  or development docs. Ordinary implementation details belong beside the code.
 - The `@/*` alias maps to `./src/*`.
 
 ### Brand details
@@ -208,6 +222,19 @@ black circular badge. The social image embeds the canonical lockup.
 `main` is the only long-lived branch. Branch from `origin/main`, open the pull request
 into `main`, and merge only after all
 required checks pass. Direct pushes, force-pushes, and deletion are blocked.
+
+### Pull requests
+
+- Open a PR only when explicitly asked. Passing checks does not authorize a merge.
+- Use conventional commit titles in plain language, such as
+  `fix: restore scroll position when opening a doc`. Use `fix`, `feat`, `perf`,
+  `refactor`, `docs`, `test`, or `chore`. The title becomes the squash commit.
+- Describe the problem, the fix, and the checks performed. Do not add AI attribution:
+  no model or harness line, agent self-mention, or `Co-authored-by` or `Assisted-by`
+  trailer for an AI. Preserve attribution to human contributors.
+- Keep one concern per PR. Unrelated cleanup belongs in a separate change.
+- Include desktop and mobile screenshots for visual changes. Describe any behavior
+  checks, including keyboard interaction and reduced motion when affected.
 
 A merge to `main` deploys production. There is no shared preview branch or promotion
 step. Use `npm run dev` for visual work and the pull request deployment for final review.
