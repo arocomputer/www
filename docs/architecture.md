@@ -1,69 +1,99 @@
-# Repository structure
+# Architecture
 
-One Next.js application serves the lab and its product subdomains. Each site owns
-its layout and styling; contact delivery and validation are shared.
+One Next.js application serves two independent websites and a shared set of
+server endpoints. Route groups name the owning site without changing its URLs.
 
 ```text
 src/
   app/
-    (lab)/                    intuitum.sh pages and root layout
-    (sub)/
+    (intuitum)/                intuitum.sh
+      _components/            lab layout, navigation, branding, and prose styles
+      contact/                conversation and review form
+      writings/               article data and [slug] route
+      ...                     lab pages and policies
+    (products)/
       e/                      e.intuitum.sh; /e on previews
-        _data/                recorded terminal cells, not public routes
-        docs/                 product documentation and search UI
-        legal/                product policies and reporting
+        _demo/                native video player and controls
+        docs/                 public guides, sidebar, search, and code blocks
+        changelog/            published release history
+        legal/                product policies and directory
         contact/              product contact form
-    api/                      shared contact and unsubscribe endpoints
-  components/                 lab components used across its pages
-  lib/                        validation, delivery, consent, and site data
-  drafts/                     unpublished pages, excluded from builds
-  proxy.ts                    host routing
-public/
-  e/                          e icons and generated search files
+        logo.tsx              canonical e logo
+        page-frame.tsx        product header, page frame, and footer
+        site.css              product layout and visual tokens
+    api/                      contact, form-token, and unsubscribe endpoints
+  lib/
+    contact/                  shared note validation, timing tokens, rate limits
+    email/                    subscribers, marketing mail, campaigns, unsubscribe
+    operator.ts               legal operator name
+  drafts/                     unpublished pages, excluded from checks and builds
+  proxy.ts                    product host routing
 scripts/
-  sub/e/               docs indexing and terminal capture tools
-docs/                         development, architecture, and design guidance
+  e/                          search indexing and terminal recording tools
+    video/                    source frames, renderer, and MP4 export
+  icons/                      Intuitum favicon generator and iOS source
+  check-env.mjs               build configuration report, without secret values
+tests/
+  contact/                    shared contact behavior
+  e/                          playback, recording, and host routing
+  email/                      campaign preview and message preparation
+public/
+  e/                          favicon, demo video, poster, and Pagefind assets
+  ...                         Intuitum artwork and public route indexes
+docs/                         contributor guides
 ```
 
-## Site boundaries
+## Site ownership
 
-`(lab)` and `(sub)` are Next.js route groups. Their names do not appear in
-URLs. The `e` directory remains a real route segment so the product can be
-reviewed at `/e` without a custom host. `src/proxy.ts` maps requests on
-`e.intuitum.sh` and `e.localhost` into that route tree.
+Intuitum components stay in `(intuitum)/_components`; product components stay
+beside the product routes that use them. Components do not cross site boundaries.
+The email and contact modules serve both sites and do not import their UI.
+`operator.ts` supplies the legal name used by both sites.
 
-The proxy leaves Next.js assets and the two contact endpoints alone. Product
-privacy, terms, contact, and vulnerability reporting stay within e. Unknown
-product paths use e's catch-all rather than exposing a lab page.
+The two sites have separate root layouts and stylesheets. Intuitum uses
+Calibri/Carlito and a narrow left-aligned column. e uses JetBrains Mono and a
+centered page frame.
 
-Public assets retain `/e/` URLs. Pagefind writes ignored output to
-`public/e/pagefind`; the build indexer reads compiled routes, not source folder
-names. Do not move these URLs just to mirror a route group's name.
+Use private folders for code that is part of a feature but not a route.
+The native video player belongs in `_demo`. Source frames and their export tools
+live in `scripts/e/video`; only the MP4 and poster are served to visitors.
+The public docs folder contains both pages and their shared reading components.
+`navigation.ts` supplies the topic order for the sidebar and empty search results.
 
-For another product subdomain, add its route tree under `(sub)`, its own
-root layout, and an explicit host mapping in the proxy. Add product assets and
-scripts only when needed. There is no shared product theme or subdomain framework.
+## Hosts and URLs
 
-## Naming and ownership
+`src/proxy.ts` rewrites `e.intuitum.sh` and `e.localhost` into the `/e` route tree.
+On those hosts, `/e` redirects to `/`, preserving query parameters. The docs Home
+link and product logo therefore return to the domain root.
 
-Use lowercase kebab-case for ordinary source files and directories, as in
-`fschrhunt/www`. Keep Next.js convention filenames such as `page.tsx`,
-`layout.tsx`, and `route.ts`; exported React component names remain PascalCase.
-Root instruction and licensing documents keep their conventional names.
+On Intuitum and preview hosts, `/e` remains the product homepage. Explicit paths
+beneath `/e/` and Next.js assets pass through. `/api/contact` and `/api/form-token`
+use the shared protected handlers. Other unknown product paths use e's catch-all
+404 instead of exposing a lab page.
 
-Keep route-specific UI and styles beside their route. Reusable lab components
-live in `src/components`. Code shared by the contact API and both sites stays in
-`src/lib`; product recordings belong in e's private `_data` folder, not that
-shared library. Do not move unpublished drafts into active routes.
+Public assets retain their URLs. `public/e/pagefind/` is generated by
+`scripts/e/index-docs.mjs`, which indexes compiled articles after a build.
+Moving a route group or source component does not require moving a public asset.
 
-The active demo is produced by `record-demo.py` and `export-demo.py` under
-`scripts/sub/e`. The older static and menu capture tools remain there as
-references. Their outputs are separate so a menu capture cannot overwrite the
-live streaming demo.
+The lab's sitemap and `public/llms.txt` describe its public routes. e owns its
+sitemap, robots, llms.txt, favicon, and social image under its route tree.
+Update these indexes when a public route changes.
 
-## Checks
+## Naming and changes
 
-Run `npm run lint`, `npm run test:contact`, and `npm run build`. The build runs
-TypeScript and regenerates e's five-page search index. Scan changed source and
-scripts for secrets. For route moves, check both the `/e` preview paths and
-requests with `Host: e.intuitum.sh`, including legal pages and an unknown URL.
+Use lowercase kebab-case for TypeScript, CSS, and ordinary files. Python modules
+use snake_case. Keep Next.js names such as `page.tsx`, `layout.tsx`, and `route.ts`.
+Use PascalCase for components and name modules after what they own.
+
+Keep implementation contracts beside the code. Contributor procedures belong in
+these guides. Avoid configuration switches for retired features and wrappers
+that only rename an existing operation. Add a shared module when there is an
+actual shared consumer.
+
+Public URLs, API payloads, legal text, and contact protections are behavior.
+A file move must preserve them. Follow the [development checks](development.md)
+after structural changes.
+
+`/install.sh` on the e domain serves the installer from the e repository, cached
+for five minutes. Upstream errors return 502 so `curl -f` fails before the shell
+runs anything. The website does not maintain a separate installer copy.

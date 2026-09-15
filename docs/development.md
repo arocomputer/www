@@ -1,58 +1,89 @@
 # Development
 
-## Requirements
+## Start
 
-- Node.js 22, matching GitHub Actions
-- npm and the committed `package-lock.json`
+Use Node.js 22 or newer and the committed npm lockfile.
 
-The site needs no environment variables for local development or static checks.
-
-## Install and run
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-The development server runs at <http://localhost:3000> and reloads changes.
+Intuitum is at <http://localhost:3000>, e's preview at
+<http://localhost:3000/e>, and e's host routing at <http://e.localhost:3000>.
+Use `npm run dev -- --port 3107` when port 3000 is occupied.
+
+The pages, tests, and build need no email credentials. Unconfigured contact
+submission returns 503. See [Contact and email](contact.md) for configuration.
 
 ## Checks
 
-| Check | Command |
-| --- | --- |
-| Lint | `npm run lint` |
-| TypeScript | `npx tsc --noEmit` |
-| Contact validation and subjects | `npm run test:contact` |
-| Production build | `npm run build` |
-| Production server | `npm run start` |
+| Command                  | Checks                                                              |
+| ------------------------ | ------------------------------------------------------------------- |
+| `npm run format`         | Format source, scripts, and contributor docs with Prettier          |
+| `npm run format:check`   | Check formatting without changing files                             |
+| `npm run lint`           | Next.js and TypeScript lint rules                                   |
+| `npm run typecheck`      | TypeScript contracts and generated route types                      |
+| `npm test`               | Contact validation, campaign safety, and terminal playback behavior |
+| `npm run test:recording` | Python recording sequence and published keystrokes                  |
+| `npm run test:routes`    | Product-host home redirect and local preview route                  |
+| `npm run build`          | Production compilation, static pages, and Pagefind search index     |
 
-Run `npm run build` before `npm run start`. Contact tests use Node 22's built-in
-test runner and TypeScript stripping, with no test framework dependency. There
-is no `typecheck` script.
+Recording tests require Python 3. The route tests require a running local server
+at port 3000. For another port:
 
-GitHub Actions installs dependencies with `npm ci`. Use that command when you need
-to verify the lockfile from a clean dependency tree.
-
-## Expected local behavior
-
-`npm run build` reports missing `RESEND_*` and `MARKETING_*` variables as warnings.
-Those warnings are expected locally and do not fail the build.
-
-Without `RESEND_API_KEY` and `CONTACT_FROM`, the contact endpoint returns its
-designed 503 response. To test successful delivery without emailing a real inbox,
-use a Resend sending key for the verified `intuitum.sh` domain with:
-
-```bash
-CONTACT_FROM="Intuitum <noreply@intuitum.sh>"
-CONTACT_TO="delivered@resend.dev"
+```sh
+E_TEST_ORIGIN=http://localhost:3107 npm run test:routes
 ```
 
-## Troubleshooting
+Build before standalone typechecking on a clean checkout if generated route
+types are missing. `npm run build` runs `scripts/check-env.mjs` first and
+`scripts/e/index-docs.mjs` afterward. Missing email settings produce warnings,
+not a build failure. `npm start` serves the completed production build.
 
-Stale `.next/types` files can refer to deleted routes. If TypeScript reports a
-missing route module under `.next/types`, remove `.next` and run the check again:
+Run focused tests while editing, then lint, typecheck, tests, and build before a
+release. CI checks use the same commands. Formatting excludes generated assets,
+recorded terminal cells, and unpublished drafts.
 
-```bash
-rm -rf .next
-npx tsc --noEmit
-```
+## Browser review
+
+Inspect changed pages at a desktop width and around 390px. Check keyboard focus,
+reduced motion, wrapping, scroll position, and the last control on the page.
+Report what was actually inspected.
+
+| Area            | Verify                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| Intuitum layout | Homepage entrance, internal navigation, footer, products, writing, legal directory                    |
+| e layout        | Installer copy, FAQ click/drag behavior, contact and legal links                                      |
+| Terminal demo   | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay            |
+| Public e docs   | Sidebar, Home, logo, Previous/Next, top anchors, code copy, section tracking                          |
+| Docs search     | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration      |
+| Contact         | Shared validation, unchecked opt-in, review, failure response, success only after provider acceptance |
+| Host routing    | Lab root, product root, `/e` preview, docs, policy page, public assets, unknown product URL           |
+
+Intercept contact responses for browser tests. Do not send real messages as a
+side effect of UI verification. Pagefind assets are generated by a build, so
+rebuild after changing public docs content.
+
+## Generated files and troubleshooting
+
+- `.next/` contains Next.js output and caches. Stop the dev server before clearing
+  it after route moves or stale generated-type errors, then restart or rebuild.
+- `public/e/pagefind/` is the generated search index. Do not commit it.
+- Browser and iOS icons come from `scripts/icons/generate.sh`, which needs Node.js
+  and ImageMagick. The source artwork lives beside the script.
+- The published terminal recording is committed data. Its source and export
+  procedure are documented in [Terminal demo](terminal-demo.md).
+- `src/drafts/` is excluded from lint, formatting, and TypeScript. Preserve those
+  unpublished pages; update their imports if a shared file moves.
+
+## Product documentation and changelog
+
+Public guides follow the current e source and its bundled `e docs` references.
+Update the sidebar in `docs/navigation.ts`, the product sitemap, and `llms.txt`
+when adding a guide. Run a build to regenerate the search index.
+
+The product changelog lives in `src/app/(products)/e/changelog/page.tsx`.
+Show published releases only. Use the actual GitHub release notes and publication
+date. Leave development notes in the e repository.
+Summarize user-visible changes and link to the full release.

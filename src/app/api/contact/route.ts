@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { rateLimit } from "@/lib/rate-limit";
-import { isConfigured, verifyFormToken } from "@/lib/form-token";
-import { subscribeContact } from "@/lib/contacts";
-import { validateNote, type ContactNote } from "@/lib/contact-note";
+import { rateLimit } from "@/lib/contact/rate-limit";
+import { isConfigured, verifyFormToken } from "@/lib/contact/form-token";
+import { subscribeContact } from "@/lib/email/subscribers";
+import { validateNote, type ContactNote } from "@/lib/contact/note";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives entirely in env vars — see .env.example. If the key is
@@ -21,11 +21,16 @@ const RATE_LIMIT_MAX = 5;
 // Collapse to a single line so a value can't be smuggled into the subject header.
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/** Identify the caller from trusted hosting headers for rate limiting. */
 function clientKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
   return forwarded || request.headers.get("x-real-ip") || "unknown";
 }
 
+/** Reject oversized or non-object JSON before contact validation. */
 async function readLimitedJson(request: Request) {
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
     return { error: "Request too large.", status: 413 as const };
@@ -60,6 +65,7 @@ async function readLimitedJson(request: Request) {
   }
 }
 
+/** Validate and send a note, then record any explicit marketing consent. */
 export async function POST(request: Request) {
   const retryAfter = await rateLimit({
     name: "contact",
@@ -76,7 +82,10 @@ export async function POST(request: Request) {
 
   const parsed = await readLimitedJson(request);
   if ("error" in parsed) {
-    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    return NextResponse.json(
+      { error: parsed.error },
+      { status: parsed.status },
+    );
   }
   const data = parsed.data;
 
@@ -108,7 +117,8 @@ export async function POST(request: Request) {
     comments: typeof data.comments === "string" ? data.comments.trim() : "",
   };
   const validation = validateNote(note);
-  if (validation) return NextResponse.json({ error: validation }, { status: 400 });
+  if (validation)
+    return NextResponse.json({ error: validation }, { status: 400 });
 
   if (!RESEND_API_KEY || !CONTACT_FROM) {
     console.error(
@@ -146,7 +156,9 @@ export async function POST(request: Request) {
       from: CONTACT_FROM,
       to: [CONTACT_TO],
       reply_to: note.email,
-      subject: oneLine(`Intuitum · ${note.name} · ${note.subject || "A note for Intuitum"}`),
+      subject: oneLine(
+        `Intuitum · ${note.name} · ${note.subject || "A note for Intuitum"}`,
+      ),
       text,
     }),
   });

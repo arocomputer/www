@@ -31,7 +31,7 @@ jobs:
           else
             WHAT="\"$WR_WF\" workflow"; URL="$WR_URL"; BR="$WR_BR"
           fi
-          # BR is contributor-controlled — strip Slack mrkdwn breakout chars so a crafted
+          # BR is contributor-controlled. Strip Slack mrkdwn breakout chars so a crafted
           # branch name can't escape the code span and inject mentions into #alerts.
           SAFE_BR=$(printf '%s' "$BR" | tr -d '`<>*_|')
           if [ -n "$SAFE_BR" ]; then LOC=" on \`$SAFE_BR\`"; else LOC=""; fi

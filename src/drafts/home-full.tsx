@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Section } from "@/components/section";
+import { Section } from "@/drafts/section";
 
 const writing = [
   {
