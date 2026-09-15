@@ -7,6 +7,8 @@ type Props = { sections: { id: string; title: string; depth: number }[] };
 /** Follow document scroll with one scheduled measurement; links remain ordinary anchors. */
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
+  const [lastVisible, setLastVisible] = useState(0);
+  const [line, setLine] = useState({ path: "", height: 0, top: 0, bottom: 0 });
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -26,6 +28,37 @@ export function OnThisPage({ sections }: Props) {
       )
         index = sections.length - 1;
       setActive(index);
+      let last = index;
+      sections.forEach(({ id }, i) => {
+        const heading = document.getElementById(id);
+        if (
+          i >= index &&
+          heading &&
+          heading.getBoundingClientRect().top < window.innerHeight - 40
+        )
+          last = i;
+      });
+      setLastVisible(last);
+      const rows = Array.from(list.current?.children ?? []) as HTMLElement[];
+      if (!rows.length) return;
+      // A fixed square-step path keeps its shape while the visible window slides over it.
+      const path = rows
+        .map((row, i) => {
+          const x = sections[i].depth === 3 ? 16.5 : 0.5;
+          return `${i === 0 ? "M" : "H"} ${x}${i === 0 ? ` ${row.offsetTop}` : ""} V ${row.offsetTop + row.offsetHeight}`;
+        })
+        .join(" ");
+      const height = list.current!.offsetHeight;
+      const top = rows[index].offsetTop;
+      const bottom = height - rows[last].offsetTop - rows[last].offsetHeight;
+      setLine((previous) =>
+        previous.path === path &&
+        previous.height === height &&
+        previous.top === top &&
+        previous.bottom === bottom
+          ? previous
+          : { path, height, top, bottom },
+      );
     };
     const schedule = () => {
       if (mounted && !frame) frame = requestAnimationFrame(measure);
@@ -45,21 +78,26 @@ export function OnThisPage({ sections }: Props) {
     };
   }, [sections]);
 
-  // Highlight the parent and the path down to the active subsection.
-  let parent = active;
-  while (parent > 0 && sections[parent].depth > 2) parent--;
-
   return (
     <aside className="e-page-index">
       <nav aria-label="On this page">
         <p>On this page</p>
         <div className="e-index-track">
+          <svg
+            className="e-index-active-line"
+            aria-hidden="true"
+            width="18"
+            height={line.height}
+            style={{ clipPath: `inset(${line.top}px 0 ${line.bottom}px 0)` }}
+          >
+            <path d={line.path} />
+          </svg>
           <ol ref={list}>
             {sections.map(({ id, title, depth }, i) => (
               <li
                 key={id}
                 data-depth={depth}
-                data-active={i >= parent && i <= active}
+                data-active={i >= active && i <= lastVisible}
               >
                 <a
                   href={"#" + id}

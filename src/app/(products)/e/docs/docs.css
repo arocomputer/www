@@ -456,13 +456,24 @@
   padding-left: 16px;
 }
 
-/* Active sections darken the existing track, including the square step into a subsection. */
+/* Slide a visible window over one fixed path so square corners never morph or jump sideways. */
 .e-index-track li[data-active="true"] {
-  border-left-color: var(--ink);
   color: var(--ink);
 }
-.e-index-track
-  li[data-depth="2"]
-  + li[data-depth="3"][data-active="true"]::before {
-  border-top-color: var(--ink);
+.e-index-active-line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: miter;
+  transition: clip-path 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .e-index-active-line {
+    transition: none;
+  }
 }
