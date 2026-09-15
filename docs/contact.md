@@ -2,6 +2,8 @@
 
 Both websites send reviewed notes through `/api/contact`. They have separate
 forms and share `src/lib/contact/note.ts` for field limits and validation.
+e’s contact text fields retain their resting appearance on focus, with only the
+text caret indicating editing.
 Server delivery, subscriptions, and unsubscribe behavior use Resend.
 
 ## Configuration

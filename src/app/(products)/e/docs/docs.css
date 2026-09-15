@@ -159,6 +159,12 @@
   font-size: 12px;
   color: var(--muted);
 }
+.e-doc-code-bar .e-copy {
+  flex-shrink: 0;
+  min-height: 24px;
+  padding: 2px;
+  margin: -2px;
+}
 .e-doc-code .e-doc-code-text {
   padding: 0;
   background: none;
@@ -225,26 +231,12 @@
 .e-index-track a {
   display: flex;
   align-items: center;
-  min-height: 38px;
   padding: 8px 0 8px 16px;
   line-height: 1.5;
 }
-.e-index-track a[aria-current="location"] {
+.e-index-track li[data-active="true"] a {
   color: var(--ink);
   font-weight: 500;
-}
-.e-index-marker {
-  position: absolute;
-  left: 0;
-  width: 2px;
-  background: var(--ink);
-  top: 0;
-  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .e-index-marker {
-    transition: none;
-  }
 }
 .e-mobile-toc {
   display: none;
@@ -446,25 +438,53 @@
 }
 .e-index-track li {
   position: relative;
-  border-left: 1px solid var(--rule);
 }
 .e-index-track li[data-depth="3"] {
   margin-left: 16px;
 }
-.e-index-track li[data-depth="2"] + li[data-depth="3"]::before,
-.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
-  content: "";
-  position: absolute;
-  left: -17px;
-  width: 16px;
-  border-top: 1px solid var(--rule);
+.e-index-track li:first-child a {
+  padding-top: 0;
 }
-.e-index-track li[data-depth="2"] + li[data-depth="3"]::before {
-  top: 0;
-}
-.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
-  bottom: 0;
+.e-index-track li:last-child a {
+  padding-bottom: 0;
 }
 .e-mobile-toc a[data-depth="3"] {
   padding-left: 16px;
+}
+
+/* Slide a visible window over one fixed path so square corners never morph or jump sideways. */
+.e-index-base-line,
+.e-index-active-line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: miter;
+  transition: clip-path 180ms ease-out;
+}
+.e-index-base-line {
+  stroke: var(--rule);
+}
+/* Follow the same square-step path as the line's moving endpoint. */
+.e-index-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 2;
+  transition: offset-distance 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .e-index-active-line,
+  .e-index-dot {
+    transition: none;
+  }
 }

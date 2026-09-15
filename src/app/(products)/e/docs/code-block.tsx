@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Copy the exact code, retaining selectable text when clipboard access is unavailable. */
+/** Copy exact code; multiline blocks put their icon in the header while text stays clickable. */
 export function CodeBlock({
   children,
   label = "Terminal",
@@ -10,6 +10,7 @@ export function CodeBlock({
   children: string;
   label?: string;
 }) {
+  const multiline = /[\r\n]/.test(children.trimEnd());
   const [status, setStatus] = useState("");
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(reset.current), []);
@@ -25,10 +26,34 @@ export function CodeBlock({
       setStatus("Select the code to copy it");
     }
   }
+  const icon = (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {status === "Copied" ? (
+        <path d="m5 12 4 4L19 6" />
+      ) : (
+        <>
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+        </>
+      )}
+    </svg>
+  );
   return (
-    <div className="e-doc-code">
+    <div className="e-doc-code" data-multiline={multiline}>
       <div className="e-doc-code-bar" data-pagefind-ignore>
         <span>{label}</span>
+        {multiline && (
+          <button
+            className="e-copy"
+            type="button"
+            onClick={copy}
+            aria-label={"Copy " + label}
+            title={status || "Copy " + label}
+            data-copied={status === "Copied"}
+          >
+            {icon}
+          </button>
+        )}
       </div>
       <div className="e-doc-code-body">
         <button
@@ -40,16 +65,7 @@ export function CodeBlock({
           data-copied={status === "Copied"}
         >
           <code className="e-doc-code-text">{children}</code>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {status === "Copied" ? (
-              <path d="m5 12 4 4L19 6" />
-            ) : (
-              <>
-                <rect x="8" y="8" width="12" height="12" rx="2" />
-                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-              </>
-            )}
-          </svg>
+          {!multiline && icon}
         </button>
       </div>
       <span className="e-visually-hidden" role="status" data-pagefind-ignore>

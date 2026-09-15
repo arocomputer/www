@@ -95,7 +95,7 @@ successful page in Next.js's revalidation cache. A fresh build needs GitHub acce
 Inline code and bold render through escaped React nodes, without raw HTML.
 
 The setup guide documents stable, beta, dev, local, and PR installations. curl
-and brew can install previews beside stable; npm and bun switch the version of
+and brew can install beta beside production; dev uses npm or bun; npm and bun switch the version of
 one package. Keep commands aligned with e's `docs/releases.md`.
 
 The hero and setup guide share `installer.tsx`. Verify all four methods, arrow-key
@@ -104,4 +104,22 @@ selection, copied command text, and clipboard failure feedback when changing it.
 Article sections render as h2 headings. Add `subsections` only for content that
 belongs under that section; they render as h3 headings and indented links in both
 page indexes. Keep unrelated topics as sections. Check the square track steps and
-active marker when navigating into and out of a subsection.
+continuous active line when navigating into and out of a subsection. The line
+tracks headings visible in the viewport; its endpoints animate along a fixed
+square-step track, with animation disabled for reduced motion.
+
+The page-index dot leads in the scroll direction: lower endpoint going down,
+upper endpoint going up. Before the first scroll, the active line covers only the
+first heading and the dot sits at its lower end. After scrolling, the line connects
+at least two headings. Returning to the top highlights the first two headings with
+the dot at the upper end; it does not reset the initial state. Link padding is
+excluded from both ends. Check first load, returning to the top, both directions
+through a subsection, and the final heading.
+
+Every heading in the active page-index range uses the same bold weight. The link
+at the dot carries `aria-current`; a connected earlier heading must not prevent
+the final heading from being emphasized. Check this on each documentation page.
+
+Code blocks keep the copy icon beside single-line commands and in the header for
+multiline examples. Text remains clickable in either layout. Copy preserves the
+original whitespace, including trailing newlines.
