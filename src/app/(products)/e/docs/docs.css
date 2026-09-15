@@ -7,8 +7,8 @@
 }
 /* A brighter reading canvas distinguishes docs from the product homepage. */
 .e-doc-site {
-  --paper: light-dark(#fdfdfc, #191711);
-  --field: light-dark(#f3f3f0, #201e18);
+  --paper: var(--docs-paper);
+  --field: var(--docs-field);
   font-size: 15px;
   line-height: 1.85;
 }
