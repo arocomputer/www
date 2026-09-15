@@ -35,8 +35,17 @@ export function OnThisPage({ sections }: Props) {
             last === previousRange.last &&
             previousRange.up));
       previousRange = { first, last, up };
-      setActive(first);
-      setLastVisible(last);
+      const atTop = window.scrollY <= 0;
+      let startIndex = atTop ? 0 : first;
+      let endIndex = atTop ? 0 : last;
+      // Keep a connection while reading, with the leading endpoint in the travel direction.
+      if (!atTop && startIndex === endIndex && sections.length > 1) {
+        if (up && endIndex < sections.length - 1) endIndex += 1;
+        else if (startIndex > 0) startIndex -= 1;
+        else endIndex += 1;
+      }
+      setActive(startIndex);
+      setLastVisible(endIndex);
       const rows = Array.from(list.current?.children ?? []) as HTMLElement[];
       if (!rows.length) return;
       // Measure link text, excluding padding, and share one path for both strokes and the dot.
@@ -64,9 +73,14 @@ export function OnThisPage({ sections }: Props) {
         return { start, end: distance };
       });
       const height = positions.at(-1)!.bottom;
-      const top = positions[first].top;
-      const bottom = height - positions[last].bottom;
-      const end = up ? lengths[first].start : lengths[last].end;
+      const initial = (positions[0].top + positions[0].bottom) / 2;
+      const top = atTop ? initial : positions[startIndex].top;
+      const bottom = height - (atTop ? initial : positions[endIndex].bottom);
+      const end = atTop
+        ? (lengths[0].start + lengths[0].end) / 2
+        : up
+          ? lengths[startIndex].start
+          : lengths[endIndex].end;
       setLine((previous) =>
         previous.path === path &&
         previous.height === height &&
@@ -110,6 +124,7 @@ export function OnThisPage({ sections }: Props) {
       { threshold: 0.9 },
     );
     headings.forEach((heading) => heading && headingsObserver.observe(heading));
+    window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     void document.fonts.ready.then(schedule);
     return () => {
@@ -117,6 +132,7 @@ export function OnThisPage({ sections }: Props) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       headingsObserver.disconnect();
+      window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [sections]);
