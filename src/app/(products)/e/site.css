@@ -128,6 +128,9 @@ body {
   background: #444;
   color: var(--paper);
 }
+.e-site :is(.e-header, .e-doc-header) .e-button-primary:hover {
+  background: color-mix(in srgb, var(--ink) 95%, var(--paper));
+}
 .e-intro {
   padding: 76px 80px 58px;
 }
