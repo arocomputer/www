@@ -48,7 +48,7 @@ body {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
-/* Text entry uses an orange tint and halo for mouse and keyboard focus. */
+/* Text entry outside the contact form uses an orange tint and halo. */
 .e-site
   :is(
     textarea,
@@ -60,7 +60,7 @@ body {
     input[type="tel"],
     input[type="password"],
     input[type="number"]
-  ):focus {
+  ):focus:not(.e-contact-form *) {
   background: color-mix(in srgb, var(--highlight) 12%, var(--paper));
   border-color: var(--ink);
   outline: none;

@@ -67,6 +67,10 @@
   font-size: 16px;
   line-height: 1.6;
 }
+/* Contact text fields keep their resting appearance; focus is shown by the caret. */
+.e-contact-form :is(input:not([type="checkbox"]), textarea):focus {
+  outline: none;
+}
 .e-contact-form textarea {
   resize: vertical;
   min-height: 180px;
