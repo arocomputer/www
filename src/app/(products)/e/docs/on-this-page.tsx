@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = { sections: { id: string; title: string; depth: number }[] };
 
-/** Follow document scroll with one scheduled measurement; links remain ordinary anchors. */
+/** Track visible headings and lead their measured text range with a direction-aware dot. */
 export function OnThisPage({ sections }: Props) {
   const [active, setActive] = useState(0);
   const [lastVisible, setLastVisible] = useState(0);
@@ -20,62 +20,53 @@ export function OnThisPage({ sections }: Props) {
   useEffect(() => {
     let frame = 0;
     let mounted = true;
-    let previousScroll = window.scrollY;
-    let scrollingDown = false;
+    let visible = sections.map(() => false);
+    let first = 0;
+    let last = 0;
+    let previousRange: { first: number; last: number; up: boolean } | undefined;
+    const headings = sections.map(({ id }) => document.getElementById(id));
     const measure = () => {
       frame = 0;
-      if (window.scrollY !== previousScroll) {
-        scrollingDown = window.scrollY > previousScroll;
-        previousScroll = window.scrollY;
-      }
-      let index = 0;
-      sections.forEach(({ id }, i) => {
-        const heading = document.getElementById(id);
-        if (heading && heading.getBoundingClientRect().top <= 150) index = i;
-      });
-      if (
-        window.scrollY > 0 &&
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 4
-      )
-        index = sections.length - 1;
-      setActive(index);
-      let last = index;
-      sections.forEach(({ id }, i) => {
-        const heading = document.getElementById(id);
-        if (
-          i >= index &&
-          heading &&
-          heading.getBoundingClientRect().top < window.innerHeight - 40
-        )
-          last = i;
-      });
+      const up =
+        previousRange !== undefined &&
+        (first < previousRange.first ||
+          last < previousRange.last ||
+          (first === previousRange.first &&
+            last === previousRange.last &&
+            previousRange.up));
+      previousRange = { first, last, up };
+      setActive(first);
       setLastVisible(last);
       const rows = Array.from(list.current?.children ?? []) as HTMLElement[];
       if (!rows.length) return;
-      // A fixed square-step path keeps its shape while the visible window slides over it.
-      const path = rows
-        .map((row, i) => {
-          const x = sections[i].depth === 3 ? 16.5 : 0.5;
-          return `${i === 0 ? "M" : "H"} ${x}${i === 0 ? ` ${row.offsetTop}` : ""} V ${row.offsetTop + row.offsetHeight}`;
-        })
-        .join(" ");
-      const height = list.current!.offsetHeight;
-      const top = rows[index].offsetTop + 8;
-      const bottom =
-        height - rows[last].offsetTop - rows[last].offsetHeight + 8;
-      // Distances include each horizontal step; the dot must follow the track, not cut diagonally.
-      let distance = 0;
-      let start = 0;
-      let finish = 0;
-      rows.forEach((row, i) => {
-        if (i > 0 && sections[i].depth !== sections[i - 1].depth)
-          distance += 16;
-        if (i === index) start = distance + 8;
-        distance += row.offsetHeight;
-        if (i === last) finish = distance - 8;
+      // Measure link text, excluding padding, and share one path for both strokes and the dot.
+      const positions = rows.map((row, i) => {
+        const link = row.querySelector("a")!;
+        const style = getComputedStyle(link);
+        const top = row.offsetTop + parseFloat(style.paddingTop);
+        const bottom =
+          row.offsetTop + link.clientHeight - parseFloat(style.paddingBottom);
+        return { top, bottom, x: sections[i].depth === 3 ? 16.5 : 0.5 };
       });
-      const end = scrollingDown ? finish : start;
+      let path = "";
+      let distance = 0;
+      const lengths = positions.map(({ top, bottom, x }, i) => {
+        if (i === 0) path = `M ${x} ${top}`;
+        else {
+          const previous = positions[i - 1];
+          const middle = (previous.bottom + top) / 2;
+          path += ` V ${middle} H ${x} V ${top}`;
+          distance += top - previous.bottom + Math.abs(x - previous.x);
+        }
+        const start = distance;
+        path += ` V ${bottom}`;
+        distance += bottom - top;
+        return { start, end: distance };
+      });
+      const height = positions.at(-1)!.bottom;
+      const top = positions[first].top;
+      const bottom = height - positions[last].bottom;
+      const end = up ? lengths[first].start : lengths[last].end;
       setLine((previous) =>
         previous.path === path &&
         previous.height === height &&
@@ -91,15 +82,41 @@ export function OnThisPage({ sections }: Props) {
     };
     const observer = new ResizeObserver(schedule);
     if (list.current) observer.observe(list.current);
-    window.addEventListener("scroll", schedule, { passive: true });
+    // Match the heading observer: intersecting headings win, then the nearest heading to the top.
+    const headingsObserver = new IntersectionObserver(
+      (entries) => {
+        visible = visible.map((previous, i) => {
+          const entry = entries.find(({ target }) => target === headings[i]);
+          return entry ? entry.isIntersecting : previous;
+        });
+        first = visible.indexOf(true);
+        last = visible.lastIndexOf(true);
+        if (first === -1) {
+          const top = entries[0]?.rootBounds?.top ?? 0;
+          let nearest = Infinity;
+          headings.forEach((heading, i) => {
+            if (!heading) return;
+            const distance = Math.abs(
+              heading.getBoundingClientRect().top - top,
+            );
+            if (distance < nearest) {
+              first = last = i;
+              nearest = distance;
+            }
+          });
+        }
+        if (first !== -1) schedule();
+      },
+      { threshold: 0.9 },
+    );
+    headings.forEach((heading) => heading && headingsObserver.observe(heading));
     window.addEventListener("resize", schedule);
     void document.fonts.ready.then(schedule);
-    schedule();
     return () => {
       mounted = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("scroll", schedule);
+      headingsObserver.disconnect();
       window.removeEventListener("resize", schedule);
     };
   }, [sections]);
@@ -109,6 +126,14 @@ export function OnThisPage({ sections }: Props) {
       <nav aria-label="On this page">
         <p>On this page</p>
         <div className="e-index-track">
+          <svg
+            className="e-index-base-line"
+            aria-hidden="true"
+            width="18"
+            height={line.height}
+          >
+            <path d={line.path} />
+          </svg>
           <svg
             className="e-index-active-line"
             aria-hidden="true"

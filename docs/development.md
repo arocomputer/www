@@ -95,7 +95,7 @@ successful page in Next.js's revalidation cache. A fresh build needs GitHub acce
 Inline code and bold render through escaped React nodes, without raw HTML.
 
 The setup guide documents stable, beta, dev, local, and PR installations. curl
-and brew can install previews beside stable; npm and bun switch the version of
+and brew can install beta beside production; dev uses npm or bun; npm and bun switch the version of
 one package. Keep commands aligned with e's `docs/releases.md`.
 
 The hero and setup guide share `installer.tsx`. Verify all four methods, arrow-key
@@ -109,5 +109,5 @@ tracks headings visible in the viewport; its endpoints animate along a fixed
 square-step track, with animation disabled for reduced motion.
 
 The page-index dot leads in the scroll direction: lower endpoint going down,
-upper endpoint going up. It starts at the upper endpoint and keeps its direction
-during resize or font measurements. Check both directions across a subsection.
+upper endpoint going up. It starts at the lower endpoint and changes direction only when the visible heading range changes.
+Link padding is excluded from both ends of the line. Check both directions across a subsection.

@@ -225,7 +225,6 @@
 .e-index-track a {
   display: flex;
   align-items: center;
-  min-height: 38px;
   padding: 8px 0 8px 16px;
   line-height: 1.5;
 }
@@ -433,24 +432,15 @@
 }
 .e-index-track li {
   position: relative;
-  border-left: 1px solid var(--rule);
 }
 .e-index-track li[data-depth="3"] {
   margin-left: 16px;
 }
-.e-index-track li[data-depth="2"] + li[data-depth="3"]::before,
-.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
-  content: "";
-  position: absolute;
-  left: -17px;
-  width: 16px;
-  border-top: 1px solid var(--rule);
+.e-index-track li:first-child a {
+  padding-top: 0;
 }
-.e-index-track li[data-depth="2"] + li[data-depth="3"]::before {
-  top: 0;
-}
-.e-index-track li[data-depth="3"]:has(+ li[data-depth="2"])::after {
-  bottom: 0;
+.e-index-track li:last-child a {
+  padding-bottom: 0;
 }
 .e-mobile-toc a[data-depth="3"] {
   padding-left: 16px;
@@ -460,6 +450,7 @@
 .e-index-track li[data-active="true"] {
   color: var(--ink);
 }
+.e-index-base-line,
 .e-index-active-line {
   position: absolute;
   inset: 0 auto auto 0;
@@ -471,6 +462,9 @@
   stroke-width: 1;
   stroke-linejoin: miter;
   transition: clip-path 180ms ease-out;
+}
+.e-index-base-line {
+  stroke: var(--rule);
 }
 /* Follow the same square-step path as the line's moving endpoint. */
 .e-index-dot {
