@@ -1,11 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TerminalDemo } from "./_demo/player";
 import { PageFrame } from "./page-frame";
 
-const install = "curl -fsSL https://e.intuitum.sh/install.sh | sh";
+const installers = [
+  { name: "curl", command: "curl -fsSL https://e.intuitum.sh/install.sh | sh" },
+  { name: "npm", command: "npm install -g @intuitums/e" },
+  { name: "bun", command: "bun add -g @intuitums/e" },
+  { name: "brew", command: "brew install intuitums/tap/e" },
+];
 const capabilities = [
   {
     title: "Make changes in your repository",
@@ -40,6 +44,8 @@ const questions = [
 ];
 /** Product overview; detailed setup and reference material live in the guides. */
 export function Home() {
+  const [method, setMethod] = useState(0);
+  const install = installers[method].command;
   const [copyState, setCopyState] = useState("");
   const copyReset = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -69,11 +75,53 @@ export function Home() {
           extensions in any language.
         </p>
         <div id="install" className="e-installer">
-          <div className="e-install-heading">
-            <span>Install</span>
-            <Link href="/e/docs">Setup guide</Link>
+          <div
+            className="e-install-heading"
+            role="tablist"
+            aria-label="Installation method"
+            onKeyDown={(event) => {
+              const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+              if (!keys.includes(event.key)) return;
+              event.preventDefault();
+              const next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? installers.length - 1
+                    : (method +
+                        (event.key === "ArrowRight" ? 1 : -1) +
+                        installers.length) %
+                      installers.length;
+              event.currentTarget.querySelectorAll("button")[next].focus();
+              setMethod(next);
+              setCopyState("");
+            }}
+          >
+            {installers.map(({ name }, index) => (
+              <button
+                key={name}
+                id={`install-tab-${name}`}
+                type="button"
+                role="tab"
+                aria-selected={method === index}
+                aria-controls="install-command"
+                tabIndex={method === index ? 0 : -1}
+                onClick={() => {
+                  setMethod(index);
+                  setCopyState("");
+                }}
+              >
+                {name}
+              </button>
+            ))}
           </div>
-          <div className="e-install-command">
+          <div
+            className="e-install-command"
+            id="install-command"
+            role="tabpanel"
+            aria-labelledby={`install-tab-${installers[method].name}`}
+            tabIndex={0}
+          >
             <code>{install}</code>
             <button
               className="e-copy"
