@@ -8,7 +8,7 @@ description: "Visual rules for Intuitum's compact, light-only editorial website.
 These rules apply to the lab's `src/app/(lab)` routes. e has an independent
 root layout and visual identity; see [e-site.md](docs/e-site.md).
 
-Intuitum is an applied research lab behind Diffuse, Runframe, and 𝑒. The site
+Intuitum is an applied research lab behind Diffuse and 𝑒. The site
 follows the compact editorial layout of [Silicon Mania](https://www.siliconmania.tv/),
 with Intuitum's content, selection color, and font choice. The background is
 Pierre Computer Company's gray, sampled from [pierre.computer](https://pierre.computer/).

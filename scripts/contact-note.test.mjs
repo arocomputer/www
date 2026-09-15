@@ -27,5 +27,5 @@ test("a product mentioned only in a URL does not become the subject", () => {
 });
 
 test("a product bug gets an editable, product-specific subject", () => {
-  assert.equal(suggestSubject("Runframe crashes when I open it."), "Bug report for Runframe");
+  assert.equal(suggestSubject("Diffuse crashes when I open it."), "Bug report for Diffuse");
 });

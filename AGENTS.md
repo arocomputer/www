@@ -1,6 +1,6 @@
 # Agent guide
 
-Marketing sites for Intuitum, the applied research lab behind Diffuse, Runframe, and 𝑒.
+Marketing sites for Intuitum, the applied research lab behind Diffuse and 𝑒.
 The lab lives in `src/app/(lab)`. The independent e site lives in
 `src/app/(sub)/e`, served at `e.intuitum.sh` through `src/proxy.ts` and available
 at `/e` on local and preview deployments. The design rules below apply to the
@@ -29,7 +29,7 @@ weakens the visual system is not done.
   desktop. Text selection is orange `#E29749`. Homepage row hover turns only
   product descriptions or writing dates orange, leaving names and titles
   unchanged. Other links dim on hover without a fill.
-- Intuitum is the lab, not a product skin. Mention Diffuse, Runframe, and 𝑒 in
+- Intuitum is the lab, not a product skin. Mention Diffuse and 𝑒 in
   Intuitum's type and palette.
 - Design tokens live in `src/app/(lab)/globals.css`. Tailwind v4 is configured in CSS, so
   there is no `tailwind.config.js` or `tailwind.config.ts`.

@@ -38,7 +38,7 @@ export function validateNote(note: ContactNote): string {
 /** Suggest a subject locally. Visitors can replace it before sending. */
 export function suggestSubject(message: string): string {
   const text = message.replace(/https?:\/\/\S+|\S+@\S+/gi, "");
-  const products = ["Diffuse", "Runframe", "𝑒"].filter((name) =>
+  const products = ["Diffuse", "𝑒"].filter((name) =>
     name === "𝑒"
       ? /𝑒|\b(?:about|using|with|for) e\b/i.test(text)
       : new RegExp(`\\b${name}\\b`, "i").test(text),

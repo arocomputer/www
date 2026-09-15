@@ -26,11 +26,6 @@ export default function Home() {
             </a>
           </li>
           <li>
-            <a className="index-row group hover:text-ink-muted" href="https://runframe.app">
-              <span>Runframe</span><span className="transition-colors group-hover:text-highlight">software delivery</span>
-            </a>
-          </li>
-          <li>
             <a className="index-row group hover:text-ink-muted" href="https://e.intuitum.sh">
               <span className="product-e">𝑒</span><span className="transition-colors group-hover:text-highlight">agent harness</span>
             </a>
