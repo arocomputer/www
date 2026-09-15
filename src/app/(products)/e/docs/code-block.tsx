@@ -31,16 +31,15 @@ export function CodeBlock({
         <span>{label}</span>
       </div>
       <div className="e-doc-code-body">
-        <pre tabIndex={0} role="group" aria-label={label + " code"}>
-          <code>{children}</code>
-        </pre>
         <button
           className="e-copy"
+          type="button"
           onClick={copy}
           aria-label={"Copy " + label}
           title={status || "Copy " + label}
           data-copied={status === "Copied"}
         >
+          <code className="e-doc-code-text">{children}</code>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             {status === "Copied" ? (
               <path d="m5 12 4 4L19 6" />

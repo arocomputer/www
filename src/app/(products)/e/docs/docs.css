@@ -159,21 +159,17 @@
   font-size: 12px;
   color: var(--muted);
 }
-.e-doc-code-body button {
-  padding: 3px 6px;
-  min-height: 28px;
-}
-.e-doc-code pre {
+.e-doc-code .e-doc-code-text {
   padding: 0;
+  background: none;
+  color: inherit;
+  user-select: text;
   min-width: 0;
   overflow-x: auto;
   font:
     13px/1.9 var(--e-mono),
     monospace;
   white-space: pre;
-}
-.e-doc-code pre:focus-visible {
-  outline-offset: -3px;
 }
 .e-doc-definitions > div {
   display: grid;
@@ -388,7 +384,7 @@
   .e-doc-code-body {
     padding: 16px;
   }
-  .e-doc-code pre {
+  .e-doc-code .e-doc-code-text {
     font-size: 12px;
   }
   .e-doc-code-bar {
@@ -429,8 +425,15 @@
   padding: 20px;
 }
 .e-doc-code-body .e-copy {
-  flex-shrink: 0;
-  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  align-items: flex-start;
+  padding: 8px;
+  margin: -8px;
+  color: var(--ink);
+}
+.e-doc-code-body .e-copy svg {
+  margin-top: 2px;
 }
 .e-doc-subsection {
   margin-top: 32px;
