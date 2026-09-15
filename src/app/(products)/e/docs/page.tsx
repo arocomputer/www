@@ -96,6 +96,58 @@ export default function GuidePage() {
           ),
         },
         {
+          id: "preview-channels",
+          title: "Try development builds",
+          content: (
+            <>
+              <p>
+                Stable is the default. Dev follows tested changes on main; beta
+                is a selected candidate for the next release. Preview channels
+                become available after their first publication.
+              </p>
+              <CodeBlock label="curl beta">
+                {
+                  "curl -fsSL https://e.intuitum.sh/install.sh | sh -s -- --channel beta"
+                }
+              </CodeBlock>
+              <CodeBlock label="npm beta">
+                {"npm install -g @intuitums/e@beta"}
+              </CodeBlock>
+              <CodeBlock label="bun beta">
+                {"bun add -g @intuitums/e@beta"}
+              </CodeBlock>
+              <CodeBlock label="brew beta">
+                {"brew install intuitums/tap/e-beta"}
+              </CodeBlock>
+              <p>
+                Use <code>dev</code> instead of <code>beta</code> for the latest
+                development build. Run <code>e-beta</code> or <code>e-dev</code>
+                . These use separate settings and sessions under{" "}
+                <code>~/.e-beta</code> and <code>~/.e-dev</code>; sign in
+                separately. Updates stay within the installed channel.
+              </p>
+              <p>
+                Curl and brew can keep stable and preview installations side by
+                side. npm and bun replace the installed version of the same
+                package when you change tags. Reinstall{" "}
+                <code>@intuitums/e@latest</code> to return to stable.
+              </p>
+              <p>
+                For a specific version, pass <code>--version X.Y.Z</code> to the
+                shell installer. Preview versions also need the matching{" "}
+                <code>--channel</code>. Use <code>e-beta doctor</code> to check
+                the channel and source commit.
+              </p>
+              <p>
+                From an e checkout, run <code>./x dev /path/to/project</code> to
+                try local changes, or <code>./x preview PR_NUMBER</code> to
+                request an installable PR build. See the repository release
+                guide for downloading the completed artifact.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "open-project",
           title: "Open a project",
           content: (

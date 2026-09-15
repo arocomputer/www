@@ -18,6 +18,7 @@ body {
   --muted: #666;
   --rule: #e0e0e0;
   --field: #f2f2f2;
+  --highlight: #e29749;
   background: var(--paper);
   color: var(--muted);
   min-height: 100dvh;
@@ -47,7 +48,7 @@ body {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
-/* Text entry uses a pale fill and outer halo for mouse and keyboard focus. */
+/* Text entry uses an orange tint and halo for mouse and keyboard focus. */
 .e-site
   :is(
     textarea,
@@ -60,10 +61,10 @@ body {
     input[type="password"],
     input[type="number"]
   ):focus {
-  background: #fffef0;
+  background: color-mix(in srgb, var(--highlight) 12%, var(--paper));
   border-color: var(--ink);
   outline: none;
-  box-shadow: 0 0 0 3px #f5f3bc;
+  box-shadow: 0 0 0 3px var(--highlight);
 }
 .e-shell {
   max-width: 1080px;
@@ -198,11 +199,11 @@ body {
 .e-copy:hover,
 .e-site .e-copy:focus-visible {
   color: var(--ink);
-  background: #fffbdc;
+  background: color-mix(in srgb, var(--highlight) 25%, var(--paper));
   outline: none;
 }
 .e-site .e-copy:focus-visible {
-  background: #f5f3bc;
+  background: color-mix(in srgb, var(--highlight) 45%, var(--paper));
 }
 .e-copy svg {
   flex: 0 0 20px;

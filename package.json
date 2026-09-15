@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs",
+    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs tests/e/releases.test.mjs",
     "test:recording": "python3 -B -m unittest discover -s tests/e -p 'test_*.py'",
     "test:routes": "node --test tests/e/home-routing.test.mjs"
   },
