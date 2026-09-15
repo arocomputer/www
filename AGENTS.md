@@ -23,11 +23,19 @@ the guides relevant to the task, then check the implementation.
 - Inspect interface changes at desktop and mobile widths, including keyboard and
   reduced motion. Report actual checks and limitations.
 
+## Branches and pull requests
+
+- Before the first push, name the branch `<type>/<slug>`. Use the PR title's
+  conventional type or scope plus two or three lowercase words, for example
+  `bench/real-launches` or `fix/tool-tree-compaction`. Never push `main`, a bare
+  SHA, or a vague generated name.
+- Never open a PR unless the developer explicitly asks you to.
+
 ## Releases
 
-Follow [Deployment](docs/deployment.md). Open a PR only when requested. Do not
-merge, publish, send mail, or deploy without authorization. A merge to `main`
-deploys production through Vercel's Git integration.
+Follow [Deployment](docs/deployment.md). Do not merge, publish, send mail, or
+deploy without authorization. A merge to `main` deploys production through
+Vercel's Git integration.
 
 Keep the required check names `Vercel`, `Lint & typecheck`, and `Secret scan`.
 Do not create a Vercel project with the CLI or change the Next.js Framework Preset.
