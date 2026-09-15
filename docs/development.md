@@ -107,3 +107,7 @@ page indexes. Keep unrelated topics as sections. Check the square track steps an
 continuous active line when navigating into and out of a subsection. The line
 tracks headings visible in the viewport; its endpoints animate along a fixed
 square-step track, with animation disabled for reduced motion.
+
+The page-index dot leads in the scroll direction: lower endpoint going down,
+upper endpoint going up. It starts at the upper endpoint and keeps its direction
+during resize or font measurements. Check both directions across a subsection.

@@ -20,8 +20,14 @@ export function OnThisPage({ sections }: Props) {
   useEffect(() => {
     let frame = 0;
     let mounted = true;
+    let previousScroll = window.scrollY;
+    let scrollingDown = false;
     const measure = () => {
       frame = 0;
+      if (window.scrollY !== previousScroll) {
+        scrollingDown = window.scrollY > previousScroll;
+        previousScroll = window.scrollY;
+      }
       let index = 0;
       sections.forEach(({ id }, i) => {
         const heading = document.getElementById(id);
@@ -55,17 +61,21 @@ export function OnThisPage({ sections }: Props) {
         })
         .join(" ");
       const height = list.current!.offsetHeight;
-      const top = rows[index].offsetTop;
-      const bottom = height - rows[last].offsetTop - rows[last].offsetHeight;
-      const end = rows
-        .slice(0, last + 1)
-        .reduce(
-          (distance, row, i) =>
-            distance +
-            row.offsetHeight +
-            (i > 0 && sections[i].depth !== sections[i - 1].depth ? 16 : 0),
-          0,
-        );
+      const top = rows[index].offsetTop + 8;
+      const bottom =
+        height - rows[last].offsetTop - rows[last].offsetHeight + 8;
+      // Distances include each horizontal step; the dot must follow the track, not cut diagonally.
+      let distance = 0;
+      let start = 0;
+      let finish = 0;
+      rows.forEach((row, i) => {
+        if (i > 0 && sections[i].depth !== sections[i - 1].depth)
+          distance += 16;
+        if (i === index) start = distance + 8;
+        distance += row.offsetHeight;
+        if (i === last) finish = distance - 8;
+      });
+      const end = scrollingDown ? finish : start;
       setLine((previous) =>
         previous.path === path &&
         previous.height === height &&
