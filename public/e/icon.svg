@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#252525"/><g fill="#fafafa"><rect x="24" y="12" width="24" height="8"/><rect x="16" y="28" width="24" height="8"/><rect x="24" y="44" width="24" height="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Match the header's paper and ink colors in each system theme. -->
+  <style>
+    .paper { fill: #f7f7f4; }
+    .ink { fill: #26251e; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #14120b; }
+      .ink { fill: #edecec; }
+    }
+  </style>
+  <rect class="paper" width="64" height="64" rx="12"/>
+  <g class="ink">
+    <rect x="24" y="12" width="24" height="8"/>
+    <rect x="16" y="28" width="24" height="8"/>
+    <rect x="24" y="44" width="24" height="8"/>
+  </g>
+</svg>
