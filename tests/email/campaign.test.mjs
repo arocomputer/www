@@ -9,9 +9,8 @@ process.env.MARKETING_POSTAL_ADDRESS = "Example sender address";
 process.env.UNSUBSCRIBE_SECRET = "test-only-unsubscribe-secret";
 
 const { sendCampaign } = await import("../../src/lib/email/campaign.ts");
-const { prepareMarketingEmail, sendMarketingEmail } = await import(
-  "../../src/lib/email/marketing.ts"
-);
+const { prepareMarketingEmail, sendMarketingEmail } =
+  await import("../../src/lib/email/marketing.ts");
 const text = "Update. {{unsubscribe_url}} {{postal_address}}";
 
 test("campaign preview reads subscribed recipients without sending a probe email", async (t) => {

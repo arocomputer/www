@@ -6,8 +6,7 @@ const RESEND_API_KEY =
 const normalize = (email: string) => email.trim().toLowerCase();
 
 export type SubscribeResult =
-  | { ok: true }
-  | { ok: false; reason: "not_configured" | "failed" };
+  { ok: true } | { ok: false; reason: "not_configured" | "failed" };
 
 /** Record consent; callers handle network failures independently of notification delivery. */
 export async function subscribeContact(input: {

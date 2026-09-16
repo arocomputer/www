@@ -6,8 +6,7 @@ import { useEffect } from "react";
 export function DisclosureInteractions() {
   useEffect(() => {
     let press:
-      | { element: Element; x: number; y: number; dragged: boolean }
-      | undefined;
+      { element: Element; x: number; y: number; dragged: boolean } | undefined;
     const target = (event: Event) =>
       event.target instanceof Element
         ? event.target.closest(".e-site summary, .e-site button[aria-expanded]")

@@ -68,8 +68,7 @@ export function verifyUnsubToken(
 }
 
 export type UnsubResult =
-  | { ok: true }
-  | { ok: false; reason: "not_configured" | "failed" };
+  { ok: true } | { ok: false; reason: "not_configured" | "failed" };
 
 /** Set the contact to unsubscribed globally in Resend (team-wide opt-out). */
 export async function unsubscribeEmail(email: string): Promise<UnsubResult> {
