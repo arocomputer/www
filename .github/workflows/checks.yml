@@ -63,4 +63,9 @@ jobs:
         run: npm run test:recording
 
       - name: Production build
+        # The changelog prerender reads e's public releases from the GitHub API.
+        # Anonymous callers get 60 requests an hour per address, which shared
+        # runner addresses exhaust; the token raises it to 5,000.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build

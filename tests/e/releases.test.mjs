@@ -7,6 +7,24 @@ const release = {
   intro: "Changes",
   groups: { "New features": ["A"], Improvements: [], Fixes: [] },
 };
+test("a rate-limited lookup keeps the releases it already has", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ message: "rate limit" }, { status: 403 }),
+  );
+  const known = [release];
+  assert.deepEqual(
+    (await publishedReleases(known)).map((r) => r.version),
+    ["1.2.3"],
+  );
+});
+
+test("any other lookup failure still fails the build", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ message: "not found" }, { status: 404 }),
+  );
+  await assert.rejects(() => publishedReleases([]), /404/);
+});
+
 test("release data requires a stable identity and fixed text groups", () => {
   assert.equal(parseRelease(release, "1.2.3", "2026-09-15").title, "A release");
   assert.throws(() => parseRelease(release, "1.2.3-beta.1", "2026-09-15"));
