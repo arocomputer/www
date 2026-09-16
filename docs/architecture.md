@@ -61,7 +61,8 @@ removes the transition. The cursor stays the native arrow except in contact text
 fields, which use a text cursor and no focus outline. A fixed Legal link sits at the top left.
 
 The writings index and essays use the same black and pale green palette with
-Space Grotesk in a centered reading column, with navigation at the page edges. Published content lives in
+Space Grotesk in a centered reading column, with the corner navigation fixed and
+using difference blending, matching the homepage. Published content lives in
 `writings/posts.ts`; the retired essay redirects to the index. The legal
 directory, individual policies, product listings, robots transcript, unsubscribe
 states, contact form, and missing pages all share this reading layout.

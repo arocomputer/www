@@ -170,7 +170,9 @@ layout. Verify that the robots transcript scrolls inside its column and that
 unsubscribe GET requests only display a confirmation or status.
 
 The homepage has no entrance animation. The lockup and manifesto scroll normally;
-the Legal link and product credit remain fixed and use difference blending.
+the Legal link and product credit remain fixed and use difference blending. Inner
+pages keep the same corner navigation fixed with difference blending, so it stays
+visible while scrolling.
 Check the text-link underlines and the native arrow cursor at desktop and mobile
 widths. Contact text fields use a text cursor without an extra focus outline;
 other controls retain their focus indicators. Writings rows underline only their
