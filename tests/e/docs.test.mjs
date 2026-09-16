@@ -11,6 +11,7 @@ import {
   callouts,
   docsRef,
   frontMatter,
+  guidesIn,
   HOME_SLUG,
   slug,
 } from "../../scripts/e/docs/docs.mjs";
@@ -126,6 +127,36 @@ test("links point at routes, or at the repository when they are not pages", asyn
     body,
     /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/src\/lib\.rs\)/,
   );
+});
+
+test("guides under docs/guides link out of the repository from their real path", async () => {
+  const checkout = await mkdtemp(join(tmpdir(), "docs-checkout-"));
+  const start = join(checkout, "docs", "guides", "start");
+  await mkdir(start, { recursive: true });
+  await writeFile(
+    join(start, "README.md"),
+    lines("---", "title: Start", "description: begin here", "order: 1", "---"),
+  );
+  await writeFile(
+    join(start, "getting-started.md"),
+    lines(
+      "---",
+      "title: Getting started",
+      "description: install e",
+      "order: 1",
+      "---",
+      "",
+      "Read [the releases guide](../../../contributing/releases.md).",
+    ),
+  );
+  const { dir, prefix } = guidesIn(checkout);
+  assert.equal(prefix, "docs/guides");
+  const index = await build(dir, prefix);
+  assert.match(
+    index.docs[0].lead,
+    /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/contributing\/releases\.md\)/,
+  );
+  await rm(checkout, { recursive: true, force: true });
 });
 
 test("the getting-started guide is the docs root", async () => {
