@@ -21,7 +21,7 @@ const installers = [
   },
 ];
 
-/** Choose and copy an installation command in the hero or setup guide. */
+/** Choose and copy an installation command in the hero. */
 export function Installer() {
   const id = useId();
   const [method, setMethod] = useState(0);

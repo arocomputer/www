@@ -14,7 +14,7 @@ src/
     (products)/
       e/                      e.intuitum.sh; /e on previews
         _demo/                native video player and controls
-        docs/                 public guides, desktop sidebar, mobile menu, search, and code blocks
+        docs/                 imported guides, sidebar, mobile menu, search, and code blocks
         changelog/            published release history
         legal/                product policies and directory
         contact/              product contact form
@@ -84,7 +84,9 @@ The native video player belongs in `_demo`. Source frames and their export tools
 live in `scripts/e/video`; only the MP4 and poster are served to visitors.
 The public docs folder contains both pages and their shared reading components.
 The generated documentation index supplies the topic order for the desktop
-sidebar, mobile menu, empty search results, sitemap, and `llms.txt`.
+sidebar, mobile menu, empty search results, sitemap, and `llms.txt`. It also
+routes e's `start/getting-started.md` to `/e/docs`, so the docs root is the
+repository's guide rather than a page written here.
 
 ## Hosts and URLs
 

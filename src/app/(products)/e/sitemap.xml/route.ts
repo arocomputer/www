@@ -2,7 +2,8 @@ import { docs, groups, publicDocPath } from "../docs/data";
 
 /** Index e's stable pages and every generated guide on the canonical domain. */
 export function GET() {
-  const paths = [
+  // The home guide's route is `/docs`, which the fixed paths already carry.
+  const paths = new Set([
     "/",
     "/changelog",
     "/docs",
@@ -15,8 +16,8 @@ export function GET() {
     "/legal/report-vulnerability",
     "/legal/safety",
     "/contact",
-  ];
-  const urls = paths
+  ]);
+  const urls = [...paths]
     .map((path) => `<url><loc>https://e.intuitum.sh${path}</loc></url>`)
     .join("");
   return new Response(

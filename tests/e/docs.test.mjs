@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -11,6 +11,7 @@ import {
   callouts,
   docsRef,
   frontMatter,
+  HOME_SLUG,
   slug,
 } from "../../scripts/e/docs.mjs";
 
@@ -37,6 +38,18 @@ async function fixture() {
     lines("---", "title: Usage", "description: day to day", "order: 2", "---"),
   );
   await writeFile(
+    join(root, "start", "getting-started.md"),
+    lines(
+      "---",
+      "title: Getting started",
+      "description: install e",
+      "order: 1",
+      "---",
+      "",
+      "Install it.",
+    ),
+  );
+  await writeFile(
     join(root, "start", "models.md"),
     lines(
       "---",
@@ -50,6 +63,8 @@ async function fixture() {
       "## Dialects",
       "",
       "See [sessions](../usage/sessions.md) and [the source](../../src/lib.rs).",
+      "",
+      "Open [getting started](getting-started.md).",
       "",
       "### Nested heading",
       "",
@@ -111,6 +126,21 @@ test("links point at routes, or at the repository when they are not pages", asyn
     body,
     /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/src\/lib\.rs\)/,
   );
+});
+
+test("the getting-started guide is the docs root", async () => {
+  const index = await build(await fixture());
+  const home = index.docs.find((entry) => entry.slug === HOME_SLUG);
+  assert.equal(home.route, "/e/docs");
+  const body = index.docs.find((entry) => entry.slug === "models").sections[0]
+    .body;
+  assert.match(body, /\]\(\/e\/docs\)/, "a link to it is not the root");
+});
+
+test("docs without a getting-started guide stop the import", async () => {
+  const root = await fixture();
+  await rm(join(root, "start", `${HOME_SLUG}.md`));
+  await assert.rejects(() => build(root), /has no getting-started\.md/);
 });
 
 test("a guide without front matter stops the import", async () => {

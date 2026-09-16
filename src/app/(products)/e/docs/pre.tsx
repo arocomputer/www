@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { CodeBlock } from "./code-block";
 
-/** Fenced blocks in the guides keep the copy affordance the pages always had. */
+/** Fenced blocks in the guides are labelled by their info string, not GitHub's class. */
 const LABELS: Record<string, string> = {
   bash: "Shell",
   sh: "Shell",
@@ -15,19 +15,37 @@ const LABELS: Record<string, string> = {
   ts: "TypeScript",
   rust: "Rust",
   md: "Markdown",
+  markdown: "Markdown",
   yaml: "YAML",
 };
 
-/** A markdown fenced block, labelled with its language instead of GitHub's class. */
+/** The code behind a highlighted block, which is spans once rehype-highlight runs. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  const children = (node as { props?: { children?: ReactNode } } | null)?.props
+    ?.children;
+  return children === undefined ? "" : textOf(children);
+}
+
+/**
+ * A markdown fenced block. The element MDX hands over carries the language on
+ * its `code` child and the text (or the highlighter's spans) inside it; the
+ * block needs the text separately to copy it exactly. A fence with no language
+ * is an example: it gets no caption and no copy affordance.
+ */
 export function Pre({ children }: { children?: ReactNode }) {
   const code = Array.isArray(children) ? children[0] : children;
   const props = (
     code as { props?: { className?: string; children?: ReactNode } } | undefined
   )?.props;
   const language = /language-([\w-]+)/.exec(props?.className ?? "")?.[1] ?? "";
-  const text =
-    typeof props?.children === "string"
-      ? props.children
-      : String(props?.children ?? "");
-  return <CodeBlock label={LABELS[language] ?? "Shell"}>{text}</CodeBlock>;
+  return (
+    <CodeBlock
+      label={LABELS[language] ?? (language || undefined)}
+      text={textOf(props?.children)}
+    >
+      {props?.children}
+    </CodeBlock>
+  );
 }

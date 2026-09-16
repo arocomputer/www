@@ -20,7 +20,8 @@ import { fileURLToPath } from "node:url";
  * turns it into pages. It reads a checkout (`E_DOCS_PATH`) or the repository
  * tarball (`E_DOCS_REF`, default `main`), rewrites the links to site routes or
  * GitHub, and writes `src/generated/docs.json` for the pages, the sidebar,
- * the search index, and llms.txt.
+ * the search index, and llms.txt. The guide named `getting-started` becomes the
+ * docs root, `/e/docs`, so the site shows e's own text before anything else.
  *
  * The front matter contract is documented in e's `docs/README.md`; changing it
  * means changing this file in the same breath.
@@ -34,6 +35,9 @@ const MAX_ARCHIVE_ENTRIES = 2_000;
 const MAX_GROUPS = 20;
 const MAX_GUIDES = 100;
 const MAX_GUIDE_BYTES = 512 * 1024;
+
+/** The guide the website renders at `/e/docs`; e's `docs/README.md` names it. */
+export const HOME_SLUG = "getting-started";
 
 /** Accept ordinary Git refs and commit hashes, never URL syntax or traversal. */
 export function docsRef(value = "main") {
@@ -353,7 +357,7 @@ export async function build(docs) {
       slugs.add(slugName);
       sources.push({
         slug: slugName,
-        route: `/e/docs/${slugName}`,
+        route: slugName === HOME_SLUG ? "/e/docs" : `/e/docs/${slugName}`,
         group: group.slug,
         order: fields.order,
         title: fields.title,
@@ -365,6 +369,13 @@ export async function build(docs) {
         throw new Error(`docs/ exceeds ${MAX_GUIDES} guides`);
       }
     }
+  }
+  if (!sources.some((doc) => doc.slug === HOME_SLUG)) {
+    throw new Error(
+      `docs/ has no ${HOME_SLUG}.md, and the website's /docs page renders it ` +
+        "(docs/README.md in intuitums/e explains the guide). Merge that guide, " +
+        "or point E_DOCS_PATH at a checkout that has it",
+    );
   }
   const routes = new Map(sources.map((doc) => [doc.source, doc.route]));
 

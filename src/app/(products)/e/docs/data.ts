@@ -44,6 +44,16 @@ export type DocNavGroup = {
 export const groups: Group[] = index.groups;
 export const docs: Doc[] = index.docs as Doc[];
 
+/** The docs root. `scripts/e/docs.mjs` gives this route to the home guide. */
+export const HOME_ROUTE = "/e/docs";
+
+/** The guide the docs root renders; the import fails without one. */
+export function home(): Doc {
+  const entry = docs.find((item) => item.route === HOME_ROUTE);
+  if (!entry) throw new Error(`the docs index has no ${HOME_ROUTE} guide`);
+  return entry;
+}
+
 /** Guides of one group, in their authored order. */
 export function groupDocs(slug: string): Doc[] {
   return docs
