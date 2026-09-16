@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "E / AI Agent Harness",
   description,
   alternates: { canonical: "https://e.intuitum.sh" },
-  icons: { icon: "/e/icon.svg?v=header-colors" },
+  icons: { icon: "/e/icon.svg?v=warm-neutral-square" },
   openGraph: {
     title: "E / AI Agent Harness",
     description,
@@ -32,8 +32,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#14120b" },
+    {
+      media: "(prefers-color-scheme: light)",
+      color: "rgb(247 247 244)",
+    },
+    { media: "(prefers-color-scheme: dark)", color: "rgb(16 15 12)" },
   ],
   colorScheme: "light dark",
 };

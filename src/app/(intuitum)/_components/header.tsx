@@ -15,7 +15,7 @@ export function Header() {
       className={
         pathname === "/contact"
           ? "contact-header"
-          : "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          : "flex items-center justify-between gap-4"
       }
     >
       <Link

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
+import { SiteMenu } from "./site-menu";
 
 type Props = { children: ReactNode };
 
@@ -30,6 +31,7 @@ export function PageFrame({ children }: Props) {
               GitHub
             </a>
           </nav>
+          <SiteMenu />
         </header>
         <main id="main">{children}</main>
       </div>

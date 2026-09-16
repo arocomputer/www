@@ -14,14 +14,19 @@
   font-size: 15px !important;
   line-height: 1;
 }
-.e-search-trigger:hover {
-  border-color: var(--muted);
-  color: var(--ink);
+@media (hover: hover) {
+  .e-search-trigger:hover {
+    border-color: var(--muted);
+    color: var(--ink);
+  }
 }
+.e-site .e-search-trigger:focus,
 .e-site .e-search-trigger:focus-visible {
+  border-color: var(--rule-strong);
   outline: none;
-  border-color: var(--muted);
-  color: var(--ink);
+  background: var(--paper);
+  color: var(--muted);
+  box-shadow: none;
 }
 .e-search-trigger kbd {
   font: inherit;
@@ -36,10 +41,10 @@
   border-radius: 9px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 16px 70px #0002;
+  box-shadow: 0 16px 70px var(--dialog-shadow);
 }
 .e-search-dialog::backdrop {
-  background: #1c1c1c45;
+  background: var(--dialog-backdrop);
 }
 .e-search-panel {
   display: flex;
@@ -64,8 +69,12 @@
   font-size: 17px;
   outline: none;
 }
-.e-search-input-row input:focus-visible {
+.e-site .e-search-dialog .e-search-input-row input[type="text"]:focus,
+.e-site .e-search-dialog .e-search-input-row input[type="text"]:focus-visible {
+  border-color: transparent;
   outline: none;
+  background: transparent;
+  box-shadow: none;
 }
 .e-search-close {
   font-size: 12px !important;
@@ -125,16 +134,15 @@
 }
 @media (max-width: 760px) {
   .e-search-trigger {
-    width: auto;
+    width: 100%;
+    max-width: 210px;
     height: 34px;
+    justify-self: center;
     padding-inline: 12px;
     font-size: 15px !important;
     gap: 10px;
   }
   .e-search-trigger kbd {
-    display: none;
-  }
-  .e-doc-header nav a:first-child {
     display: none;
   }
   .e-search-dialog {

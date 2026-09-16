@@ -23,7 +23,8 @@ const nextConfig: NextConfig = {
 
   // Allow local development assets over the configured LAN and Tailscale hosts.
   allowedDevOrigins: [
-    "*.ts.net", // Tailscale MagicDNS hostnames (e.g. mac.tail4c37a7.ts.net)
+    "*.tail4c37a7.ts.net", // This tailnet's MagicDNS hosts
+    "*.ts.net", // Other Tailscale hostnames
     "100.64.0.0/10", // Tailscale CGNAT IP range
     "192.168.0.0/16", // common LAN range
   ],

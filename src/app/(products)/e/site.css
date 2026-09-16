@@ -1,11 +1,40 @@
 @import "tailwindcss";
 
-/* System preferences choose Cursor's warm neutral palettes.
-   The green accent and recorded terminal retain their own colors. */
-/* Continuous outer rails and section rules frame one centered reading column. */
+/* System preferences choose a warm neutral palette. Semantic color tokens keep
+   page styles independent of the underlying notation and theme values. */
 :root {
   color-scheme: light dark;
-  background: light-dark(#f7f7f4, #14120b);
+
+  /* Surfaces */
+  --paper: light-dark(rgb(247 247 244), rgb(16 15 12));
+  --docs-paper: light-dark(rgb(253 253 252), rgb(21 20 16));
+  --field: light-dark(rgb(242 241 237), rgb(25 24 19));
+  --docs-field: light-dark(rgb(243 243 240), rgb(30 29 24));
+  --button-hover: light-dark(rgb(59 58 51), rgb(215 214 213));
+
+  /* Ink and status */
+  --ink: light-dark(rgb(38 37 30), rgb(237 236 236));
+  --muted: color-mix(in oklab, var(--ink) 60%, transparent);
+  --rule: color-mix(in oklab, var(--ink) 10%, transparent);
+  --rule-strong: color-mix(in oklab, var(--ink) 20%, transparent);
+  --success: light-dark(rgb(34 128 68), rgb(138 203 156));
+  --error: light-dark(rgb(154 52 40), rgb(255 170 160));
+
+  /* Accent and overlays */
+  --highlight: rgb(222 230 209);
+  --selection-ink: rgb(38 37 30);
+  --dialog-shadow: rgb(0 0 0 / 13%);
+  --dialog-backdrop: rgb(28 28 28 / 27%);
+
+  /* Recorded terminal */
+  --terminal-paper: rgb(0 0 0);
+  --terminal-ink: rgb(222 222 216);
+  --terminal-focus: rgb(238 238 238);
+  --terminal-control: rgb(255 255 255);
+  --terminal-track: rgb(255 255 255 / 25%);
+  --terminal-track-focus: rgb(255 255 255 / 44%);
+
+  background: var(--paper);
 }
 html {
   -webkit-font-smoothing: antialiased;
@@ -14,15 +43,8 @@ html {
 body {
   margin: 0;
 }
+/* Continuous outer rails and section rules frame one centered reading column. */
 .e-site {
-  --paper: light-dark(#f7f7f4, #14120b);
-  --ink: light-dark(#26251e, #edecec);
-  --muted: color-mix(in oklab, var(--ink) 60%, transparent);
-  --rule: color-mix(in oklab, var(--ink) 10%, transparent);
-  --field: light-dark(#f2f1ed, #1b1913);
-  --rule-strong: color-mix(in oklab, var(--ink) 20%, transparent);
-  --button-hover: light-dark(#3b3a33, #d7d6d5);
-  --highlight: #dee6d1;
   background: var(--paper);
   color: var(--muted);
   min-height: 100dvh;
@@ -33,7 +55,7 @@ body {
 }
 .e-site ::selection {
   background: var(--highlight);
-  color: #26251e;
+  color: var(--selection-ink);
 }
 .e-site a {
   color: inherit;
@@ -97,7 +119,25 @@ body {
 .e-mark:hover {
   text-decoration: none !important;
 }
-.e-header nav {
+.e-menu-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: square;
+}
+.e-menu-icon path {
+  vector-effect: non-scaling-stroke;
+}
+.e-site-menu-trigger[aria-expanded="true"],
+.e-doc-menu-trigger[aria-expanded="true"] {
+  background: var(--field);
+}
+.e-site-mobile-menu {
+  display: none;
+}
+.e-header > nav {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -231,7 +271,7 @@ body {
   stroke-linejoin: round;
 }
 .e-copy[data-copied="true"] svg {
-  color: light-dark(#228044, #8acb9c);
+  color: var(--success);
 }
 .e-copy-error {
   position: absolute;
@@ -449,19 +489,49 @@ body {
     line-height: 1.8;
   }
   .e-shell {
-    margin: 20px 12px;
+    margin: 0;
+    border: 0;
   }
   .e-header {
     gap: 12px;
     padding: 12px 20px;
     min-height: 70px;
   }
-  .e-header nav {
-    gap: 16px;
-    font-size: 13px;
+  .e-header > nav {
+    display: none;
   }
-  .e-header .e-button {
-    padding-inline: 8px;
+  .e-site-mobile-menu {
+    display: block;
+  }
+  .e-site-menu-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+  }
+  .e-site-mobile-panel {
+    position: fixed;
+    inset: 70px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+    background: var(--paper);
+    overflow-y: auto;
+  }
+  .e-site-mobile-panel[hidden] {
+    display: none;
+  }
+  .e-site-mobile-panel a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 48px;
+    padding-inline: 12px;
+    color: var(--ink);
   }
   .e-button {
     padding-inline: 12px;

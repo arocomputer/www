@@ -94,7 +94,7 @@
 .e-contact-error {
   font-size: 13px;
   margin-top: 16px;
-  color: light-dark(#9a3428, #ffaaa0);
+  color: var(--error);
 }
 .e-contact-error:empty {
   margin: 0;

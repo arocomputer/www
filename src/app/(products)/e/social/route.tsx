@@ -1,14 +1,20 @@
 import { ImageResponse } from "next/og";
 import { Logo } from "../logo";
 
+const sharePalette = {
+  paper: "rgb(250 250 250)",
+  ink: "rgb(36 36 36)",
+  rule: "rgb(217 217 217)",
+} as const;
+
 /** Share image preserves the product site's single column and horizontal rules. */
 export function GET() {
   return new ImageResponse(
     (
       <div
         style={{
-          background: "#fafafa",
-          color: "#242424",
+          background: sharePalette.paper,
+          color: sharePalette.ink,
           display: "flex",
           width: "100%",
           height: "100%",
@@ -20,7 +26,7 @@ export function GET() {
             display: "flex",
             flexDirection: "column",
             width: "100%",
-            border: "1px solid #d9d9d9",
+            border: `1px solid ${sharePalette.rule}`,
           }}
         >
           <div
@@ -29,7 +35,7 @@ export function GET() {
               alignItems: "center",
               gap: 24,
               padding: "18px 32px",
-              borderBottom: "1px solid #d9d9d9",
+              borderBottom: `1px solid ${sharePalette.rule}`,
             }}
           >
             <Logo height={50} />
@@ -58,7 +64,7 @@ export function GET() {
                 display: "flex",
                 justifyContent: "space-between",
                 padding: "24px 32px",
-                borderTop: "1px solid #d9d9d9",
+                borderTop: `1px solid ${sharePalette.rule}`,
                 fontSize: 21,
                 lineHeight: 1.6,
               }}

@@ -73,9 +73,9 @@ Report what was actually inspected.
 | Area            | Verify                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Intuitum layout | Homepage entrance, internal navigation, footer, products, writing, legal directory                    |
-| e layout        | Installer tabs and copy, FAQ click/drag behavior, contact and legal links                             |
+| e layout        | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                |
 | Terminal demo   | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay            |
-| Public e docs   | Sidebar, Home, logo, Previous/Next, top anchors, code copy, section tracking                          |
+| Public e docs   | Desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy, section tracking     |
 | Docs search     | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration      |
 | Contact         | Shared validation, unchecked opt-in, review, failure response, success only after provider acceptance |
 | Host routing    | Lab root, product root, `/e` preview, docs, policy page, public assets, unknown product URL           |
