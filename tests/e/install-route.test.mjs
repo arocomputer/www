@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { GET } from "../../src/app/(products)/e/install.sh/route.ts";
+import { GET } from "../../src/pages/e/install.sh.ts";
 
 /** The public install URL serves only shell scripts and fails closed on upstream errors. */
 test("installer preserves the maintained script and marks it as plain text", async (t) => {

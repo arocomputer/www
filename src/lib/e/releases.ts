@@ -65,10 +65,9 @@ function githubHeaders(): Record<string, string> {
  * repository.
  *
  * A rate-limited list is not a bad changelog, so it returns what it already has
- * instead of failing the build: the supplied fallback, plus any pages read
- * before the limit. The page revalidates every five minutes, so a build that ran
- * into the limit corrects itself shortly after it deploys. Every other failure
- * still throws, because that is a real problem with the request.
+ * instead of failing the page: the supplied fallback, plus any pages read
+ * before the limit. A later lookup corrects itself once the limit resets. Every
+ * other failure still throws, because that is a real problem with the request.
  */
 export async function publishedReleases(
   fallback: Release[],
@@ -79,7 +78,6 @@ export async function publishedReleases(
       `https://api.github.com/repos/intuitums/e/releases?per_page=100&page=${page}`,
       {
         headers: githubHeaders(),
-        next: { revalidate: 300 },
         signal: AbortSignal.timeout(15000),
       },
     );
@@ -109,7 +107,6 @@ export async function publishedReleases(
       const asset = await fetch(
         `https://github.com/intuitums/e/releases/download/${entry.tag_name}/release.json`,
         {
-          next: { revalidate: 300 },
           signal: AbortSignal.timeout(15000),
         },
       );
@@ -127,4 +124,43 @@ export async function publishedReleases(
   return [...result.values()].sort(
     (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
   );
+}
+
+/** How long a looked-up release list is served before the next lookup. */
+const FRESH_MS = 300_000;
+
+/**
+ * `publishedReleases`, cached in the Workers Cache API for five minutes so the
+ * changelog does not ask GitHub on every request. A failed refresh keeps
+ * serving the last good list for up to a day, then the fallback, as ISR kept
+ * the last rendered page. Without a Cache API (`astro dev`) every call looks
+ * the releases up.
+ */
+export async function cachedReleases(fallback: Release[]): Promise<Release[]> {
+  const key = new Request("https://e.intuitum.sh/changelog/releases.json");
+  let cache: Cache | undefined;
+  let stored: { at: number; releases: Release[] } | undefined;
+  try {
+    cache = (caches as unknown as { default: Cache }).default;
+    stored = await (await cache.match(key))?.json();
+  } catch {
+    cache = undefined;
+  }
+  if (stored && Date.now() - stored.at < FRESH_MS) return stored.releases;
+  try {
+    const releases = await publishedReleases(fallback);
+    await cache
+      ?.put(
+        key,
+        Response.json(
+          { at: Date.now(), releases },
+          { headers: { "cache-control": "max-age=86400" } },
+        ),
+      )
+      .catch(() => undefined);
+    return releases;
+  } catch (error) {
+    console.error("Release lookup failed; serving the last known list", error);
+    return stored?.releases ?? fallback;
+  }
 }

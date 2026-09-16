@@ -1,0 +1,34 @@
+---
+import Intuitum from "../layouts/Intuitum.astro";
+import LegalDocument, {
+  type LegalSection,
+} from "../components/intuitum/LegalDocument.astro";
+
+const sections: LegalSection[] = [
+  {
+    heading: "Current subprocessors",
+    body: [
+      "Cloudflare, Inc. — hosting and infrastructure for intuitum.sh and our products. United States.",
+      "Resend — delivery of transactional email, including messages sent through our contact form. United States.",
+    ],
+  },
+  {
+    heading: "Changes to this list",
+    body: [
+      "We review this list as our vendors change and will give notice under our Data Processing Addendum before adding or replacing a subprocessor.",
+    ],
+  },
+];
+---
+
+<Intuitum
+  title="Subprocessors"
+  description="The vendors Intuitum engages to help deliver the Services, referenced by our Data Processing Addendum."
+>
+  <LegalDocument
+    title="Subprocessors"
+    updated="September 16, 2026"
+    intro="Intuitum uses a small number of subprocessors to deliver the Services. This list is referenced by our Data Processing Addendum and reflects who currently touches customer data on our behalf."
+    sections={sections}
+  />
+</Intuitum>

@@ -1,0 +1,114 @@
+---
+/**
+ * The document every intuitum.sh route renders inside: typography, dark
+ * browser chrome, the skip link, and the page's head. `og` replaces the
+ * default share card when a page has its own (writings); otherwise the site
+ * card applies. `robots` is the robots meta content for pages kept out of
+ * search (unsubscribe, the 404).
+ */
+import "@fontsource-variable/space-grotesk";
+import "../styles/intuitum.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  robots?: string;
+  og?: {
+    title: string;
+    description: string;
+    type: "article";
+    publishedTime: string;
+  };
+}
+
+const SITE = "https://intuitum.sh";
+const SITE_DESCRIPTION =
+  "Intuitum is an applied research lab building tools in the open.";
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  canonical,
+  robots,
+  og,
+} = Astro.props;
+const fullTitle = title ? `${title} / Intuitum` : "Intuitum";
+const image = `${SITE}/opengraph-image.png`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      og ? (
+        <>
+          <meta property="og:title" content={og.title} />
+          <meta property="og:description" content={og.description} />
+          <meta property="og:type" content={og.type} />
+          <meta property="article:published_time" content={og.publishedTime} />
+        </>
+      ) : (
+        <>
+          <meta property="og:title" content="Intuitum" />
+          <meta property="og:description" content={SITE_DESCRIPTION} />
+          <meta property="og:url" content={SITE} />
+          <meta property="og:site_name" content="Intuitum" />
+          <meta property="og:locale" content="en_US" />
+          <meta property="og:image" content={image} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Intuitum" />
+          <meta property="og:type" content="website" />
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Intuitum" />
+    <meta name="twitter:description" content={SITE_DESCRIPTION} />
+    {
+      !og && (
+        <>
+          <meta name="twitter:image" content={image} />
+          <meta name="twitter:image:alt" content="Intuitum" />
+          <meta name="twitter:image:type" content="image/png" />
+          <meta name="twitter:image:width" content="1200" />
+          <meta name="twitter:image:height" content="630" />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <div class="site-shell"><slot /></div>
+  </body>
+</html>
+
+<style is:global>
+  /* Arial sized to Space Grotesk's metrics, for glyphs the font lacks. */
+  @font-face {
+    font-family: "Space Grotesk Fallback";
+    src: local("Arial");
+    ascent-override: 89.71%;
+    descent-override: 26.62%;
+    line-gap-override: 0%;
+    size-adjust: 109.69%;
+  }
+  html {
+    --font-identity: "Space Grotesk Variable", "Space Grotesk Fallback";
+  }
+</style>

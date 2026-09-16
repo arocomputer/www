@@ -5,9 +5,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-FAVICON_SRC="src/app/(intuitum)/icon.svg"
+FAVICON_SRC="public/icon.svg"
 APPLE_SRC="scripts/icons/apple.svg"
-OUT_DIR="src/app/(intuitum)"
+OUT_DIR="public"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const logo = readFileSync('scripts/icons/source.svg', 'utf8');
 const mark = logo.match(/<path\b[^>]*\/>/g)?.join('\n').replaceAll('#000000', '#ffffff');
 if (!mark) throw new Error('Expected the canonical squircle path in scripts/icons/source.svg');
-writeFileSync('src/app/(intuitum)/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+writeFileSync('public/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
   <circle cx="32" cy="32" r="30" fill="#000000"/>
   <g transform="translate(22 22) scale(${20 / 700})">${mark}</g>
 </svg>\n`);

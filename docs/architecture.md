@@ -1,38 +1,38 @@
 # Architecture
 
-One Next.js application serves two independent websites and a shared set of
-server endpoints. Route groups name the owning site without changing its URLs.
+One Astro project serves two independent websites and a shared set of server
+endpoints, deployed as one Cloudflare Worker. Pages prerender to static assets;
+the endpoints and the changelog render on request.
 
 ```text
 src/
-  app/
-    (intuitum)/                intuitum.sh
-      _components/            lab layout, navigation, branding, and prose styles
-      writings/               index, article data, and [slug] route
-      ...                     lab pages and policies
-    (products)/
-      e/                      e.intuitum.sh; /e on previews
-        _components/          frame, logo, menu, installer, and interactions
-        _demo/                native video player and controls
-        docs/                 imported guides, sidebar, mobile menu, search, and code blocks
-        changelog/            published release history
-        legal/                product policies and directory
-        contact/              product contact form
-        site.css              product layout and visual tokens
+  worker.ts                   Worker entry: host routing, legacy redirects, security headers
+  pages/                      intuitum.sh routes
+    writings/                 essay pages
     api/                      contact, form-token, and unsubscribe endpoints
+    e/                        e.intuitum.sh; /e on the apex host
+      docs/                   imported guides
+      legal/                  product policies
+  layouts/                    each site's <html>, head metadata, fonts, and global styles
+  components/
+    intuitum/                 reading frames, legal documents, and writing data
+    e/                        frame, logo, menu, installer, contact form, and changelog text
+      demo/                   native video player and controls
+      docs/                   sidebar, mobile menu, page index, search, and markdown
+  styles/                     intuitum.css and e's per-area stylesheets
   lib/
     contact/                  shared note validation, timing tokens, rate limits
     e/                        release data and renamed-guide aliases
     email/                    subscribers, marketing mail, campaigns, unsubscribe
     operator.ts               legal operator name
-  proxy.ts                    product host routing
+  generated/                  docs.json, imported from intuitums/e (not committed)
 scripts/
   e/
     docs/                     guide import and search indexing
     recording/                provider-backed PTY capture and cell export
     video/                    source frames, renderer, and MP4 export
   icons/                      Intuitum favicon generator and iOS source
-  check-env.mjs               build configuration report, without secret values
+  preview.mjs                 serve the built Worker locally on both hosts
 tests/
   contact/                    shared contact behavior
   e/                          playback, recording, and host routing
@@ -41,12 +41,13 @@ public/
   e/                          favicon, demo video, poster, and Pagefind assets
   ...                         Intuitum artwork and public route indexes
 docs/                         contributor guides
+wrangler.jsonc                Worker name, compatibility, and custom domains
 ```
 
 ## Site ownership
 
-Intuitum components stay in `(intuitum)/_components`; product components stay
-in `(products)/e/_components`. Components do not cross site boundaries.
+Intuitum components stay in `src/components/intuitum`; product components stay
+in `src/components/e`. Components do not cross site boundaries.
 The email and contact modules serve both sites and do not import their UI.
 `operator.ts` supplies the legal name used by both sites.
 
@@ -64,16 +65,16 @@ sits at the top left.
 The writings index and essays use the same black and pale green palette with
 Space Grotesk in a centered reading column, with the corner navigation fixed and
 using difference blending, matching the homepage. Published content lives in
-`writings/posts.ts`; the retired essay redirects to the index. The legal
+`src/components/intuitum/posts.ts`; the retired essay redirects to the index. The legal
 directory, individual policies, product listings, robots transcript, unsubscribe
 states, and missing pages all share this reading layout.
 `PageFrame` supplies a static main landmark for policies and utility pages.
-The root layout owns Space Grotesk, dark browser chrome, and the skip link;
+The `Intuitum` layout owns Space Grotesk, dark browser chrome, and the skip link;
 there is no separate legacy header, footer, or page entrance animation.
 
 e uses JetBrains Mono and a centered page frame. It follows the system
 light/dark preference automatically. Semantic custom properties at the top of
-`site.css` define its colors with `rgb()` and `light-dark()`, while page styles
+`src/styles/e/site.css` define its colors with `rgb()` and `light-dark()`, while page styles
 refer only to those properties. The main background is `rgb(247 247 244)` /
 `rgb(16 15 12)`. Docs override the surface tokens with `rgb(253 253 252)` /
 `rgb(21 20 16)` for a distinct reading canvas. Secondary text and rules derive
@@ -81,12 +82,11 @@ from the shared foreground with `color-mix()`. The terminal stays pure black,
 and the pale green accent marks text selection and input focus outside the
 contact form.
 
-Use private folders for code that is part of a feature but not a route.
-Per-site UI belongs in that site's `_components`, and the native video player
-belongs in `_demo`. The video renderer lives in
+Code that is part of a feature but not a route lives under `src/components`.
+Per-site UI belongs in that site's folder, and the native video player in
+`components/e/demo`. The video renderer lives in
 `scripts/e/video` and the PTY capture and cell export in `scripts/e/recording`;
 only the MP4 and poster are served to visitors.
-The public docs folder contains both pages and their shared reading components.
 The generated documentation index supplies the topic order for the desktop
 sidebar, mobile menu, empty search results, sitemap, and `llms.txt`. It also
 routes e's `start/getting-started.md` to `/e/docs`, so the docs root is the
@@ -94,17 +94,20 @@ repository's guide rather than a page written here.
 
 ## Hosts and URLs
 
-`src/proxy.ts` rewrites `e.intuitum.sh` and `e.localhost` into the `/e` route tree.
-On those hosts, any `/e` or `/e/...` path redirects to the same path without the
-prefix, preserving query parameters, so visitors reach `e.intuitum.sh/docs` and
-`e.intuitum.sh/contact` rather than `/e/docs` or `/e/contact`. The rewrite
-handles the reverse: `/docs` becomes `/e/docs` internally.
+`src/worker.ts` answers every request before Astro. On `e.intuitum.sh` and
+`e.localhost` it rewrites paths into the `/e` tree, so `/docs` serves `/e/docs`.
+Any `/e` or `/e/...` path on those hosts redirects (308) to the same path
+without the prefix, preserving query parameters, so visitors reach
+`e.intuitum.sh/docs` rather than `/e/docs`. A trailing slash redirects to the
+bare path on every host. Legacy paths (`/blog`, retired guide slugs in
+`src/lib/e/docs-aliases.ts`, `/docs/safety`) redirect there too, and every
+response gets the browser security headers.
 
-On Intuitum and preview hosts, `/e` remains the product homepage and its `/e/...`
-links work without a redirect, which is why the product components keep the
-prefix in their hrefs. `/api/contact` and `/api/form-token` use the shared
-protected handlers. Other unknown product paths use e's catch-all 404 instead of
-exposing a lab page.
+On the apex host, `/e` remains the product homepage and its `/e/...` links work
+without a redirect, which is why the product components keep the prefix in
+their hrefs. On e's host, `/api/contact` and `/api/form-token` reach the shared
+handlers; other missing product paths get e's 404 page instead of exposing a
+lab page.
 
 Public assets retain their URLs. `public/e/pagefind/` is generated by
 `scripts/e/docs/index-docs.mjs`, which indexes compiled articles after a build.
@@ -112,19 +115,17 @@ Moving a route group or source component does not require moving a public asset.
 
 The lab's sitemap and `public/llms.txt` describe its public routes. e owns its
 sitemap, robots, llms.txt, and social image under its route tree. Its
-theme-adaptive favicon stays at the stable `public/e/icon.svg`: Next.js pins
-`favicon.ico` to the app root, so the proxy rewrites `/favicon.ico` to that path
-on e's host, and a file-convention `icon` would be served only from a
-content-hashed URL the rewrite cannot predict.
+theme-adaptive favicon stays at `public/e/icon.svg`; the Worker serves it for
+`/favicon.ico` on e's host.
 Update these indexes when a public route changes. Each robots.txt ends with its
 own commented mark: the Intuitum squircle and e's three bars. The artwork does
 not change crawler directives.
 
 ## Naming and changes
 
-Use lowercase kebab-case for TypeScript, CSS, and ordinary files. Python modules
-use snake_case. Keep Next.js names such as `page.tsx`, `layout.tsx`, and `route.ts`.
-Use PascalCase for components and name modules after what they own.
+Use lowercase kebab-case for TypeScript, CSS, and ordinary files, and PascalCase
+for `.astro` components. Python modules use snake_case. Page and endpoint files
+are named after their URL. Name modules after what they own.
 
 Keep implementation contracts beside the code. Contributor procedures belong in
 these guides. Avoid configuration switches for retired features and wrappers

@@ -9,9 +9,18 @@ npm ci
 npm run dev
 ```
 
-Intuitum is at <http://localhost:3000>, e's preview at
-<http://localhost:3000/e>, and e's host routing at <http://e.localhost:3000>.
-Use `npm run dev -- --port 3107` when port 3000 is occupied.
+`npm run dev` is Astro's dev server: Intuitum at <http://localhost:4321> and e
+under <http://localhost:4321/e>. Host routing, redirects, security headers, and
+the API endpoints belong to the Worker in `src/worker.ts`; check them against
+the built site:
+
+```sh
+npm run preview                              # build, then serve the Worker
+node scripts/preview.mjs --port 8790         # serve an existing build
+```
+
+<http://localhost:8787> answers as intuitum.sh, and <http://e.localhost:8787>
+(or a `Host: e.localhost` header) as e.intuitum.sh.
 
 The pages, tests, and build need no email credentials. Unconfigured contact
 submission returns 503. See [Contact and email](contact.md) for configuration.
@@ -44,7 +53,8 @@ E_DOCS_REF=docs/my-branch npm run docs       # from an unmerged branch
 The layout, the front matter contract, and the rules for links are documented
 in e's own `docs/README.md`; changing them means changing
 `scripts/e/docs/docs.mjs` in the same pull request. Adding or editing a guide needs
-no change here — merge it in `e`, and the deploy hook rebuilds this site.
+no change here — merge it in `e`, then run this repository's Deploy workflow
+to publish it.
 
 ## Checks
 
@@ -52,25 +62,23 @@ no change here — merge it in `e`, and the deploy hook rebuilds this site.
 | ------------------------------ | ------------------------------------------------------------------- |
 | `npm run format`               | Format source, scripts, and contributor docs with Prettier          |
 | `npm run format:check`         | Check formatting without changing files                             |
-| `npm run lint`                 | Next.js and TypeScript lint rules                                   |
-| `npm run typecheck`            | TypeScript contracts and generated route types                      |
+| `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                       |
+| `npm run typecheck`            | `astro check` over pages, components, and modules                   |
 | `npm test`                     | Contact validation, campaign safety, and terminal playback behavior |
 | `npm run test:recording`       | Python recording sequence and published keystrokes                  |
-| `npm run test:routes`          | Product-host home redirect and local preview route                  |
+| `npm run test:routes`          | Host routing, legacy redirects, and favicons on the built Worker    |
 | `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                      |
-| `npm run build`                | Production compilation, static pages, and Pagefind search index     |
+| `npm run build`                | Static pages, the Worker bundle, and the Pagefind search index      |
 
-Recording tests require Python 3. The route tests require a running local server
-at port 3000. For another port:
+Recording tests require Python 3. The route tests require `npm run preview` at
+port 8787. For another port:
 
 ```sh
-E_TEST_ORIGIN=http://localhost:3107 npm run test:routes
+E_TEST_ORIGIN=http://localhost:8790 npm run test:routes
 ```
 
-Build before standalone typechecking on a clean checkout if generated route
-types are missing. `npm run build` runs `scripts/check-env.mjs` first and
-`scripts/e/docs/index-docs.mjs` afterward. Missing email settings produce warnings,
-not a build failure. `npm start` serves the completed production build.
+`npm run build` runs `astro build`, then `scripts/e/docs/index-docs.mjs`. It
+needs no secrets; the Worker reads them at runtime.
 
 Run focused tests while editing, then format, lint, typecheck, test, audit, and
 build before a release. CI checks use the same commands. Formatting excludes
@@ -98,8 +106,9 @@ rebuild after changing public docs content.
 
 ## Generated files and troubleshooting
 
-- `.next/` contains Next.js output and caches. Stop the dev server before clearing
-  it after route moves or stale generated-type errors, then restart or rebuild.
+- `dist/` is the build (static assets and the Worker), `.astro/` Astro's
+  generated types, and `.wrangler/` local Worker state. All are safe to delete;
+  rebuild afterward.
 - `public/e/pagefind/` is the generated search index. Do not commit it.
 - Browser and iOS icons come from `scripts/icons/generate.sh`, which needs Node.js
   and ImageMagick. The source artwork lives beside the script.
@@ -122,12 +131,13 @@ JavaScript. Run a build to regenerate the search index.
 The product changelog renders published stable release assets from e's GitHub
 releases. `scripts/release/notes.py` in e exports reviewed Markdown into
 `release.json`; `src/lib/e/releases.ts` validates the asset and uses GitHub's
-publication date. The page refreshes every five minutes without a deployment.
+publication date. The page renders per request from a release list the Worker
+caches for five minutes, so new releases appear without a deployment.
 The first release predates the asset and lives in `src/lib/e/first-release.json`.
 
 Keep New features, Improvements, and Fixes in that order. Drafts, prereleases,
-channel pointers, and Unreleased never appear. Failed refreshes leave the last
-successful page in Next.js's revalidation cache. A fresh build needs GitHub access.
+channel pointers, and Unreleased never appear. A failed refresh serves the last
+good list for up to a day, then the first release alone.
 Inline code and bold render through escaped React nodes, without raw HTML.
 
 The hero documents the stable installations. curl and brew can install beta
@@ -177,7 +187,7 @@ Check the text-link underlines and the native arrow cursor at desktop and mobile
 widths. Other controls retain their focus indicators. Writings rows underline only
 their title, leaving dates and excerpts plain.
 
-`src/app/(intuitum)/writings/posts.ts` supplies the writing index, article pages,
+`src/components/intuitum/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/llms.txt` when adding
 or replacing a published essay. Retired public URLs should redirect to the index.
 

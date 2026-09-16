@@ -1,0 +1,18 @@
+---
+/**
+ * The docs root shows e's `getting-started` guide, so the first page a reader
+ * lands on is the repository's own text rather than a copy of it. The guide's
+ * slug is not a second URL for the same page.
+ */
+import Guide from "../../components/e/docs/Guide.astro";
+import { home } from "../../components/e/docs/data";
+import { Installer } from "../../components/e/installer";
+---
+
+<Guide entry={home()}>
+  {
+    /* The guide lists the install methods in prose; the widget is the same
+      choice made interactively, with copy buttons and every package manager. */
+  }
+  <Installer client:load slot="before" />
+</Guide>

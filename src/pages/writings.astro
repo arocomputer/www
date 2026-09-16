@@ -1,0 +1,31 @@
+---
+/** List published essays in publication order. */
+import Intuitum from "../layouts/Intuitum.astro";
+import ReadingFrame from "../components/intuitum/ReadingFrame.astro";
+import { posts } from "../components/intuitum/posts";
+---
+
+<Intuitum
+  title="Writings"
+  description="Notes on software, AI, and what we are building at Intuitum."
+  canonical="https://intuitum.sh/writings"
+>
+  <ReadingFrame>
+    <main id="main" tabindex="-1" class="reading-main writings-index">
+      <h1>Writings</h1>
+      <ul class="writings-list">
+        {
+          posts.map((post) => (
+            <li>
+              <a href={`/writings/${post.slug}`}>
+                <time datetime={post.dateISO}>{post.date}</time>
+                <h2>{post.title}</h2>
+                <p>{post.excerpt}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+  </ReadingFrame>
+</Intuitum>

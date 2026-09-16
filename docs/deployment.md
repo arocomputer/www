@@ -1,8 +1,10 @@
 # Deployment
 
-Intuitum and e share the existing `intuitum` Vercel project and its Git integration.
-A merge to `main` deploys production. Review changes locally and through the pull
-request's Vercel preview before merging.
+Intuitum and e are one Cloudflare Worker, `intuitum` in `wrangler.jsonc`, with
+custom domains for `intuitum.sh`, `www.intuitum.sh`, and `e.intuitum.sh`. A merge
+to `main` runs `.github/workflows/deploy.yml`, which builds the site and runs
+`wrangler deploy`. Deploys queue rather than overlap. Review changes locally with
+`npm run preview` before merging.
 
 ## Pull requests
 
@@ -14,27 +16,32 @@ request's Vercel preview before merging.
 - Preserve human attribution. Do not add model or agent attribution trailers.
 - Do not push directly to `main`, force-push, or bypass required checks.
 
-The required check names are `Vercel`, `Lint & typecheck`, and `Secret scan`.
-Keep those exact names in workflows because branch rules depend on them.
-GitHub-hosted runners run repository checks and Gitleaks scans the full history.
+The required check names are `Lint & typecheck` and `Secret scan`. Keep those
+exact names in workflows because branch rules depend on them. GitHub-hosted
+runners run repository checks and Gitleaks scans the full history.
 
 ## Release checks
 
 Run formatting checks, lint, TypeScript, tests, and a production build. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
-routing changes, verify both `/e` on a preview host and e's subdomain behavior.
+routing changes, run `npm run test:routes` against `npm run preview`, which
+covers `/e` on the apex host and e's subdomain behavior.
 
-Attach `e.intuitum.sh` to the existing Vercel project. Keep the Framework Preset
-as Next.js. Do not create a project or release with `vercel deploy` or
-`vercel pull --yes`; use the configured Git integration.
+The deploy workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a
+token allowed to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. `npm run deploy`
+builds and deploys from a machine with the same access; use it only with
+authorization.
 
-Deployment environment variables are configured in Vercel. New values reach the
-application on a new deployment. Keep secrets out of source, logs, and screenshots.
-The build's configuration report prints names and missing settings, never values.
+Runtime configuration lives on the Worker, not in the build. Set each secret
+from [Contact and email](contact.md) with `npx wrangler secret put NAME`; a new
+secret applies without a rebuild. Keep secrets out of source, logs, and
+screenshots.
 
 ## Contact protection
 
-The public contact endpoint depends on the configured Vercel Firewall rule as
-well as application checks. Preserve the rule on `/api/contact`: 20 POST requests
-per IP per 10 minutes. Shared product hosts use the same endpoint and rule.
-See [Contact and email](contact.md) for signing keys and rate-limit behavior.
+The public contact endpoint relies on application checks, a ten-minute
+per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
+the intuitum.sh zone that blocks an IP for 10 seconds after 5 POSTs to
+`/api/contact` within 10 seconds (the longest window the Free plan allows).
+Shared product hosts use the same endpoint and rules. See
+[Contact and email](contact.md) for signing keys and rate-limit behavior.
