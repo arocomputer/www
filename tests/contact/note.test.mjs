@@ -13,7 +13,7 @@ const note = {
   comments: "Hello.",
 };
 
-// Both contact paths accept a single name and require the same reply details.
+// A note accepts a single name and requires the same reply details.
 test("a note needs a name, valid email, and message, but no subject or workplace", () => {
   assert.equal(validateNote(note), "");
   for (const field of ["name", "email", "comments"]) {

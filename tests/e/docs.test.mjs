@@ -13,7 +13,7 @@ import {
   frontMatter,
   HOME_SLUG,
   slug,
-} from "../../scripts/e/docs.mjs";
+} from "../../scripts/e/docs/docs.mjs";
 
 /**
  * The import reads e's `docs/` and turns it into this site's pages. These pin

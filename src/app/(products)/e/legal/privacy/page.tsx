@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalDocument, type LegalSection } from "../policy-document";
+import { LegalDocument, type LegalSection } from "../legal-document";
 import { LEGAL_ENTITY } from "@/lib/operator";
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./site.css";
 import "./_demo/styles.css";
-import { DisclosureInteractions } from "./disclosures";
+import { DisclosureInteractions } from "./_components/disclosures";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--e-mono" });
 const description =
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "E / AI Agent Harness",
   description,
   alternates: { canonical: "https://e.intuitum.sh" },
-  icons: { icon: "/e/icon.svg?v=warm-neutral-square" },
+  icons: { icon: "/e/icon.svg" },
   openGraph: {
     title: "E / AI Agent Harness",
     description,

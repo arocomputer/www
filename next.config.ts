@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DOCS_ALIASES } from "./src/lib/e/docs-aliases";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -29,17 +30,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // The guides moved into e's `docs/`, which renamed the customization hub
-      // into its group. Keep the old URL working.
-      {
-        source: "/e/docs/customization",
-        destination: "/e/docs/customize",
+      // into its group. Keep the old URL working. The proxy applies the same
+      // map after it strips /e on the product host.
+      ...Object.entries(DOCS_ALIASES).map(([source, destination]) => ({
+        source: `/e${source}`,
+        destination: `/e${destination}`,
         permanent: true,
-      },
-      {
-        source: "/e/docs/prompts",
-        destination: "/e/docs/prompt-templates",
-        permanent: true,
-      },
+      })),
       { source: "/blog", destination: "/writings", permanent: true },
       {
         source: "/writings/what-it-means-for-software-to-reason",

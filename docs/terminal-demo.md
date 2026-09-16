@@ -15,8 +15,8 @@ terminal cells stay in the export tools and are not loaded by visitors.
 | `scripts/e/video/screen.css`            | Terminal geometry for export                          |
 | `scripts/e/video/frame.tsx`             | Frame renderer driven by the export clock             |
 | `scripts/e/video/render.mjs`            | Deterministic screenshots, H.264 encoding, and poster |
-| `scripts/e/record.py`                   | Isolated provider-backed editing session              |
-| `scripts/e/export.py`                   | Convert raw PTY evidence to reviewed cells            |
+| `scripts/e/recording/record.py`         | Isolated provider-backed editing session              |
+| `scripts/e/recording/export.py`         | Convert raw PTY evidence to reviewed cells            |
 
 ## Playback
 
@@ -38,8 +38,8 @@ Requirements: an authenticated installed e, Node.js, Python 3 with `pyte`, and
 an e source checkout containing `scripts/term.py`.
 
 ```sh
-python3 scripts/e/record.py
-python3 scripts/e/export.py /printed/evidence/directory /path/to/e
+python3 scripts/e/recording/record.py
+python3 scripts/e/recording/export.py /printed/evidence/directory /path/to/e
 ```
 
 The recorder creates a disposable home and project, temporarily copies local e
