@@ -1,6 +1,6 @@
 name: CI Failure Alert
-# Event-driven: when a CI check goes red, ping #alerts (via Eve's incoming webhook) the
-# moment it happens. Covers GitHub Actions workflows AND the Vercel status check (the
+# Event-driven: when a CI check goes red, post to #alerts on Slack the moment it
+# happens. Covers GitHub Actions workflows AND the Vercel status check (the
 # merge-gating signal for this repo). No polling. The webhook posts only to #alerts.
 on:
   workflow_run:
