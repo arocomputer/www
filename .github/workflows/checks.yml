@@ -24,12 +24,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      # Keep CI deterministic while intuitums/e#316 and this PR merge in order.
+      # The guides are e's, so CI checks them out instead of fetching the
+      # tarball: same files as production, no network dependency on a release.
+      # `main` is the source of truth; the E_DOCS_REF repository variable exists
+      # only to preview a layout that has not merged, and must not be left set.
       - name: Checkout documentation source
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: intuitums/e
-          ref: c4229aae0653c8968d99bcee4a1e64991d9f77d0
+          ref: ${{ vars.E_DOCS_REF || 'main' }}
           path: .e-docs-source
           persist-credentials: false
 
