@@ -53,10 +53,12 @@ The two sites have separate root layouts and stylesheets. Intuitum's homepage
 uses a black canvas, the canonical lockup in `#DEE6D1`, and Space Grotesk text.
 It appears immediately without an entrance animation. The product credit stays
 fixed and uses difference blending where it crosses the artwork. The lockup
-scrolls away. GitHub, Writings, and Contact text links sit beneath it, followed
-by the team manifesto. A bottom-centered Manifesto link scrolls to that section
+scrolls away. GitHub, Writings, and Contact form a centered vertical stack between
+the lockup and the bottom-centered Manifesto link. The team manifesto follows
+the hero. The Manifesto link scrolls to that section
 and leaves the screen with the hero. Hover underlines draw from left to right; reduced motion
-removes the transition. The cursor stays the native arrow. A fixed Legal link sits at the top left.
+removes the transition. The cursor stays the native arrow except in contact text
+fields, which use a text cursor and no focus outline. A fixed Legal link sits at the top left.
 
 The writings index and essays use the same black and pale green palette with
 Space Grotesk in a centered reading column, with navigation at the page edges. Published content lives in

@@ -50,12 +50,12 @@ export default function Home() {
           <h1 className="identity-lockup">
             <span className="sr-only">Intuitum</span>
           </h1>
-          <nav className="identity-page-links" aria-label="Explore Intuitum">
-            <a href="https://github.com/intuitums">GitHub</a>
-            <Link href="/writings">Writings</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
         </div>
+        <nav className="identity-page-links" aria-label="Explore Intuitum">
+          <a href="https://github.com/intuitums">GitHub</a>
+          <Link href="/writings">Writings</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
         <a href="#manifesto" className="identity-manifesto-link">
           Manifesto
         </a>
