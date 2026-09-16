@@ -209,7 +209,15 @@ test("a flat docs/ says what it needs instead of naming a guide", async () => {
   const root = await mkdtemp(join(tmpdir(), "docs-flat-"));
   await writeFile(
     join(root, "models.md"),
-    lines("---", "title: Models", "description: models", "order: 1", "---", "", "Prose."),
+    lines(
+      "---",
+      "title: Models",
+      "description: models",
+      "order: 1",
+      "---",
+      "",
+      "Prose.",
+    ),
   );
   await assert.rejects(() => build(root), /loose guides/);
 });

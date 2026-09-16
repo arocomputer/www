@@ -299,7 +299,9 @@ export async function build(docs) {
     // instead of reporting a count.
     const loose = entries.filter(
       (entry) =>
-        entry.isFile() && /\.mdx?$/.test(entry.name) && entry.name !== "README.md",
+        entry.isFile() &&
+        /\.mdx?$/.test(entry.name) &&
+        entry.name !== "README.md",
     );
     const hint = loose.length
       ? `: ${loose.length} loose guides, so ${REF} predates the folder-per-group layout ` +
