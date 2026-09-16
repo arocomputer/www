@@ -39,7 +39,9 @@ screenshots.
 
 ## Contact protection
 
-The public contact endpoint relies on application checks and a Cloudflare rate
-limiting rule on `/api/contact`: 20 POST requests per IP per 10 minutes. Shared
-product hosts use the same endpoint and rule. See
+The public contact endpoint relies on application checks, a ten-minute
+per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
+the intuitum.sh zone that blocks an IP for 10 seconds after 5 POSTs to
+`/api/contact` within 10 seconds (the longest window the Free plan allows).
+Shared product hosts use the same endpoint and rules. See
 [Contact and email](contact.md) for signing keys and rate-limit behavior.

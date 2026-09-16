@@ -9,6 +9,8 @@
 import astro from "@astrojs/cloudflare/entrypoints/server";
 import { DOCS_ALIASES } from "./lib/e/docs-aliases";
 
+export { RateLimiter } from "./lib/contact/rate-limiter";
+
 const PRODUCT_HOSTS = new Set(["e.intuitum.sh", "e.localhost"]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",

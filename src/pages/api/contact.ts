@@ -1,4 +1,5 @@
 import type { APIContext } from "astro";
+import { env } from "cloudflare:workers";
 import { rateLimit } from "@/lib/contact/rate-limit";
 import { isConfigured, verifyFormToken } from "@/lib/contact/form-token";
 import { subscribeContact } from "@/lib/email/subscribers";
@@ -69,12 +70,15 @@ async function readLimitedJson(request: Request) {
 /** Validate and send a note, then record any explicit marketing consent. */
 export async function POST(context: APIContext) {
   const { request } = context;
-  const retryAfter = await rateLimit({
-    name: "contact",
-    id: clientKey(context),
-    max: RATE_LIMIT_MAX,
-    windowMs: RATE_LIMIT_WINDOW_MS,
-  });
+  const retryAfter = await rateLimit(
+    {
+      name: "contact",
+      id: clientKey(context),
+      max: RATE_LIMIT_MAX,
+      windowMs: RATE_LIMIT_WINDOW_MS,
+    },
+    env.RATE_LIMITER,
+  );
   if (retryAfter) {
     return Response.json(
       { error: "Too many contact attempts. Please try again later." },

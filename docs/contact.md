@@ -15,29 +15,32 @@ required; subject is optional. Subscription consent starts unchecked.
 ## Configuration
 
 The endpoints read these from the Worker's environment; the build never sees
-them. Locally, copy the values you need from `.env.example` into `.dev.vars`
+them. The sender and recipient addresses are plain `vars` in `wrangler.jsonc`;
+everything else is a secret. Locally, copy the values you need from `.env.example` into `.dev.vars`
 (git-ignored) before `npm run preview`, which copies it beside the built Worker.
 In production, set each with `npx wrangler secret put NAME`. Keep real values
 out of Git.
 
-| Variable                                             | Purpose                                                            |
-| ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `RESEND_API_KEY`                                     | Sending key, scoped to the verified sender domain                  |
-| `CONTACT_FROM`                                       | Verified sender; required with the sending key                     |
-| `CONTACT_TO`                                         | Recipient; defaults to `contact@intuitum.sh`                       |
-| `FORM_TOKEN_SECRET`                                  | Contact timing-token key; falls back to `UNSUBSCRIBE_SECRET`       |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared rate-limit counters                                |
-| `RESEND_CONTACTS_API_KEY`                            | Contact-list access; falls back to the sending key                 |
-| `UNSUBSCRIBE_SECRET`                                 | Signs unsubscribe links and success receipts                       |
-| `SITE_URL`                                           | Origin for outgoing email links; defaults to `https://intuitum.sh` |
-| `MARKETING_FROM`                                     | Marketing sender; falls back to `CONTACT_FROM`                     |
-| `MARKETING_REPLY_TO`                                 | Optional monitored address for replies                             |
-| `MARKETING_POSTAL_ADDRESS`                           | Required address inserted into marketing messages                  |
+| Variable                   | Purpose                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| `RESEND_API_KEY`           | Sending key, scoped to the verified sender domain                  |
+| `CONTACT_FROM`             | Verified sender; required with the sending key                     |
+| `CONTACT_TO`               | Recipient; defaults to `contact@intuitum.sh`                       |
+| `FORM_TOKEN_SECRET`        | Contact timing-token key; falls back to `UNSUBSCRIBE_SECRET`       |
+| `RESEND_CONTACTS_API_KEY`  | Contact-list access; falls back to the sending key                 |
+| `UNSUBSCRIBE_SECRET`       | Signs unsubscribe links and success receipts                       |
+| `SITE_URL`                 | Origin for outgoing email links; defaults to `https://intuitum.sh` |
+| `MARKETING_FROM`           | Marketing sender; falls back to `CONTACT_FROM`                     |
+| `MARKETING_REPLY_TO`       | Optional monitored address for replies                             |
+| `MARKETING_POSTAL_ADDRESS` | Required address inserted into marketing messages                  |
 
 A missing sending key or sender returns 503. Missing timing-token keys disable
-that check. A missing Redis configuration selects the per-isolate memory limiter;
-Redis errors are logged and fail open. The Cloudflare rate limiting rule remains
-the outer limit. These are distinct failure modes, not equivalent protections.
+that check. Contact attempts count in the `RateLimiter` Durable Object
+(`src/lib/contact/rate-limiter.ts`): five per IP in a window that opens at the
+first attempt and lasts ten minutes, shared by every Worker instance. Without
+the binding (Node tests) the count is kept in memory; limiter errors are logged
+and fail open. A Cloudflare rate limiting rule on the zone is the outer burst
+limit. These are distinct failure modes, not equivalent protections.
 
 ## Submission contract
 

@@ -14,5 +14,15 @@
     { "pattern": "www.intuitum.sh", "custom_domain": true },
     { "pattern": "e.intuitum.sh", "custom_domain": true },
   ],
+  // Addresses only; keys and signing secrets are Worker secrets (docs/contact.md).
+  "vars": {
+    "CONTACT_FROM": "Intuitum <noreply@intuitum.sh>",
+    "CONTACT_TO": "contact@intuitum.sh",
+    "MARKETING_REPLY_TO": "contact@intuitum.sh",
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
   "observability": { "enabled": true },
 }
