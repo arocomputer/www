@@ -81,7 +81,7 @@ export default function RobotsPage() {
       <p className={`${bodyText} mt-5`}>
         Think a rule here is wrong, or crawling us and hitting something you did
         not expect?{" "}
-        <a href="mailto:hi@intuitum.sh" className={inlineLink}>
+        <a href="mailto:contact@intuitum.sh" className={inlineLink}>
           Tell us
         </a>
         .

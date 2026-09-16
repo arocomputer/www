@@ -65,8 +65,8 @@ export default async function UnsubscribePage({
         <p className={`${bodyText} mt-8`}>
           This unsubscribe link is missing or has expired. Please use the link
           in a recent email, or email{" "}
-          <a href="mailto:hi@intuitum.sh" className={inlineLink}>
-            hi@intuitum.sh
+          <a href="mailto:contact@intuitum.sh" className={inlineLink}>
+            contact@intuitum.sh
           </a>{" "}
           and we&rsquo;ll take care of it.
         </p>
@@ -86,7 +86,7 @@ export default async function UnsubscribePage({
         <p className={`${mutedText} mt-4`}>
           Essential messages tied to your account or security may still be sent.
           Changed your mind?{" "}
-          <a href="mailto:hi@intuitum.sh" className={inlineLink}>
+          <a href="mailto:contact@intuitum.sh" className={inlineLink}>
             Get in touch
           </a>
           .
@@ -101,8 +101,8 @@ export default async function UnsubscribePage({
         <h1 className="t-page">Something went wrong</h1>
         <p className={`${bodyText} mt-8`}>
           We couldn&rsquo;t update your preferences just now. Please email{" "}
-          <a href="mailto:hi@intuitum.sh" className={inlineLink}>
-            hi@intuitum.sh
+          <a href="mailto:contact@intuitum.sh" className={inlineLink}>
+            contact@intuitum.sh
           </a>{" "}
           and we&rsquo;ll remove you right away.
         </p>
