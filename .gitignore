@@ -47,4 +47,5 @@ __pycache__/
 *.pyc
 
 # generated
+/.e-docs-source/
 /src/generated/

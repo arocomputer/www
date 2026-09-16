@@ -3,7 +3,9 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { serialize } from "next-mdx-remote/serialize";
 
+import { SAFE_MDX_OPTIONS } from "../../src/app/(products)/e/docs/mdx-options.ts";
 import {
   build,
   callouts,
@@ -177,6 +179,15 @@ test("duplicate routes stop the import", async () => {
     () => build(root),
     /duplicate documentation slug: models/,
   );
+});
+
+test("repository MDX cannot execute JavaScript", async () => {
+  const { compiledSource } = await serialize(
+    'Safe {process.version}\n\nimport fs from "node:fs"',
+    SAFE_MDX_OPTIONS,
+  );
+  assert.match(compiledSource, /Safe/);
+  assert.doesNotMatch(compiledSource, /process\.version|node:fs/);
 });
 
 test("GitHub alerts become fixed callout components", () => {

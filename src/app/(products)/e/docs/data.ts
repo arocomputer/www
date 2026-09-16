@@ -35,6 +35,12 @@ export type Group = {
   order: number;
 };
 
+export type DocNavGroup = {
+  href: string;
+  label: string;
+  links: [string, string][];
+};
+
 export const groups: Group[] = index.groups;
 export const docs: Doc[] = index.docs as Doc[];
 
@@ -65,11 +71,20 @@ export function neighbours(route: string): { previous?: Doc; next?: Doc } {
   return { previous: order[at - 1], next: order[at + 1] };
 }
 
-/** Sidebar shape: each group's label and its guides. */
-export function sidebar(): { label: string; links: [string, string][] }[] {
+/** Convert an internal preview route to its canonical product-host path. */
+export function publicDocPath(route: string): string {
+  if (!route.startsWith("/e/docs")) {
+    throw new Error(`not an e documentation route: ${route}`);
+  }
+  return route.slice(2);
+}
+
+/** Sidebar shape: each linked group and its guides. */
+export function sidebar(): DocNavGroup[] {
   return [...groups]
     .sort((a, b) => a.order - b.order)
     .map((group) => ({
+      href: `/e/docs/${group.slug}`,
       label: group.title,
       links: groupDocs(group.slug).map(
         (entry) => [entry.route, entry.title] as [string, string],

@@ -26,6 +26,8 @@ export function Pre({ children }: { children?: ReactNode }) {
   )?.props;
   const language = /language-([\w-]+)/.exec(props?.className ?? "")?.[1] ?? "";
   const text =
-    typeof props?.children === "string" ? props.children : String(props?.children ?? "");
+    typeof props?.children === "string"
+      ? props.children
+      : String(props?.children ?? "");
   return <CodeBlock label={LABELS[language] ?? "Shell"}>{text}</CodeBlock>;
 }

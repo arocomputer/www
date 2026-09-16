@@ -1,17 +1,13 @@
-/** Index the product homepage and its public guides on the canonical domain. */
+import { docs, groups, publicDocPath } from "../docs/data";
+
+/** Index e's stable pages and every generated guide on the canonical domain. */
 export function GET() {
   const paths = [
     "/",
     "/changelog",
     "/docs",
-    "/docs/models",
-    "/docs/sessions",
-    "/docs/customization",
-    "/docs/instructions",
-    "/docs/prompts",
-    "/docs/skills",
-    "/docs/packages",
-    "/docs/automation",
+    ...groups.map((group) => `/docs/${group.slug}`),
+    ...docs.map((entry) => publicDocPath(entry.route)),
     "/legal",
     "/legal/license",
     "/legal/privacy",

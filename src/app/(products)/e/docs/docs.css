@@ -74,6 +74,17 @@
   background: var(--field);
   color: var(--ink);
 }
+.e-doc-group p .e-doc-group-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  outline-offset: 0;
+}
+.e-doc-group p .e-doc-group-link[aria-current="page"] {
+  color: var(--ink);
+}
 .e-doc-article {
   min-width: 0;
 }
@@ -171,7 +182,6 @@
   color: inherit;
   user-select: text;
   min-width: 0;
-  overflow-x: auto;
   font:
     13px/1.9 var(--e-mono),
     monospace;
@@ -429,6 +439,7 @@
   align-items: flex-start;
   padding: 8px;
   margin: -8px;
+  overflow-x: auto;
   color: var(--ink);
 }
 .e-doc-code-body .e-copy svg {

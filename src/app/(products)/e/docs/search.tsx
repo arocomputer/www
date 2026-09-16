@@ -7,7 +7,12 @@ type Result = { url: string; title: string; page: string; excerpt: string };
 type Entry = { label: string; links: [string, string][] };
 const pagesFrom = (groups: Entry[]): Result[] =>
   groups.flatMap((group) =>
-    group.links.map(([url, title]) => ({ url, title, page: title, excerpt: "" })),
+    group.links.map(([url, title]) => ({
+      url,
+      title,
+      page: title,
+      excerpt: "",
+    })),
   );
 type SearchData = {
   url: string;

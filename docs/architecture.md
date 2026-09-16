@@ -65,8 +65,8 @@ Use private folders for code that is part of a feature but not a route.
 The native video player belongs in `_demo`. Source frames and their export tools
 live in `scripts/e/video`; only the MP4 and poster are served to visitors.
 The public docs folder contains both pages and their shared reading components.
-`navigation.ts` supplies the topic order for the desktop sidebar, mobile menu, and
-empty search results.
+The generated documentation index supplies the topic order for the desktop
+sidebar, mobile menu, empty search results, sitemap, and `llms.txt`.
 
 ## Hosts and URLs
 

@@ -26,7 +26,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
           <Link href="/e/changelog">Changelog</Link>
           <a href="https://github.com/intuitums/e">GitHub</a>
         </nav>
-        <MobileDocsMenu />
+        <MobileDocsMenu groups={groups} />
       </header>
       <div className="e-doc-workspace">
         <DocsSidebar groups={groups} />

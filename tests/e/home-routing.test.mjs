@@ -38,3 +38,25 @@ test("preview home keeps its /e route", async () => {
   assert.equal(response.statusCode, 200);
   assert.equal(response.headers.location, undefined);
 });
+
+test("retired guide slugs redirect on preview and product hosts", async () => {
+  const aliases = [
+    ["customization", "customize"],
+    ["prompts", "prompt-templates"],
+  ];
+  for (const [oldSlug, currentSlug] of aliases) {
+    const preview = await request(`/e/docs/${oldSlug}`);
+    assert.equal(preview.statusCode, 308);
+    assert.equal(
+      new URL(preview.headers.location, origin).pathname,
+      `/e/docs/${currentSlug}`,
+    );
+
+    const product = await request(`/docs/${oldSlug}`, "e.localhost");
+    assert.equal(product.statusCode, 308);
+    assert.equal(
+      new URL(product.headers.location, origin).pathname,
+      `/docs/${currentSlug}`,
+    );
+  }
+});

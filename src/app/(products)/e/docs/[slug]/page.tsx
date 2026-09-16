@@ -6,7 +6,15 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { DocArticle } from "../article";
 import { Callout } from "../callout";
 import { Pre } from "../pre";
-import { doc, docs, groupDocs, groups, neighbours } from "../data";
+import {
+  doc,
+  docs,
+  groupDocs,
+  groups,
+  neighbours,
+  publicDocPath,
+} from "../data";
+import { SAFE_MDX_OPTIONS } from "../mdx-options";
 
 /**
  * One guide, rendered from intuitums/e's `docs/`. The prose, the headings, and
@@ -18,9 +26,6 @@ type Props = { params: Promise<{ slug: string }> };
 
 /** Elements a guide may reach for: fenced code blocks and callouts. */
 const components = { pre: Pre, Callout };
-
-// Repository prose may use named components, but it never executes JavaScript.
-const MDX_OPTIONS = { blockJS: true, blockDangerousJS: true } as const;
 
 export function generateStaticParams() {
   return [...docs, ...groups].map((entry) => ({ slug: entry.slug }));
@@ -64,25 +69,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description: group.description,
-      alternates: { canonical: `https://e.intuitum.sh/e/docs/${group.slug}` },
+      alternates: { canonical: `https://e.intuitum.sh/docs/${group.slug}` },
       openGraph: {
         title,
         description: group.description,
-        url: `https://e.intuitum.sh/e/docs/${group.slug}`,
+        url: `https://e.intuitum.sh/docs/${group.slug}`,
       },
     };
   }
   if (!entry) return {};
   const title = `${entry.title} / AI Agent Harness`;
+  const url = `https://e.intuitum.sh${publicDocPath(entry.route)}`;
   return {
     title,
     description: entry.description,
-    alternates: { canonical: `https://e.intuitum.sh${entry.route}` },
-    openGraph: {
-      title,
-      description: entry.description,
-      url: `https://e.intuitum.sh${entry.route}`,
-    },
+    alternates: { canonical: url },
+    openGraph: { title, description: entry.description, url },
   };
 }
 
@@ -100,7 +102,7 @@ export default async function GuidePage({ params }: Props) {
         <MDXRemote
           source={entry.lead || entry.description}
           components={components}
-          options={MDX_OPTIONS}
+          options={SAFE_MDX_OPTIONS}
         />
       }
       sections={entry.sections.map((section) => ({
@@ -110,7 +112,7 @@ export default async function GuidePage({ params }: Props) {
           <MDXRemote
             source={section.body}
             components={components}
-            options={MDX_OPTIONS}
+            options={SAFE_MDX_OPTIONS}
           />
         ),
         subsections: section.subsections.map((sub) => ({
@@ -120,7 +122,7 @@ export default async function GuidePage({ params }: Props) {
             <MDXRemote
               source={sub.body}
               components={components}
-              options={MDX_OPTIONS}
+              options={SAFE_MDX_OPTIONS}
             />
           ),
         })),

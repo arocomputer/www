@@ -1,4 +1,4 @@
-import { groupDocs, groups } from "../docs/data";
+import { groupDocs, groups, publicDocPath } from "../docs/data";
 
 /** Public product facts and primary documentation for assistants and readers. */
 export function GET() {
@@ -16,16 +16,16 @@ Tools run with the user's permissions. Directory trust is not a sandbox.
 - [Getting started](https://e.intuitum.sh/docs)
 
 ${groups
-      .map(
-        (group) =>
-          `${group.title}:\n${groupDocs(group.slug)
-            .map(
-              (entry) =>
-                `- [${entry.title}](https://e.intuitum.sh${entry.route}): ${entry.description}`,
-            )
-            .join("\n")}`,
-      )
-      .join("\n")}
+  .map(
+    (group) =>
+      `${group.title}:\n${groupDocs(group.slug)
+        .map(
+          (entry) =>
+            `- [${entry.title}](https://e.intuitum.sh${publicDocPath(entry.route)}): ${entry.description}`,
+        )
+        .join("\n")}`,
+  )
+  .join("\n")}
 - [Legal](https://e.intuitum.sh/legal)
 - [Software license](https://e.intuitum.sh/legal/license)
 - [Privacy](https://e.intuitum.sh/legal/privacy)
