@@ -45,3 +45,7 @@ next-env.d.ts
 # Python recording tools
 __pycache__/
 *.pyc
+
+# generated
+/.e-docs-source/
+/src/generated/

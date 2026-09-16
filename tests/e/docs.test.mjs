@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { serialize } from "next-mdx-remote/serialize";
+
+import { SAFE_MDX_OPTIONS } from "../../src/app/(products)/e/docs/mdx-options.ts";
+import {
+  build,
+  callouts,
+  docsRef,
+  frontMatter,
+  slug,
+} from "../../scripts/e/docs.mjs";
+
+/**
+ * The import reads e's `docs/` and turns it into this site's pages. These pin
+ * the contract the repository documents in its own `docs/README.md`: the folder
+ * is the group, the file stem is the route, front matter is the metadata, and a
+ * link to another guide becomes that guide's page.
+ */
+
+const lines = (...rows) => rows.join("\n") + "\n";
+
+/** A small docs tree with the shapes that matter, built in a temp directory. */
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), "docs-fixture-"));
+  await mkdir(join(root, "start"), { recursive: true });
+  await mkdir(join(root, "usage"), { recursive: true });
+  await writeFile(
+    join(root, "start", "README.md"),
+    lines("---", "title: Start", "description: begin here", "order: 1", "---"),
+  );
+  await writeFile(
+    join(root, "usage", "README.md"),
+    lines("---", "title: Usage", "description: day to day", "order: 2", "---"),
+  );
+  await writeFile(
+    join(root, "start", "models.md"),
+    lines(
+      "---",
+      "title: Models",
+      "description: models.json",
+      "order: 2",
+      "---",
+      "",
+      "Models come from a file.",
+      "",
+      "## Dialects",
+      "",
+      "See [sessions](../usage/sessions.md) and [the source](../../src/lib.rs).",
+      "",
+      "### Nested heading",
+      "",
+      "More prose.",
+    ),
+  );
+  await writeFile(
+    join(root, "usage", "sessions.md"),
+    lines(
+      "---",
+      "title: Sessions",
+      "description: resume work",
+      "order: 1",
+      "---",
+      "",
+      "A session is a conversation.",
+      "",
+      "## Resume",
+      "",
+      "Back to [models](../start/models.md#dialects).",
+    ),
+  );
+  return root;
+}
+
+test("a group's README names it and orders it", async () => {
+  const index = await build(await fixture());
+  assert.deepEqual(
+    index.groups.map((group) => [group.slug, group.title, group.order]),
+    [
+      ["start", "Start", 1],
+      ["usage", "Usage", 2],
+    ],
+  );
+});
+
+test("a guide becomes a page with its sections and subsections", async () => {
+  const index = await build(await fixture());
+  const models = index.docs.find((entry) => entry.slug === "models");
+  assert.equal(models.route, "/e/docs/models");
+  assert.equal(models.title, "Models");
+  assert.equal(models.lead, "Models come from a file.");
+  assert.deepEqual(
+    models.sections.map((section) => [section.id, section.title]),
+    [["dialects", "Dialects"]],
+  );
+  assert.deepEqual(
+    models.sections[0].subsections.map((sub) => sub.id),
+    ["nested-heading"],
+  );
+});
+
+test("links point at routes, or at the repository when they are not pages", async () => {
+  const index = await build(await fixture());
+  const body = index.docs.find((entry) => entry.slug === "models").sections[0]
+    .body;
+  assert.match(body, /\]\(\/e\/docs\/sessions\)/);
+  assert.match(
+    body,
+    /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/src\/lib\.rs\)/,
+  );
+});
+
+test("a guide without front matter stops the import", async () => {
+  const root = await fixture();
+  await writeFile(
+    join(root, "usage", "sessions.md"),
+    lines("# Sessions", "", "No front matter."),
+  );
+  await assert.rejects(() => build(root), /needs front matter/);
+});
+
+test("a group README without an order stops the import", async () => {
+  const root = await fixture();
+  await writeFile(
+    join(root, "usage", "README.md"),
+    lines("---", "title: Usage", "description: day to day", "---"),
+  );
+  await assert.rejects(() => build(root), /needs front matter `order`/);
+});
+
+test("remote refs cannot change the archive URL", () => {
+  assert.equal(docsRef("feat/docs-one-source"), "feat/docs-one-source");
+  for (const ref of [
+    "../main",
+    "main?download=1",
+    "main//other",
+    "main.lock",
+  ]) {
+    assert.throws(() => docsRef(ref), /invalid E_DOCS_REF/);
+  }
+});
+
+test("front matter is closed, unique, and limited to its contract", () => {
+  assert.throws(
+    () => frontMatter(lines("---", "title: Missing end"), "bad.md"),
+    /unclosed front matter/,
+  );
+  assert.throws(
+    () =>
+      frontMatter(lines("---", "title: One", "title: Two", "---"), "bad.md"),
+    /repeats front matter `title`/,
+  );
+  assert.throws(
+    () => frontMatter(lines("---", "script: nope", "---"), "bad.md"),
+    /unknown front matter `script`/,
+  );
+});
+
+test("duplicate routes stop the import", async () => {
+  const root = await fixture();
+  await writeFile(
+    join(root, "usage", "models.md"),
+    lines(
+      "---",
+      "title: Other models",
+      "description: duplicate route",
+      "order: 3",
+      "---",
+      "",
+      "# Other models",
+      "",
+      "## Duplicate",
+    ),
+  );
+  await assert.rejects(
+    () => build(root),
+    /duplicate documentation slug: models/,
+  );
+});
+
+test("repository MDX cannot execute JavaScript", async () => {
+  const { compiledSource } = await serialize(
+    'Safe {process.version}\n\nimport fs from "node:fs"',
+    SAFE_MDX_OPTIONS,
+  );
+  assert.match(compiledSource, /Safe/);
+  assert.doesNotMatch(compiledSource, /process\.version|node:fs/);
+});
+
+test("GitHub alerts become fixed callout components", () => {
+  assert.equal(
+    callouts(lines("> [!WARNING]", "> Keep a copy.", "", "Continue.")),
+    lines(
+      '<Callout kind="warning">',
+      "",
+      "Keep a copy.",
+      "",
+      "</Callout>",
+      "",
+      "Continue.",
+    ),
+  );
+});
+
+test("heading slugs match the anchors the repository already uses", () => {
+  assert.equal(
+    slug("Asking e: `ui.*` and `session.*`"),
+    "asking-e-ui-and-session",
+  );
+  assert.equal(slug("The side pane"), "the-side-pane");
+  assert.equal(slug("Results by method"), "results-by-method");
+});

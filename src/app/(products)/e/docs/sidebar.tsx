@@ -2,18 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-import { docGroups } from "./navigation";
+import type { DocNavGroup } from "./data";
 
 /** Desktop topic groups shown beside each documentation article. */
-export function DocsSidebar() {
+export function DocsSidebar({ groups }: { groups: DocNavGroup[] }) {
   const pathname = usePathname();
   return (
     <nav className="e-doc-nav" aria-label="Documentation">
       <div className="e-doc-topics">
-        {docGroups.map((group) => (
+        {groups.map((group) => (
           <div className="e-doc-group" key={group.label}>
-            <p>{group.label}</p>
+            <p>
+              <Link
+                className="e-doc-group-link"
+                href={`${group.href}#top`}
+                aria-current={
+                  pathname === group.href || "/e" + pathname === group.href
+                    ? "page"
+                    : undefined
+                }
+              >
+                {group.label}
+              </Link>
+            </p>
             {group.links.map(([href, title]) => (
               <Link
                 key={href}

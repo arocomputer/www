@@ -1,0 +1,13 @@
+# Every change needs the maintainer's eyes; these paths are the surface a
+# visitor reads, and the guides in them are rendered from intuitums/e, so a
+# change here decides what the documentation site publishes.
+
+*                     @fschrhunt
+
+# The import from e's docs/ and the pages that render it.
+/scripts/e/           @fschrhunt
+/src/app/(products)/e/ @fschrhunt
+
+# Deployment: a merge to main ships through Vercel's Git integration.
+/next.config.ts       @fschrhunt
+/.github/             @fschrhunt
