@@ -92,7 +92,7 @@ export function ContactForm() {
       ) : (
         <form
           onSubmit={submit}
-          action="mailto:hi@intuitum.sh"
+          action="mailto:contact@intuitum.sh"
           method="post"
           encType="text/plain"
           aria-label="Contact e"
