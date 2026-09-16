@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 /**
  * Import e's guides into the site.
  *
- * `docs/` in intuitums/e is the only copy of the documentation: the repository
+ * `docs/guides/` in intuitums/e is the only copy of the documentation: the repository
  * renders it on GitHub, the binary embeds it for `e docs`, and this script
  * turns it into pages. It reads a checkout (`E_DOCS_PATH`) or the repository
  * tarball (`E_DOCS_REF`, default `main`), rewrites the links to site routes or
@@ -123,13 +123,25 @@ function archiveRoot(tarball) {
   return root;
 }
 
+/**
+ * Where the guides sit inside a checkout: `docs/guides/`, or `docs/` itself in
+ * refs from before e gave the folder to its docs site. The prefix is the
+ * guides' repository path, which link rewriting resolves against.
+ */
+export function guidesIn(checkout) {
+  const nested = resolve(checkout, "docs", "guides");
+  return existsSync(nested)
+    ? { dir: nested, prefix: "docs/guides" }
+    : { dir: resolve(checkout, "docs"), prefix: "docs" };
+}
+
 /** The guides' directory: a local checkout, or a bounded GitHub archive. */
 export async function docsDir() {
   const local = process.env.E_DOCS_PATH;
   if (local) {
     const docs = resolve(local, "docs");
     if (!existsSync(docs)) throw new Error(`E_DOCS_PATH has no docs/: ${docs}`);
-    return docs;
+    return guidesIn(local);
   }
   const scratch = await mkdtemp(join(tmpdir(), "e-docs-import-"));
   const response = await fetch(
@@ -149,7 +161,7 @@ export async function docsDir() {
   if (!docs.startsWith(`${scratch}${sep}`) || !existsSync(docs)) {
     throw new Error("docs archive has no docs/ directory");
   }
-  return docs;
+  return guidesIn(resolve(scratch, root));
 }
 
 /** Parse the deliberately small, closed front matter format used by e. */
@@ -293,8 +305,11 @@ export function callouts(body) {
   return out.join("\n");
 }
 
-/** The generated index: groups in order, then their guides. */
-export async function build(docs) {
+/**
+ * The generated index: groups in order, then their guides. `prefix` is the
+ * guides' path in the repository, so a link out of the folder reaches GitHub.
+ */
+export async function build(docs, prefix = "docs") {
   const entries = await readdir(docs, { withFileTypes: true });
   const groupEntries = entries.filter((item) => item.isDirectory());
   if (!groupEntries.length || groupEntries.length > MAX_GROUPS) {
@@ -345,7 +360,7 @@ export async function build(docs) {
       if (!entry.isFile() || !/\.mdx?$/.test(entry.name)) continue;
       if (entry.name === "README.md") continue;
       const path = join(docs, group.slug, entry.name);
-      const source = posix.join("docs", group.slug, entry.name);
+      const source = posix.join(prefix, group.slug, entry.name);
       const fields = metadata(await guideFile(path, source), source);
       const slugName = entry.name.replace(/\.mdx?$/, "");
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugName)) {
@@ -441,7 +456,8 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const index = await build(await docsDir());
+  const { dir, prefix } = await docsDir();
+  const index = await build(dir, prefix);
   await mkdir(dirname(OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(index, null, 2) + "\n");
   console.log(
