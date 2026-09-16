@@ -36,23 +36,40 @@
   height: 12px;
   fill: currentColor;
 }
-.e-demo-controls input {
-  display: block;
+.e-demo-timeline {
+  position: relative;
   flex: 1;
   min-width: 0;
-  appearance: none;
+  height: 32px;
+}
+.e-demo-track {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--terminal-track);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.e-demo-progress {
+  display: block;
+  height: 100%;
+  background: var(--terminal-control);
+}
+.e-demo-controls input {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
+  height: 32px;
   margin: 0;
   border: 0;
   border-radius: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
   cursor: pointer;
-  height: 32px;
-  background: linear-gradient(
-      to right,
-      var(--terminal-control) var(--progress),
-      var(--terminal-track) var(--progress)
-    )
-    center / 100% 4px no-repeat;
 }
 .e-demo-controls input::-webkit-slider-runnable-track {
   height: 4px;
@@ -60,6 +77,7 @@
 }
 .e-demo-controls input::-webkit-slider-thumb {
   appearance: none;
+  -webkit-appearance: none;
   width: 12px;
   height: 4px;
   border: 0;
@@ -79,11 +97,9 @@
 }
 .e-demo-player .e-demo-controls input:focus-visible {
   outline: none;
-  background-image: linear-gradient(
-    to right,
-    var(--terminal-control) var(--progress),
-    var(--terminal-track-focus) var(--progress)
-  );
+}
+.e-demo-timeline:focus-within .e-demo-track {
+  background: var(--terminal-track-focus);
 }
 
 /* Keep the media picture inert to selection and dragging, with native video sizing. */

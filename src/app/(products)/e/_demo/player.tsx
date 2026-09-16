@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Native video playback with the product's controls and offscreen/background pausing. */
 export function TerminalDemo() {
@@ -14,6 +14,7 @@ export function TerminalDemo() {
   const [foregroundTab, setForegroundTab] = useState(true);
   const [failed, setFailed] = useState(false);
   const ended = duration > 0 && time >= duration;
+  const progress = duration ? Math.min(100, (time / duration) * 100) : 0;
 
   /** Keep picture clicks, the icon, and keyboard controls on the same media clock. */
   function togglePlayback() {
@@ -46,6 +47,21 @@ export function TerminalDemo() {
       observer.disconnect();
       motion.removeEventListener("change", preference);
       document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
+  useEffect(() => {
+    const media = video.current;
+    if (!media) return;
+    const syncDuration = () => {
+      if (Number.isFinite(media.duration) && media.duration > 0)
+        setDuration(media.duration);
+    };
+    syncDuration();
+    media.addEventListener("loadedmetadata", syncDuration);
+    media.addEventListener("durationchange", syncDuration);
+    return () => {
+      media.removeEventListener("loadedmetadata", syncDuration);
+      media.removeEventListener("durationchange", syncDuration);
     };
   }, []);
   useEffect(() => {
@@ -97,7 +113,6 @@ export function TerminalDemo() {
             togglePlayback();
           }
         }}
-        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -124,49 +139,52 @@ export function TerminalDemo() {
             )}
           </svg>
         </button>
-        <input
-          aria-label="Demo timeline"
-          type="range"
-          min={0}
-          max={duration}
-          step={0.01}
-          value={time}
-          disabled={!duration}
-          style={
-            {
-              "--progress": `${duration ? (time / duration) * 100 : 0}%`,
-            } as CSSProperties
-          }
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setWantsToPlay(false);
-          }}
-          onPointerUp={() => setWantsToPlay(true)}
-          onPointerCancel={() => setWantsToPlay(true)}
-          onKeyDown={(event) => {
-            if (event.key === " " || event.key === "Enter") {
-              event.preventDefault();
-              togglePlayback();
-            } else {
+        <div className="e-demo-timeline">
+          <span className="e-demo-track" aria-hidden="true">
+            <span
+              className="e-demo-progress"
+              style={{ width: `${progress}%` }}
+            />
+          </span>
+          <input
+            aria-label="Demo timeline"
+            type="range"
+            min={0}
+            max={duration}
+            step={0.01}
+            value={time}
+            disabled={!duration}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
               setWantsToPlay(false);
-              if (
-                ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
-                  event.key,
-                )
-              ) {
+            }}
+            onPointerUp={() => setWantsToPlay(true)}
+            onPointerCancel={() => setWantsToPlay(true)}
+            onKeyDown={(event) => {
+              if (event.key === " " || event.key === "Enter") {
                 event.preventDefault();
-                seek(
-                  time +
-                    (event.key === "ArrowRight" || event.key === "ArrowUp"
-                      ? 0.1
-                      : -0.1),
-                );
+                togglePlayback();
+              } else {
+                setWantsToPlay(false);
+                if (
+                  ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+                    event.key,
+                  )
+                ) {
+                  event.preventDefault();
+                  seek(
+                    time +
+                      (event.key === "ArrowRight" || event.key === "ArrowUp"
+                        ? 0.1
+                        : -0.1),
+                  );
+                }
               }
-            }
-          }}
-          onChange={(event) => seek(Number(event.target.value))}
-          aria-valuetext={`${Math.floor(time)} of ${Math.ceil(duration)} seconds`}
-        />
+            }}
+            onChange={(event) => seek(Number(event.target.value))}
+            aria-valuetext={`${Math.floor(time)} of ${Math.ceil(duration)} seconds`}
+          />
+        </div>
       </div>
       <figcaption className="e-visually-hidden">
         A recorded e session using GPT-5.6 Sol. A prompt is typed and submitted,

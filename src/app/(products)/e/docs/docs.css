@@ -25,12 +25,15 @@
   z-index: 5;
   background: var(--paper);
 }
-.e-doc-header nav {
+.e-doc-header > nav {
   align-items: center;
   justify-self: end;
   display: flex;
   gap: 28px;
   font-size: 14px;
+}
+.e-doc-mobile-menu {
+  display: none;
 }
 .e-doc-header .e-mark {
   font-size: 32px;
@@ -50,9 +53,6 @@
   max-height: calc(100dvh - 140px);
   overflow: auto;
   font-size: 14px;
-}
-.e-doc-menu {
-  display: none;
 }
 .e-doc-group + .e-doc-group {
   margin-top: 30px;
@@ -308,53 +308,60 @@
 }
 @media (max-width: 760px) {
   .e-doc-header {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: 12px;
     height: 56px;
-    padding-inline: 24px;
+    padding-inline: 16px;
   }
-  .e-doc-header nav {
+  .e-doc-header > nav {
+    display: none;
+  }
+  .e-doc-mobile-menu {
+    display: block;
+    justify-self: end;
+  }
+  .e-doc-menu-trigger {
+    display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 12px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+  }
+  .e-doc-mobile-panel {
+    position: fixed;
+    inset: 56px 0 0;
+    padding: 24px 24px max(28px, env(safe-area-inset-bottom));
+    background: var(--paper);
+    overflow-y: auto;
+  }
+  .e-doc-mobile-panel[hidden] {
+    display: none;
+  }
+  .e-doc-mobile-primary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 32px;
+  }
+  .e-doc-mobile-primary a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 48px;
+    padding-inline: 12px;
+    color: var(--ink);
+  }
+  .e-doc-mobile-primary + .e-doc-group {
+    margin-top: 0;
   }
   .e-doc-workspace {
     display: block;
-    padding: 0 24px 56px;
+    padding: 32px 24px 56px;
   }
   .e-doc-nav {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    padding: 16px 0;
-    margin-bottom: 24px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .e-doc-menu {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 36px;
-    color: var(--ink);
-  }
-  .e-doc-menu svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-  }
-  .e-doc-menu[aria-expanded="true"] svg {
-    transform: rotate(180deg);
-  }
-  .e-doc-topics {
     display: none;
-  }
-  .e-doc-topics[data-open="true"] {
-    display: block;
-    padding-top: 20px;
-    padding-bottom: 12px;
   }
   .e-doc-title {
     margin-bottom: 40px;
