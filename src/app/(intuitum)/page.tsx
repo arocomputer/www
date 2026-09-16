@@ -28,7 +28,7 @@ export default function Home() {
       <header className="identity-top">
         <a
           href="https://e.intuitum.sh"
-          className={`identity-credit ${spaceGrotesk.className}`}
+          className="identity-credit"
           aria-label="The team behind e. Visit e."
         >
           <span>the team behind</span>
