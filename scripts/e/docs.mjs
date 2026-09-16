@@ -294,7 +294,21 @@ export async function build(docs) {
   const entries = await readdir(docs, { withFileTypes: true });
   const groupEntries = entries.filter((item) => item.isDirectory());
   if (!groupEntries.length || groupEntries.length > MAX_GROUPS) {
-    throw new Error(`docs/ has ${groupEntries.length} groups`);
+    // A ref that predates the grouped layout keeps its guides loose in docs/.
+    // This is the first line of a build log, so name the cause and the way out
+    // instead of reporting a count.
+    const loose = entries.filter(
+      (entry) =>
+        entry.isFile() &&
+        /\.mdx?$/.test(entry.name) &&
+        entry.name !== "README.md",
+    );
+    const hint = loose.length
+      ? `: ${loose.length} loose guides, so ${REF} predates the folder-per-group layout ` +
+        "(each folder needs a README naming and ordering it — see docs/README.md in intuitums/e). " +
+        "Merge that change, or point E_DOCS_REF at a ref that has it"
+      : "";
+    throw new Error(`docs/ has ${groupEntries.length} groups${hint}`);
   }
   const groups = [];
   for (const entry of groupEntries) {
