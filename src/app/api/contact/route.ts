@@ -8,7 +8,7 @@ import { validateNote, type ContactNote } from "@/lib/contact/note";
 // Configuration lives entirely in env vars — see .env.example. If the key is
 // absent the route fails cleanly with a 503 rather than pretending to send.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const CONTACT_TO = process.env.CONTACT_TO || "hi@intuitum.sh";
+const CONTACT_TO = process.env.CONTACT_TO || "contact@intuitum.sh";
 // No fallback: a missing CONTACT_FROM must 503 like a missing key, not
 // silently send from Resend's sandbox domain (which masks misconfiguration).
 const CONTACT_FROM = process.env.CONTACT_FROM;

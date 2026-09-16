@@ -17,7 +17,7 @@ export function LegalDocument({
   updated,
   intro,
   sections,
-  contactEmail = "hi@intuitum.sh",
+  contactEmail = "contact@intuitum.sh",
 }: LegalDocumentProps) {
   return (
     <PageFrame>

@@ -8,7 +8,7 @@ export function ReadingFrame({ children }: { children: React.ReactNode }) {
         <Link href="/">Intuitum</Link>
         <div>
           <Link href="/writings">Writings</Link>
-          <a href="mailto:hi@intuitum.sh">Contact</a>
+          <a href="mailto:contact@intuitum.sh">Contact</a>
           <Link href="/legal">Legal</Link>
         </div>
       </nav>

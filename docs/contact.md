@@ -1,6 +1,6 @@
 # Contact and email
 
-Intuitum lists a direct `mailto:hi@intuitum.sh` link instead of a form. e keeps
+Intuitum lists a direct `mailto:contact@intuitum.sh` link instead of a form. e keeps
 its product contact form and review flow through `/api/contact`, sharing
 `src/lib/contact/note.ts` for field limits and validation.
 e’s contact text fields retain their resting appearance on focus, with only the
@@ -21,7 +21,7 @@ of Git. Use Vercel's environment settings for deployed credentials.
 | ---------------------------------------------------- | ------------------------------------------------------------------ |
 | `RESEND_API_KEY`                                     | Sending key, scoped to the verified sender domain                  |
 | `CONTACT_FROM`                                       | Verified sender; required with the sending key                     |
-| `CONTACT_TO`                                         | Recipient; defaults to `hi@intuitum.sh`                            |
+| `CONTACT_TO`                                         | Recipient; defaults to `contact@intuitum.sh`                       |
 | `FORM_TOKEN_SECRET`                                  | Contact timing-token key; falls back to `UNSUBSCRIBE_SECRET`       |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared rate-limit counters                                |
 | `RESEND_CONTACTS_API_KEY`                            | Contact-list access; falls back to the sending key                 |
