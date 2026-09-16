@@ -1,7 +1,31 @@
-/** Product crawlers receive a sitemap for e, independent of the lab's routes. */
+/** Product crawl rules and a commented rendering of e's three-bar logo. */
 export function GET() {
   return new Response(
-    "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://e.intuitum.sh/sitemap.xml\n",
+    `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://e.intuitum.sh/sitemap.xml
+
+# e
+#
+#       @@@@@@@@@@@@@@@@@@
+#       @@@@@@@@@@@@@@@@@@
+#       @@@@@@@@@@@@@@@@@@
+#
+#
+#
+# @@@@@@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@@@@@
+#
+#
+#
+#       @@@@@@@@@@@@@@@@@@
+#       @@@@@@@@@@@@@@@@@@
+#       @@@@@@@@@@@@@@@@@@
+#
+`,
     { headers: { "Content-Type": "text/plain" } },
   );
 }

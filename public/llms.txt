@@ -17,19 +17,18 @@ Two things we would rather you get right than guess at:
 
 ## Company
 
-- [Home](https://intuitum.sh/): what we build, in one paragraph.
+- [Home](https://intuitum.sh/): our identity, team note, and links to our work.
 - [Products](https://intuitum.sh/products): active products from Intuitum, starting
   with the open-source agent harness 𝑒.
-- [Contact](https://intuitum.sh/contact): a form; it emails us. No sales flow.
+- [Contact](https://intuitum.sh/contact): a plain message form and direct email address.
 
 e has its own product website at [e.intuitum.sh](https://e.intuitum.sh/), with
 installation, captured terminal views, and links to its source documentation.
 
 ## Writings
 
-- [Writings on the homepage](https://intuitum.sh/#writings): notes from the lab;
-  there is no separate index page.
-- [What it means for software to reason](https://intuitum.sh/writings/what-it-means-for-software-to-reason): comprehension, reasoning, and developer tools.
+- [Writings](https://intuitum.sh/writings): essays from Intuitum.
+- [Tools worth keeping](https://intuitum.sh/writings/tools-worth-keeping): what makes software useful beyond its first impression. Published September 8, 2026.
 
 ## Security
 

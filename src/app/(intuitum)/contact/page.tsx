@@ -1,18 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ContactForm } from "./contact-form";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { ReadingFrame } from "../_components/reading-frame";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with Intuitum. Tell us why you're reaching out.",
+  description: "Get in touch with Intuitum.",
+  alternates: { canonical: "/contact" },
 };
 
-/** Viewport-height contact flow with chat or direct email composition. */
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
+
+/** Plain contact form with a direct email alternative. */
 export default function ContactPage() {
   return (
-    <PageFrame className="contact-main">
-      <h1 className="sr-only">Contact Intuitum</h1>
-      <ContactForm />
-    </PageFrame>
+    <ReadingFrame>
+      <main id="main" tabIndex={-1} className="reading-main">
+        <h1>Contact</h1>
+        <p className="contact-intro">
+          Write to <a href="mailto:hi@intuitum.sh">hi@intuitum.sh</a> or leave a
+          message below.
+        </p>
+        <ContactForm />
+      </main>
+    </ReadingFrame>
   );
 }

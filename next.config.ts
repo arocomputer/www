@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // Writings live on the homepage; preserve incoming links to the former blog.
+  // Preserve former writing URLs and renamed product guides.
   async redirects() {
     return [
       // The guides moved into e's `docs/`, which renamed the customization hub
@@ -40,8 +40,12 @@ const nextConfig: NextConfig = {
         destination: "/e/docs/prompt-templates",
         permanent: true,
       },
-      { source: "/blog", destination: "/#writings", permanent: true },
-      { source: "/writings", destination: "/#writings", permanent: true },
+      { source: "/blog", destination: "/writings", permanent: true },
+      {
+        source: "/writings/what-it-means-for-software-to-reason",
+        destination: "/writings",
+        permanent: true,
+      },
       {
         source: "/blog/:slug",
         destination: "/writings/:slug",
