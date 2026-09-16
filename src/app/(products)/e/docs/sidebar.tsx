@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { DocNavGroup } from "./data";
 
-/** Desktop topic groups shown beside each documentation article. */
+/** Independently scrollable topic groups, focusable for keyboard scrolling. */
 export function DocsSidebar({ groups }: { groups: DocNavGroup[] }) {
   const pathname = usePathname();
   return (
-    <nav className="e-doc-nav" aria-label="Documentation">
+    <nav className="e-doc-nav" aria-label="Documentation" tabIndex={0}>
       <div className="e-doc-topics">
         {groups.map((group) => (
           <div className="e-doc-group" key={group.label}>

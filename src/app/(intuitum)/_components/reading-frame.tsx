@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { Space_Grotesk } from "next/font/google";
 
-const font = Space_Grotesk({ subsets: ["latin"], display: "swap" });
-
-/** Shared black reading column for writings, the legal directory, and contact. */
+/** Shared navigation and black reading layout for all Intuitum inner pages. */
 export function ReadingFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`reading-shell ${font.className}`}>
+    <div className="reading-shell">
       <nav className="reading-nav" aria-label="Intuitum navigation">
         <Link href="/">Intuitum</Link>
         <div>

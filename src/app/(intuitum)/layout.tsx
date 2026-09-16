@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Carlito } from "next/font/google";
-import { Header } from "@/app/(intuitum)/_components/header";
-import { Footer } from "@/app/(intuitum)/_components/footer";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-// Calibri is used only when installed; Carlito is the redistributable fallback.
-const carlito = Carlito({
+const font = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-carlito",
-  adjustFontFallback: false,
+  variable: "--font-identity",
+  display: "swap",
 });
 
 const siteUrl = (
@@ -42,28 +38,24 @@ export const metadata: Metadata = {
   // Next.js exposes the icon and social image defined beside this layout.
 };
 
-// Light pages use these defaults; the homepage and reading pages override them.
+// All Intuitum routes use the same dark browser chrome.
 export const viewport: Viewport = {
-  themeColor: "#f7f7f8",
-  colorScheme: "light",
+  themeColor: "#000000",
+  colorScheme: "dark",
   interactiveWidget: "resizes-content",
 };
 
 type RootLayoutProps = Readonly<{ children: React.ReactNode }>;
 
-/** Shared compact column, navigation, and footer for the lab's public routes. */
+/** Shared typography and accessible entry point for every Intuitum route. */
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={carlito.variable}>
+    <html lang="en" className={font.variable}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div className="site-shell">
-          <Header />
-          {children}
-          <Footer />
-        </div>
+        <div className="site-shell">{children}</div>
       </body>
     </html>
   );

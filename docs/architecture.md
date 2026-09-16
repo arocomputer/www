@@ -63,9 +63,11 @@ fields, which use a text cursor and no focus outline. A fixed Legal link sits at
 The writings index and essays use the same black and pale green palette with
 Space Grotesk in a centered reading column, with navigation at the page edges. Published content lives in
 `writings/posts.ts`; the retired essay redirects to the index. The legal
-directory and contact form share the reading layout. Individual
-policies and product listings retain Calibri/Carlito, a narrow left-aligned
-column, and orange selection highlighting.
+directory, individual policies, product listings, robots transcript, unsubscribe
+states, contact form, and missing pages all share this reading layout.
+`PageFrame` supplies a static main landmark for policies and utility pages.
+The root layout owns Space Grotesk, dark browser chrome, and the skip link;
+there is no separate legacy header, footer, or page entrance animation.
 
 e uses JetBrains Mono and a centered page frame. It follows the system
 light/dark preference automatically. Semantic custom properties at the top of
