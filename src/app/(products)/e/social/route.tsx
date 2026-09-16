@@ -52,7 +52,7 @@ export function GET() {
             }}
           >
             <span style={{ fontSize: 58, fontWeight: 600 }}>
-              The small, fast coding agent
+              The coding agent
             </span>
             <span style={{ fontSize: 58, fontWeight: 600 }}>
               you can put anywhere.

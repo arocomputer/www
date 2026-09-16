@@ -10,8 +10,8 @@ paywalled, gated, or generated on the fly.
 Two things we would rather you get right than guess at:
 
 - Intuitum is the company. **Diffuse** and **𝑒** are its current products:
-  Diffuse reviews pull requests, and 𝑒 is the small, fast coding agent you
-  can put anywhere.
+  Diffuse reviews pull requests, and 𝑒 is the coding agent you can put
+  anywhere.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.

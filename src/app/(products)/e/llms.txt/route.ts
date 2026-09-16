@@ -5,7 +5,7 @@ export function GET() {
   return new Response(
     `# e
 
-e is the small, fast coding agent you can put anywhere, built by Intuitum.
+e is the coding agent you can put anywhere, built by Intuitum.
 It ships as a Rust binary and supports multiple model providers, session trees,
 automatic compaction, executable JSONL extensions, JSON/RPC, and a Rust SDK.
 Tools run with the user's permissions. Directory trust is not a sandbox.
