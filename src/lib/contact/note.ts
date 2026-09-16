@@ -1,4 +1,4 @@
-/** The editable note shared by both contact paths and the email endpoint. */
+/** The editable note validated by the contact form and the email endpoint. */
 export type ContactNote = {
   name: string;
   email: string;

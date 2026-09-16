@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
  * means changing this file in the same breath.
  */
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUT = join(ROOT, "src/generated/docs.json");
 const REPO = "intuitums/e";
 const MAX_ARCHIVE_BYTES = 10 * 1024 * 1024;

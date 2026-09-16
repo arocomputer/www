@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/check-env.mjs && next build",
-    "postbuild": "node scripts/e/index-docs.mjs",
+    "postbuild": "node scripts/e/docs/index-docs.mjs",
     "start": "next start",
     "lint": "eslint",
     "test:contact": "node --experimental-strip-types --test tests/contact/*.test.mjs",
@@ -18,7 +18,7 @@
     "prebuild": "npm run docs",
     "predev": "npm run docs",
     "pretypecheck": "npm run docs",
-    "docs": "node scripts/e/docs.mjs"
+    "docs": "node scripts/e/docs/docs.mjs"
   },
   "dependencies": {
     "next": "16.3.5",

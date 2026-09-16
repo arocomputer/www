@@ -52,9 +52,15 @@ export default function Home() {
           </h1>
         </div>
         <nav className="identity-page-links" aria-label="Explore Intuitum">
-          <a href="https://github.com/intuitums">GitHub</a>
+          <a
+            href="https://github.com/intuitums"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
           <Link href="/writings">Writings</Link>
-          <Link href="/contact">Contact</Link>
+          <a href="mailto:hi@intuitum.sh">Contact</a>
         </nav>
         <a href="#manifesto" className="identity-manifesto-link">
           Manifesto

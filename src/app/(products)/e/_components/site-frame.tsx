@@ -6,7 +6,7 @@ import { SiteMenu } from "./site-menu";
 type Props = { children: ReactNode };
 
 /** Shared product frame; the copyright and resource links remain outside the rails. */
-export function PageFrame({ children }: Props) {
+export function SiteFrame({ children }: Props) {
   return (
     <div className="e-site">
       <a className="e-skip" href="#main">
@@ -27,6 +27,8 @@ export function PageFrame({ children }: Props) {
             <a
               className="e-button e-button-primary"
               href="https://github.com/intuitums/e"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               GitHub
             </a>

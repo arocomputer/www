@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { PageFrame } from "@/app/(intuitum)/_components/reading-frame";
 
 /** Keep missing pages inside the same document layout as public routes. */
 export default function NotFound() {

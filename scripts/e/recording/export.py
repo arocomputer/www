@@ -75,7 +75,7 @@ def main():
         )
     for frame in frames:
         del frame["time"]
-    target = Path(__file__).resolve().parents[2] / "scripts/e/video/recording.json"
+    target = Path(__file__).resolve().parents[3] / "scripts/e/video/recording.json"
     target.write_text(
         json.dumps(frames, ensure_ascii=False, separators=(",", ":")) + "\n"
     )
