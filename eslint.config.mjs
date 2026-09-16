@@ -7,6 +7,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   globalIgnores([
     "dist/**",
+    ".e-docs-source/**",
     ".astro/**",
     ".wrangler/**",
     "public/e/pagefind/**",

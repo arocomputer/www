@@ -5,7 +5,9 @@
     "jsxImportSource": "react",
     "types": ["@cloudflare/workers-types"],
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     "allowImportingTsExtensions": true
   },
   "include": [
@@ -14,5 +16,5 @@
     "scripts/**/*",
     "worker-configuration.d.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": [".e-docs-source", "dist", "node_modules"]
 }
