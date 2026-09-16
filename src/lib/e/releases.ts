@@ -46,7 +46,30 @@ export function parseRelease(
   };
 }
 
-/** Fetch stable releases only; follow pagination because dev builds share the repository. */
+/**
+ * Authenticate when a token is available. Anonymous callers get 60 requests an
+ * hour per address, which a build shares with everything else on the machine,
+ * so the changelog would fail for reasons that have nothing to do with it.
+ */
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+  };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+/**
+ * Fetch stable releases only; follow pagination because dev builds share the
+ * repository.
+ *
+ * A rate-limited list is not a bad changelog, so it returns what it already has
+ * instead of failing the build: the supplied fallback, plus any pages read
+ * before the limit. The page revalidates every five minutes, so a build that ran
+ * into the limit corrects itself shortly after it deploys. Every other failure
+ * still throws, because that is a real problem with the request.
+ */
 export async function publishedReleases(
   fallback: Release[],
 ): Promise<Release[]> {
@@ -55,11 +78,17 @@ export async function publishedReleases(
     const response = await fetch(
       `https://api.github.com/repos/intuitums/e/releases?per_page=100&page=${page}`,
       {
-        headers: { Accept: "application/vnd.github+json" },
+        headers: githubHeaders(),
         next: { revalidate: 300 },
         signal: AbortSignal.timeout(15000),
       },
     );
+    if (response.status === 403 || response.status === 429) {
+      console.warn(
+        `Release lookup rate limited; serving ${result.size} known release(s)`,
+      );
+      break;
+    }
     if (!response.ok)
       throw new Error(`Release lookup failed: ${response.status}`);
     const entries = await response.json();
