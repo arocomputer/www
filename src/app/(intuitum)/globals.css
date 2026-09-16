@@ -116,44 +116,12 @@ body {
   margin-top: 12px;
 }
 
-.home-intro > * + * {
-  margin-top: 12px;
-}
-
-.home-section {
-  margin-top: 28px;
-}
-
-.home-section + .home-section {
-  margin-top: 52px;
-}
-
-.home-section > h2 + p {
-  margin-top: 12px;
-}
-
-.home-section > p + * {
-  margin-top: 28px;
-}
-
-.home-copy {
-  text-align: justify;
-}
-
 .index-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   padding-block: 2px;
-}
-
-.home-section .index-row {
-  padding-block: 0;
-}
-
-.home-section li + li {
-  margin-top: 4px;
 }
 
 .index-row > :last-child {
@@ -167,519 +135,26 @@ body {
   line-height: 0;
 }
 
-/* Contact shares the left column and follows the visible keyboard viewport. */
-.site-shell:has(> .contact-main) {
-  position: fixed;
-  inset: var(--contact-top, 0px) 0 auto;
-  width: 100%;
-  height: var(--contact-height, 100dvh);
-  min-height: 0;
-  margin-inline: 0;
-  padding: max(40px, env(safe-area-inset-top)) var(--page-margin)
-    max(22px, env(safe-area-inset-bottom));
-}
-
-.contact-header {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  margin-bottom: 48px;
-}
-
-.site-shell:has(> .contact-main) > footer {
-  display: none;
-}
-
-.contact-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.chat-log {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 0;
-  margin-inline: -3px;
-  padding: 2px 3px 28px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.chat-bubble {
-  align-self: flex-start;
-  flex-shrink: 0;
-  width: fit-content;
-  max-width: 82%;
-  border-radius: 16px 16px 16px 5px;
-  padding: 7px 14px;
-  background: var(--color-bubble);
-  color: var(--color-ink);
-  line-height: 21px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  animation: chat-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transform-origin: left bottom;
-}
-
-.chat-reply {
-  align-self: flex-end;
-  margin-block: 10px;
-  border-radius: 16px 16px 5px 16px;
-  background: var(--color-ink);
-  color: var(--color-on-ink);
-  transform-origin: right bottom;
-}
-
-.chat-typing {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-  width: 61px;
-  height: 35px;
-  border-radius: 16px 16px 16px 5px;
-  padding-inline: 16px;
-  background: var(--color-bubble);
-}
-
-.chat-typing i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-ink-faint);
-  animation: chat-typing 1s ease-in-out infinite;
-}
-
-.chat-typing i:nth-child(2) {
-  animation-delay: 150ms;
-}
-.chat-typing i:nth-child(3) {
-  animation-delay: 300ms;
-}
-
-.chat-bottom {
-  flex-shrink: 0;
-  padding-top: 12px;
-}
-
-.chat-input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: 22px;
-  padding: 10px 15px;
-  background: var(--color-bubble);
-  color: var(--color-ink);
-  font-size: 16px;
-  line-height: 22px;
-}
-
-textarea.chat-input {
-  field-sizing: content;
-  max-height: min(150px, 25dvh);
-  resize: none;
-  scrollbar-width: none;
-}
-
-.chat-input::placeholder,
-.contact-review-sheet input::placeholder,
-.contact-review-sheet textarea::placeholder {
-  color: var(--color-ink-faint);
-  font-weight: 400;
-}
-
-.chat-input:focus-visible {
-  outline: none;
-  background: var(--color-paper-sunken);
-}
-
-.chat-input:disabled {
-  opacity: 0.6;
-}
-.chat-input[aria-invalid="true"] {
-  border-color: var(--color-rule-strong);
-}
-
-.chat-send {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-on-ink);
-  transition: opacity 150ms;
-}
-
-.chat-send:not(:disabled):hover,
-.chat-choice-fun:not(:disabled):hover {
-  color: var(--color-on-ink);
-  opacity: 0.6;
-}
-
-.chat-send:disabled {
-  opacity: 0.25;
-}
-
-.chat-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 0 3px 12px;
-}
-
-.chat-choice button {
-  max-width: 82%;
-  min-height: 44px;
-  border: 1px solid var(--color-ink);
-  border-radius: 16px 16px 5px 16px;
-  padding: 8px 20px;
-  line-height: 21px;
-  animation: chat-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transform-origin: right bottom;
-}
-
-.chat-choice button:nth-child(2) {
-  animation-delay: 60ms;
-}
-.chat-choice-fun {
-  background: var(--color-ink);
-  color: var(--color-on-ink);
-}
-
-.contact-review-return {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 44px;
-  border-radius: 22px;
-  padding: 10px 16px;
-  background: var(--color-bubble);
-  text-align: left;
-}
-
-/* The review pill stays plain when focus returns from the sheet. */
-.contact-review-return:focus-visible {
-  outline: none;
-}
-
-/* The editable letter is the one elevated sheet, not a site-wide card pattern. */
-.contact-review-modal {
-  position: fixed;
-  inset: var(--contact-top, 0px) 0 auto;
-  width: 100%;
-  max-width: none;
-  height: var(--contact-height, 100dvh);
-  max-height: none;
-  margin: 0;
-  border: 0;
-  padding: 24px var(--page-margin);
-  background: transparent;
-  color: var(--color-ink);
-  overflow: hidden;
-}
-
-.contact-review-modal[open] {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-.contact-review-modal:focus-visible {
-  outline: none;
-}
-
-.contact-review-modal::backdrop {
-  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
-  backdrop-filter: blur(2px);
-  animation: contact-dim 220ms ease-out;
-}
-
-.contact-review-modal[data-leaving="true"]::backdrop {
-  background: transparent;
-  backdrop-filter: none;
-  transition:
-    background 440ms,
-    backdrop-filter 440ms;
-}
-
-.contact-review-frame {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 490px;
-  max-width: 100%;
-  max-height: 100%;
-}
-
-.contact-review-heading {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 12px;
-}
-.contact-review-heading .chat-bubble {
-  flex: 1;
-  max-width: none;
-  margin: 0;
-}
-.contact-review-modal[data-leaving="true"] .contact-review-heading {
-  opacity: 0;
-}
-
-.contact-review-sheet {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: 100%;
-  border: 1px solid var(--color-rule);
-  border-radius: 22px;
-  background: var(--color-paper-raised);
-  overflow: hidden;
-  box-shadow:
-    0 24px 80px color-mix(in srgb, var(--color-ink) 12%, transparent),
-    0 2px 8px color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-
-.contact-review-scroll {
-  min-height: 0;
-  padding: 26px 26px 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  scroll-padding-block: 12px;
-}
-
-.contact-letter-address {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-size: 12px;
-  line-height: 20px;
-}
-
-.contact-letter-address > span:first-child,
-.contact-subject > span {
-  color: var(--color-ink-faint);
-}
-.contact-review-sender {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 8px;
-  min-width: 0;
-}
-.contact-review-sender label {
-  min-width: 0;
-}
-.contact-review-sender label > span {
-  display: none;
-}
-.contact-review-sender label:first-child {
-  flex: 12ch;
-}
-.contact-review-sender label:last-child {
-  flex: 22ch;
-}
-
-.contact-review-sender input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: 0;
-  padding: 8px 12px;
-  background: transparent;
-}
-
-.contact-review-sender input[type="email"] {
-  color: var(--color-ink-muted);
-}
-
-.contact-subject {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  border-top: 1px solid var(--color-rule);
-  padding-top: 18px;
-}
-
-.contact-subject > span {
-  font-size: 12px;
-}
-.contact-subject input {
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  border: 0;
-  padding: 8px 14px;
-  background: transparent;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-textarea.contact-letter-body {
-  display: block;
-  width: 100%;
-  min-height: 140px;
-  margin-top: 12px;
-  border: 0;
-  padding: 12px 14px;
-  background: transparent;
-  font: inherit;
-  line-height: 24px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  field-sizing: content;
-  resize: none;
-}
-
-.contact-review-sheet input:focus-visible,
-.contact-review-sheet textarea:focus-visible {
-  border-radius: 22px;
-  outline-offset: -1px;
-  outline-color: var(--color-rule-strong);
-}
-.contact-review-sheet input[type="checkbox"]:focus-visible {
-  outline: none;
-}
-
-.contact-review-actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  border-top: 1px solid var(--color-rule);
-  padding: 14px 22px;
-}
-
-@media (max-width: 639px) {
-  .site-shell:has(> .contact-main) {
-    padding-top: max(32px, env(safe-area-inset-top));
-  }
-  .contact-header {
-    margin-bottom: 28px;
-  }
-  .contact-review-modal {
-    padding: max(12px, env(safe-area-inset-top)) 12px
-      max(12px, env(safe-area-inset-bottom));
-  }
-  .contact-review-scroll {
-    padding: 22px 20px 20px;
-  }
-  .contact-sender-address {
-    display: block;
-  }
-  .contact-sender-address > span {
-    display: none;
-  }
-  .contact-review-sender {
-    display: grid;
-    gap: 0;
-  }
-  .contact-review-sender label {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-  }
-  .contact-review-sender label > span {
-    display: block;
-    color: var(--color-ink-faint);
-  }
-  .contact-review-sender input {
-    padding-inline: 14px;
-  }
-  .contact-review-sender input,
-  textarea.contact-letter-body {
-    font-size: 16px;
-  }
-  .contact-review-actions {
-    gap: 10px;
-    padding: 10px 16px;
-  }
-}
-
-.site-shell[data-compact]:has(> .contact-main) {
-  padding-top: max(12px, env(safe-area-inset-top));
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
-}
-.site-shell[data-compact] .contact-header {
-  margin-bottom: 8px;
-}
-.site-shell[data-compact] .contact-review-heading .chat-bubble {
-  display: none;
-}
-.site-shell[data-compact] .contact-review-heading {
-  justify-content: flex-end;
-}
-.site-shell[data-compact] .contact-review-frame {
-  gap: 4px;
-}
-.site-shell[data-compact] .contact-review-modal {
-  padding-block: 8px;
-}
-
-@keyframes chat-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes chat-typing {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes contact-dim {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
+/* Clip the keyboard shortcut instead of parking it above the scrollable page. */
 .skip-link {
-  position: absolute;
+  position: fixed;
   z-index: 20;
-  top: 0;
+  top: 12px;
   left: var(--page-margin);
-  transform: translateY(-100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   background: var(--color-paper);
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  overflow: visible;
+  clip-path: none;
 }
 
 @media (max-width: 639px) {
@@ -700,16 +175,515 @@ textarea.contact-letter-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-review-modal::backdrop {
-    animation: none;
-    transition: none;
-  }
-
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* The homepage owns its full-width identity without changing the e site. */
+html:has(.identity-home),
+body:has(.identity-home) {
+  background: #000;
+  color: #dee6d1;
+  color-scheme: dark;
+}
+
+/* Keep the page scrollbar on black, without native arrow buttons or corner chrome. */
+html:has(.identity-home) {
+  overscroll-behavior-y: none;
+  scrollbar-color: #dee6d1 #000;
+  scrollbar-width: thin;
+}
+
+html:has(.identity-home)::-webkit-scrollbar {
+  width: 8px;
+  background: #000;
+}
+
+html:has(.identity-home)::-webkit-scrollbar-thumb {
+  background: #dee6d1;
+  border: 2px solid #000;
+  border-radius: 8px;
+}
+
+html:has(.identity-home)::-webkit-scrollbar-track,
+html:has(.identity-home)::-webkit-scrollbar-corner {
+  background: #000;
+  border: 0;
+  box-shadow: none;
+}
+
+html:has(.identity-home)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.site-shell:has(> .identity-home) {
+  max-width: none;
+  padding: 0;
+}
+
+.site-shell:has(> .identity-home) > header,
+.site-shell:has(> .identity-home) > footer {
+  display: none;
+}
+
+.identity-home {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0 120px;
+  font-family: var(--font-identity), sans-serif;
+}
+
+.identity-home a {
+  color: inherit;
+}
+
+.identity-home :focus-visible {
+  outline-color: #dee6d1;
+}
+
+.identity-home ::selection {
+  background: #dee6d1;
+  color: #000;
+}
+
+/* Invert the credit where it overlaps the pale green artwork or text. */
+.identity-top {
+  position: fixed;
+  z-index: 2;
+  mix-blend-mode: difference;
+  top: 36px;
+  right: 4vw;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.identity-credit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+/* Draw each underline left to right, including the e logo in its credit. */
+.identity-home a:hover,
+.reading-shell a:hover {
+  text-decoration: none;
+}
+
+.identity-credit::after,
+.identity-legal::after,
+.identity-page-links a::after,
+.identity-manifesto-link::after,
+.reading-shell a:not(.writings-list a)::after,
+.writings-list h2::after,
+.contact-text-button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.identity-legal:hover::after,
+.identity-legal:focus-visible::after,
+.identity-credit:hover::after,
+.identity-credit:focus-visible::after,
+.identity-page-links a:hover::after,
+.identity-page-links a:focus-visible::after,
+.identity-manifesto-link:hover::after,
+.identity-manifesto-link:focus-visible::after,
+.reading-shell a:not(.writings-list a):hover::after,
+.reading-shell a:not(.writings-list a):focus-visible::after,
+.writings-list a:hover h2::after,
+.writings-list a:focus-visible h2::after,
+.contact-text-button:hover::after,
+.contact-text-button:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.identity-title {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 4vw;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Position links below the artwork without moving its centered resting point. */
+.identity-lockup-stage {
+  position: relative;
+  width: 100%;
+}
+
+.identity-page-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 28px;
+  pointer-events: auto;
+}
+
+.identity-page-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.5;
+}
+
+.identity-page-links a::after,
+.identity-manifesto-link::after {
+  bottom: calc(50% - 0.75em - 4px);
+}
+
+.identity-manifesto {
+  width: min(100% - 48px, 560px);
+  margin: 0 auto;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+}
+
+.identity-manifesto .identity-signoff {
+  margin-top: 36px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.identity-manifesto p + p {
+  margin-top: 24px;
+}
+
+/* Tint the canonical lockup without changing its spacing or proportions. */
+.identity-lockup {
+  width: 100%;
+  aspect-ratio: 4523 / 709;
+  margin: 0;
+  background: currentColor;
+  mask: url("/lockup.svg") center / contain no-repeat;
+}
+
+body:has(.identity-home) > .skip-link,
+body:has(.reading-shell) > .skip-link {
+  background: #dee6d1;
+  color: #000;
+}
+
+@media (max-width: 639px) {
+  .identity-home {
+    padding-bottom: 80px;
+  }
+
+  .identity-title {
+    padding-inline: 6vw;
+  }
+
+  .identity-top {
+    top: 26px;
+    right: 6vw;
+  }
+}
+
+/* Reading pages share the homepage palette without animation. */
+html:has(.reading-shell),
+body:has(.reading-shell) {
+  background: #000;
+  color: #dee6d1;
+  color-scheme: dark;
+}
+
+.site-shell:has(.reading-shell) {
+  max-width: none;
+  padding: 0;
+}
+
+.site-shell:has(.reading-shell) > header,
+.site-shell:has(.reading-shell) > footer {
+  display: none;
+}
+
+.reading-shell {
+  width: 100%;
+  min-height: 100svh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.reading-shell a {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.reading-shell :focus-visible {
+  outline-color: #dee6d1;
+}
+
+.reading-shell ::selection {
+  background: #dee6d1;
+  color: #000;
+}
+
+.reading-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px 4vw;
+}
+
+.reading-main {
+  width: min(100% - 48px, 680px);
+  margin-inline: auto;
+  padding-block: clamp(40px, 8vw, 96px) 64px;
+}
+
+.reading-main h1 {
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+
+.writings-list {
+  margin-top: 64px;
+  list-style: none;
+}
+
+.writings-list a {
+  display: block;
+  padding-block: 24px;
+  border-top: 1px solid currentColor;
+}
+
+.writings-list h2 {
+  position: relative;
+  width: fit-content;
+  margin-block: 16px 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.writings-list p,
+.writing-article > p:not(.writing-date) {
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.writing-date {
+  margin-block: 24px 48px;
+}
+
+.writing-article > p + p {
+  margin-top: 24px;
+}
+
+.writing-back {
+  display: inline-block;
+  margin-top: 48px;
+}
+
+/* The legal link balances the fixed product credit without covering the content. */
+.identity-legal {
+  position: fixed;
+  z-index: 2;
+  top: 36px;
+  left: 4vw;
+  mix-blend-mode: difference;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reading-nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.legal-groups {
+  margin-top: 48px;
+}
+
+.legal-groups section + section {
+  margin-top: 48px;
+}
+
+.legal-groups h2 {
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.legal-groups li {
+  border-top: 1px solid currentColor;
+  padding-block: 18px;
+}
+
+.legal-groups a {
+  font-size: 20px;
+}
+
+.legal-groups li p {
+  margin-top: 6px;
+}
+
+.contact-intro {
+  margin-top: 24px;
+  font-size: 16px;
+}
+
+.contact-text-button {
+  position: relative;
+}
+
+.plain-contact {
+  margin-top: 40px;
+  font-size: 16px;
+}
+
+.plain-contact fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.plain-contact fieldset > label:not(.contact-consent) {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.plain-contact fieldset > input,
+.plain-contact textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 10px 12px;
+  margin-bottom: 24px;
+  font: inherit;
+}
+
+.plain-contact textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+
+.contact-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+.contact-consent input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  accent-color: #dee6d1;
+}
+
+.contact-consent small {
+  display: block;
+  font-size: 13px;
+}
+
+.contact-privacy {
+  margin-block: 12px 24px;
+  font-size: 13px;
+}
+
+.contact-submit {
+  min-height: 44px;
+  border: 1px solid currentColor;
+  padding: 10px 20px;
+  color: inherit;
+  background: transparent;
+}
+
+.contact-submit:hover {
+  color: #000;
+  background: #dee6d1;
+}
+
+.plain-contact fieldset:disabled {
+  opacity: 0.6;
+}
+
+.contact-error {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 639px) {
+  .identity-legal {
+    top: 26px;
+    left: 6vw;
+  }
+
+  .reading-nav {
+    font-size: 13px;
+  }
+
+  .reading-nav > div {
+    gap: 14px;
+  }
+}
+
+/* This prompt belongs to the first screen and scrolls away with the lockup. */
+.identity-manifesto-link {
+  position: absolute;
+  line-height: 1.5;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  pointer-events: auto;
+}
+
+#manifesto {
+  scroll-margin-top: 100px;
+}
+
+.reading-shell:has(.writings-index) .reading-nav a[href="/writings"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.identity-home) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 639px) {
+  .reading-nav {
+    padding-inline: 24px;
   }
 }

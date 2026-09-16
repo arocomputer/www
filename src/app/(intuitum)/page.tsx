@@ -1,122 +1,87 @@
 import Link from "next/link";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
-import { posts } from "@/app/(intuitum)/writings/posts";
+import type { Viewport } from "next";
+import { Space_Grotesk } from "next/font/google";
 
-/** Lab introduction, product directory, and writing in a compact editorial column. */
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-identity",
+  display: "swap",
+});
+
+/** Match native browser chrome to the homepage canvas. */
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
+
+/** Static lockup, navigation, and a team note; the product credit stays fixed. */
 export default function Home() {
   return (
-    <PageFrame>
-      <div className="home-intro home-copy">
-        <h1 className="t-h1">
-          we build tools for the age of AI, in the{" "}
-          <a
-            href="https://github.com/intuitums"
-            className="underline underline-offset-2"
+    <main
+      id="main"
+      tabIndex={-1}
+      className={`identity-home ${spaceGrotesk.variable}`}
+    >
+      <Link href="/legal" className="identity-legal">
+        Legal
+      </Link>
+      <header className="identity-top">
+        <a
+          href="https://e.intuitum.sh"
+          className={`identity-credit ${spaceGrotesk.className}`}
+          aria-label="The team behind e. Visit e."
+        >
+          <span>the team behind</span>
+          <svg
+            width="12"
+            height="15"
+            viewBox="0 0 400 500"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            open
-          </a>
-          .
-        </h1>
-        <p>
-          Intuitum is an applied research lab working on how software
-          understands and acts on complex systems.
-        </p>
+            <rect x="100" width="300" height="100" />
+            <rect y="200" width="300" height="100" />
+            <rect x="100" y="400" width="300" height="100" />
+          </svg>
+        </a>
+      </header>
+      <div className="identity-title">
+        <div className="identity-lockup-stage">
+          <h1 className="identity-lockup">
+            <span className="sr-only">Intuitum</span>
+          </h1>
+          <nav className="identity-page-links" aria-label="Explore Intuitum">
+            <a href="https://github.com/intuitums">GitHub</a>
+            <Link href="/writings">Writings</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+        </div>
+        <a href="#manifesto" className="identity-manifesto-link">
+          Manifesto
+        </a>
       </div>
-
-      <section className="home-section" aria-labelledby="products-heading">
-        <h2 id="products-heading" className="t-h2">
-          Our products
-        </h2>
-        <ul className="mt-3">
-          <li>
-            <a
-              className="index-row group hover:text-ink-muted"
-              href="https://github.com/intuitums/diffuse"
-            >
-              <span>Diffuse</span>
-              <span className="transition-colors group-hover:text-highlight">
-                pull-request review
-              </span>
-            </a>
-          </li>
-          <li>
-            <a
-              className="index-row group hover:text-ink-muted"
-              href="https://e.intuitum.sh"
-            >
-              <span className="product-e">𝑒</span>
-              <span className="transition-colors group-hover:text-highlight">
-                agent harness
-              </span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section className="home-section" aria-labelledby="research-heading">
-        <h2 id="research-heading" className="t-h2">
-          Our research
-        </h2>
-        <p className="home-copy">
-          can a tool justify a decision in terms of the codebase you actually
-          maintain, and can it say when it cannot? that is the bar our work is
-          organized around.
-        </p>
-        <p className="home-copy">
-          the lab is where we decide which parts of the problem are worth
-          hardening. our products are how that work meets a developer.
-        </p>
-      </section>
-
       <section
-        id="writings"
-        className="home-section"
-        aria-labelledby="writing-heading"
+        id="manifesto"
+        className="identity-manifesto"
+        aria-label="Our manifesto"
       >
-        <h2 id="writing-heading" className="t-h2">
-          Our Writing
-        </h2>
-        <ul className="mt-3">
-          {posts.map((post) => (
-            <li key={post.slug}>
-              <Link
-                href={`/writings/${post.slug}`}
-                className="index-row group hover:text-ink-muted"
-              >
-                <span>{post.title}</span>
-                <time
-                  dateTime={post.dateISO}
-                  className="transition-colors group-hover:text-highlight"
-                >
-                  {post.date}
-                </time>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="home-section" aria-labelledby="contact-heading">
-        <h2 id="contact-heading" className="t-h2">
-          Get in touch
-        </h2>
-        <p className="home-copy">
-          research, products, press, hiring, or anything else. tell us why
-          you&apos;re reaching out and we&apos;ll get back to you.
+        <p>
+          We build tools we want to use ourselves. Usually, that starts with
+          something getting in the way: a task that takes too long, or software
+          that makes a simple thing difficult.
         </p>
         <p>
-          <Link href="/contact" className="underline underline-offset-2">
-            send us a note
-          </Link>
-          {" or "}
-          <a
-            href="mailto:hi@intuitum.sh"
-            className="underline underline-offset-2"
-          >
-            hi@intuitum.sh
-          </a>
+          AI gives us new ways to work on those problems. It also gets things
+          wrong. We want to make tools you can inspect and change, where you can
+          follow what happened and step in when you need to.
         </p>
+        <p>
+          e is one part of that work. We have other questions to explore, and we
+          want Intuitum to be a place where we can try things and share what we
+          learn. If something is useful to us, it might be useful to you too.
+        </p>
+        <p className="identity-signoff">- From the Team</p>
       </section>
-    </PageFrame>
+    </main>
   );
 }

@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import Link from "next/link";
 import { getPost, posts } from "@/app/(intuitum)/writings/posts";
 
 type WritingPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** Pre-render every published essay. */
 export function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
 }
 
+/** Set the essay title, canonical URL, and publication date. */
 export async function generateMetadata({
   params,
 }: WritingPageProps): Promise<Metadata> {
@@ -30,23 +32,26 @@ export async function generateMetadata({
   };
 }
 
-/** Full writing reached from the homepage list, with navigation in the header. */
+/** Render a published essay with its date and a return link to the index. */
 export default async function WritingPage({ params }: WritingPageProps) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
 
   return (
-    <PageFrame>
-      <article className="document-flow">
-        <h1 className="t-page">{post.title}</h1>
-        <p>
+    <main id="main" tabIndex={-1} className="reading-main">
+      <article className="writing-article">
+        <h1>{post.title}</h1>
+        <p className="writing-date">
           <time dateTime={post.dateISO}>{post.date}</time>
         </p>
         {post.body.map((para) => (
           <p key={para.slice(0, 48)}>{para}</p>
         ))}
       </article>
-    </PageFrame>
+      <Link className="writing-back" href="/writings">
+        All writings
+      </Link>
+    </main>
   );
 }

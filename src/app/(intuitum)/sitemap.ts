@@ -10,13 +10,14 @@ const BASE = (
 // Every indexable route. /unsubscribe is deliberately absent — it sends
 // `noindex` and only exists behind a signed token in an email, so listing it
 // would advertise a page nobody can usefully reach. Writing slugs come from
-// writings/posts.ts. The homepage is their only index; /writings redirects there.
+// writings/posts.ts; /writings is their public index.
 const routes: {
   path: string;
   priority: number;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 }[] = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/writings", priority: 0.8, changeFrequency: "weekly" },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
   { path: "/legal", priority: 0.5, changeFrequency: "monthly" },

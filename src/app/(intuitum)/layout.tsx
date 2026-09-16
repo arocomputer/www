@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   // Next.js exposes the icon and social image defined beside this layout.
 };
 
-// Native controls and browser chrome stay light regardless of OS preference.
+// Light pages use these defaults; the homepage and reading pages override them.
 export const viewport: Viewport = {
   themeColor: "#f7f7f8",
   colorScheme: "light",

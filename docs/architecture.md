@@ -8,8 +8,8 @@ src/
   app/
     (intuitum)/                intuitum.sh
       _components/            lab layout, navigation, branding, and prose styles
-      contact/                conversation and review form
-      writings/               article data and [slug] route
+      contact/                plain contact form
+      writings/               index, article data, and [slug] route
       ...                     lab pages and policies
     (products)/
       e/                      e.intuitum.sh; /e on previews
@@ -49,17 +49,31 @@ beside the product routes that use them. Components do not cross site boundaries
 The email and contact modules serve both sites and do not import their UI.
 `operator.ts` supplies the legal name used by both sites.
 
-The two sites have separate root layouts and stylesheets. Intuitum uses
-Calibri/Carlito and a narrow left-aligned column. e uses JetBrains Mono and a
-centered page frame. e follows the system light/dark preference automatically.
-Semantic custom properties at the top of `site.css` define its colors with
-`rgb()` and `light-dark()`, while page styles refer only to those properties.
-The main background is `rgb(247 247 244)` / `rgb(16 15 12)`. Docs override the
-surface tokens with `rgb(253 253 252)` / `rgb(21 20 16)` for a distinct reading
-canvas. Secondary text and rules derive from the shared foreground with
-`color-mix()`. The terminal stays pure black, and the pale green accent marks
-text selection and input focus outside the contact form. Intuitum keeps its
-orange accent.
+The two sites have separate root layouts and stylesheets. Intuitum's homepage
+uses a black canvas, the canonical lockup in `#DEE6D1`, and Space Grotesk text.
+It appears immediately without an entrance animation. The product credit stays
+fixed and uses difference blending where it crosses the artwork. The lockup
+scrolls away. GitHub, Writings, and Contact text links sit beneath it, followed
+by the team manifesto. A bottom-centered Manifesto link scrolls to that section
+and leaves the screen with the hero. Hover underlines draw from left to right; reduced motion
+removes the transition. The cursor stays the native arrow. A fixed Legal link sits at the top left.
+
+The writings index and essays use the same black and pale green palette with
+Space Grotesk in a centered reading column, with navigation at the page edges. Published content lives in
+`writings/posts.ts`; the retired essay redirects to the index. The legal
+directory and contact form share the reading layout. Individual
+policies and product listings retain Calibri/Carlito, a narrow left-aligned
+column, and orange selection highlighting.
+
+e uses JetBrains Mono and a centered page frame. It follows the system
+light/dark preference automatically. Semantic custom properties at the top of
+`site.css` define its colors with `rgb()` and `light-dark()`, while page styles
+refer only to those properties. The main background is `rgb(247 247 244)` /
+`rgb(16 15 12)`. Docs override the surface tokens with `rgb(253 253 252)` /
+`rgb(21 20 16)` for a distinct reading canvas. Secondary text and rules derive
+from the shared foreground with `color-mix()`. The terminal stays pure black,
+and the pale green accent marks text selection and input focus outside the
+contact form.
 
 Use private folders for code that is part of a feature but not a route.
 The native video player belongs in `_demo`. Source frames and their export tools
@@ -85,7 +99,9 @@ Moving a route group or source component does not require moving a public asset.
 
 The lab's sitemap and `public/llms.txt` describe its public routes. e owns its
 sitemap, robots, llms.txt, favicon, and social image under its route tree.
-Update these indexes when a public route changes.
+Update these indexes when a public route changes. Each robots.txt ends with its
+own commented mark: the Intuitum squircle and e's three bars. The artwork does
+not change crawler directives.
 
 ## Naming and changes
 

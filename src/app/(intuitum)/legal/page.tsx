@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { ReadingFrame } from "../_components/reading-frame";
 
 export const metadata: Metadata = {
   title: "Legal",
   description:
     "Intuitum's terms, privacy policies, data agreements, and security information.",
   alternates: { canonical: "/legal" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
 };
 
 const sections = [
@@ -68,26 +73,28 @@ const sections = [
 /** A grouped directory of the existing policies, agreements, and security pages. */
 export default function LegalPage() {
   return (
-    <PageFrame>
-      <h1 className="t-page">Legal</h1>
-      <p className="mt-3">Policies and commitments for our services.</p>
-      <div className="mt-8 space-y-8">
-        {sections.map((section) => (
-          <section key={section.id} aria-labelledby={section.id}>
-            <h2 id={section.id} className="t-h2">
-              {section.title}
-            </h2>
-            <ul className="mt-3 space-y-3">
-              {section.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>{link.title}</Link>
-                  <p className="text-ink-faint">{link.description}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </PageFrame>
+    <ReadingFrame>
+      <main id="main" tabIndex={-1} className="reading-main legal-directory">
+        <h1>Legal</h1>
+        <p className="mt-3">Policies and commitments for our services.</p>
+        <div className="legal-groups">
+          {sections.map((section) => (
+            <section key={section.id} aria-labelledby={section.id}>
+              <h2 id={section.id} className="t-h2">
+                {section.title}
+              </h2>
+              <ul>
+                {section.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.title}</Link>
+                    <p>{link.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </main>
+    </ReadingFrame>
   );
 }
