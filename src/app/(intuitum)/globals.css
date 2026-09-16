@@ -391,6 +391,8 @@ body:has(.reading-shell) > .skip-link {
   margin-inline: auto;
   display: flex;
   flex-direction: column;
+  /* Reserve the space the fixed corner navigation would occupy in flow. */
+  padding-top: 88px;
 }
 
 .reading-shell a {
@@ -409,11 +411,17 @@ body:has(.reading-shell) > .skip-link {
   color: #000;
 }
 
+/* Corner navigation stays fixed and inverts where it crosses scrolling text. */
 .reading-nav {
+  position: fixed;
+  z-index: 2;
+  top: 36px;
+  right: 4vw;
+  left: 4vw;
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  padding: 32px 4vw;
+  mix-blend-mode: difference;
 }
 
 .reading-main {
@@ -616,6 +624,9 @@ body:has(.reading-shell) > .skip-link {
   }
 
   .reading-nav {
+    top: 26px;
+    right: 6vw;
+    left: 6vw;
     font-size: 13px;
   }
 
@@ -648,12 +659,6 @@ body:has(.reading-shell) > .skip-link {
 @media (prefers-reduced-motion: no-preference) {
   html:has(.identity-home) {
     scroll-behavior: smooth;
-  }
-}
-
-@media (max-width: 639px) {
-  .reading-nav {
-    padding-inline: 24px;
   }
 }
 
