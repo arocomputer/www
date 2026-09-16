@@ -97,6 +97,10 @@ rebuild after changing public docs content.
 
 ## Product documentation and changelog
 
+e's scrollbars use transparent tracks in both themes. The desktop docs sidebar
+keeps wheel scrolling inside its own list and can receive keyboard focus for
+arrow-key or Page Down scrolling. Check the last topic at shorter desktop heights.
+
 Public guides come from `docs/` in the e repository. Edit and review them there;
 this site imports their groups, routes, sidebar, sitemap, and `llms.txt` entries at
 build time. Set `E_DOCS_PATH` to a local e checkout while editing both repositories,
@@ -146,6 +150,11 @@ multiline examples. Text remains clickable in either layout. Copy preserves the
 original whitespace, including trailing newlines.
 
 ## Intuitum writings and contact
+
+All Intuitum routes use the black reading design. Include individual policies,
+`/products`, `/robots`, `/unsubscribe`, and a missing URL when checking the shared
+layout. Verify that the robots transcript scrolls inside its column and that
+unsubscribe GET requests only display a confirmation or status.
 
 The homepage has no entrance animation. The lockup and manifesto scroll normally;
 the Legal link and product credit remain fixed and use difference blending.

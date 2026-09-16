@@ -52,6 +52,7 @@
   top: 108px;
   max-height: calc(100dvh - 140px);
   overflow: auto;
+  overscroll-behavior-y: contain;
   font-size: 14px;
 }
 .e-doc-group + .e-doc-group {
@@ -69,6 +70,7 @@
   border-left: 2px solid transparent;
 }
 /* Keep the keyboard ring inside the sidebar's scrolling boundary. */
+.e-doc-nav:focus-visible,
 .e-doc-group a:focus-visible {
   outline-offset: -2px;
 }

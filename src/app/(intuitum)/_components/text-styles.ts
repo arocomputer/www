@@ -1,9 +1,8 @@
-/** Shared prose role for legal and preference pages. */
-export const bodyText = "t-body text-ink";
+/** Shared prose role for policy and preference pages. */
+export const bodyText = "t-body";
 
-/** Inline prose link with the site's standard underline. */
-export const inlineLink = "underline underline-offset-2";
+/** Inline prose link using the reading layout's animated underline. */
+export const inlineLink = "document-link";
 
-/** Underlined text action with a touch-sized target and no hover fill. */
-export const buttonClass =
-  "inline-flex min-h-11 items-center justify-center bg-transparent py-2 font-sans text-sm text-ink underline underline-offset-4 transition-colors hover:text-ink-faint disabled:opacity-50";
+/** Bordered confirmation action with a touch-sized target. */
+export const buttonClass = "document-action min-h-11 disabled:opacity-50";
