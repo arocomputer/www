@@ -13,7 +13,6 @@ Tools run with the user's permissions. Directory trust is not a sandbox.
 - [Home](https://e.intuitum.sh/)
 - [Changelog](https://e.intuitum.sh/changelog)
 - [Contact](https://e.intuitum.sh/contact)
-- [Getting started](https://e.intuitum.sh/docs)
 
 ${groups
   .map(

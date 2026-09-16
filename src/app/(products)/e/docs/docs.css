@@ -5,12 +5,17 @@
     overscroll-behavior-y: none;
   }
 }
-/* A brighter reading canvas distinguishes docs from the product homepage. */
+/* A brighter reading canvas distinguishes docs from the product homepage, and
+   the prose sits nearer the ink than the product pages' secondary gray, which
+   docs keep for captions, metadata, and chrome. */
 .e-doc-site {
   --paper: var(--docs-paper);
   --field: var(--docs-field);
   font-size: 15px;
   line-height: 1.85;
+}
+.e-doc-article {
+  color: color-mix(in oklab, var(--ink) 88%, transparent);
 }
 .e-doc-header {
   height: 60px;
@@ -146,6 +151,68 @@
   border-radius: 3px;
   font-size: 12px;
 }
+/* Markdown shapes the guides use beyond prose. Tailwind's reset removes list
+   markers, table rules, and heading scale, so the article puts them back. */
+.e-doc-article :is(ul, ol) {
+  margin: 16px 0;
+  padding-left: 24px;
+}
+.e-doc-article ul {
+  list-style: disc;
+}
+.e-doc-article ol {
+  list-style: decimal;
+}
+.e-doc-article :is(ul, ol) :is(ul, ol) {
+  margin: 8px 0 0;
+}
+.e-doc-article ul ul {
+  list-style: circle;
+}
+.e-doc-article ul ul ul {
+  list-style: square;
+}
+.e-doc-article ol ol {
+  list-style: lower-alpha;
+}
+.e-doc-article li + li {
+  margin-top: 8px;
+}
+.e-doc-article li::marker {
+  color: var(--muted);
+}
+.e-doc-article strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.e-doc-article blockquote {
+  margin: 24px 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--rule);
+}
+.e-doc-article hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.e-doc-article table {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.e-doc-article :is(th, td) {
+  padding: 10px 24px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.e-doc-article th {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom-color: var(--rule-strong);
+}
 .e-doc-note {
   margin: 24px 0;
   border-left: 2px solid var(--muted);
@@ -192,6 +259,43 @@
     13px/1.9 var(--e-mono),
     monospace;
   white-space: pre;
+}
+/* Without a copy button around it, the code itself takes the overflow so a long
+   line in an example scrolls instead of widening the page. */
+.e-doc-code-body > code {
+  display: block;
+  overflow-x: auto;
+}
+/* Highlighting keeps the page's warm neutrals: one green for strings, one amber
+   for numbers, one plum for keywords, and the shared muted ink for comments. */
+.e-doc-code {
+  --code-string: light-dark(rgb(58 104 62), rgb(160 200 152));
+  --code-number: light-dark(rgb(140 84 30), rgb(214 170 128));
+  --code-keyword: light-dark(rgb(120 74 116), rgb(198 166 200));
+}
+.e-doc-code :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-punctuation) {
+  color: var(--muted);
+}
+.e-doc-code :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-bullet) {
+  color: var(--code-string);
+}
+.e-doc-code :is(.hljs-number, .hljs-literal, .hljs-code) {
+  color: var(--code-number);
+}
+.e-doc-code
+  :is(
+    .hljs-keyword,
+    .hljs-type,
+    .hljs-class,
+    .hljs-built_in,
+    .hljs-doctag,
+    .hljs-selector-tag
+  ) {
+  color: var(--code-keyword);
+}
+.e-doc-code .hljs-section {
+  color: var(--ink);
+  font-weight: 500;
 }
 .e-doc-definitions > div {
   display: grid;
@@ -411,29 +515,7 @@
   }
 }
 
-/* The setup picker shares commands with the hero while using the docs type scale. */
-.e-doc-site .e-installer {
-  margin: 24px 0;
-}
-.e-doc-site .e-install-command code {
-  background: none;
-  padding: 0;
-  font-size: 13px;
-  color: inherit;
-}
-
-.e-doc-site .e-installer {
-  background: var(--field);
-  border-radius: 5px;
-  overflow: hidden;
-}
-/* Tabs touch the clipped top edge, so their ring belongs inside the control. */
-.e-doc-site .e-install-heading [role="tab"]:focus-visible {
-  outline-offset: -2px;
-}
-.e-doc-site .e-install-command {
-  background: transparent;
-}
+/* Code blocks sit on the docs field, so their copy button needs a visible hover. */
 .e-doc-site .e-copy:hover {
   background: var(--rule);
 }
