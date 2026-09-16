@@ -68,6 +68,10 @@
   padding: 8px 12px;
   border-left: 2px solid transparent;
 }
+/* Keep the keyboard ring inside the sidebar's scrolling boundary. */
+.e-doc-group a:focus-visible {
+  outline-offset: -2px;
+}
 .e-doc-group a[aria-current="page"] {
   text-decoration: none;
   border-color: var(--ink);
@@ -409,6 +413,10 @@
   background: var(--field);
   border-radius: 5px;
   overflow: hidden;
+}
+/* Tabs touch the clipped top edge, so their ring belongs inside the control. */
+.e-doc-site .e-install-heading [role="tab"]:focus-visible {
+  outline-offset: -2px;
 }
 .e-doc-site .e-install-command {
   background: transparent;

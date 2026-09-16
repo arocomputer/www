@@ -57,7 +57,7 @@ const groups = [
   },
 ];
 
-/** Group e's policies and reporting instructions without leaving the product site. */
+/** List e's policies in rule-separated semantic groups without visible category labels. */
 export default function LegalPage() {
   return (
     <div className="e-legal-directory">
@@ -66,7 +66,7 @@ export default function LegalPage() {
       </header>
       {groups.map((group) => (
         <section className="e-legal-group" key={group.title}>
-          <h2>{group.title}</h2>
+          <h2 className="e-visually-hidden">{group.title}</h2>
           <ul>
             {group.links.map((link) => (
               <li key={link.href}>
