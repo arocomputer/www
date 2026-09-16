@@ -156,24 +156,28 @@ export function OnThisPage({ sections }: Props) {
           >
             <path d={line.path} />
           </svg>
-          <svg
-            className="e-index-active-line"
-            aria-hidden="true"
-            width="18"
-            height={line.height}
-            style={{ clipPath: `inset(${line.top}px 0 ${line.bottom}px 0)` }}
-          >
-            <path d={line.path} />
-          </svg>
           {line.path && (
-            <span
-              className="e-index-dot"
-              aria-hidden="true"
-              style={{
-                offsetPath: `path('${line.path}')`,
-                offsetDistance: `${line.end}px`,
-              }}
-            />
+            <>
+              <svg
+                className="e-index-active-line"
+                aria-hidden="true"
+                width="18"
+                height={line.height}
+                style={{
+                  clipPath: `inset(${line.top}px 0 ${line.bottom}px 0)`,
+                }}
+              >
+                <path d={line.path} />
+              </svg>
+              <span
+                className="e-index-dot"
+                aria-hidden="true"
+                style={{
+                  offsetPath: `path('${line.path}')`,
+                  offsetDistance: `${line.end}px`,
+                }}
+              />
+            </>
           )}
           <ol ref={list}>
             {sections.map(({ id, title, depth }, i) => (

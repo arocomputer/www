@@ -18,16 +18,8 @@
   padding-bottom: 48px;
 }
 .e-legal-group {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 32px;
   padding: 30px 0;
   border-top: 1px solid var(--rule);
-}
-.e-site .e-legal-group h2 {
-  font-size: 16px;
-  line-height: 1.6;
-  padding-top: 8px;
 }
 .e-legal-group li + li {
   margin-top: 16px;
@@ -120,9 +112,6 @@
   .e-legal-directory {
     padding-inline: 40px;
   }
-  .e-legal-group {
-    grid-template-columns: 170px minmax(0, 1fr);
-  }
 }
 @media (max-width: 640px) {
   .e-legal-directory {
@@ -136,14 +125,7 @@
     padding-bottom: 28px;
   }
   .e-legal-group {
-    grid-template-columns: 1fr;
-    gap: 14px;
     padding-block: 22px;
-  }
-  .e-site .e-legal-group h2 {
-    font-size: 14px;
-    color: var(--muted);
-    padding: 0;
   }
   .e-legal-group h3 {
     font-size: 17px;
