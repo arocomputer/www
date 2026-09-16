@@ -34,8 +34,8 @@ export default function ProductsPage() {
             <span className="product-e">𝑒</span>
           </h2>
           <p>
-            The small, fast coding agent you can put anywhere. Extend it with
-            your own tools, commands, themes, and skills.
+            The coding agent you can put anywhere. Extend it with your own
+            tools, commands, themes, and skills.
           </p>
           <p>
             <a

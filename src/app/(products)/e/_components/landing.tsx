@@ -41,7 +41,7 @@ export function Landing() {
   return (
     <SiteFrame>
       <section className="e-intro" aria-labelledby="intro">
-        <h1 id="intro">The small, fast coding agent you can put anywhere.</h1>
+        <h1 id="intro">The coding agent you can put anywhere.</h1>
         <p>
           Work on your code with a hosted or local model. One Rust binary, with
           extensions in any language.
