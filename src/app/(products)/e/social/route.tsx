@@ -38,7 +38,7 @@ export function GET() {
           }}
         >
           <Logo height={50} />
-          <span style={{ fontSize: 20 }}>the terminal coding agent</span>
+          <span style={{ fontSize: 20 }}>by Intuitum</span>
         </div>
         <div style={{ display: "flex", flex: 1, flexDirection: "column" }}>
           <div
@@ -52,10 +52,10 @@ export function GET() {
             }}
           >
             <span style={{ fontSize: 58, fontWeight: 600 }}>
-              A small coding agent
+              The small, fast coding agent
             </span>
             <span style={{ fontSize: 58, fontWeight: 600 }}>
-              for the terminal.
+              you can put anywhere.
             </span>
           </div>
           <div

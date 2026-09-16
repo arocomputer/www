@@ -13,7 +13,7 @@ const siteUrl = (
 ).replace(/\/$/, "");
 
 const siteDescription =
-  "Intuitum is an applied research lab building tools for the age of AI, in the open.";
+  "Intuitum is an applied research lab building tools in the open.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
