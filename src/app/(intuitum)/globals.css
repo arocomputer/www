@@ -72,7 +72,7 @@ body {
   outline-offset: 4px;
 }
 
-/* Use the native arrow except inside the contact text fields below. */
+/* Keep the native arrow cursor throughout the lab site. */
 *,
 *::before,
 *::after {
@@ -264,8 +264,7 @@ html:has(.identity-home)::-webkit-scrollbar-button {
 .identity-page-links a::after,
 .identity-manifesto-link::after,
 .reading-shell a:not(.writings-list a)::after,
-.writings-list h2::after,
-.contact-text-button::after {
+.writings-list h2::after {
   content: "";
   position: absolute;
   right: 0;
@@ -290,9 +289,7 @@ html:has(.identity-home)::-webkit-scrollbar-button {
 .reading-shell a:not(.writings-list a):hover::after,
 .reading-shell a:not(.writings-list a):focus-visible::after,
 .writings-list a:hover h2::after,
-.writings-list a:focus-visible h2::after,
-.contact-text-button:hover::after,
-.contact-text-button:focus-visible::after {
+.writings-list a:focus-visible h2::after {
   transform: scaleX(1);
 }
 
@@ -521,100 +518,6 @@ body:has(.reading-shell) > .skip-link {
 
 .legal-groups li p {
   margin-top: 6px;
-}
-
-.contact-intro {
-  margin-top: 24px;
-  font-size: 16px;
-}
-
-.contact-text-button {
-  position: relative;
-}
-
-.plain-contact {
-  margin-top: 40px;
-  font-size: 16px;
-}
-
-.plain-contact fieldset {
-  border: 0;
-  padding: 0;
-}
-
-.plain-contact fieldset > label:not(.contact-consent) {
-  display: block;
-  margin-bottom: 8px;
-}
-
-.plain-contact fieldset > input,
-.plain-contact textarea {
-  display: block;
-  width: 100%;
-  border: 1px solid currentColor;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  padding: 10px 12px;
-  margin-bottom: 24px;
-  font: inherit;
-}
-
-.plain-contact textarea {
-  resize: vertical;
-  min-height: 160px;
-}
-
-/* Text fields use an I-beam and retain only their existing border on focus. */
-.plain-contact fieldset > input,
-.plain-contact textarea {
-  cursor: text !important;
-  outline: none;
-}
-
-.contact-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding-block: 12px;
-}
-
-.contact-consent input {
-  width: 18px;
-  height: 18px;
-  margin-top: 4px;
-  accent-color: #dee6d1;
-}
-
-.contact-consent small {
-  display: block;
-  font-size: 13px;
-}
-
-.contact-privacy {
-  margin-block: 12px 24px;
-  font-size: 13px;
-}
-
-.contact-submit {
-  min-height: 44px;
-  border: 1px solid currentColor;
-  padding: 10px 20px;
-  color: inherit;
-  background: transparent;
-}
-
-.contact-submit:hover {
-  color: #000;
-  background: #dee6d1;
-}
-
-.plain-contact fieldset:disabled {
-  opacity: 0.6;
-}
-
-.contact-error {
-  margin-bottom: 20px;
 }
 
 @media (max-width: 639px) {

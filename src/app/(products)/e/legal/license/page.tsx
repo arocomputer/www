@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalArticle } from "../article";
+import { LegalArticle } from "../legal-article";
 
 export const metadata: Metadata = {
   title: "License / AI Agent Harness",
@@ -30,7 +30,11 @@ export default function LicensePage() {
               </p>
               <p>
                 The software is provided without warranty. Read the{" "}
-                <a href="https://github.com/intuitums/e/blob/main/LICENSE">
+                <a
+                  href="https://github.com/intuitums/e/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   full license in the repository
                 </a>{" "}
                 for its terms and liability disclaimer. The license accompanying

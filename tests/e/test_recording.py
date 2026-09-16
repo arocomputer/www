@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 spec = importlib.util.spec_from_file_location(
-    "record_demo", Path(__file__).resolve().parents[2] / "scripts/e/record.py"
+    "record_demo", Path(__file__).resolve().parents[2] / "scripts/e/recording/record.py"
 )
 recorder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(recorder)

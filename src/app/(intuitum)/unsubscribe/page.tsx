@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { PageFrame } from "@/app/(intuitum)/_components/reading-frame";
 import {
   verifyUnsubToken,
   unsubscribeEmail,
@@ -87,9 +86,9 @@ export default async function UnsubscribePage({
         <p className={`${mutedText} mt-4`}>
           Essential messages tied to your account or security may still be sent.
           Changed your mind?{" "}
-          <Link href="/contact" className={inlineLink}>
+          <a href="mailto:hi@intuitum.sh" className={inlineLink}>
             Get in touch
-          </Link>
+          </a>
           .
         </p>
       </PageFrame>

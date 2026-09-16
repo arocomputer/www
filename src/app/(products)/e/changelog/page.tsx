@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageFrame } from "../page-frame";
+import { SiteFrame } from "../_components/site-frame";
 import { groups, publishedReleases } from "@/lib/e/releases";
 import firstRelease from "@/lib/e/first-release.json";
 import "./changelog.css";
@@ -34,7 +34,7 @@ function Inline({ text }: { text: string }) {
 export default async function ChangelogPage() {
   const releases = await publishedReleases([firstRelease]);
   return (
-    <PageFrame>
+    <SiteFrame>
       <article className="e-changelog">
         {releases.map((release, index) => {
           const id = `v${release.version.replaceAll(".", "-")}`;
@@ -44,7 +44,9 @@ export default async function ChangelogPage() {
           return (
             <section key={release.version} aria-labelledby={id}>
               <div className="e-changelog-meta">
-                <a href={url}>{release.version}</a>
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {release.version}
+                </a>
                 <time dateTime={release.publishedAt}>
                   {new Intl.DateTimeFormat("en-US", {
                     month: "long",
@@ -83,6 +85,6 @@ export default async function ChangelogPage() {
           );
         })}
       </article>
-    </PageFrame>
+    </SiteFrame>
   );
 }

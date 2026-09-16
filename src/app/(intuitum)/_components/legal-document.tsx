@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { PageFrame } from "./page-frame";
+import { PageFrame } from "./reading-frame";
 
 export type LegalSection = { heading: string; body: ReactNode[] };
 
@@ -18,7 +17,7 @@ export function LegalDocument({
   updated,
   intro,
   sections,
-  contactEmail,
+  contactEmail = "hi@intuitum.sh",
 }: LegalDocumentProps) {
   return (
     <PageFrame>
@@ -37,26 +36,14 @@ export function LegalDocument({
           </section>
         ))}
         <p>
-          Questions about this document?{" "}
-          {contactEmail ? (
-            <>
-              Email{" "}
-              <a
-                href={`mailto:${contactEmail}`}
-                className="underline underline-offset-2"
-              >
-                {contactEmail}
-              </a>
-              .
-            </>
-          ) : (
-            <>
-              <Link href="/contact" className="underline underline-offset-2">
-                Contact us
-              </Link>
-              .
-            </>
-          )}
+          Questions about this document? Email{" "}
+          <a
+            href={`mailto:${contactEmail}`}
+            className="underline underline-offset-2"
+          >
+            {contactEmail}
+          </a>
+          .
         </p>
       </div>
     </PageFrame>

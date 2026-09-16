@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Installer } from "../installer";
+import { Installer } from "../_components/installer";
 import { home, neighbours } from "./data";
 import { Guide, guideMetadata } from "./guide";
 

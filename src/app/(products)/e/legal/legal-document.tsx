@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LegalArticle } from "./article";
+import { LegalArticle } from "./legal-article";
 
 export type LegalSection = { heading: string; body: ReactNode[] };
 type Props = {
