@@ -6,7 +6,7 @@ import { DisclosureInteractions } from "./_components/disclosures";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--e-mono" });
 const description =
-  "A small, extensible coding agent for your terminal. One Rust binary, your choice of model, and extensions in any language.";
+  "The small, fast coding agent you can put anywhere. One Rust binary, your choice of model, and extensions in any language.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://e.intuitum.sh"),

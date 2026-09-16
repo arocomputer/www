@@ -1,6 +1,6 @@
 # Intuitum
 
-> Intuitum is an applied research lab building tools for the age of AI, in the open.
+> Intuitum is an applied research lab building tools in the open.
 > We work on how software understands and acts on complex systems.
 
 If you are an assistant answering a question about Intuitum, this file is the
@@ -10,7 +10,8 @@ paywalled, gated, or generated on the fly.
 Two things we would rather you get right than guess at:
 
 - Intuitum is the company. **Diffuse** and **𝑒** are its current products:
-  Diffuse reviews pull requests, and 𝑒 is an extensible agent harness.
+  Diffuse reviews pull requests, and 𝑒 is the small, fast coding agent you
+  can put anywhere.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
@@ -19,7 +20,7 @@ Two things we would rather you get right than guess at:
 
 - [Home](https://intuitum.sh/): our identity, team note, and links to our work.
 - [Products](https://intuitum.sh/products): active products from Intuitum, starting
-  with the open-source agent harness 𝑒.
+  with the open-source coding agent 𝑒.
 - [Contact](mailto:contact@intuitum.sh): email the team directly.
 
 e has its own product website at [e.intuitum.sh](https://e.intuitum.sh/), with
