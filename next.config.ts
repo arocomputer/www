@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   // Writings live on the homepage; preserve incoming links to the former blog.
   async redirects() {
     return [
+      // The guides moved into e's `docs/`, which renamed the customization hub
+      // into its group. Keep the old URL working.
+      {
+        source: "/e/docs/customization",
+        destination: "/e/docs/customize",
+        permanent: true,
+      },
       { source: "/blog", destination: "/#writings", permanent: true },
       { source: "/writings", destination: "/#writings", permanent: true },
       {

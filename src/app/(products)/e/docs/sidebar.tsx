@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { docGroups } from "./navigation";
 
 /** Persistent topic groups; page links target the same document-top anchor as Previous and Next. */
-export function DocsSidebar() {
+export function DocsSidebar({
+  groups,
+}: {
+  groups: { label: string; links: [string, string][] }[];
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
@@ -24,7 +27,7 @@ export function DocsSidebar() {
         </svg>
       </button>
       <div id="doc-topics" className="e-doc-topics" data-open={open}>
-        {docGroups.map((group) => (
+        {groups.map((group) => (
           <div className="e-doc-group" key={group.label}>
             <p>{group.label}</p>
             {group.links.map(([href, title]) => (

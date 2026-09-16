@@ -1,0 +1,78 @@
+import index from "@/generated/docs.json";
+
+/**
+ * The guides, as `scripts/e/docs.mjs` produced them from intuitums/e.
+ *
+ * `e`'s `docs/` is the only copy: this module never invents content, it only
+ * shapes the generated index for the pages, the sidebar, the search entries,
+ * and llms.txt. Regenerate with `npm run docs`, which the build and dev scripts
+ * already run.
+ */
+
+export type DocSection = {
+  id: string;
+  title: string;
+  body: string;
+  subsections: { id: string; title: string; body: string }[];
+};
+
+export type Doc = {
+  slug: string;
+  route: string;
+  group: string;
+  order: number;
+  title: string;
+  description: string;
+  source: string;
+  lead: string;
+  sections: DocSection[];
+};
+
+export type Group = {
+  slug: string;
+  title: string;
+  description: string;
+  order: number;
+};
+
+export const groups: Group[] = index.groups;
+export const docs: Doc[] = index.docs as Doc[];
+
+/** Guides of one group, in their authored order. */
+export function groupDocs(slug: string): Doc[] {
+  return docs
+    .filter((entry) => entry.group === slug)
+    .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+}
+
+/** One guide by its route segment. */
+export function doc(slug: string): Doc | undefined {
+  return docs.find((entry) => entry.slug === slug);
+}
+
+/** The order the sidebar reads in: group order, then the guide's own. */
+export function readingOrder(): Doc[] {
+  return [...groups]
+    .sort((a, b) => a.order - b.order)
+    .flatMap((group) => groupDocs(group.slug));
+}
+
+/** The guides either side of one route, for the footer links. */
+export function neighbours(route: string): { previous?: Doc; next?: Doc } {
+  const order = readingOrder();
+  const at = order.findIndex((entry) => entry.route === route);
+  if (at < 0) return {};
+  return { previous: order[at - 1], next: order[at + 1] };
+}
+
+/** Sidebar shape: each group's label and its guides. */
+export function sidebar(): { label: string; links: [string, string][] }[] {
+  return [...groups]
+    .sort((a, b) => a.order - b.order)
+    .map((group) => ({
+      label: group.title,
+      links: groupDocs(group.slug).map(
+        (entry) => [entry.route, entry.title] as [string, string],
+      ),
+    }));
+}
