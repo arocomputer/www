@@ -8,13 +8,22 @@ type Props = {
   title: string;
   /** A paragraph, or content when the guide's introduction needs an element. */
   lead: ReactNode;
+  /** Shown between the introduction and the first section, above the prose. */
+  beforeSections?: ReactNode;
   sections: Section[];
   next?: { href: string; title: string };
   previous?: { href: string; title: string };
 };
 
 /** Render each heading once and derive its in-page navigation from the same sections. */
-export function DocArticle({ title, lead, sections, next, previous }: Props) {
+export function DocArticle({
+  title,
+  lead,
+  beforeSections,
+  sections,
+  next,
+  previous,
+}: Props) {
   const headings = sections.flatMap(({ id, title, subsections }) => [
     { id, title, depth: 2 },
     ...(subsections ?? []).map(({ id, title }) => ({ id, title, depth: 3 })),
@@ -42,6 +51,7 @@ export function DocArticle({ title, lead, sections, next, previous }: Props) {
             </nav>
           </details>
         </div>
+        {beforeSections}
         {sections.map(({ id, title, content, subsections }) => (
           <section className="e-doc-section" key={id} aria-labelledby={id}>
             <h2 id={id}>{title}</h2>

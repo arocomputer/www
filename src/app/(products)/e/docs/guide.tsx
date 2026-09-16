@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 
 import { DocArticle } from "./article";
@@ -18,14 +19,17 @@ export function Guide({
   entry,
   previous,
   next,
+  beforeSections,
 }: {
   entry: Doc;
   previous?: Doc;
   next?: Doc;
+  beforeSections?: ReactNode;
 }) {
   return (
     <DocArticle
       title={entry.title}
+      beforeSections={beforeSections}
       lead={
         <MDXRemote
           source={entry.lead || entry.description}
