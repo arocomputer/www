@@ -22,14 +22,14 @@ jobs:
       E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
       # The guides are e's, so CI checks them out instead of fetching the
       # tarball: same files as production, no network dependency on a release.
       # `main` is the source of truth; the E_DOCS_REF repository variable exists
       # only to preview a layout that has not merged, and must not be left set.
       - name: Checkout documentation source
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           repository: intuitums/e
           ref: ${{ vars.E_DOCS_REF || 'main' }}
