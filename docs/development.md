@@ -150,7 +150,9 @@ original whitespace, including trailing newlines.
 The homepage has no entrance animation. The lockup and manifesto scroll normally;
 the Legal link and product credit remain fixed and use difference blending.
 Check the text-link underlines and the native arrow cursor at desktop and mobile
-widths. Writings rows underline only their title, leaving dates and excerpts plain.
+widths. Contact text fields use a text cursor without an extra focus outline;
+other controls retain their focus indicators. Writings rows underline only their
+title, leaving dates and excerpts plain.
 
 `src/app/(intuitum)/writings/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/llms.txt` when adding

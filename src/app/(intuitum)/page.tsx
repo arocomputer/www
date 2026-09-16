@@ -28,7 +28,7 @@ export default function Home() {
       <header className="identity-top">
         <a
           href="https://e.intuitum.sh"
-          className={`identity-credit ${spaceGrotesk.className}`}
+          className="identity-credit"
           aria-label="The team behind e. Visit e."
         >
           <span>the team behind</span>
@@ -50,12 +50,12 @@ export default function Home() {
           <h1 className="identity-lockup">
             <span className="sr-only">Intuitum</span>
           </h1>
-          <nav className="identity-page-links" aria-label="Explore Intuitum">
-            <a href="https://github.com/intuitums">GitHub</a>
-            <Link href="/writings">Writings</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
         </div>
+        <nav className="identity-page-links" aria-label="Explore Intuitum">
+          <a href="https://github.com/intuitums">GitHub</a>
+          <Link href="/writings">Writings</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
         <a href="#manifesto" className="identity-manifesto-link">
           Manifesto
         </a>
@@ -66,19 +66,18 @@ export default function Home() {
         aria-label="Our manifesto"
       >
         <p>
-          We build tools we want to use ourselves. Usually, that starts with
-          something getting in the way: a task that takes too long, or software
-          that makes a simple thing difficult.
+          Intuitum builds useful software for the future of humanity. We build
+          in the open so people can understand our work, question it, and
+          contribute to it.
         </p>
         <p>
-          AI gives us new ways to work on those problems. It also gets things
-          wrong. We want to make tools you can inspect and change, where you can
-          follow what happened and step in when you need to.
+          Clarity matters in what we make and how we communicate. Our work
+          should be understandable to someone encountering it for the first
+          time.
         </p>
         <p>
-          e is one part of that work. We have other questions to explore, and we
-          want Intuitum to be a place where we can try things and share what we
-          learn. If something is useful to us, it might be useful to you too.
+          We want to build things that remain useful for years. That takes
+          patience, experimentation, and a willingness to change our minds.
         </p>
         <p className="identity-signoff">- From the Team</p>
       </section>
