@@ -372,6 +372,11 @@ body:has(.reading-shell) > .skip-link {
     padding-bottom: 80px;
   }
 
+  /* iOS Safari's bottom bar overlays 100svh, so start the manifesto below it. */
+  .identity-manifesto {
+    margin-top: 96px;
+  }
+
   .identity-title {
     padding-inline: 6vw;
   }
