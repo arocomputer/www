@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DocsSidebar } from "./sidebar";
 import { DocsSearch } from "./search";
 import { Logo } from "../logo";
+import { MobileDocsMenu } from "./mobile-menu";
 import "./docs.css";
 import "./search.css";
 
@@ -21,13 +22,9 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Main">
           <Link href="/e">Home</Link>
           <Link href="/e/changelog">Changelog</Link>
-          <a
-            className="e-button e-button-primary"
-            href="https://github.com/intuitums/e"
-          >
-            GitHub
-          </a>
+          <a href="https://github.com/intuitums/e">GitHub</a>
         </nav>
+        <MobileDocsMenu />
       </header>
       <div className="e-doc-workspace">
         <DocsSidebar />

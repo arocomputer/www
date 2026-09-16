@@ -14,12 +14,12 @@ src/
     (products)/
       e/                      e.intuitum.sh; /e on previews
         _demo/                native video player and controls
-        docs/                 public guides, sidebar, search, and code blocks
+        docs/                 public guides, desktop sidebar, mobile menu, search, and code blocks
         changelog/            published release history
         legal/                product policies and directory
         contact/              product contact form
         logo.tsx              canonical e logo
-        page-frame.tsx        product header, page frame, and footer
+        page-frame.tsx        product header, mobile navigation, page frame, and footer
         site.css              product layout and visual tokens
     api/                      contact, form-token, and unsubscribe endpoints
   lib/
@@ -65,7 +65,8 @@ Use private folders for code that is part of a feature but not a route.
 The native video player belongs in `_demo`. Source frames and their export tools
 live in `scripts/e/video`; only the MP4 and poster are served to visitors.
 The public docs folder contains both pages and their shared reading components.
-`navigation.ts` supplies the topic order for the sidebar and empty search results.
+`navigation.ts` supplies the topic order for the desktop sidebar, mobile menu, and
+empty search results.
 
 ## Hosts and URLs
 

@@ -12,7 +12,7 @@ type PageFrameProps = {
   className?: string;
 };
 
-/** Shared main landmark: opening logo on a fresh home load, appear on navigation. */
+/** Shared main landmark: reveal a fresh homepage, then animate later navigation. */
 export function PageFrame({
   children,
   className = "mt-12 min-w-0",
