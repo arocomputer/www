@@ -60,7 +60,7 @@ export default function Home() {
             GitHub
           </a>
           <Link href="/writings">Writings</Link>
-          <a href="mailto:hi@intuitum.sh">Contact</a>
+          <a href="mailto:contact@intuitum.sh">Contact</a>
         </nav>
         <a href="#manifesto" className="identity-manifesto-link">
           Manifesto

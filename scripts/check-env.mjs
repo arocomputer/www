@@ -14,7 +14,7 @@ const GROUPS = [
       {
         key: "CONTACT_TO",
         optional: true,
-        missing: "falls back to hi@intuitum.sh",
+        missing: "falls back to contact@intuitum.sh",
       },
     ],
   },

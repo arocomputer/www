@@ -20,7 +20,7 @@ Two things we would rather you get right than guess at:
 - [Home](https://intuitum.sh/): our identity, team note, and links to our work.
 - [Products](https://intuitum.sh/products): active products from Intuitum, starting
   with the open-source agent harness 𝑒.
-- [Contact](mailto:hi@intuitum.sh): email the team directly.
+- [Contact](mailto:contact@intuitum.sh): email the team directly.
 
 e has its own product website at [e.intuitum.sh](https://e.intuitum.sh/), with
 installation, captured terminal views, and links to its source documentation.

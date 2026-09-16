@@ -27,7 +27,7 @@ export default function ContactPage() {
         <div className="e-contact-grid">
           <aside className="e-contact-details">
             <h2>Email us</h2>
-            <a href="mailto:hi@intuitum.sh">hi@intuitum.sh</a>
+            <a href="mailto:contact@intuitum.sh">contact@intuitum.sh</a>
             <p>
               For security issues, use{" "}
               <Link href="/e/legal/report-vulnerability">
