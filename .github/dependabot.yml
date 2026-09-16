@@ -5,13 +5,28 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Majors arrive on their own so one incompatible bump cannot fail a group
+      # of nine. The npm group bundled a TypeScript 7 upgrade behind eight patch
+      # updates, and the whole pull request went red for it.
       npm-security-and-maintenance:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # typescript-eslint peers on typescript >=4.8.4 <6.1.0, so TypeScript 7
+      # fails lint. Drop this once typescript-eslint widens the range.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # eslint-config-next is pinned to eslint 9 and does not support 10 yet.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
+      # Same reason: checkout 4 to 7 is a review of its own, not a footnote to a
+      # patch bump.
       actions-security-and-maintenance:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
