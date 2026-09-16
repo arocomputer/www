@@ -27,10 +27,7 @@ export type SendResult =
   | {
       ok: false;
       reason:
-        | "not_configured"
-        | "missing_unsubscribe"
-        | "missing_postal"
-        | "failed";
+        "not_configured" | "missing_unsubscribe" | "missing_postal" | "failed";
       detail?: string;
     };
 
@@ -55,8 +52,7 @@ type PreparedEmail = {
 };
 
 type Preparation =
-  | { ok: true; payload: PreparedEmail }
-  | Extract<SendResult, { ok: false }>;
+  { ok: true; payload: PreparedEmail } | Extract<SendResult, { ok: false }>;
 
 /** Validate configuration and render one message without making a network request. */
 export function prepareMarketingEmail(email: MarketingEmail): Preparation {

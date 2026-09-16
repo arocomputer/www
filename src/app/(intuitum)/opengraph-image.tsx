@@ -15,26 +15,24 @@ const lockup = `data:image/svg+xml;base64,${Buffer.from(artwork).toString("base6
 /** Render the canonical lockup in the homepage palette without network requests. */
 export default function OpenGraphImage() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#000000",
-        }}
-      >
-        {/* ImageResponse requires a native image rather than next/image. */}
-        <img
-          src={lockup}
-          alt="Intuitum"
-          width={1080}
-          height={(1080 * 709) / 4523}
-        />
-      </div>
-    ),
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#000000",
+      }}
+    >
+      {/* ImageResponse requires a native image rather than next/image. */}
+      <img
+        src={lockup}
+        alt="Intuitum"
+        width={1080}
+        height={(1080 * 709) / 4523}
+      />
+    </div>,
     { ...size },
   );
 }
