@@ -6,6 +6,15 @@ export function proxy(request: NextRequest) {
   if (host !== "e.intuitum.sh" && host !== "e.localhost")
     return NextResponse.next();
   const { pathname } = request.nextUrl;
+  const docsAlias = {
+    "/docs/customization": "/docs/customize",
+    "/docs/prompts": "/docs/prompt-templates",
+  }[pathname];
+  if (docsAlias) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = docsAlias;
+    return NextResponse.redirect(destination, 308);
+  }
   if (pathname === "/e") {
     const home = request.nextUrl.clone();
     home.pathname = "/";

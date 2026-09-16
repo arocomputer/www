@@ -6,7 +6,8 @@ type Subsection = { id: string; title: string; content: ReactNode };
 type Section = Subsection & { subsections?: Subsection[] };
 type Props = {
   title: string;
-  lead: string;
+  /** A paragraph, or content when the guide's introduction needs an element. */
+  lead: ReactNode;
   sections: Section[];
   next?: { href: string; title: string };
   previous?: { href: string; title: string };
@@ -23,7 +24,11 @@ export function DocArticle({ title, lead, sections, next, previous }: Props) {
       <main id="main" className="e-doc-article" data-pagefind-body>
         <header className="e-doc-title">
           <h1>{title}</h1>
-          <p>{lead}</p>
+          {typeof lead === "string" ? (
+            <p>{lead}</p>
+          ) : (
+            <div className="e-doc-lead">{lead}</div>
+          )}
         </header>
         <div className="e-mobile-toc" data-pagefind-ignore>
           <details>

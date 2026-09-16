@@ -16,18 +16,38 @@ Use `npm run dev -- --port 3107` when port 3000 is occupied.
 The pages, tests, and build need no email credentials. Unconfigured contact
 submission returns 503. See [Contact and email](contact.md) for configuration.
 
+## e's documentation
+
+`/e/docs` is not written here. It is rendered from `docs/` in
+[intuitums/e](https://github.com/intuitums/e), the same files GitHub shows and
+the binary embeds for `e docs`. `npm run docs` (and the `prebuild`, `predev`,
+and `pretypecheck` hooks) imports them into `src/generated/docs.json`; the
+pages, the sidebar, the search entries, and `llms.txt` all read that index.
+
+```sh
+npm run dev                                  # from main, over the network
+E_DOCS_PATH=../e npm run dev                 # from a checkout you are editing
+E_DOCS_REF=docs/my-branch npm run docs       # from an unmerged branch
+```
+
+The layout, the front matter contract, and the rules for links are documented
+in e's own `docs/README.md`; changing them means changing
+`scripts/e/docs.mjs` in the same pull request. Adding or editing a guide needs
+no change here — merge it in `e`, and the deploy hook rebuilds this site.
+
 ## Checks
 
-| Command                  | Checks                                                              |
-| ------------------------ | ------------------------------------------------------------------- |
-| `npm run format`         | Format source, scripts, and contributor docs with Prettier          |
-| `npm run format:check`   | Check formatting without changing files                             |
-| `npm run lint`           | Next.js and TypeScript lint rules                                   |
-| `npm run typecheck`      | TypeScript contracts and generated route types                      |
-| `npm test`               | Contact validation, campaign safety, and terminal playback behavior |
-| `npm run test:recording` | Python recording sequence and published keystrokes                  |
-| `npm run test:routes`    | Product-host home redirect and local preview route                  |
-| `npm run build`          | Production compilation, static pages, and Pagefind search index     |
+| Command                        | Checks                                                              |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `npm run format`               | Format source, scripts, and contributor docs with Prettier          |
+| `npm run format:check`         | Check formatting without changing files                             |
+| `npm run lint`                 | Next.js and TypeScript lint rules                                   |
+| `npm run typecheck`            | TypeScript contracts and generated route types                      |
+| `npm test`                     | Contact validation, campaign safety, and terminal playback behavior |
+| `npm run test:recording`       | Python recording sequence and published keystrokes                  |
+| `npm run test:routes`          | Product-host home redirect and local preview route                  |
+| `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                      |
+| `npm run build`                | Production compilation, static pages, and Pagefind search index     |
 
 Recording tests require Python 3. The route tests require a running local server
 at port 3000. For another port:
@@ -41,9 +61,9 @@ types are missing. `npm run build` runs `scripts/check-env.mjs` first and
 `scripts/e/index-docs.mjs` afterward. Missing email settings produce warnings,
 not a build failure. `npm start` serves the completed production build.
 
-Run focused tests while editing, then lint, typecheck, tests, and build before a
-release. CI checks use the same commands. Formatting excludes generated assets,
-and recorded terminal cells.
+Run focused tests while editing, then format, lint, typecheck, test, audit, and
+build before a release. CI checks use the same commands. Formatting excludes
+generated assets and recorded terminal cells.
 
 ## Browser review
 
@@ -77,9 +97,12 @@ rebuild after changing public docs content.
 
 ## Product documentation and changelog
 
-Public guides follow the current e source and its bundled `e docs` references.
-Update the sidebar in `docs/navigation.ts`, the product sitemap, and `llms.txt`
-when adding a guide. Run a build to regenerate the search index.
+Public guides come from `docs/` in the e repository. Edit and review them there;
+this site imports their groups, routes, sidebar, sitemap, and `llms.txt` entries at
+build time. Set `E_DOCS_PATH` to a local e checkout while editing both repositories,
+or `E_DOCS_REF` to a branch or commit. The importer bounds and validates remote
+archives, accepts only the documented metadata shape, and renders MDX without
+JavaScript. Run a build to regenerate the search index.
 
 The product changelog renders published stable release assets from e's GitHub
 releases. `scripts/release/notes.py` in e exports reviewed Markdown into

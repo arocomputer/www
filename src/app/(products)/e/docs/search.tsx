@@ -2,12 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { docGroups } from "./navigation";
 
 type Result = { url: string; title: string; page: string; excerpt: string };
-const pages: Result[] = docGroups.flatMap((group) =>
-  group.links.map(([url, title]) => ({ url, title, page: title, excerpt: "" })),
-);
+type Entry = { label: string; links: [string, string][] };
+const pagesFrom = (groups: Entry[]): Result[] =>
+  groups.flatMap((group) =>
+    group.links.map(([url, title]) => ({
+      url,
+      title,
+      page: title,
+      excerpt: "",
+    })),
+  );
 type SearchData = {
   url: string;
   meta: { title: string };
@@ -47,7 +53,8 @@ function decodeExcerpt(text: string) {
 }
 
 /** Native modal search with shortcut access, keyboard result navigation, and focus restoration. */
-export function DocsSearch() {
+export function DocsSearch({ groups }: { groups: Entry[] }) {
+  const pages = pagesFrom(groups);
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);

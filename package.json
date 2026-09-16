@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "@intuitums/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,12 +12,17 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs tests/e/releases.test.mjs",
+    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs tests/e/releases.test.mjs tests/e/docs.test.mjs",
     "test:recording": "python3 -B -m unittest discover -s tests/e -p 'test_*.py'",
-    "test:routes": "node --test tests/e/home-routing.test.mjs"
+    "test:routes": "node --test tests/e/home-routing.test.mjs",
+    "prebuild": "npm run docs",
+    "predev": "npm run docs",
+    "pretypecheck": "npm run docs",
+    "docs": "node scripts/e/docs.mjs"
   },
   "dependencies": {
-    "next": "16.2.9",
+    "next": "16.3.5",
+    "next-mdx-remote": "6.0.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },

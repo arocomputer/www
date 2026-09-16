@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { MenuIcon } from "../menu-icon";
-import { docGroups } from "./navigation";
+import type { DocNavGroup } from "./data";
 
 /** Mobile docs navigation opened by the hamburger in the sticky header. */
-export function MobileDocsMenu() {
+export function MobileDocsMenu({ groups }: { groups: DocNavGroup[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -41,9 +41,22 @@ export function MobileDocsMenu() {
             Changelog
           </Link>
         </div>
-        {docGroups.map((group) => (
+        {groups.map((group) => (
           <div className="e-doc-group" key={group.label}>
-            <p>{group.label}</p>
+            <p>
+              <Link
+                className="e-doc-group-link"
+                href={`${group.href}#top`}
+                onClick={close}
+                aria-current={
+                  pathname === group.href || "/e" + pathname === group.href
+                    ? "page"
+                    : undefined
+                }
+              >
+                {group.label}
+              </Link>
+            </p>
             {group.links.map(([href, title]) => (
               <Link
                 key={href}

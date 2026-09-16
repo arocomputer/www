@@ -18,9 +18,20 @@ jobs:
     name: Lint & typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      # Keep CI deterministic while intuitums/e#316 and this PR merge in order.
+      - name: Checkout documentation source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: intuitums/e
+          ref: c4229aae0653c8968d99bcee4a1e64991d9f77d0
+          path: .e-docs-source
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -29,6 +40,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
 
       - name: Formatting
         run: npm run format:check
@@ -44,3 +58,6 @@ jobs:
 
       - name: Recording tests
         run: npm run test:recording
+
+      - name: Production build
+        run: npm run build
