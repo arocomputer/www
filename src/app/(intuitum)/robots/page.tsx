@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Link from "next/link";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { PageFrame } from "@/app/(intuitum)/_components/reading-frame";
 import { bodyText, inlineLink } from "@/app/(intuitum)/_components/text-styles";
 
 export const metadata: Metadata = {
@@ -82,9 +81,9 @@ export default function RobotsPage() {
       <p className={`${bodyText} mt-5`}>
         Think a rule here is wrong, or crawling us and hitting something you did
         not expect?{" "}
-        <Link href="/contact" className={inlineLink}>
+        <a href="mailto:hi@intuitum.sh" className={inlineLink}>
           Tell us
-        </Link>
+        </a>
         .
       </p>
     </PageFrame>

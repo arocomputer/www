@@ -39,6 +39,28 @@ test("preview home keeps its /e route", async () => {
   assert.equal(response.headers.location, undefined);
 });
 
+// Product hosts drop the internal /e prefix so nav links land on clean URLs.
+test("product hosts canonicalize prefixed product paths", async () => {
+  for (const host of ["e.intuitum.sh", "e.localhost"]) {
+    const response = await request("/e/docs/safety?from=nav", host);
+    assert.equal(response.statusCode, 308);
+    const destination = new URL(response.headers.location, origin);
+    assert.equal(destination.pathname, "/docs/safety");
+    assert.equal(destination.search, "?from=nav");
+  }
+});
+
+// The shared /favicon.ico resolves to each site's own icon on its host.
+test("each host serves its own favicon", async () => {
+  const product = await request("/favicon.ico", "e.localhost");
+  assert.equal(product.statusCode, 200);
+  assert.match(product.headers["content-type"], /svg/);
+
+  const preview = await request("/favicon.ico");
+  assert.equal(preview.statusCode, 200);
+  assert.match(preview.headers["content-type"], /icon/);
+});
+
 test("retired guide slugs redirect on preview and product hosts", async () => {
   const aliases = [
     ["customization", "customize"],

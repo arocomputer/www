@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageFrame } from "@/app/(intuitum)/_components/page-frame";
+import { PageFrame } from "@/app/(intuitum)/_components/reading-frame";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -21,6 +21,8 @@ export default function ProductsPage() {
           <p>
             <a
               href="https://github.com/intuitums/diffuse"
+              target="_blank"
+              rel="noopener noreferrer"
               className="underline underline-offset-2"
             >
               View source

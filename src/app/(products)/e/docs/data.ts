@@ -1,7 +1,7 @@
 import index from "@/generated/docs.json";
 
 /**
- * The guides, as `scripts/e/docs.mjs` produced them from intuitums/e.
+ * The guides, as `scripts/e/docs/docs.mjs` produced them from intuitums/e.
  *
  * `e`'s `docs/` is the only copy: this module never invents content, it only
  * shapes the generated index for the pages, the sidebar, the search entries,
@@ -44,7 +44,7 @@ export type DocNavGroup = {
 export const groups: Group[] = index.groups;
 export const docs: Doc[] = index.docs as Doc[];
 
-/** The docs root. `scripts/e/docs.mjs` gives this route to the home guide. */
+/** The docs root. `scripts/e/docs/docs.mjs` gives this route to the home guide. */
 export const HOME_ROUTE = "/e/docs";
 
 /** The guide the docs root renders; the import fails without one. */

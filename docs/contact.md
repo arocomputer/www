@@ -1,17 +1,16 @@
 # Contact and email
 
-Both websites send notes through `/api/contact`. Intuitum uses a plain form; e
-keeps its review flow. They share `src/lib/contact/note.ts` for field limits and
-validation.
+Intuitum lists a direct `mailto:hi@intuitum.sh` link instead of a form. e keeps
+its product contact form and review flow through `/api/contact`, sharing
+`src/lib/contact/note.ts` for field limits and validation.
 e’s contact text fields retain their resting appearance on focus, with only the
 text caret indicating editing.
 Server delivery, subscriptions, and unsubscribe behavior use Resend.
 
-Intuitum keeps the draft visible and editable before sending. The form retains
-failed drafts, refreshes timing tokens after recoverable rejections, and prevents
+e keeps the draft visible and editable before sending. The form retains failed
+drafts, refreshes timing tokens after recoverable rejections, and prevents
 duplicate submissions while a request is pending. Name, email, and message are
-required; subject is optional. Subscription consent starts unchecked and resets
-when the visitor chooses to write another message.
+required; subject is optional. Subscription consent starts unchecked.
 
 ## Configuration
 

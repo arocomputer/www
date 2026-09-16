@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { MenuIcon } from "../menu-icon";
+import { MenuIcon } from "../_components/menu-icon";
 import type { DocNavGroup } from "./data";
 
 /** Mobile docs navigation opened by the hamburger in the sticky header. */
@@ -34,7 +34,12 @@ export function MobileDocsMenu({ groups }: { groups: DocNavGroup[] }) {
           <Link href="/e" onClick={close}>
             Home
           </Link>
-          <a href="https://github.com/intuitums/e" onClick={close}>
+          <a
+            href="https://github.com/intuitums/e"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={close}
+          >
             GitHub
           </a>
           <Link href="/e/changelog" onClick={close}>

@@ -1,8 +1,8 @@
 "use client";
 
 import { Installer } from "./installer";
-import { TerminalDemo } from "./_demo/player";
-import { PageFrame } from "./page-frame";
+import { TerminalDemo } from "../_demo/player";
+import { SiteFrame } from "./site-frame";
 
 const capabilities = [
   {
@@ -37,9 +37,9 @@ const questions = [
   ],
 ];
 /** Product overview; detailed setup and reference material live in the guides. */
-export function Home() {
+export function Landing() {
   return (
-    <PageFrame>
+    <SiteFrame>
       <section className="e-intro" aria-labelledby="intro">
         <h1 id="intro">An extensible coding agent for the terminal.</h1>
         <p>
@@ -73,6 +73,6 @@ export function Home() {
           ))}
         </div>
       </section>
-    </PageFrame>
+    </SiteFrame>
   );
 }

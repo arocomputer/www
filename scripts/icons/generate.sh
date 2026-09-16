@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate browser and iOS icons from the approved public/logo.svg.
+# Regenerate browser and iOS icons from the approved scripts/icons/source.svg.
 
 set -euo pipefail
 
@@ -20,9 +20,9 @@ command -v magick >/dev/null 2>&1 || {
 node --input-type=module <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const logo = readFileSync('public/logo.svg', 'utf8');
+const logo = readFileSync('scripts/icons/source.svg', 'utf8');
 const mark = logo.match(/<path\b[^>]*\/>/g)?.join('\n').replaceAll('#000000', '#ffffff');
-if (!mark) throw new Error('Expected the canonical squircle path in public/logo.svg');
+if (!mark) throw new Error('Expected the canonical squircle path in scripts/icons/source.svg');
 writeFileSync('src/app/(intuitum)/icon.svg', `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
   <circle cx="32" cy="32" r="30" fill="#000000"/>
   <g transform="translate(22 22) scale(${20 / 700})">${mark}</g>

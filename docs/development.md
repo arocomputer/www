@@ -43,7 +43,7 @@ E_DOCS_REF=docs/my-branch npm run docs       # from an unmerged branch
 
 The layout, the front matter contract, and the rules for links are documented
 in e's own `docs/README.md`; changing them means changing
-`scripts/e/docs.mjs` in the same pull request. Adding or editing a guide needs
+`scripts/e/docs/docs.mjs` in the same pull request. Adding or editing a guide needs
 no change here — merge it in `e`, and the deploy hook rebuilds this site.
 
 ## Checks
@@ -69,7 +69,7 @@ E_TEST_ORIGIN=http://localhost:3107 npm run test:routes
 
 Build before standalone typechecking on a clean checkout if generated route
 types are missing. `npm run build` runs `scripts/check-env.mjs` first and
-`scripts/e/index-docs.mjs` afterward. Missing email settings produce warnings,
+`scripts/e/docs/index-docs.mjs` afterward. Missing email settings produce warnings,
 not a build failure. `npm start` serves the completed production build.
 
 Run focused tests while editing, then format, lint, typecheck, test, audit, and
@@ -174,9 +174,8 @@ the Legal link and product credit remain fixed and use difference blending. Inne
 pages keep the same corner navigation fixed with difference blending, so it stays
 visible while scrolling.
 Check the text-link underlines and the native arrow cursor at desktop and mobile
-widths. Contact text fields use a text cursor without an extra focus outline;
-other controls retain their focus indicators. Writings rows underline only their
-title, leaving dates and excerpts plain.
+widths. Other controls retain their focus indicators. Writings rows underline only
+their title, leaving dates and excerpts plain.
 
 `src/app/(intuitum)/writings/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/llms.txt` when adding

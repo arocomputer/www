@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { Logo } from "../logo";
+import { Logo } from "../_components/logo";
 
 const sharePalette = {
   paper: "rgb(250 250 250)",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageFrame } from "../page-frame";
+import { SiteFrame } from "../_components/site-frame";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 /** Product contact page, independent of the lab's conversational contact interface. */
 export default function ContactPage() {
   return (
-    <PageFrame>
+    <SiteFrame>
       <div className="e-contact">
         <header>
           <h1>Contact</h1>
@@ -39,6 +39,6 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </div>
-    </PageFrame>
+    </SiteFrame>
   );
 }

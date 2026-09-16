@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalArticle } from "../article";
+import { LegalArticle } from "../legal-article";
 
 export const metadata: Metadata = {
   title: "Safety / AI Agent Harness",

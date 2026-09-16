@@ -30,7 +30,12 @@ export function SiteMenu() {
         <Link href="/e" onClick={close}>
           Home
         </Link>
-        <a href="https://github.com/intuitums/e" onClick={close}>
+        <a
+          href="https://github.com/intuitums/e"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={close}
+        >
           GitHub
         </a>
         <Link href="/e/docs" onClick={close}>
