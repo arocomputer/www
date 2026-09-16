@@ -1,5 +1,6 @@
 /** Signed timestamps for contact submissions. Tokens must be between three seconds and six hours old. */
-import { createHmac, timingSafeEqual } from "crypto";
+import { Buffer } from "node:buffer";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 // A dedicated form key takes precedence over the unsubscribe key.
 const SECRET = process.env.FORM_TOKEN_SECRET || process.env.UNSUBSCRIBE_SECRET;

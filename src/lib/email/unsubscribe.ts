@@ -1,9 +1,11 @@
 /** Sign unsubscribe links and receipts, and update the shared Resend contact list. */
-import { createHmac, timingSafeEqual } from "crypto";
+import { Buffer } from "node:buffer";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://intuitum.sh"
-).replace(/\/+$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://intuitum.sh").replace(
+  /\/+$/,
+  "",
+);
 const SECRET = process.env.UNSUBSCRIBE_SECRET;
 const RESEND_API_KEY =
   process.env.RESEND_CONTACTS_API_KEY || process.env.RESEND_API_KEY;

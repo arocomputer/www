@@ -1,5 +1,9 @@
 node_modules/
-.next/
+dist/
+.astro/
+.wrangler/
+worker-configuration.d.ts
+src/generated/
 public/
 scripts/e/video/recording.json
 package-lock.json

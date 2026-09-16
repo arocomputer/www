@@ -3,9 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { serialize } from "next-mdx-remote/serialize";
 
-import { SAFE_MDX_OPTIONS } from "../../src/app/(products)/e/docs/mdx-options.ts";
+import { renderMarkdown } from "../../src/components/e/docs/markdown.ts";
 import {
   build,
   callouts,
@@ -242,13 +241,21 @@ test("duplicate routes stop the import", async () => {
   );
 });
 
-test("repository MDX cannot execute JavaScript", async () => {
-  const { compiledSource } = await serialize(
-    'Safe {process.version}\n\nimport fs from "node:fs"',
-    SAFE_MDX_OPTIONS,
+test("repository markdown cannot inject HTML", () => {
+  const html = renderMarkdown(
+    'Safe\n\n<script>alert(1)</script>\n\n<img src="x" onerror="alert(1)">',
   );
-  assert.match(compiledSource, /Safe/);
-  assert.doesNotMatch(compiledSource, /process\.version|node:fs/);
+  assert.match(html, /Safe/);
+  assert.doesNotMatch(html, /<script|<img|onerror/);
+});
+
+test("the import's callouts render as the site's callout", () => {
+  assert.equal(
+    renderMarkdown(
+      lines('<Callout kind="warning">', "", "Keep a copy.", "", "</Callout>"),
+    ),
+    '<aside class="e-doc-callout" data-kind="warning"><p class="e-doc-callout-label">Warning</p><div class="e-doc-callout-body"><p>Keep a copy.</p></div></aside>',
+  );
 });
 
 test("GitHub alerts become fixed callout components", () => {

@@ -1,5 +1,5 @@
-# PR gate for intuitum.sh. Vercel builds the site with deployment configuration.
-# GitHub checks formatting, types, and focused behavior tests.
+# PR gate for intuitum.sh and e.intuitum.sh: formatting, lint, types, behavior
+# tests, and the production build the deploy workflow ships.
 name: Checks
 
 on:
@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   lint-typecheck:
+    # Branch rules require this exact check name.
     name: Lint & typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -63,7 +64,7 @@ jobs:
         run: npm run test:recording
 
       - name: Production build
-        # The changelog prerender reads e's public releases from the GitHub API.
+        # The changelog reads e's public releases from the GitHub API.
         # Anonymous callers get 60 requests an hour per address, which shared
         # runner addresses exhaust; the token raises it to 5,000.
         env:

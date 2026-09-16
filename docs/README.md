@@ -1,7 +1,8 @@
 # Working on Intuitum
 
-These guides describe the website repository. The public e documentation lives
-in `src/app/(products)/e/docs/` and is published at `e.intuitum.sh/docs`.
+These guides describe the website repository. The public e documentation is
+written in intuitums/e, rendered by `src/pages/e/docs/`, and published at
+`e.intuitum.sh/docs`.
 
 | Task                                              | Guide                             |
 | ------------------------------------------------- | --------------------------------- |

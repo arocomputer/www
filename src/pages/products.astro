@@ -1,0 +1,45 @@
+---
+/** Product descriptions with plain destination links in the shared column. */
+import Intuitum from "../layouts/Intuitum.astro";
+import PageFrame from "../components/intuitum/PageFrame.astro";
+---
+
+<Intuitum
+  title="Products"
+  description="Software built by Intuitum: 𝑒 and Diffuse."
+>
+  <PageFrame>
+    <div class="document-flow">
+      <h1 class="t-page">Our products</h1>
+      <section class="document-flow">
+        <h2 class="t-h2">Diffuse</h2>
+        <p>
+          Diffuse reviews pull requests against the systems they change, with
+          the model of the codebase the change touches.
+        </p>
+        <p>
+          <a
+            href="https://github.com/intuitums/diffuse"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline underline-offset-2"
+          >
+            View source
+          </a>
+        </p>
+      </section>
+      <section class="document-flow">
+        <h2 class="t-h2"><span class="product-e">𝑒</span></h2>
+        <p>
+          The coding agent you can put anywhere. Extend it with your own tools,
+          commands, themes, and skills.
+        </p>
+        <p>
+          <a href="https://e.intuitum.sh" class="underline underline-offset-2">
+            Visit e
+          </a>
+        </p>
+      </section>
+    </div>
+  </PageFrame>
+</Intuitum>

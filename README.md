@@ -1,7 +1,7 @@
 # Intuitum websites
 
-One Next.js application serves [intuitum.sh](https://intuitum.sh) and
-[e.intuitum.sh](https://e.intuitum.sh). Each site owns its pages, layout, and
+One Astro project, deployed as one Cloudflare Worker, serves
+[intuitum.sh](https://intuitum.sh) and [e.intuitum.sh](https://e.intuitum.sh). Each site owns its pages, layout, and
 visual identity. Contact delivery and email subscriptions are shared.
 
 ## Run locally
@@ -13,9 +13,12 @@ npm ci
 npm run dev
 ```
 
-- Intuitum: <http://localhost:3000>
-- e preview: <http://localhost:3000/e>
-- e with subdomain routing: <http://e.localhost:3000>
+- Intuitum: <http://localhost:4321>
+- e: <http://localhost:4321/e>
+
+`npm run preview` builds and serves the Worker itself, with e's host routing at
+<http://e.localhost:8787>. A merge to `main` deploys; see
+[Deployment](docs/deployment.md).
 
 Local pages and builds work without email credentials. Contact delivery requires
 [configuration](docs/contact.md).

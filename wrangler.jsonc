@@ -1,0 +1,18 @@
+// The Worker behind intuitum.sh and e.intuitum.sh. `astro build` writes the
+// deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
+// through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
+// Worker: `wrangler secret put NAME`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "intuitum",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "intuitum.sh", "custom_domain": true },
+    { "pattern": "www.intuitum.sh", "custom_domain": true },
+    { "pattern": "e.intuitum.sh", "custom_domain": true },
+  ],
+  "observability": { "enabled": true },
+}

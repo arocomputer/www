@@ -5,18 +5,18 @@ terminal cells stay in the export tools and are not loaded by visitors.
 
 ## Source
 
-| File                                    | Purpose                                               |
-| --------------------------------------- | ----------------------------------------------------- |
-| `src/app/(products)/e/_demo/player.tsx` | Native media clock, visibility, and controls          |
-| `src/app/(products)/e/_demo/styles.css` | Video sizing and playback line                        |
-| `scripts/e/video/recording.json`        | Reviewed cells captured from the real e TUI           |
-| `scripts/e/video/timeline.ts`           | Prompt speed and cursor-following camera              |
-| `scripts/e/video/screen.tsx`            | Captured colors and glyphs                            |
-| `scripts/e/video/screen.css`            | Terminal geometry for export                          |
-| `scripts/e/video/frame.tsx`             | Frame renderer driven by the export clock             |
-| `scripts/e/video/render.mjs`            | Deterministic screenshots, H.264 encoding, and poster |
-| `scripts/e/recording/record.py`         | Isolated provider-backed editing session              |
-| `scripts/e/recording/export.py`         | Convert raw PTY evidence to reviewed cells            |
+| File                               | Purpose                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| `src/components/e/demo/player.tsx` | Native media clock, visibility, and controls          |
+| `src/styles/e/demo.css`            | Video sizing and playback line                        |
+| `scripts/e/video/recording.json`   | Reviewed cells captured from the real e TUI           |
+| `scripts/e/video/timeline.ts`      | Prompt speed and cursor-following camera              |
+| `scripts/e/video/screen.tsx`       | Captured colors and glyphs                            |
+| `scripts/e/video/screen.css`       | Terminal geometry for export                          |
+| `scripts/e/video/frame.tsx`        | Frame renderer driven by the export clock             |
+| `scripts/e/video/render.mjs`       | Deterministic screenshots, H.264 encoding, and poster |
+| `scripts/e/recording/record.py`    | Isolated provider-backed editing session              |
+| `scripts/e/recording/export.py`    | Convert raw PTY evidence to reviewed cells            |
 
 ## Playback
 

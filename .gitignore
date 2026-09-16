@@ -13,9 +13,11 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# astro / wrangler
+/dist/
+/.astro/
+/.wrangler/
+worker-configuration.d.ts
 /public/e/pagefind/
 
 # production
@@ -31,16 +33,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files and local Worker secrets
 .env*
 !.env.example
-
-# vercel
-.vercel
+.dev.vars*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # Python recording tools
 __pycache__/

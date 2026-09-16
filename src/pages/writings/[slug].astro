@@ -1,0 +1,40 @@
+---
+/** Render a published essay with its date and a return link to the index. */
+import type { GetStaticPaths } from "astro";
+import Intuitum from "../../layouts/Intuitum.astro";
+import ReadingFrame from "../../components/intuitum/ReadingFrame.astro";
+import { posts, type Post } from "../../components/intuitum/posts";
+
+export const getStaticPaths = (() =>
+  posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }))) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: Post };
+---
+
+<Intuitum
+  title={post.title}
+  description={post.excerpt}
+  canonical={`https://intuitum.sh/writings/${post.slug}`}
+  og={{
+    title: post.title,
+    description: post.excerpt,
+    type: "article",
+    publishedTime: post.dateISO,
+  }}
+>
+  <ReadingFrame>
+    <main id="main" tabindex="-1" class="reading-main">
+      <article class="writing-article">
+        <h1>{post.title}</h1>
+        <p class="writing-date">
+          <time datetime={post.dateISO}>{post.date}</time>
+        </p>
+        {post.body.map((para) => <p>{para}</p>)}
+      </article>
+      <a class="writing-back" href="/writings">All writings</a>
+    </main>
+  </ReadingFrame>
+</Intuitum>
