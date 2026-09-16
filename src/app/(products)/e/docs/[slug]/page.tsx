@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 
 import { DocArticle } from "../article";
+import { Callout } from "../callout";
 import { Pre } from "../pre";
 import { doc, docs, groupDocs, groups, neighbours } from "../data";
 
@@ -14,6 +15,12 @@ import { doc, docs, groupDocs, groups, neighbours } from "../data";
  */
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Elements a guide may reach for: fenced code blocks and callouts. */
+const components = { pre: Pre, Callout };
+
+// Repository prose may use named components, but it never executes JavaScript.
+const MDX_OPTIONS = { blockJS: true, blockDangerousJS: true } as const;
 
 export function generateStaticParams() {
   return [...docs, ...groups].map((entry) => ({ slug: entry.slug }));
@@ -36,7 +43,8 @@ function GroupPage({ slug }: { slug: string }) {
             <ul>
               {entries.map((entry) => (
                 <li key={entry.route}>
-                  <Link href={entry.route}>{entry.title}</Link> — {entry.description}
+                  <Link href={entry.route}>{entry.title}</Link> —{" "}
+                  {entry.description}
                 </li>
               ))}
             </ul>
@@ -57,7 +65,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: group.description,
       alternates: { canonical: `https://e.intuitum.sh/e/docs/${group.slug}` },
-      openGraph: { title, description: group.description, url: `https://e.intuitum.sh/e/docs/${group.slug}` },
+      openGraph: {
+        title,
+        description: group.description,
+        url: `https://e.intuitum.sh/e/docs/${group.slug}`,
+      },
     };
   }
   if (!entry) return {};
@@ -84,15 +96,33 @@ export default async function GuidePage({ params }: Props) {
   return (
     <DocArticle
       title={entry.title}
-      lead={entry.lead}
+      lead={
+        <MDXRemote
+          source={entry.lead || entry.description}
+          components={components}
+          options={MDX_OPTIONS}
+        />
+      }
       sections={entry.sections.map((section) => ({
         id: section.id,
         title: section.title,
-        content: <MDXRemote source={section.body} components={{ pre: Pre }} />,
+        content: (
+          <MDXRemote
+            source={section.body}
+            components={components}
+            options={MDX_OPTIONS}
+          />
+        ),
         subsections: section.subsections.map((sub) => ({
           id: sub.id,
           title: sub.title,
-          content: <MDXRemote source={sub.body} components={{ pre: Pre }} />,
+          content: (
+            <MDXRemote
+              source={sub.body}
+              components={components}
+              options={MDX_OPTIONS}
+            />
+          ),
         })),
       }))}
       previous={previous && { href: previous.route, title: previous.title }}

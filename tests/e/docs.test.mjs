@@ -4,7 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { build, slug } from "../../scripts/e/docs.mjs";
+import {
+  build,
+  callouts,
+  docsRef,
+  frontMatter,
+  slug,
+} from "../../scripts/e/docs.mjs";
 
 /**
  * The import reads e's `docs/` and turns it into this site's pages. These pin
@@ -96,7 +102,8 @@ test("a guide becomes a page with its sections and subsections", async () => {
 
 test("links point at routes, or at the repository when they are not pages", async () => {
   const index = await build(await fixture());
-  const body = index.docs.find((entry) => entry.slug === "models").sections[0].body;
+  const body = index.docs.find((entry) => entry.slug === "models").sections[0]
+    .body;
   assert.match(body, /\]\(\/e\/docs\/sessions\)/);
   assert.match(
     body,
@@ -119,11 +126,79 @@ test("a group README without an order stops the import", async () => {
     join(root, "usage", "README.md"),
     lines("---", "title: Usage", "description: day to day", "---"),
   );
-  await assert.rejects(() => build(root), /needs `order`/);
+  await assert.rejects(() => build(root), /needs front matter `order`/);
+});
+
+test("remote refs cannot change the archive URL", () => {
+  assert.equal(docsRef("feat/docs-one-source"), "feat/docs-one-source");
+  for (const ref of [
+    "../main",
+    "main?download=1",
+    "main//other",
+    "main.lock",
+  ]) {
+    assert.throws(() => docsRef(ref), /invalid E_DOCS_REF/);
+  }
+});
+
+test("front matter is closed, unique, and limited to its contract", () => {
+  assert.throws(
+    () => frontMatter(lines("---", "title: Missing end"), "bad.md"),
+    /unclosed front matter/,
+  );
+  assert.throws(
+    () =>
+      frontMatter(lines("---", "title: One", "title: Two", "---"), "bad.md"),
+    /repeats front matter `title`/,
+  );
+  assert.throws(
+    () => frontMatter(lines("---", "script: nope", "---"), "bad.md"),
+    /unknown front matter `script`/,
+  );
+});
+
+test("duplicate routes stop the import", async () => {
+  const root = await fixture();
+  await writeFile(
+    join(root, "usage", "models.md"),
+    lines(
+      "---",
+      "title: Other models",
+      "description: duplicate route",
+      "order: 3",
+      "---",
+      "",
+      "# Other models",
+      "",
+      "## Duplicate",
+    ),
+  );
+  await assert.rejects(
+    () => build(root),
+    /duplicate documentation slug: models/,
+  );
+});
+
+test("GitHub alerts become fixed callout components", () => {
+  assert.equal(
+    callouts(lines("> [!WARNING]", "> Keep a copy.", "", "Continue.")),
+    lines(
+      '<Callout kind="warning">',
+      "",
+      "Keep a copy.",
+      "",
+      "</Callout>",
+      "",
+      "Continue.",
+    ),
+  );
 });
 
 test("heading slugs match the anchors the repository already uses", () => {
-  assert.equal(slug("Asking e: `ui.*` and `session.*`"), "asking-e-ui-and-session");
+  assert.equal(
+    slug("Asking e: `ui.*` and `session.*`"),
+    "asking-e-ui-and-session",
+  );
   assert.equal(slug("The side pane"), "the-side-pane");
   assert.equal(slug("Results by method"), "results-by-method");
 });
