@@ -136,7 +136,9 @@
   text-underline-offset: 4px;
   text-decoration-color: var(--muted);
 }
-.e-doc-section :not(pre) > code {
+/* Inline code in guide text. The installer's command is code inside its copy
+   button and keeps the installer's own look. */
+.e-doc-section :not(pre, .e-copy) > code {
   color: var(--ink);
   background: var(--field);
   border-radius: 3px;
@@ -181,7 +183,7 @@
 .e-doc-article li::marker {
   color: var(--muted);
 }
-.e-doc-article strong {
+.e-doc-article strong:not(.e-installer strong) {
   color: var(--ink);
   font-weight: 500;
 }
