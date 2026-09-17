@@ -2,7 +2,7 @@
 /**
  * e's own document: JetBrains Mono, light and dark chrome, the share card,
  * and the disclosure pointer handling every e page relies on. `title` is the
- * page's own name (`Docs`), rendered as `Docs / AI Agent Harness`; `og`
+ * page's own name (`Docs`), rendered as `Docs | AI Agent Harness`; `og`
  * gives a page its own card (docs, contact, legal) instead of the site's;
  * its description defaults to the page's.
  */
@@ -18,11 +18,11 @@ interface Props {
 }
 
 const SITE = "https://e.intuitum.sh";
-const SITE_TITLE = "E / AI Agent Harness";
+const SITE_TITLE = "E | AI Agent Harness";
 const SITE_DESCRIPTION =
   "The coding agent you can put anywhere. One Rust binary, your choice of model, and extensions in any language.";
 const { title, description = SITE_DESCRIPTION, canonical, og } = Astro.props;
-const fullTitle = title ? `${title} / AI Agent Harness` : SITE_TITLE;
+const fullTitle = title ? `${title} | AI Agent Harness` : SITE_TITLE;
 const image = `${SITE}/e/social`;
 ---
 
