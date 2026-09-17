@@ -321,6 +321,28 @@
   border-top: 1px solid var(--rule);
   font-size: 14px;
 }
+/* The installer takes a code block's place inside a guide, so it keeps a code
+   block's spacing rather than the landing page's. */
+.e-doc-section .e-installer {
+  margin: 24px 0;
+}
+/* A page that ends on a table already has a rule under its last row, so that
+   rule is the divider: the page navigation drops its own and sits the same
+   24px below the table's. */
+.e-doc-section:has(+ .e-doc-next) > table:last-child,
+.e-doc-section:has(+ .e-doc-next)
+  > .e-doc-subsection:last-child
+  > table:last-child {
+  margin-bottom: 0;
+}
+.e-doc-section:has(
+    > table:last-child,
+    > .e-doc-subsection:last-child > table:last-child
+  )
+  + .e-doc-next {
+  margin-top: 0;
+  border-top: 0;
+}
 .e-doc-next a {
   color: var(--ink);
   text-decoration: none;

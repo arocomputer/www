@@ -4,7 +4,8 @@
  * navigation (mobile disclosure and the page index) derives from the same
  * sections. Bodies are HTML already rendered at build time (`markdown.ts`);
  * `lead` is a plain paragraph, `leadHtml` a rendered introduction. The
- * `before` slot sits between the introduction and the first section.
+ * `before` slot sits between the introduction and the first section, or
+ * right under the heading of the section named by `slotSection`.
  */
 import { OnThisPage } from "./on-this-page";
 
@@ -19,9 +20,11 @@ interface Props {
   sections: Section[];
   next?: Link;
   previous?: Link;
+  slotSection?: string;
 }
 
-const { title, lead, leadHtml, sections, next, previous } = Astro.props;
+const { title, lead, leadHtml, sections, next, previous, slotSection } =
+  Astro.props;
 const headings = sections.flatMap(({ id, title, subsections }) => [
   { id, title, depth: 2 },
   ...(subsections ?? []).map(({ id, title }) => ({ id, title, depth: 3 })),
@@ -53,11 +56,12 @@ const headings = sections.flatMap(({ id, title, subsections }) => [
       </nav>
     </details>
   </div>
-  <slot name="before" />
+  {!slotSection && <slot name="before" />}
   {
     sections.map(({ id, title, html, subsections }) => (
       <section class="e-doc-section" aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
+        {id === slotSection && <slot name="before" />}
         <Fragment set:html={html} />
         {subsections?.map(({ id, title, html }) => (
           <section class="e-doc-subsection" aria-labelledby={id}>
