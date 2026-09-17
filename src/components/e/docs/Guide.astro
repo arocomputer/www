@@ -3,6 +3,9 @@
  * One guide as a page. The docs root and `/e/docs/<slug>` render this same
  * article inside the docs shell, so the markdown rendering and the page
  * metadata live here once. The `before` slot passes through to the article.
+ * `installSection` names the section whose `install.sh` command block the
+ * slot replaces, so a page can show the interactive installer where the
+ * guide shows the plain command, instead of both.
  */
 import EDocs from "../../../layouts/EDocs.astro";
 import DocArticle from "./DocArticle.astro";
@@ -11,9 +14,13 @@ import { renderMarkdown } from "./markdown";
 
 interface Props {
   entry: Doc;
+  installSection?: string;
 }
 
-const { entry } = Astro.props;
+const { entry, installSection } = Astro.props;
+const INSTALL_BLOCK = /```(?:sh|bash|shell)?\n[^`]*install\.sh[^`]*```\n?/;
+const body = (id: string, markdown: string) =>
+  id === installSection ? markdown.replace(INSTALL_BLOCK, "") : markdown;
 const { previous, next } = neighbours(entry.route);
 ---
 
@@ -29,7 +36,7 @@ const { previous, next } = neighbours(entry.route);
     sections={entry.sections.map((section) => ({
       id: section.id,
       title: section.title,
-      html: renderMarkdown(section.body),
+      html: renderMarkdown(body(section.id, section.body)),
       subsections: section.subsections.map((sub) => ({
         id: sub.id,
         title: sub.title,
@@ -38,6 +45,7 @@ const { previous, next } = neighbours(entry.route);
     }))}
     previous={previous && { href: previous.route, title: previous.title }}
     next={next && { href: next.route, title: next.title }}
+    slotSection={installSection}
   >
     <slot name="before" slot="before" />
   </DocArticle>
