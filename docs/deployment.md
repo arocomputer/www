@@ -6,6 +6,13 @@ to `main` runs `.github/workflows/deploy.yml`, which builds the site and runs
 `wrangler deploy`. Deploys queue rather than overlap. Review changes locally with
 `npm run preview` before merging.
 
+Each pull request from this repository also gets a preview:
+`.github/workflows/preview.yml` deploys the PR to its own Worker,
+`intuitum-pr-<number>.intuitum.workers.dev`, and keeps one comment on the PR
+with its links. Previews have no secrets, so their contact forms don't send, and
+e's pages are under `/e` there. Closing the PR deletes the Worker.
+`scripts/pr-preview.mjs` explains why a preview is a separate Worker.
+
 ## Pull requests
 
 - Branch from `origin/main`; keep one concern per PR.
