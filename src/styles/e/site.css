@@ -608,10 +608,11 @@ body {
     grid-template-columns: 1fr;
     gap: 3px;
   }
+  /* One row on phones; the links drop to a second centered row only when the
+     viewport is too narrow for both. */
   .e-footer {
     padding: 16px 20px 36px;
-    flex-direction: column;
-    gap: 14px;
+    gap: 10px 18px;
   }
   .e-footer nav {
     justify-content: center;
