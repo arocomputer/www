@@ -10,26 +10,40 @@ import { SiteMenu } from "./site-menu";
 ---
 
 <div class="e-site">
-  <a class="e-skip" href="#main">Skip to content</a>
+  <a class="e-skip" href="#main">
+    Skip to content
+  </a>
   <div class="e-shell">
     <header class="e-header">
-      <a class="e-mark" aria-label="e home" href="/e"><Logo /></a>
+      <a class="e-mark" aria-label="e home" href="/e">
+        <Logo />
+      </a>
       <nav aria-label="Main">
-        <a class="e-nav-link" href="/e/docs">Docs</a>
-        <a class="e-nav-link" href="/e/changelog">Changelog</a>
+        <a class="e-nav-link" href="/e/docs">
+          Docs
+        </a>
+        <a class="e-nav-link" href="/e/changelog">
+          Changelog
+        </a>
         <a
           class="e-button e-button-primary"
           href="https://github.com/arocomputer/e"
           target="_blank"
-          rel="noopener noreferrer">GitHub</a
+          rel="noopener noreferrer"
         >
+          GitHub
+        </a>
       </nav>
       <SiteMenu client:load />
     </header>
-    <main id="main"><slot /></main>
+    <main id="main">
+      <slot />
+    </main>
   </div>
   <footer class="e-footer">
-    <p>© 2026 <a href="https://aro.computer">Aro</a></p>
+    <p>
+      © 2026 <a href="https://aro.computer">Aro</a>
+    </p>
     <nav aria-label="Resources">
       <a href="/e/legal">Legal</a>
       <a href="/e/contact">Contact</a>

@@ -12,18 +12,16 @@ const parts = Astro.props.text.split(
 );
 ---
 
-{
-  parts.map((part) =>
-    /^\[.*\]\(https?:/.test(part) ? (
-      <a href={part.slice(part.indexOf("](") + 2, -1)}>
-        {part.slice(1, part.indexOf("]("))}
-      </a>
-    ) : part.startsWith("`") ? (
-      <code>{part.slice(1, -1)}</code>
-    ) : part.startsWith("**") ? (
-      <strong>{part.slice(2, -2)}</strong>
-    ) : (
-      part
-    ),
-  )
-}
+{parts.map((part) =>
+  /^\[.*\]\(https?:/.test(part) ? (
+    <a href={part.slice(part.indexOf("](") + 2, -1)}>
+      {part.slice(1, part.indexOf("]("))}
+    </a>
+  ) : part.startsWith("`") ? (
+    <code>{part.slice(1, -1)}</code>
+  ) : part.startsWith("**") ? (
+    <strong>{part.slice(2, -2)}</strong>
+  ) : (
+    part
+  ),
+)}

@@ -33,51 +33,49 @@ Astro.response.headers.set(
 >
   <SiteFrame>
     <article class="e-changelog">
-      {
-        releases.map((release, index) => {
-          const id = `v${release.version.replaceAll(".", "-")}`;
-          const url = `https://github.com/arocomputer/e/releases/tag/v${release.version}`;
-          const Heading = index === 0 ? "h1" : "h2";
-          const GroupHeading = index === 0 ? "h2" : "h3";
-          return (
-            <section aria-labelledby={id}>
-              <div class="e-changelog-meta">
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  {release.version}
-                </a>
-                <time datetime={release.publishedAt}>
-                  {date.format(new Date(release.publishedAt))}
-                </time>
-              </div>
-              <div>
-                <Heading id={id} class="e-release-title">
-                  <ReleaseText text={release.title} />
-                </Heading>
-                <p>
-                  <ReleaseText text={release.intro} />
-                </p>
-                {groups
-                  .filter((group) => release.groups[group].length)
-                  .map((group) => (
-                    <div>
-                      <GroupHeading>{group}</GroupHeading>
-                      <ul>
-                        {release.groups[group].map((item) => (
-                          <li>
-                            <ReleaseText text={item} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                <p>
-                  <a href={url}>Release notes and downloads</a>
-                </p>
-              </div>
-            </section>
-          );
-        })
-      }
+      {releases.map((release, index) => {
+        const id = `v${release.version.replaceAll(".", "-")}`;
+        const url = `https://github.com/arocomputer/e/releases/tag/v${release.version}`;
+        const Heading = index === 0 ? "h1" : "h2";
+        const GroupHeading = index === 0 ? "h2" : "h3";
+        return (
+          <section aria-labelledby={id}>
+            <div class="e-changelog-meta">
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {release.version}
+              </a>
+              <time datetime={release.publishedAt}>
+                {date.format(new Date(release.publishedAt))}
+              </time>
+            </div>
+            <div>
+              <Heading id={id} class="e-release-title">
+                <ReleaseText text={release.title} />
+              </Heading>
+              <p>
+                <ReleaseText text={release.intro} />
+              </p>
+              {groups
+                .filter((group) => release.groups[group].length)
+                .map((group) => (
+                  <div>
+                    <GroupHeading>{group}</GroupHeading>
+                    <ul>
+                      {release.groups[group].map((item) => (
+                        <li>
+                          <ReleaseText text={item} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              <p>
+                <a href={url}>Release notes and downloads</a>
+              </p>
+            </div>
+          </section>
+        );
+      })}
     </article>
   </SiteFrame>
 </E>

@@ -14,17 +14,15 @@ import { posts } from "../components/aro/posts";
     <main id="main" tabindex="-1" class="reading-main writings-index">
       <h1>Writings</h1>
       <ul class="writings-list">
-        {
-          posts.map((post) => (
-            <li>
-              <a href={`/writings/${post.slug}`}>
-                <time datetime={post.dateISO}>{post.date}</time>
-                <h2>{post.title}</h2>
-                <p>{post.excerpt}</p>
-              </a>
-            </li>
-          ))
-        }
+        {posts.map((post) => (
+          <li>
+            <a href={`/writings/${post.slug}`}>
+              <time datetime={post.dateISO}>{post.date}</time>
+              <h2>{post.title}</h2>
+              <p>{post.excerpt}</p>
+            </a>
+          </li>
+        ))}
       </ul>
     </main>
   </ReadingFrame>

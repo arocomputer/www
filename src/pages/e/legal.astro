@@ -64,27 +64,24 @@ const groups = [
       <header>
         <h1>Legal</h1>
       </header>
-      {
-        groups.map((group) => (
-          <section class="e-legal-group">
-            <h2 class="e-visually-hidden">{group.title}</h2>
-            <ul>
-              {group.links.map((link) => (
-                <li>
-                  <a href={link.href}>
-                    <h3>{link.title}</h3>
-                    <p>{link.description}</p>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+      {groups.map((group) => (
+        <section class="e-legal-group">
+          <h2 class="e-visually-hidden">{group.title}</h2>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a href={link.href}>
+                  <h3>{link.title}</h3>
+                  <p>{link.description}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <p class="e-legal-contact">
-        Questions about these documents? <a href="mailto:legal@aro.computer"
-          >legal@aro.computer</a
-        >
+        Questions about these documents?{" "}
+        <a href="mailto:legal@aro.computer">legal@aro.computer</a>
       </p>
     </div>
   </SiteFrame>
