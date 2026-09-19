@@ -8,10 +8,14 @@ const installers = [
   },
   {
     name: "npm",
-    command: "npm install -g @intuitums/e",
-    target: "@intuitums/e",
+    command: "npm install -g @arocomputer/e",
+    target: "@arocomputer/e",
   },
-  { name: "bun", command: "bun add -g @intuitums/e", target: "@intuitums/e" },
+  {
+    name: "bun",
+    command: "bun add -g @arocomputer/e",
+    target: "@arocomputer/e",
+  },
   {
     name: "brew",
     command: "brew install arocomputer/tap/e",
