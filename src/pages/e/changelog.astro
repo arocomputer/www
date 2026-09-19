@@ -35,15 +35,19 @@ Astro.response.headers.set(
     <article class="e-changelog">
       {releases.map((release, index) => {
         const id = `v${release.version.replaceAll(".", "-")}`;
-        const url = `https://github.com/arocomputer/e/releases/tag/v${release.version}`;
+        const url = release.url;
         const Heading = index === 0 ? "h1" : "h2";
         const GroupHeading = index === 0 ? "h2" : "h3";
         return (
           <section aria-labelledby={id}>
             <div class="e-changelog-meta">
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {release.version}
-              </a>
+              {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {release.version}
+                </a>
+              ) : (
+                <span>{release.version}</span>
+              )}
               <time datetime={release.publishedAt}>
                 {date.format(new Date(release.publishedAt))}
               </time>
@@ -69,9 +73,11 @@ Astro.response.headers.set(
                     </ul>
                   </div>
                 ))}
-              <p>
-                <a href={url}>Release notes and downloads</a>
-              </p>
+              {url && (
+                <p>
+                  <a href={url}>Release notes and downloads</a>
+                </p>
+              )}
             </div>
           </section>
         );

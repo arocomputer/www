@@ -12,10 +12,12 @@ test("a rate-limited lookup keeps the releases it already has", async (t) => {
     Response.json({ message: "rate limit" }, { status: 403 }),
   );
   const known = [release];
+  const served = await publishedReleases(known);
   assert.deepEqual(
-    (await publishedReleases(known)).map((r) => r.version),
+    served.map((r) => r.version),
     ["1.2.3"],
   );
+  assert.equal(served[0].url, undefined);
 });
 
 test("any other lookup failure still fails the build", async (t) => {
@@ -60,4 +62,27 @@ test("previews and drafts stay hidden while pagination finds stable releases", a
     (await publishedReleases([])).map((r) => r.version),
     ["1.2.3"],
   );
+});
+
+test("only releases read from GitHub link back to it", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (new URL(url).hostname === "api.github.com")
+      return Response.json([
+        {
+          tag_name: "v1.2.3",
+          published_at: "2026-09-15",
+          assets: [{ name: "release.json" }],
+        },
+      ]);
+    return Response.json(release);
+  });
+  const served = await publishedReleases([
+    { ...release, version: "1.2.2", publishedAt: "2026-09-01" },
+  ]);
+  const byVersion = new Map(served.map((r) => [r.version, r]));
+  assert.equal(
+    byVersion.get("1.2.3").url,
+    "https://github.com/arocomputer/e/releases/tag/v1.2.3",
+  );
+  assert.equal(byVersion.get("1.2.2").url, undefined);
 });

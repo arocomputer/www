@@ -6,6 +6,11 @@ export type Release = {
   intro: string;
   publishedAt: string;
   groups: Record<(typeof groups)[number], string[]>;
+  /**
+   * The GitHub release page. Present only for entries read from a published
+   * GitHub release; fallback entries have no release page to link.
+   */
+  url?: string;
 };
 
 /** Validate public data before rendering it; previews and HTML never become release entries. */
@@ -117,6 +122,7 @@ export async function publishedReleases(
         entry.tag_name.slice(1),
         entry.published_at,
       );
+      release.url = `https://github.com/arocomputer/e/releases/tag/${entry.tag_name}`;
       result.set(release.version, release);
     }
     if (!response.headers.get("link")?.includes('rel="next"')) break;
