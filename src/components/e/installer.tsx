@@ -14,8 +14,8 @@ const installers = [
   { name: "bun", command: "bun add -g @intuitums/e", target: "@intuitums/e" },
   {
     name: "brew",
-    command: "brew install intuitums/tap/e",
-    target: "intuitums/tap/e",
+    command: "brew install arocomputer/tap/e",
+    target: "arocomputer/tap/e",
   },
 ];
 

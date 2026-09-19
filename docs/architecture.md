@@ -25,7 +25,7 @@ src/
     e/                        release data and renamed-guide aliases
     email/                    subscribers, marketing mail, campaigns, unsubscribe
     operator.ts               legal operator name
-  generated/                  docs.json, imported from intuitums/e (not committed)
+  generated/                  docs.json, imported from arocomputer/e (not committed)
 scripts/
   e/
     docs/                     guide import and search indexing

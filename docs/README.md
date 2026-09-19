@@ -1,7 +1,7 @@
 # Working on Intuitum
 
 These guides describe the website repository. The public e documentation is
-written in intuitums/e, rendered by `src/pages/e/docs/`, and published at
+written in arocomputer/e, rendered by `src/pages/e/docs/`, and published at
 `e.intuitum.sh/docs`.
 
 | Task                                              | Guide                             |

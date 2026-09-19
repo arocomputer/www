@@ -28,7 +28,7 @@ export function SiteMenu() {
           Home
         </a>
         <a
-          href="https://github.com/intuitums/e"
+          href="https://github.com/arocomputer/e"
           target="_blank"
           rel="noopener noreferrer"
           onClick={close}
