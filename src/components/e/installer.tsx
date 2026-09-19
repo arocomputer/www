@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 const installers = [
   {
     name: "curl",
-    command: "curl -fsSL https://e.intuitum.sh/install.sh | sh",
-    target: "e.intuitum.sh/install.sh",
+    command: "curl -fsSL https://e.aro.computer/install.sh | sh",
+    target: "e.aro.computer/install.sh",
   },
   {
     name: "npm",

@@ -1,5 +1,5 @@
 /**
- * Render intuitum.sh's share card to public/opengraph-image.png (1200×630):
+ * Render aro.computer's share card to public/opengraph-image.png (1200×630):
  * the canonical lockup, recoloured to the homepage ink, centred on black.
  * The card has no text, so satori needs no font. Run `npm run social` after
  * changing public/lockup.svg and commit the PNG.
@@ -32,9 +32,9 @@ const svg = await satori(
         type: "img",
         props: {
           src: lockup,
-          alt: "Intuitum",
-          width: 1080,
-          height: (1080 * 709) / 4523,
+          alt: "Aro",
+          width: 980,
+          height: (980 * 440) / 1495,
         },
       },
     },

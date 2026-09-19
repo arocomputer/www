@@ -1,8 +1,8 @@
 ---
 /** Crawl policy with a horizontally scrollable, verbatim source transcript. */
-import Intuitum from "../layouts/Intuitum.astro";
-import PageFrame from "../components/intuitum/PageFrame.astro";
-import { bodyText, inlineLink } from "../components/intuitum/text-styles";
+import Aro from "../layouts/Aro.astro";
+import PageFrame from "../components/aro/PageFrame.astro";
+import { bodyText, inlineLink } from "../components/aro/text-styles";
 // The served file itself, inlined at build time so the page cannot drift
 // from the crawl rules it describes.
 import robots from "../../public/robots.txt?raw";
@@ -11,9 +11,9 @@ import robots from "../../public/robots.txt?raw";
 const lines = robots.trimEnd().split("\n");
 ---
 
-<Intuitum
+<Aro
   title="Robots"
-  description="Intuitum's crawl rules, in full. We welcome AI crawlers, search indexers and user-triggered assistants by name — this page is the file at /robots.txt, rendered for people."
+  description="Aro's crawl rules, in full. We welcome AI crawlers, search indexers and user-triggered assistants by name — this page is the file at /robots.txt, rendered for people."
 >
   <PageFrame>
     <h1 class="t-page">Robots</h1>
@@ -22,7 +22,7 @@ const lines = robots.trimEnd().split("\n");
         href="/robots.txt"
         class="transition-colors duration-150 hover:text-ink-muted"
       >
-        intuitum.sh/robots.txt
+        aro.computer/robots.txt
       </a>
     </p>
 
@@ -53,9 +53,9 @@ const lines = robots.trimEnd().split("\n");
 
     <p class={`${bodyText} mt-5`}>
       Think a rule here is wrong, or crawling us and hitting something you did
-      not expect? <a href="mailto:contact@intuitum.sh" class={inlineLink}
+      not expect? <a href="mailto:contact@aro.computer" class={inlineLink}
         >Tell us</a
       >.
     </p>
   </PageFrame>
-</Intuitum>
+</Aro>

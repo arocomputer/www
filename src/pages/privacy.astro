@@ -1,22 +1,22 @@
 ---
-import Intuitum from "../layouts/Intuitum.astro";
+import Aro from "../layouts/Aro.astro";
 import LegalDocument, {
   type LegalSection,
-} from "../components/intuitum/LegalDocument.astro";
+} from "../components/aro/LegalDocument.astro";
 import { LEGAL_ENTITY } from "../lib/operator";
 
 const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy covers intuitum.sh, Diffuse and 𝑒, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
+      "This policy covers aro.computer, Diffuse and 𝑒, together with the other products and services we operate — collectively, the “Services.” It does not cover third-party websites, tools, or models we link to or integrate with, each of which is governed by its own policy.",
     ],
   },
   {
     heading: "What we collect",
     body: [
       "Information you give us. When you contact us or sign up for something, we receive what you send — typically your name, email address, and the contents of your message.",
-      "Information we collect automatically. Our hosting and security providers generate basic technical logs, such as IP address, device and browser type, requested URL, and request time. We do not currently run product analytics on intuitum.sh, and we do not build advertising profiles or sell personal information.",
+      "Information we collect automatically. Our hosting and security providers generate basic technical logs, such as IP address, device and browser type, requested URL, and request time. We do not currently run product analytics on aro.computer, and we do not build advertising profiles or sell personal information.",
     ],
   },
   {
@@ -94,15 +94,15 @@ const sections: LegalSection[] = [
 ];
 ---
 
-<Intuitum
+<Aro
   title="Privacy Policy"
-  description="What Intuitum collects when you use our sites and products, why we collect it, and the control you keep over it."
+  description="What Aro collects when you use our sites and products, why we collect it, and the control you keep over it."
 >
   <LegalDocument
     title="Privacy Policy"
     updated="August 25, 2026"
     intro={`This policy explains what ${LEGAL_ENTITY} collects when you use our sites and products, why we collect it, and the control you keep over it. Our bias is to gather as little as the work requires, and to treat what we hold as a liability to minimize rather than an asset to mine.`}
     sections={sections}
-    contactEmail="legal@intuitum.sh"
+    contactEmail="legal@aro.computer"
   />
-</Intuitum>
+</Aro>

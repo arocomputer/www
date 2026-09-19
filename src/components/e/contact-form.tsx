@@ -93,7 +93,7 @@ export function ContactForm() {
       ) : (
         <form
           onSubmit={submit}
-          action="mailto:contact@intuitum.sh"
+          action="mailto:contact@aro.computer"
           method="post"
           encType="text/plain"
           aria-label="Contact e"
@@ -145,7 +145,7 @@ export function ContactForm() {
             </div>
             <label className="e-contact-consent">
               <input type="checkbox" name="subscribe" value="yes" />
-              <span>Email me Intuitum updates. Unsubscribe anytime.</span>
+              <span>Email me Aro updates. Unsubscribe anytime.</span>
             </label>
             <p className="e-contact-policy">
               Messages are handled under the{" "}

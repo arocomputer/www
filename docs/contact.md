@@ -1,6 +1,6 @@
 # Contact and email
 
-Intuitum lists a direct `mailto:contact@intuitum.sh` link instead of a form. e keeps
+Aro lists a direct `mailto:contact@aro.computer` link instead of a form. e keeps
 its product contact form and review flow through `/api/contact`, sharing
 `src/lib/contact/note.ts` for field limits and validation.
 e’s contact text fields retain their resting appearance on focus, with only the
@@ -21,18 +21,18 @@ everything else is a secret. Locally, copy the values you need from `.env.exampl
 In production, set each with `npx wrangler secret put NAME`. Keep real values
 out of Git.
 
-| Variable                   | Purpose                                                            |
-| -------------------------- | ------------------------------------------------------------------ |
-| `RESEND_API_KEY`           | Sending key, scoped to the verified sender domain                  |
-| `CONTACT_FROM`             | Verified sender; required with the sending key                     |
-| `CONTACT_TO`               | Recipient; defaults to `contact@intuitum.sh`                       |
-| `FORM_TOKEN_SECRET`        | Contact timing-token key; falls back to `UNSUBSCRIBE_SECRET`       |
-| `RESEND_CONTACTS_API_KEY`  | Contact-list access; falls back to the sending key                 |
-| `UNSUBSCRIBE_SECRET`       | Signs unsubscribe links and success receipts                       |
-| `SITE_URL`                 | Origin for outgoing email links; defaults to `https://intuitum.sh` |
-| `MARKETING_FROM`           | Marketing sender; falls back to `CONTACT_FROM`                     |
-| `MARKETING_REPLY_TO`       | Optional monitored address for replies                             |
-| `MARKETING_POSTAL_ADDRESS` | Required address inserted into marketing messages                  |
+| Variable                   | Purpose                                                             |
+| -------------------------- | ------------------------------------------------------------------- |
+| `RESEND_API_KEY`           | Sending key, scoped to the verified sender domain                   |
+| `CONTACT_FROM`             | Verified sender; required with the sending key                      |
+| `CONTACT_TO`               | Recipient; defaults to `contact@aro.computer`                       |
+| `FORM_TOKEN_SECRET`        | Contact timing-token key; falls back to `UNSUBSCRIBE_SECRET`        |
+| `RESEND_CONTACTS_API_KEY`  | Contact-list access; falls back to the sending key                  |
+| `UNSUBSCRIBE_SECRET`       | Signs unsubscribe links and success receipts                        |
+| `SITE_URL`                 | Origin for outgoing email links; defaults to `https://aro.computer` |
+| `MARKETING_FROM`           | Marketing sender; falls back to `CONTACT_FROM`                      |
+| `MARKETING_REPLY_TO`       | Optional monitored address for replies                              |
+| `MARKETING_POSTAL_ADDRESS` | Required address inserted into marketing messages                   |
 
 A missing sending key or sender returns 503. Missing timing-token keys disable
 that check. Contact attempts count in the `RateLimiter` Durable Object

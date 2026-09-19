@@ -1,4 +1,4 @@
-# PR gate for intuitum.sh and e.intuitum.sh: formatting, lint, types, behavior
+# PR gate for aro.computer and e.aro.computer: formatting, lint, types, behavior
 # tests, and the production build the deploy workflow ships.
 name: Checks
 
