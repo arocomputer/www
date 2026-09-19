@@ -7,6 +7,7 @@
  * search (unsubscribe, the 404).
  */
 import "@fontsource-variable/space-grotesk";
+import iconUrl from "../assets/aro-icon.svg?url";
 import "../styles/aro.css";
 
 interface Props {
@@ -89,7 +90,7 @@ const image = `${SITE}/opengraph-image.png`;
       )
     }
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href={iconUrl} type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-icon.png" />
   </head>
   <body>

@@ -1,6 +1,7 @@
 ---
 /** Static lockup, navigation, and a team note; the product credit stays fixed. */
 import Aro from "../layouts/Aro.astro";
+import AroLockup from "../components/aro/AroLockup.astro";
 ---
 
 <Aro>
@@ -30,6 +31,7 @@ import Aro from "../layouts/Aro.astro";
       <div class="identity-lockup-stage">
         <h1 class="identity-lockup">
           <span class="sr-only">Aro</span>
+          <AroLockup />
         </h1>
       </div>
       <nav class="identity-page-links" aria-label="Explore Aro">
