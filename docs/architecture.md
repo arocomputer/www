@@ -1,6 +1,6 @@
 # Architecture
 
-One Astro project serves two independent websites and a shared set of server
+One Astro project serves three independent websites and a shared set of server
 endpoints, deployed as one Cloudflare Worker. Pages prerender to static assets;
 the endpoints and the changelog render on request.
 
@@ -10,6 +10,7 @@ src/
   pages/                      aro.computer routes
     writings/                 essay pages
     api/                      contact, form-token, and unsubscribe endpoints
+    aero/                     aero.aro.computer; /aero on the apex host
     e/                        e.aro.computer; /e on the apex host
       docs/                   imported guides
       legal/                  product policies
@@ -19,7 +20,7 @@ src/
     e/                        frame, logo, menu, installer, contact form, and changelog text
       demo/                   native video player and controls
       docs/                   sidebar, mobile menu, page index, search, and markdown
-  styles/                     aro.css and e's per-area stylesheets
+  styles/                     Aro, Aero, and e stylesheets
   lib/
     contact/                  shared note validation, timing tokens, rate limits
     e/                        release data and renamed-guide aliases
@@ -46,12 +47,12 @@ wrangler.jsonc                Worker name, compatibility, and custom domains
 
 ## Site ownership
 
-Aro components stay in `src/components/aro`; product components stay
-in `src/components/e`. Components do not cross site boundaries.
+Aro components stay in `src/components/aro`; e components stay in
+`src/components/e`. Components do not cross site boundaries.
 The email and contact modules serve both sites and do not import their UI.
 `operator.ts` supplies the legal name used by both sites.
 
-The two sites have separate root layouts and stylesheets. Aro's homepage
+The three sites have separate root layouts and stylesheets. Aro's homepage
 uses a black canvas, the canonical lockup in `#DEE6D1`, and Montserrat text.
 It appears immediately without an entrance animation. The product credit stays
 fixed and uses difference blending where it crosses the artwork. The lockup
@@ -81,6 +82,10 @@ refer only to those properties. The main background is `rgb(247 247 244)` /
 from the shared foreground with `color-mix()`. The terminal stays pure black,
 and the pale green accent marks text selection and input focus outside the
 contact form.
+
+Aero uses the system sans-serif face on a dark canvas. Its initial landing page
+introduces the native macOS browser and links to its public repository. The site
+lives under `/aero` internally and at the clean root of `aero.aro.computer`.
 
 Code that is part of a feature but not a route lives under `src/components`.
 Per-site UI belongs in that site's folder, and the native video player in
@@ -121,6 +126,8 @@ The lab's sitemap and `public/llms.txt` describe its public routes. e owns its
 sitemap, robots, llms.txt, and social image under its route tree. Its
 theme-adaptive favicon stays at `public/e/icon.svg`; the Worker serves it for
 `/favicon.ico` on e's host.
+The Aero host follows the same prefix model: it maps clean public paths onto
+the `/aero` route tree and serves `public/aero/icon.svg` as its favicon.
 Update these indexes when a public route changes. Each robots.txt ends with its
 own commented mark: Aro's mark and e's three bars. The artwork does
 not change crawler directives.
