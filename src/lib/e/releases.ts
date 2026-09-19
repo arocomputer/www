@@ -75,7 +75,7 @@ export async function publishedReleases(
   const result = new Map(fallback.map((release) => [release.version, release]));
   for (let page = 1; page <= 20; page++) {
     const response = await fetch(
-      `https://api.github.com/repos/intuitums/e/releases?per_page=100&page=${page}`,
+      `https://api.github.com/repos/arocomputer/e/releases?per_page=100&page=${page}`,
       {
         headers: githubHeaders(),
         signal: AbortSignal.timeout(15000),
@@ -105,7 +105,7 @@ export async function publishedReleases(
       )
         continue;
       const asset = await fetch(
-        `https://github.com/intuitums/e/releases/download/${entry.tag_name}/release.json`,
+        `https://github.com/arocomputer/e/releases/download/${entry.tag_name}/release.json`,
         {
           signal: AbortSignal.timeout(15000),
         },

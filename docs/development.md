@@ -28,7 +28,7 @@ submission returns 503. See [Contact and email](contact.md) for configuration.
 ## e's documentation
 
 `/e/docs` is not written here. It is rendered from `docs/` in
-[intuitums/e](https://github.com/intuitums/e), the same files GitHub shows and
+[arocomputer/e](https://github.com/arocomputer/e), the same files GitHub shows and
 the binary embeds for `e docs`. `npm run docs` (and the `prebuild`, `predev`,
 and `pretypecheck` hooks) imports them into `src/generated/docs.json`; the
 pages, the sidebar, the search entries, and `llms.txt` all read that index.

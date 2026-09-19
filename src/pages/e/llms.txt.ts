@@ -29,7 +29,7 @@ ${groups
 - [Software license](https://e.intuitum.sh/legal/license)
 - [Privacy](https://e.intuitum.sh/legal/privacy)
 - [Safety and privacy](https://e.intuitum.sh/legal/safety)
-- [Source](https://github.com/intuitums/e)
+- [Source](https://github.com/arocomputer/e)
 - [Terms](https://e.intuitum.sh/legal/terms)
 - [Report a vulnerability](https://e.intuitum.sh/legal/report-vulnerability)
 `,
