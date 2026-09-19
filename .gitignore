@@ -22,6 +22,7 @@ worker-configuration.d.ts
 
 # production
 /build
+/.next/
 
 # misc
 .DS_Store
