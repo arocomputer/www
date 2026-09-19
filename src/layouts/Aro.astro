@@ -1,13 +1,14 @@
 ---
 /**
- * The document every intuitum.sh route renders inside: typography, dark
+ * The document every aro.computer route renders inside: typography, dark
  * browser chrome, the skip link, and the page's head. `og` replaces the
  * default share card when a page has its own (writings); otherwise the site
  * card applies. `robots` is the robots meta content for pages kept out of
  * search (unsubscribe, the 404).
  */
-import "@fontsource-variable/space-grotesk";
-import "../styles/intuitum.css";
+import "@fontsource-variable/montserrat";
+import iconUrl from "../assets/aro-icon.svg?url";
+import "../styles/aro.css";
 
 interface Props {
   title?: string;
@@ -22,9 +23,9 @@ interface Props {
   };
 }
 
-const SITE = "https://intuitum.sh";
+const SITE = "https://aro.computer";
 const SITE_DESCRIPTION =
-  "Intuitum is an applied research lab building tools in the open.";
+  "Aro is an applied research lab building tools in the open.";
 const {
   title,
   description = SITE_DESCRIPTION,
@@ -32,7 +33,7 @@ const {
   robots,
   og,
 } = Astro.props;
-const fullTitle = title ? `${title} / Intuitum` : "Intuitum";
+const fullTitle = title ? `${title} / Aro` : "Aro";
 const image = `${SITE}/opengraph-image.png`;
 ---
 
@@ -60,28 +61,28 @@ const image = `${SITE}/opengraph-image.png`;
         </>
       ) : (
         <>
-          <meta property="og:title" content="Intuitum" />
+          <meta property="og:title" content="Aro" />
           <meta property="og:description" content={SITE_DESCRIPTION} />
           <meta property="og:url" content={SITE} />
-          <meta property="og:site_name" content="Intuitum" />
+          <meta property="og:site_name" content="Aro" />
           <meta property="og:locale" content="en_US" />
           <meta property="og:image" content={image} />
           <meta property="og:image:type" content="image/png" />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content="Intuitum" />
+          <meta property="og:image:alt" content="Aro" />
           <meta property="og:type" content="website" />
         </>
       )
     }
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Intuitum" />
+    <meta name="twitter:title" content="Aro" />
     <meta name="twitter:description" content={SITE_DESCRIPTION} />
     {
       !og && (
         <>
           <meta name="twitter:image" content={image} />
-          <meta name="twitter:image:alt" content="Intuitum" />
+          <meta name="twitter:image:alt" content="Aro" />
           <meta name="twitter:image:type" content="image/png" />
           <meta name="twitter:image:width" content="1200" />
           <meta name="twitter:image:height" content="630" />
@@ -89,7 +90,7 @@ const image = `${SITE}/opengraph-image.png`;
       )
     }
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href={iconUrl} type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-icon.png" />
   </head>
   <body>
@@ -99,16 +100,16 @@ const image = `${SITE}/opengraph-image.png`;
 </html>
 
 <style is:global>
-  /* Arial sized to Space Grotesk's metrics, for glyphs the font lacks. */
+  /* Arial sized to Montserrat's metrics, for glyphs the font lacks. */
   @font-face {
-    font-family: "Space Grotesk Fallback";
+    font-family: "Montserrat Fallback";
     src: local("Arial");
-    ascent-override: 89.71%;
-    descent-override: 26.62%;
+    ascent-override: 85.79%;
+    descent-override: 22.25%;
     line-gap-override: 0%;
-    size-adjust: 109.69%;
+    size-adjust: 112.83%;
   }
   html {
-    --font-identity: "Space Grotesk Variable", "Space Grotesk Fallback";
+    --font-identity: "Montserrat Variable", "Montserrat Fallback";
   }
 </style>

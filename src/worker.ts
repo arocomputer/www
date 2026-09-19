@@ -1,6 +1,6 @@
 /**
- * The Worker in front of Astro: one deployment answers intuitum.sh and
- * e.intuitum.sh. e's pages live under `/e/*` in `src/pages`; on the product
+ * The Worker in front of Astro: one deployment answers aro.computer and
+ * e.aro.computer. e's pages live under `/e/*` in `src/pages`; on the product
  * host this entry strips or adds that prefix so public URLs stay clean
  * (`/docs`, not `/e/docs`), keeps the legacy redirects both hosts used to get
  * from Next, applies the browser security headers, and serves e's own 404
@@ -11,7 +11,13 @@ import { DOCS_ALIASES } from "./lib/e/docs-aliases";
 
 export { RateLimiter } from "./lib/contact/rate-limiter";
 
-const PRODUCT_HOSTS = new Set(["e.intuitum.sh", "e.localhost"]);
+const PRODUCT_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
+const HOST_REDIRECTS = new Map([
+  ["www.aro.computer", "aro.computer"],
+  ["intuitum.sh", "aro.computer"],
+  ["www.intuitum.sh", "aro.computer"],
+  ["e.intuitum.sh", "e.aro.computer"],
+]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
@@ -54,6 +60,24 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
+/** Move an old or non-canonical hostname to its Aro equivalent. */
+function redirectHost(url: URL, hostname: string): Response {
+  url.protocol = "https:";
+  url.hostname = hostname;
+  url.port = "";
+  return withSecurityHeaders(
+    new Response("Redirecting...", {
+      status: 308,
+      headers: {
+        location: url.toString(),
+        refresh: `0;url=${url.toString()}`,
+        "content-type": "text/plain",
+        "cache-control": "public, max-age=3600",
+      },
+    }),
+  );
+}
+
 /** Map a product-host path onto the internal `/e` tree, or answer with a redirect. */
 function productRoute(url: URL): Response | string {
   const { pathname } = url;
@@ -76,6 +100,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const host = request.headers.get("host")?.split(":")[0].toLowerCase();
+    const canonicalHost = host && HOST_REDIRECTS.get(host);
+    if (canonicalHost) return redirectHost(url, canonicalHost);
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 

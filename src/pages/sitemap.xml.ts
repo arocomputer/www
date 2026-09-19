@@ -1,15 +1,15 @@
 /**
- * The intuitum.sh sitemap, prerendered at build time. Every indexable route is
+ * The aro.computer sitemap, prerendered at build time. Every indexable route is
  * listed; /unsubscribe is deliberately absent (noindex, reachable only through
  * a signed email link). Static entries carry the build time as lastmod; essays
  * carry their publication date. The markup matches what Next emitted.
  */
 import type { APIRoute } from "astro";
-import { posts } from "../components/intuitum/posts";
+import { posts } from "../components/aro/posts";
 
 export const prerender = true;
 
-const BASE = "https://intuitum.sh";
+const BASE = "https://aro.computer";
 
 /** One `<url>` element, in the line-per-tag layout Next used. */
 function url(

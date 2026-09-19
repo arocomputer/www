@@ -1,9 +1,9 @@
-# Security contact for intuitum.sh — RFC 9116.
-# Full scope, safe harbour and expectations: https://intuitum.sh/report-vulnerability
+# Security contact for aro.computer — RFC 9116.
+# Full scope, safe harbour and expectations: https://aro.computer/report-vulnerability
 
-Contact: https://intuitum.sh/report-vulnerability
-Contact: mailto:security@intuitum.sh
+Contact: https://aro.computer/report-vulnerability
+Contact: mailto:security@aro.computer
 Expires: 2027-07-31T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://intuitum.sh/.well-known/security.txt
-Policy: https://intuitum.sh/report-vulnerability
+Canonical: https://aro.computer/.well-known/security.txt
+Policy: https://aro.computer/report-vulnerability

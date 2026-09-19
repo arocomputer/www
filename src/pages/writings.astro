@@ -1,14 +1,14 @@
 ---
 /** List published essays in publication order. */
-import Intuitum from "../layouts/Intuitum.astro";
-import ReadingFrame from "../components/intuitum/ReadingFrame.astro";
-import { posts } from "../components/intuitum/posts";
+import Aro from "../layouts/Aro.astro";
+import ReadingFrame from "../components/aro/ReadingFrame.astro";
+import { posts } from "../components/aro/posts";
 ---
 
-<Intuitum
+<Aro
   title="Writings"
-  description="Notes on software, AI, and what we are building at Intuitum."
-  canonical="https://intuitum.sh/writings"
+  description="Notes on software, AI, and what we are building at Aro."
+  canonical="https://aro.computer/writings"
 >
   <ReadingFrame>
     <main id="main" tabindex="-1" class="reading-main writings-index">
@@ -28,4 +28,4 @@ import { posts } from "../components/intuitum/posts";
       </ul>
     </main>
   </ReadingFrame>
-</Intuitum>
+</Aro>

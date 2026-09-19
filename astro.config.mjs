@@ -4,14 +4,14 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 
 /**
- * One Astro project serves intuitum.sh and e.intuitum.sh from one Worker.
+ * One Astro project serves aro.computer and e.aro.computer from one Worker.
  * Pages under `src/pages/e` are e's; `src/worker.ts` maps the product host
  * onto them. Everything prerenders to static assets except the endpoints
  * that mark `prerender = false` (contact, form tokens, unsubscribe, the
  * installer proxy, the changelog).
  */
 export default defineConfig({
-  site: "https://intuitum.sh",
+  site: "https://aro.computer",
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },

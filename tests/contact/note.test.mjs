@@ -37,7 +37,7 @@ for (const [field, limit] of Object.entries(NOTE_LIMITS)) {
 test("a product mentioned only in a URL does not become the subject", () => {
   assert.equal(
     suggestSubject("Here's a link: https://example.com/diffuse"),
-    "A note for Intuitum",
+    "A note for Aro",
   );
 });
 

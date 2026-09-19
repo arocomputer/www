@@ -124,7 +124,7 @@ test("links point at routes, or at the repository when they are not pages", asyn
   assert.match(body, /\]\(\/e\/docs\/sessions\)/);
   assert.match(
     body,
-    /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/src\/lib\.rs\)/,
+    /\]\(https:\/\/github\.com\/arocomputer\/e\/blob\/main\/src\/lib\.rs\)/,
   );
 });
 
@@ -153,7 +153,7 @@ test("guides under docs/guides link out of the repository from their real path",
   const index = await build(dir, prefix);
   assert.match(
     index.docs[0].lead,
-    /\]\(https:\/\/github\.com\/intuitums\/e\/blob\/main\/contributing\/releases\.md\)/,
+    /\]\(https:\/\/github\.com\/arocomputer\/e\/blob\/main\/contributing\/releases\.md\)/,
   );
   await rm(checkout, { recursive: true, force: true });
 });

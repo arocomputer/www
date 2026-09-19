@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` is Astro's dev server: Intuitum at <http://localhost:4321> and e
+`npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e
 under <http://localhost:4321/e>. Host routing, redirects, security headers, and
 the API endpoints belong to the Worker in `src/worker.ts`; check them against
 the built site:
@@ -19,8 +19,8 @@ npm run preview                              # build, then serve the Worker
 node scripts/preview.mjs --port 8790         # serve an existing build
 ```
 
-<http://localhost:8787> answers as intuitum.sh, and <http://e.localhost:8787>
-(or a `Host: e.localhost` header) as e.intuitum.sh.
+<http://localhost:8787> answers as aro.computer, and <http://e.localhost:8787>
+(or a `Host: e.localhost` header) as e.aro.computer.
 
 The pages, tests, and build need no email credentials. Unconfigured contact
 submission returns 503. See [Contact and email](contact.md) for configuration.
@@ -28,7 +28,7 @@ submission returns 503. See [Contact and email](contact.md) for configuration.
 ## e's documentation
 
 `/e/docs` is not written here. It is rendered from `docs/` in
-[intuitums/e](https://github.com/intuitums/e), the same files GitHub shows and
+[arocomputer/e](https://github.com/arocomputer/e), the same files GitHub shows and
 the binary embeds for `e docs`. `npm run docs` (and the `prebuild`, `predev`,
 and `pretypecheck` hooks) imports them into `src/generated/docs.json`; the
 pages, the sidebar, the search entries, and `llms.txt` all read that index.
@@ -90,15 +90,15 @@ Inspect changed pages at a desktop width and around 390px. Check keyboard focus,
 reduced motion, wrapping, scroll position, and the last control on the page.
 Report what was actually inspected.
 
-| Area            | Verify                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intuitum layout | Static lockup, fixed corner links, hover underlines, manifesto, writings, legal directory                                                                     |
-| e layout        | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                                                                        |
-| Terminal demo   | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay                                                                    |
-| Public e docs   | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
-| Docs search     | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
-| Contact         | Plain Intuitum form and e review flow; validation, unchecked opt-in, retained failed drafts, confirmed success                                                |
-| Host routing    | Lab root, product root, `/e` preview, docs, policy page, public assets, unknown product URL                                                                   |
+| Area          | Verify                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aro layout    | Static lockup, fixed corner links, hover underlines, manifesto, writings, legal directory                                                                     |
+| e layout      | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                                                                        |
+| Terminal demo | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay                                                                    |
+| Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
+| Docs search   | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
+| Contact       | Plain Aro form and e review flow; validation, unchecked opt-in, retained failed drafts, confirmed success                                                     |
+| Host routing  | Lab root, product root, `/e` preview, docs, policy page, public assets, unknown product URL                                                                   |
 
 Intercept contact responses for browser tests. Do not send real messages as a
 side effect of UI verification. Pagefind assets are generated by a build, so
@@ -172,9 +172,9 @@ stays a selection. A fence with no language is an example: no caption, no icon.
 Copy takes the block's own text, so highlighting never changes what lands on the
 clipboard, and preserves the original whitespace, including trailing newlines.
 
-## Intuitum writings and contact
+## Aro writings and contact
 
-All Intuitum routes use the black reading design. Include individual policies,
+All Aro routes use the black reading design. Include individual policies,
 `/products`, `/robots`, `/unsubscribe`, and a missing URL when checking the shared
 layout. Verify that the robots transcript scrolls inside its column and that
 unsubscribe GET requests only display a confirmation or status.
@@ -187,11 +187,11 @@ Check the text-link underlines and the native arrow cursor at desktop and mobile
 widths. Other controls retain their focus indicators. Writings rows underline only
 their title, leaving dates and excerpts plain.
 
-`src/components/intuitum/posts.ts` supplies the writing index, article pages,
+`src/components/aro/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/llms.txt` when adding
 or replacing a published essay. Retired public URLs should redirect to the index.
 
-The Intuitum contact page is a standard form with no chat, modal, sound, or send
+The Aro contact page is a standard form with no chat, modal, sound, or send
 animation. Verify name, email, optional subject, message, unchecked subscription
 consent, and the email alternative. Mock responses to exercise successful sends,
 rejections with a fresh timing token, timeouts, and duplicate submissions. Never

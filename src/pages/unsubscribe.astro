@@ -6,8 +6,8 @@
  * clicked. POST redirects (303) back here with the outcome and, on success, a
  * signed receipt so the "done" state cannot be forged by URL.
  */
-import Intuitum from "../layouts/Intuitum.astro";
-import PageFrame from "../components/intuitum/PageFrame.astro";
+import Aro from "../layouts/Aro.astro";
+import PageFrame from "../components/aro/PageFrame.astro";
 import {
   maskEmail,
   signUnsubReceipt,
@@ -19,7 +19,7 @@ import {
   bodyText,
   buttonClass,
   inlineLink,
-} from "../components/intuitum/text-styles";
+} from "../components/aro/text-styles";
 
 export const prerender = false;
 
@@ -62,9 +62,9 @@ const mutedText = "t-body text-ink-muted";
 const monoAddr = "font-mono text-ink";
 ---
 
-<Intuitum
+<Aro
   title="Unsubscribe"
-  description="Manage your email preferences for Intuitum."
+  description="Manage your email preferences for Aro."
   robots="noindex, nofollow"
 >
   <PageFrame>
@@ -75,8 +75,8 @@ const monoAddr = "font-mono text-ink";
           <p class={`${bodyText} mt-8`}>
             This unsubscribe link is missing or has expired. Please use the link
             in a recent email, or email{" "}
-            <a href="mailto:contact@intuitum.sh" class={inlineLink}>
-              contact@intuitum.sh
+            <a href="mailto:contact@aro.computer" class={inlineLink}>
+              contact@aro.computer
             </a>{" "}
             and we’ll take care of it.
           </p>
@@ -89,13 +89,12 @@ const monoAddr = "font-mono text-ink";
           <h1 class="t-page">You’re unsubscribed</h1>
           <p class={`${bodyText} mt-8`}>
             <span class={monoAddr}>{who}</span> won’t receive further marketing
-            email from Intuitum. Changes can take up to 48 hours to take full
-            effect.
+            email from Aro. Changes can take up to 48 hours to take full effect.
           </p>
           <p class={`${mutedText} mt-4`}>
             Essential messages tied to your account or security may still be
             sent. Changed your mind?{" "}
-            <a href="mailto:contact@intuitum.sh" class={inlineLink}>
+            <a href="mailto:contact@aro.computer" class={inlineLink}>
               Get in touch
             </a>
             .
@@ -109,8 +108,8 @@ const monoAddr = "font-mono text-ink";
           <h1 class="t-page">Something went wrong</h1>
           <p class={`${bodyText} mt-8`}>
             We couldn’t update your preferences just now. Please email{" "}
-            <a href="mailto:contact@intuitum.sh" class={inlineLink}>
-              contact@intuitum.sh
+            <a href="mailto:contact@aro.computer" class={inlineLink}>
+              contact@aro.computer
             </a>{" "}
             and we’ll remove you right away.
           </p>
@@ -139,4 +138,4 @@ const monoAddr = "font-mono text-ink";
       )
     }
   </PageFrame>
-</Intuitum>
+</Aro>

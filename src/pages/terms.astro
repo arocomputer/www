@@ -1,8 +1,8 @@
 ---
-import Intuitum from "../layouts/Intuitum.astro";
+import Aro from "../layouts/Aro.astro";
 import LegalDocument, {
   type LegalSection,
-} from "../components/intuitum/LegalDocument.astro";
+} from "../components/aro/LegalDocument.astro";
 import { LEGAL_ENTITY } from "../lib/operator";
 
 const sections: LegalSection[] = [
@@ -15,7 +15,7 @@ const sections: LegalSection[] = [
   {
     heading: "The Services",
     body: [
-      "Intuitum builds developer tools, including Diffuse and 𝑒. As the work advances we may add, change, or retire features. Before a change that materially reduces functionality you depend on, we will give reasonable notice where we can.",
+      "Aro builds developer tools, including Diffuse and 𝑒. As the work advances we may add, change, or retire features. Before a change that materially reduces functionality you depend on, we will give reasonable notice where we can.",
     ],
   },
   {
@@ -63,7 +63,7 @@ const sections: LegalSection[] = [
   {
     heading: "Limitation of liability",
     body: [
-      "To the fullest extent the law permits, Intuitum will not be liable for indirect, incidental, special, or consequential damages, and our total liability arising from the Services will not exceed the greater of what you paid us in the twelve months before the claim or one hundred U.S. dollars.",
+      "To the fullest extent the law permits, Aro will not be liable for indirect, incidental, special, or consequential damages, and our total liability arising from the Services will not exceed the greater of what you paid us in the twelve months before the claim or one hundred U.S. dollars.",
     ],
   },
   {
@@ -93,15 +93,15 @@ const sections: LegalSection[] = [
 ];
 ---
 
-<Intuitum
+<Aro
   title="Terms of Service"
-  description="The agreement between you and Intuitum for the use of our sites, Diffuse, 𝑒, and our other products and services."
+  description="The agreement between you and Aro for the use of our sites, Diffuse, 𝑒, and our other products and services."
 >
   <LegalDocument
     title="Terms of Service"
     updated="August 25, 2026"
     intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of our sites, Diffuse, 𝑒, and our other products and services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
     sections={sections}
-    contactEmail="legal@intuitum.sh"
+    contactEmail="legal@aro.computer"
   />
-</Intuitum>
+</Aro>

@@ -8,7 +8,7 @@ test("installer preserves the maintained script and marks it as plain text", asy
   t.mock.method(globalThis, "fetch", async (url) => {
     assert.equal(
       url,
-      "https://raw.githubusercontent.com/intuitums/e/main/install.sh",
+      "https://raw.githubusercontent.com/arocomputer/e/main/install.sh",
     );
     return new Response(script);
   });

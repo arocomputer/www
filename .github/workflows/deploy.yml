@@ -1,4 +1,4 @@
-# Ships main to the Cloudflare Worker that serves intuitum.sh and e.intuitum.sh.
+# Ships main to the Cloudflare Worker that serves aro.computer and e.aro.computer.
 # Runtime secrets live on the Worker (docs/contact.md), not in this workflow.
 name: Deploy
 
@@ -31,7 +31,7 @@ jobs:
       - name: Checkout documentation source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
-          repository: intuitums/e
+          repository: arocomputer/e
           ref: main
           path: .e-docs-source
           persist-credentials: false
