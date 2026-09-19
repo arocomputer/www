@@ -1,7 +1,7 @@
-# Intuitum websites
+# Aro websites
 
 One Astro project, deployed as one Cloudflare Worker, serves
-[intuitum.sh](https://intuitum.sh) and [e.intuitum.sh](https://e.intuitum.sh). Each site owns its pages, layout, and
+[aro.computer](https://aro.computer) and [e.aro.computer](https://e.aro.computer). Each site owns its pages, layout, and
 visual identity. Contact delivery and email subscriptions are shared.
 
 ## Run locally
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-- Intuitum: <http://localhost:4321>
+- Aro: <http://localhost:4321>
 - e: <http://localhost:4321/e>
 
 `npm run preview` builds and serves the Worker itself, with e's host routing at
@@ -40,4 +40,4 @@ live in [AGENTS.md](AGENTS.md).
 ## License and contact
 
 This repository is proprietary. See [LICENSE](LICENSE). Products have their own
-licenses. Support: support@intuitum.sh. Licensing: legal@intuitum.sh.
+licenses. Support: support@aro.computer. Licensing: legal@aro.computer.

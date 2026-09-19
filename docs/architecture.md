@@ -7,19 +7,19 @@ the endpoints and the changelog render on request.
 ```text
 src/
   worker.ts                   Worker entry: host routing, legacy redirects, security headers
-  pages/                      intuitum.sh routes
+  pages/                      aro.computer routes
     writings/                 essay pages
     api/                      contact, form-token, and unsubscribe endpoints
-    e/                        e.intuitum.sh; /e on the apex host
+    e/                        e.aro.computer; /e on the apex host
       docs/                   imported guides
       legal/                  product policies
   layouts/                    each site's <html>, head metadata, fonts, and global styles
   components/
-    intuitum/                 reading frames, legal documents, and writing data
+    aro/                      reading frames, legal documents, and writing data
     e/                        frame, logo, menu, installer, contact form, and changelog text
       demo/                   native video player and controls
       docs/                   sidebar, mobile menu, page index, search, and markdown
-  styles/                     intuitum.css and e's per-area stylesheets
+  styles/                     aro.css and e's per-area stylesheets
   lib/
     contact/                  shared note validation, timing tokens, rate limits
     e/                        release data and renamed-guide aliases
@@ -31,7 +31,7 @@ scripts/
     docs/                     guide import and search indexing
     recording/                provider-backed PTY capture and cell export
     video/                    source frames, renderer, and MP4 export
-  icons/                      Intuitum favicon generator and iOS source
+  icons/                      Aro favicon generator and iOS source
   preview.mjs                 serve the built Worker locally on both hosts
 tests/
   contact/                    shared contact behavior
@@ -39,19 +39,19 @@ tests/
   email/                      campaign preview and message preparation
 public/
   e/                          favicon, demo video, poster, and Pagefind assets
-  ...                         Intuitum artwork and public route indexes
+  ...                         Aro artwork and public route indexes
 docs/                         contributor guides
 wrangler.jsonc                Worker name, compatibility, and custom domains
 ```
 
 ## Site ownership
 
-Intuitum components stay in `src/components/intuitum`; product components stay
+Aro components stay in `src/components/aro`; product components stay
 in `src/components/e`. Components do not cross site boundaries.
 The email and contact modules serve both sites and do not import their UI.
 `operator.ts` supplies the legal name used by both sites.
 
-The two sites have separate root layouts and stylesheets. Intuitum's homepage
+The two sites have separate root layouts and stylesheets. Aro's homepage
 uses a black canvas, the canonical lockup in `#DEE6D1`, and Space Grotesk text.
 It appears immediately without an entrance animation. The product credit stays
 fixed and uses difference blending where it crosses the artwork. The lockup
@@ -65,11 +65,11 @@ sits at the top left.
 The writings index and essays use the same black and pale green palette with
 Space Grotesk in a centered reading column, with the corner navigation fixed and
 using difference blending, matching the homepage. Published content lives in
-`src/components/intuitum/posts.ts`; the retired essay redirects to the index. The legal
+`src/components/aro/posts.ts`; the retired essay redirects to the index. The legal
 directory, individual policies, product listings, robots transcript, unsubscribe
 states, and missing pages all share this reading layout.
 `PageFrame` supplies a static main landmark for policies and utility pages.
-The `Intuitum` layout owns Space Grotesk, dark browser chrome, and the skip link;
+The `Aro` layout owns Space Grotesk, dark browser chrome, and the skip link;
 there is no separate legacy header, footer, or page entrance animation.
 
 e uses JetBrains Mono and a centered page frame. It follows the system
@@ -94,14 +94,18 @@ repository's guide rather than a page written here.
 
 ## Hosts and URLs
 
-`src/worker.ts` answers every request before Astro. On `e.intuitum.sh` and
+`src/worker.ts` answers every request before Astro. On `e.aro.computer` and
 `e.localhost` it rewrites paths into the `/e` tree, so `/docs` serves `/e/docs`.
 Any `/e` or `/e/...` path on those hosts redirects (308) to the same path
 without the prefix, preserving query parameters, so visitors reach
-`e.intuitum.sh/docs` rather than `/e/docs`. A trailing slash redirects to the
+`e.aro.computer/docs` rather than `/e/docs`. A trailing slash redirects to the
 bare path on every host. Legacy paths (`/blog`, retired guide slugs in
 `src/lib/e/docs-aliases.ts`, `/docs/safety`) redirect there too, and every
 response gets the browser security headers.
+
+The retired `intuitum.sh`, `www.intuitum.sh`, and `e.intuitum.sh` hosts redirect
+to their Aro equivalents before path routing. The redirect preserves the path
+and query string. `www.aro.computer` redirects to the apex host too.
 
 On the apex host, `/e` remains the product homepage and its `/e/...` links work
 without a redirect, which is why the product components keep the prefix in
@@ -118,7 +122,7 @@ sitemap, robots, llms.txt, and social image under its route tree. Its
 theme-adaptive favicon stays at `public/e/icon.svg`; the Worker serves it for
 `/favicon.ico` on e's host.
 Update these indexes when a public route changes. Each robots.txt ends with its
-own commented mark: the Intuitum squircle and e's three bars. The artwork does
+own commented mark: Aro's mark and e's three bars. The artwork does
 not change crawler directives.
 
 ## Naming and changes

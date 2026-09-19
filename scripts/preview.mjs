@@ -2,8 +2,8 @@
  * Run the built site locally on both hosts. `wrangler dev` rewrites every
  * request's Host to the first configured route, which would hide e's host
  * routing, so this strips the routes from the build's Worker config and
- * serves it as a plain local Worker: http://localhost:8787 is intuitum.sh,
- * a `Host: e.localhost` header (or http://e.localhost:8787) is e.intuitum.sh.
+ * serves it as a plain local Worker: http://localhost:8787 is aro.computer,
+ * a `Host: e.localhost` header (or http://e.localhost:8787) is e.aro.computer.
  * Extra arguments pass through to wrangler (`--port 8790`).
  */
 import { spawnSync } from "node:child_process";

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Intuitum uses a black canvas, pale green type, and inverted selection. */
+/* Aro uses a black canvas, pale green type, and inverted selection. */
 @theme {
   --color-paper: #000000;
   --color-paper-raised: #000000;
@@ -355,7 +355,7 @@ html:has(.identity-home)::-webkit-scrollbar-button {
 /* Tint the canonical lockup without changing its spacing or proportions. */
 .identity-lockup {
   width: 100%;
-  aspect-ratio: 4523 / 709;
+  aspect-ratio: 1495 / 440;
   margin: 0;
   background: currentColor;
   mask: url("/lockup.svg") center / contain no-repeat;

@@ -1,4 +1,4 @@
-# Ships main to the Cloudflare Worker that serves intuitum.sh and e.intuitum.sh.
+# Ships main to the Cloudflare Worker that serves aro.computer and e.aro.computer.
 # Runtime secrets live on the Worker (docs/contact.md), not in this workflow.
 name: Deploy
 

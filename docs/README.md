@@ -1,8 +1,8 @@
-# Working on Intuitum
+# Working on Aro
 
 These guides describe the website repository. The public e documentation is
 written in arocomputer/e, rendered by `src/pages/e/docs/`, and published at
-`e.intuitum.sh/docs`.
+`e.aro.computer/docs`.
 
 | Task                                              | Guide                             |
 | ------------------------------------------------- | --------------------------------- |

@@ -65,7 +65,7 @@ const card = h(
         borderBottom: `1px solid ${rule}`,
       },
       logo(50),
-      h("span", { fontSize: 20 }, "by Intuitum"),
+      h("span", { fontSize: 20 }, "by Aro"),
     ),
     h(
       "div",
@@ -94,7 +94,7 @@ const card = h(
           lineHeight: 1.6,
         },
         h("span", {}, "One Rust binary. Your choice of model."),
-        h("span", {}, "e.intuitum.sh"),
+        h("span", {}, "e.aro.computer"),
       ),
     ),
   ),

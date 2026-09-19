@@ -51,9 +51,9 @@ export function suggestSubject(message: string): string {
   if (/\bbug\b|\bcrash\w*\b|\bnot working\b/i.test(text))
     return product ? `Bug report for ${product}` : "A bug report";
   if (/\bfeedback\b/i.test(text))
-    return product ? `Feedback on ${product}` : "Feedback for Intuitum";
+    return product ? `Feedback on ${product}` : "Feedback for Aro";
   if (/\bquestion\b|\bwondering\b|\?/i.test(text))
-    return product ? `A question about ${product}` : "A question for Intuitum";
+    return product ? `A question about ${product}` : "A question for Aro";
   if (/\bthanks\b|\bthank you\b/i.test(text)) return "A note of thanks";
-  return product ? `A note about ${product}` : "A note for Intuitum";
+  return product ? `A note about ${product}` : "A note for Aro";
 }

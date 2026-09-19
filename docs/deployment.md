@@ -1,10 +1,12 @@
 # Deployment
 
-Intuitum and e are one Cloudflare Worker, `intuitum` in `wrangler.jsonc`, with
-custom domains for `intuitum.sh`, `www.intuitum.sh`, and `e.intuitum.sh`. A merge
-to `main` runs `.github/workflows/deploy.yml`, which builds the site and runs
-`wrangler deploy`. Deploys queue rather than overlap. Review changes locally with
-`npm run preview` before merging.
+Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with
+canonical domains for `aro.computer` and `e.aro.computer`. The Worker keeps the
+old Intuitum domains attached only to redirect each URL to its Aro equivalent.
+Cloudflare renamed the Worker in place, preserving its secrets and Durable
+Object data. A merge to `main` runs `.github/workflows/deploy.yml`, which builds
+the site and runs `wrangler deploy`. Deploys queue rather than overlap. Review
+changes locally with `npm run preview` before merging.
 
 ## Pull requests
 
@@ -41,7 +43,7 @@ screenshots.
 
 The public contact endpoint relies on application checks, a ten-minute
 per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
-the intuitum.sh zone that blocks an IP for 10 seconds after 5 POSTs to
+the aro.computer zone that blocks an IP for 10 seconds after 5 POSTs to
 `/api/contact` within 10 seconds (the longest window the Free plan allows).
 Shared product hosts use the same endpoint and rules. See
 [Contact and email](contact.md) for signing keys and rate-limit behavior.
