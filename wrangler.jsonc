@@ -1,4 +1,4 @@
-// The Worker behind aro.computer and e.aro.computer. `astro build` writes the
+// The Worker behind aro.computer and its product subdomains. `astro build` writes the
 // deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
 // through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
 // Worker: `wrangler secret put NAME`.
@@ -20,6 +20,7 @@
     { "pattern": "aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
     { "pattern": "e.aro.computer", "custom_domain": true },
+    { "pattern": "aero.aro.computer", "custom_domain": true },
     { "pattern": "intuitum.sh", "custom_domain": true },
     { "pattern": "www.intuitum.sh", "custom_domain": true },
     { "pattern": "e.intuitum.sh", "custom_domain": true },

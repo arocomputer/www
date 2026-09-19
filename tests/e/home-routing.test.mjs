@@ -69,6 +69,14 @@ test("the apex host keeps e's home at /e", async () => {
   assert.equal(response.headers.location, undefined);
 });
 
+test("the Aero host serves its clean root and canonicalizes its prefix", async () => {
+  for (const host of ["aero.aro.computer", "aero.localhost"]) {
+    const home = await request("/", host);
+    assert.equal(home.statusCode, 200);
+    await assertRedirect("/aero?from=apex", host, "/", "?from=apex");
+  }
+});
+
 // Product hosts drop the internal /e prefix so nav links land on clean URLs.
 test("product hosts canonicalize prefixed product paths", async () => {
   for (const host of ["e.aro.computer", "e.localhost"]) {
@@ -86,6 +94,10 @@ test("each host serves its own favicon", async () => {
   const product = await request("/favicon.ico", "e.localhost");
   assert.equal(product.statusCode, 200);
   assert.match(product.headers["content-type"], /svg/);
+
+  const aero = await request("/favicon.ico", "aero.localhost");
+  assert.equal(aero.statusCode, 200);
+  assert.match(aero.headers["content-type"], /svg/);
 
   const apex = await request("/favicon.ico");
   assert.equal(apex.statusCode, 200);

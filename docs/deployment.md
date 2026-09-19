@@ -1,7 +1,8 @@
 # Deployment
 
-Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with
-canonical domains for `aro.computer` and `e.aro.computer`. The Worker keeps the
+Aro, e, and Aero are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with
+canonical domains for `aro.computer`, `e.aro.computer`, and
+`aero.aro.computer`. The Worker keeps the
 old Intuitum domains attached only to redirect each URL to its Aro equivalent.
 Cloudflare renamed the Worker in place, preserving its secrets and Durable
 Object data. A merge to `main` runs `.github/workflows/deploy.yml`, which builds
