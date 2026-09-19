@@ -1,15 +1,15 @@
 ---
-import Intuitum from "../layouts/Intuitum.astro";
+import Aro from "../layouts/Aro.astro";
 import LegalDocument, {
   type LegalSection,
-} from "../components/intuitum/LegalDocument.astro";
-import { inlineLink } from "../components/intuitum/text-styles";
+} from "../components/aro/LegalDocument.astro";
+import { inlineLink } from "../components/aro/text-styles";
 
 const sections: LegalSection[] = [
   {
     heading: "Our approach",
     body: [
-      "Security is a design constraint at Intuitum, not a feature bolted on afterward. We build so that a single failure does not become a catastrophe: least privilege by default, defense in depth, and small, auditable changes over sweeping ones.",
+      "Security is a design constraint at Aro, not a feature bolted on afterward. We build so that a single failure does not become a catastrophe: least privilege by default, defense in depth, and small, auditable changes over sweeping ones.",
     ],
   },
   {
@@ -51,14 +51,14 @@ const sections: LegalSection[] = [
 ];
 ---
 
-<Intuitum
+<Aro
   title="Security"
-  description="How Intuitum protects the Services and the data entrusted to them — security as a design constraint, not an afterthought."
+  description="How Aro protects the Services and the data entrusted to them — security as a design constraint, not an afterthought."
 >
   <LegalDocument
     title="Security"
     updated="July 1, 2026"
-    intro="Security is a design constraint at Intuitum, not a feature bolted on afterward. This page describes how we protect the Services and the data entrusted to them."
+    intro="Security is a design constraint at Aro, not a feature bolted on afterward. This page describes how we protect the Services and the data entrusted to them."
     sections={sections}
   />
-</Intuitum>
+</Aro>

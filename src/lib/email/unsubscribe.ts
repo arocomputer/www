@@ -2,7 +2,7 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const SITE_URL = (process.env.SITE_URL || "https://intuitum.sh").replace(
+const SITE_URL = (process.env.SITE_URL || "https://aro.computer").replace(
   /\/+$/,
   "",
 );
@@ -109,7 +109,7 @@ export function unsubscribeHeaders(email: string): Record<string, string> {
   };
 }
 
-/** Mask an address for display: jane.doe@intuitum.sh -> j••••e@intuitum.sh */
+/** Mask an address for display: jane.doe@aro.computer -> j••••e@aro.computer */
 export function maskEmail(email: string): string {
   const [user, domain] = normalize(email).split("@");
   if (!domain) return email;

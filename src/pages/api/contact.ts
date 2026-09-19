@@ -10,7 +10,7 @@ import { validateNote, type ContactNote } from "@/lib/contact/note";
 // key is absent the route fails cleanly with a 503 rather than pretending to send.
 export const prerender = false;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const CONTACT_TO = process.env.CONTACT_TO || "contact@intuitum.sh";
+const CONTACT_TO = process.env.CONTACT_TO || "contact@aro.computer";
 // No fallback: a missing CONTACT_FROM must 503 like a missing key, not
 // silently send from Resend's sandbox domain (which masks misconfiguration).
 const CONTACT_FROM = process.env.CONTACT_FROM;
@@ -135,11 +135,11 @@ export async function POST(context: APIContext) {
   const optedIn = data.subscribe === "yes" || data.subscribe === true;
 
   const text = [
-    "New contact from intuitum.sh",
+    "New contact from aro.computer",
     "",
     `Name:      ${note.name}`,
     `Email:     ${note.email}`,
-    `Subject:   ${oneLine(note.subject || "A note for Intuitum")}`,
+    `Subject:   ${oneLine(note.subject || "A note for Aro")}`,
     // Recorded in the notification too, so there's a durable record of consent
     // outside Resend — which matters if anyone ever asks why they're on the list.
     `Updates:   ${optedIn ? "YES — opted in to marketing" : "no"}`,
@@ -159,7 +159,7 @@ export async function POST(context: APIContext) {
       to: [CONTACT_TO],
       reply_to: note.email,
       subject: oneLine(
-        `Intuitum · ${note.name} · ${note.subject || "A note for Intuitum"}`,
+        `Aro · ${note.name} · ${note.subject || "A note for Aro"}`,
       ),
       text,
     }),

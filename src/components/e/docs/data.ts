@@ -1,7 +1,7 @@
 import index from "@/generated/docs.json";
 
 /**
- * The guides, as `scripts/e/docs/docs.mjs` produced them from intuitums/e.
+ * The guides, as `scripts/e/docs/docs.mjs` produced them from arocomputer/e.
  *
  * `e`'s `docs/` is the only copy: this module never invents content, it only
  * shapes the generated index for the pages, the sidebar, the search entries,

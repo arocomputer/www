@@ -1,4 +1,4 @@
-# PR gate for intuitum.sh and e.intuitum.sh: formatting, lint, types, behavior
+# PR gate for aro.computer and e.aro.computer: formatting, lint, types, behavior
 # tests, and the production build the deploy workflow ships.
 name: Checks
 
@@ -32,7 +32,7 @@ jobs:
       - name: Checkout documentation source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
-          repository: intuitums/e
+          repository: arocomputer/e
           ref: ${{ vars.E_DOCS_REF || 'main' }}
           path: .e-docs-source
           persist-credentials: false

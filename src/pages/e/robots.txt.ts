@@ -5,7 +5,7 @@ export function GET() {
 Allow: /
 Disallow: /api/
 
-Sitemap: https://e.intuitum.sh/sitemap.xml
+Sitemap: https://e.aro.computer/sitemap.xml
 
 # e
 #

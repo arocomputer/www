@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Intuitum uses a black canvas, pale green type, and inverted selection. */
+/* Aro uses a black canvas, pale green type, and inverted selection. */
 @theme {
   --color-paper: #000000;
   --color-paper-raised: #000000;
@@ -306,8 +306,8 @@ html:has(.identity-home)::-webkit-scrollbar-button {
 /* Keep the artwork centered and stack links in the space above Manifesto. */
 .identity-lockup-stage {
   grid-row: 2;
-  position: relative;
-  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .identity-page-links {
@@ -338,7 +338,7 @@ html:has(.identity-home)::-webkit-scrollbar-button {
   margin: 0 auto;
   font-size: clamp(18px, 2vw, 22px);
   line-height: 1.6;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .identity-manifesto .identity-signoff {
@@ -352,13 +352,16 @@ html:has(.identity-home)::-webkit-scrollbar-button {
   margin-top: 24px;
 }
 
-/* Tint the canonical lockup without changing its spacing or proportions. */
+/* Keep the canonical lockup compact and centered within the hero. */
 .identity-lockup {
-  width: 100%;
-  aspect-ratio: 4523 / 709;
+  width: min(52vw, 720px);
   margin: 0;
-  background: currentColor;
-  mask: url("/lockup.svg") center / contain no-repeat;
+}
+
+.identity-lockup svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 body:has(.identity-home) > .skip-link,
@@ -379,6 +382,10 @@ body:has(.reading-shell) > .skip-link {
 
   .identity-title {
     padding-inline: 6vw;
+  }
+
+  .identity-lockup {
+    width: min(76vw, 360px);
   }
 
   .identity-top {
@@ -435,7 +442,7 @@ body:has(.reading-shell) > .skip-link {
 .reading-main h1 {
   font-size: clamp(38px, 7vw, 64px);
   line-height: 1.08;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   font-weight: 500;
 }
 
@@ -456,7 +463,7 @@ body:has(.reading-shell) > .skip-link {
   margin-block: 16px 8px;
   font-size: 28px;
   line-height: 1.2;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 .writings-list p,

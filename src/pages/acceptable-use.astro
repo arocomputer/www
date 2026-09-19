@@ -1,14 +1,14 @@
 ---
-import Intuitum from "../layouts/Intuitum.astro";
+import Aro from "../layouts/Aro.astro";
 import LegalDocument, {
   type LegalSection,
-} from "../components/intuitum/LegalDocument.astro";
+} from "../components/aro/LegalDocument.astro";
 
 const sections: LegalSection[] = [
   {
     heading: "Scope",
     body: [
-      "This policy supplements our Terms of Service and applies to intuitum.sh, Diffuse, 𝑒, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
+      "This policy supplements our Terms of Service and applies to aro.computer, Diffuse, 𝑒, and every other product and service we operate — collectively, the “Services.” Where this policy and the Terms of Service conflict, the stricter provision governs.",
     ],
   },
   {
@@ -50,15 +50,15 @@ const sections: LegalSection[] = [
 ];
 ---
 
-<Intuitum
+<Aro
   title="Acceptable Use Policy"
-  description="The boundaries on how Intuitum's products and services may be used, so they stay safe, lawful, and useful for everyone."
+  description="The boundaries on how Aro's products and services may be used, so they stay safe, lawful, and useful for everyone."
 >
   <LegalDocument
     title="Acceptable Use Policy"
     updated="August 25, 2026"
     intro="This policy sets the boundaries on how the Services may be used. It exists so the Services stay safe, lawful, and useful for everyone — and it applies to everyone who uses them."
     sections={sections}
-    contactEmail="legal@intuitum.sh"
+    contactEmail="legal@aro.computer"
   />
-</Intuitum>
+</Aro>

@@ -1,5 +1,5 @@
 {
-  "name": "@intuitums/web",
+  "name": "@aro/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -26,7 +26,7 @@
     "@astrojs/cloudflare": "14.3.1",
     "@astrojs/react": "5.0.1",
     "@fontsource-variable/jetbrains-mono": "^5",
-    "@fontsource-variable/space-grotesk": "^5",
+    "@fontsource-variable/montserrat": "^5",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4",
     "astro": "7.3.2",

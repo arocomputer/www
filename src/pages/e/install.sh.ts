@@ -9,7 +9,7 @@ export const prerender = false;
 export async function GET(): Promise<Response> {
   try {
     const upstream = await fetch(
-      "https://raw.githubusercontent.com/intuitums/e/main/install.sh",
+      "https://raw.githubusercontent.com/arocomputer/e/main/install.sh",
       { cf: { cacheTtl: 300 }, signal: AbortSignal.timeout(10000) },
     );
     if (!upstream.ok) throw new Error("Installer unavailable");

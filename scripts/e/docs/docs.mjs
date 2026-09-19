@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 /**
  * Import e's guides into the site.
  *
- * `docs/guides/` in intuitums/e is the only copy of the documentation: the repository
+ * `docs/guides/` in arocomputer/e is the only copy of the documentation: the repository
  * renders it on GitHub, the binary embeds it for `e docs`, and this script
  * turns it into pages. It reads a checkout (`E_DOCS_PATH`) or the repository
  * tarball (`E_DOCS_REF`, default `main`), rewrites the links to site routes or
@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUT = join(ROOT, "src/generated/docs.json");
-const REPO = "intuitums/e";
+const REPO = "arocomputer/e";
 const MAX_ARCHIVE_BYTES = 10 * 1024 * 1024;
 const MAX_ARCHIVE_ENTRIES = 2_000;
 const MAX_GROUPS = 20;
@@ -324,7 +324,7 @@ export async function build(docs, prefix = "docs") {
     );
     const hint = loose.length
       ? `: ${loose.length} loose guides, so ${REF} predates the folder-per-group layout ` +
-        "(each folder needs a README naming and ordering it — see docs/README.md in intuitums/e). " +
+        "(each folder needs a README naming and ordering it — see docs/README.md in arocomputer/e). " +
         "Merge that change, or point E_DOCS_REF at a ref that has it"
       : "";
     throw new Error(`docs/ has ${groupEntries.length} groups${hint}`);
@@ -388,7 +388,7 @@ export async function build(docs, prefix = "docs") {
   if (!sources.some((doc) => doc.slug === HOME_SLUG)) {
     throw new Error(
       `docs/ has no ${HOME_SLUG}.md, and the website's /docs page renders it ` +
-        "(docs/README.md in intuitums/e explains the guide). Merge that guide, " +
+        "(docs/README.md in arocomputer/e explains the guide). Merge that guide, " +
         "or point E_DOCS_PATH at a checkout that has it",
     );
   }

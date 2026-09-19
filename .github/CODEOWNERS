@@ -1,5 +1,5 @@
 # Every change needs the maintainer's eyes; these paths are the surface a
-# visitor reads, and the guides in them are rendered from intuitums/e, so a
+# visitor reads, and the guides in them are rendered from arocomputer/e, so a
 # change here decides what the documentation site publishes.
 
 *                     @fschrhunt

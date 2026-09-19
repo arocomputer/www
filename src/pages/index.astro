@@ -1,14 +1,15 @@
 ---
 /** Static lockup, navigation, and a team note; the product credit stays fixed. */
-import Intuitum from "../layouts/Intuitum.astro";
+import Aro from "../layouts/Aro.astro";
+import AroLockup from "../components/aro/AroLockup.astro";
 ---
 
-<Intuitum>
+<Aro>
   <main id="main" tabindex="-1" class="identity-home">
     <a href="/legal" class="identity-legal">Legal</a>
     <header class="identity-top">
       <a
-        href="https://e.intuitum.sh"
+        href="https://e.aro.computer"
         class="identity-credit"
         aria-label="The team behind e. Visit e."
       >
@@ -29,19 +30,20 @@ import Intuitum from "../layouts/Intuitum.astro";
     <div class="identity-title">
       <div class="identity-lockup-stage">
         <h1 class="identity-lockup">
-          <span class="sr-only">Intuitum</span>
+          <span class="sr-only">Aro</span>
+          <AroLockup />
         </h1>
       </div>
-      <nav class="identity-page-links" aria-label="Explore Intuitum">
+      <nav class="identity-page-links" aria-label="Explore Aro">
         <a
-          href="https://github.com/intuitums"
+          href="https://github.com/arocomputer"
           target="_blank"
           rel="noopener noreferrer"
         >
           GitHub
         </a>
         <a href="/writings">Writings</a>
-        <a href="mailto:contact@intuitum.sh">Contact</a>
+        <a href="mailto:contact@aro.computer">Contact</a>
       </nav>
       <a href="#manifesto" class="identity-manifesto-link">Manifesto</a>
     </div>
@@ -51,9 +53,9 @@ import Intuitum from "../layouts/Intuitum.astro";
       aria-label="Our manifesto"
     >
       <p>
-        Intuitum builds useful software for the future of humanity. We build in
-        the open so people can understand our work, question it, and contribute
-        to it.
+        Aro builds useful software for the future of humanity. We build in the
+        open so people can understand our work, question it, and contribute to
+        it.
       </p>
       <p>
         Clarity matters in what we make and how we communicate. Our work should
@@ -66,4 +68,4 @@ import Intuitum from "../layouts/Intuitum.astro";
       <p class="identity-signoff">- From the Team</p>
     </section>
   </main>
-</Intuitum>
+</Aro>

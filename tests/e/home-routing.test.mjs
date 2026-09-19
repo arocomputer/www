@@ -32,8 +32,33 @@ async function assertRedirect(path, host, pathname, search = "") {
   assert.equal(destination.search, search);
 }
 
+/** Assert that a retired host moves to its Aro replacement without losing the URL. */
+async function assertHostRedirect(path, host, destination) {
+  const response = await request(path, host);
+  assert.equal(response.statusCode, 308, `${host} ${path}`);
+  assert.equal(response.headers.location, destination);
+}
+
+test("retired and www hosts redirect to the canonical Aro hosts", async () => {
+  await assertHostRedirect(
+    "/writings?page=2",
+    "intuitum.sh",
+    "https://aro.computer/writings?page=2",
+  );
+  await assertHostRedirect(
+    "/docs?from=old",
+    "e.intuitum.sh",
+    "https://e.aro.computer/docs?from=old",
+  );
+  await assertHostRedirect(
+    "/legal",
+    "www.aro.computer",
+    "https://aro.computer/legal",
+  );
+});
+
 test("product hosts canonicalize the home link and preserve its query", async () => {
-  for (const host of ["e.intuitum.sh", "e.localhost"]) {
+  for (const host of ["e.aro.computer", "e.localhost"]) {
     await assertRedirect("/e?from=docs", host, "/", "?from=docs");
   }
 });
@@ -46,7 +71,7 @@ test("the apex host keeps e's home at /e", async () => {
 
 // Product hosts drop the internal /e prefix so nav links land on clean URLs.
 test("product hosts canonicalize prefixed product paths", async () => {
-  for (const host of ["e.intuitum.sh", "e.localhost"]) {
+  for (const host of ["e.aro.computer", "e.localhost"]) {
     await assertRedirect(
       "/e/docs/safety?from=nav",
       host,

@@ -29,14 +29,14 @@ Astro.response.headers.set(
 <E
   title="Changelog"
   description="Published releases and improvements to e."
-  canonical="https://e.intuitum.sh/changelog"
+  canonical="https://e.aro.computer/changelog"
 >
   <SiteFrame>
     <article class="e-changelog">
       {
         releases.map((release, index) => {
           const id = `v${release.version.replaceAll(".", "-")}`;
-          const url = `https://github.com/intuitums/e/releases/tag/v${release.version}`;
+          const url = `https://github.com/arocomputer/e/releases/tag/v${release.version}`;
           const Heading = index === 0 ? "h1" : "h2";
           const GroupHeading = index === 0 ? "h2" : "h3";
           return (
