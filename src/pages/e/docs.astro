@@ -10,9 +10,7 @@ import { Installer } from "../../components/e/installer";
 ---
 
 <Guide entry={home()} installSection="install">
-  {
-    /* The guide's Install section shows the curl command; on the website the
-      widget takes its place, offering curl and every package manager. */
-  }
+  {/* The guide's Install section shows the curl command; on the website the
+      widget takes its place, offering curl and every package manager. */}
   <Installer client:load slot="before" />
 </Guide>

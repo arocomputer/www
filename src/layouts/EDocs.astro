@@ -33,9 +33,13 @@ const groups = sidebar();
   og={{ title: `${title} | AI Agent Harness`, description, url: canonical }}
 >
   <div class="e-site e-doc-site">
-    <a class="e-skip" href="#main">Skip to content</a>
+    <a class="e-skip" href="#main">
+      Skip to content
+    </a>
     <header class="e-doc-header">
-      <a class="e-mark" aria-label="e home" href="/e"><Logo /></a>
+      <a class="e-mark" aria-label="e home" href="/e">
+        <Logo />
+      </a>
       <DocsSearch client:load groups={groups} />
       <nav aria-label="Main">
         <a href="/e">Home</a>
@@ -43,8 +47,10 @@ const groups = sidebar();
         <a
           href="https://github.com/arocomputer/e"
           target="_blank"
-          rel="noopener noreferrer">GitHub</a
+          rel="noopener noreferrer"
         >
+          GitHub
+        </a>
       </nav>
       <MobileDocsMenu client:load groups={groups} current={current} />
     </header>
