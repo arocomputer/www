@@ -8,7 +8,14 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "binding": "ASSETS", "run_worker_first": true },
+  // Pages must reach the Worker before static assets so host routing (aro.computer
+  // vs e.aro.computer) works; the boolean form also matches `/*` in dev, which
+  // 404s Vite's module URLs (the web font, stylesheets). List the exceptions so
+  // dev serves them and production routes real paths to the Worker unchanged.
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/*", "!/@*", "!/node_modules/*", "!/src/*"],
+  },
   "routes": [
     { "pattern": "aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
