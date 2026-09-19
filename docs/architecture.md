@@ -52,7 +52,7 @@ The email and contact modules serve both sites and do not import their UI.
 `operator.ts` supplies the legal name used by both sites.
 
 The two sites have separate root layouts and stylesheets. Aro's homepage
-uses a black canvas, the canonical lockup in `#DEE6D1`, and Space Grotesk text.
+uses a black canvas, the canonical lockup in `#DEE6D1`, and Montserrat text.
 It appears immediately without an entrance animation. The product credit stays
 fixed and uses difference blending where it crosses the artwork. The lockup
 scrolls away. GitHub, Writings, and Contact form a centered vertical stack between
@@ -63,13 +63,13 @@ removes the transition. The cursor stays the native arrow. A fixed Legal link
 sits at the top left.
 
 The writings index and essays use the same black and pale green palette with
-Space Grotesk in a centered reading column, with the corner navigation fixed and
+Montserrat in a centered reading column, with the corner navigation fixed and
 using difference blending, matching the homepage. Published content lives in
 `src/components/aro/posts.ts`; the retired essay redirects to the index. The legal
 directory, individual policies, product listings, robots transcript, unsubscribe
 states, and missing pages all share this reading layout.
 `PageFrame` supplies a static main landmark for policies and utility pages.
-The `Aro` layout owns Space Grotesk, dark browser chrome, and the skip link;
+The `Aro` layout owns Montserrat, dark browser chrome, and the skip link;
 there is no separate legacy header, footer, or page entrance animation.
 
 e uses JetBrains Mono and a centered page frame. It follows the system

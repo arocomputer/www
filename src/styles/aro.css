@@ -338,7 +338,7 @@ html:has(.identity-home)::-webkit-scrollbar-button {
   margin: 0 auto;
   font-size: clamp(18px, 2vw, 22px);
   line-height: 1.6;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .identity-manifesto .identity-signoff {
@@ -442,7 +442,7 @@ body:has(.reading-shell) > .skip-link {
 .reading-main h1 {
   font-size: clamp(38px, 7vw, 64px);
   line-height: 1.08;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   font-weight: 500;
 }
 
@@ -463,7 +463,7 @@ body:has(.reading-shell) > .skip-link {
   margin-block: 16px 8px;
   font-size: 28px;
   line-height: 1.2;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 .writings-list p,
