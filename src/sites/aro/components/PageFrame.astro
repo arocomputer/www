@@ -1,6 +1,6 @@
 ---
-/** ReadingFrame plus the main landmark for policies, utilities, and missing routes. */
-import ReadingFrame from "./ReadingFrame.astro";
+/** SiteFrame plus the reading column for policies, utilities, and missing routes. */
+import SiteFrame from "./SiteFrame.astro";
 
 interface Props {
   class?: string;
@@ -9,12 +9,8 @@ interface Props {
 const { class: className = "" } = Astro.props;
 ---
 
-<ReadingFrame>
-  <main
-    id="main"
-    tabindex="-1"
-    class={`reading-main document-page ${className}`}
-  >
+<SiteFrame>
+  <main id="main" tabindex="-1" class={`page-main document-page ${className}`}>
     <slot />
   </main>
-</ReadingFrame>
+</SiteFrame>
