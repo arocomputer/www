@@ -92,7 +92,7 @@ Report what was actually inspected.
 
 | Area          | Verify                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aro layout    | Static lockup, fixed corner links, hover underlines, manifesto, writings, legal directory                                                                     |
+| Aro layout    | Mark position across routes, footer links, prose underlines, writings, legal directory                                                                        |
 | e layout      | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                                                                        |
 | Terminal demo | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay                                                                    |
 | Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
@@ -179,13 +179,14 @@ All Aro routes use the black reading design. Include individual policies,
 layout. Verify that the robots transcript scrolls inside its column and that
 unsubscribe GET requests only display a confirmation or status.
 
-The homepage has no entrance animation. The lockup and manifesto scroll normally;
-the Legal link and product credit remain fixed and use difference blending. Inner
-pages keep the same corner navigation fixed with difference blending, so it stays
-visible while scrolling.
-Check the text-link underlines and the native arrow cursor at desktop and mobile
-widths. Other controls retain their focus indicators. Writings rows underline only
-their title, leaving dates and excerpts plain.
+The homepage holds the mark and the two-line statement over the footer. Check
+that the statement stays clear of the mark at short window heights, and that
+the mark sits in the same place on the homepage, the writings index, an essay,
+the legal directory, a policy, and a missing URL.
+Footer and navigation links dim on hover without an underline, a writings row
+dims only its title, and links inside a paragraph stay underlined. Products is
+listed with `entry-list`, not the document layout, so its rows stay block-level. Check both, and the native arrow cursor, at desktop
+and mobile widths. Other controls retain their focus indicators.
 
 `src/sites/aro/content/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/aro/llms.txt` when adding

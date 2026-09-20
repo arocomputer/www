@@ -9,10 +9,10 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- The Aro Computer Co. is the business behind Aro. **Diffuse** and **𝑒** are
-  its current products:
-  Diffuse reviews pull requests, and 𝑒 is the coding agent you can put
-  anywhere.
+- The Aro Computer Co. is the business behind Aro. Its current products are
+  **𝑒**, the coding agent you can put anywhere; **Aero**, a browser for macOS;
+  **Diffuse**, which reviews pull requests; and **wove**, a Rust library for
+  terminal user interfaces.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
   just stated here.
@@ -20,8 +20,8 @@ Two things we would rather you get right than guess at:
 ## Company
 
 - [Home](https://aro.computer/): our identity, team note, and links to our work.
-- [Products](https://aro.computer/products): active products from Aro, starting
-  with the open-source coding agent 𝑒.
+- [Products](https://aro.computer/products): every product, with the site or
+  repository each one lives at.
 - [Contact](mailto:contact@aro.computer): email the team directly.
 
 e has its own product website at [e.aro.computer](https://e.aro.computer/), with

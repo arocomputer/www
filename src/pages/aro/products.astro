@@ -1,62 +1,65 @@
 ---
-/** Product descriptions with plain destination links in the shared column. */
+/** The products index: one row per product, with its destination. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import PageFrame from "@/sites/aro/components/PageFrame.astro";
+import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
+
+/** `summary` is optional so a product can be listed before it has a line written. */
+const products: {
+  name: string;
+  href: string;
+  destination: string;
+  summary?: string;
+}[] = [
+  {
+    name: "e",
+    href: "https://e.aro.computer",
+    destination: "e.aro.computer",
+    summary:
+      "The coding agent you can put anywhere. Extend it with your own tools, commands, themes, and skills.",
+  },
+  {
+    name: "Aero",
+    href: "https://aerobrowser.app",
+    destination: "aerobrowser.app",
+    summary:
+      "A small, fast browser for macOS, built with AppKit and the system's WebKit.",
+  },
+  {
+    name: "Diffuse",
+    href: "https://github.com/arocomputer/diffuse",
+    destination: "github.com/arocomputer/diffuse",
+    summary:
+      "Reviews pull requests against the systems they change, with the model of the codebase the change touches.",
+  },
+  {
+    name: "wove",
+    href: "https://wovetui.com",
+    destination: "wovetui.com",
+    summary:
+      "A Rust library for building terminal user interfaces, with flexbox and grid layouts and rendering you can test without opening a terminal. Early in development, and its API is still changing.",
+  },
+];
 ---
 
 <Aro
   title="Products"
-  description="Software built by Aro: Aero, 𝑒, and Diffuse."
+  description="Software built by Aro: e, Aero, Diffuse, and wove."
+  canonical="https://aro.computer/products"
 >
-  <PageFrame>
-    <div class="document-flow">
-      <h1 class="t-page">Our products</h1>
-      <section class="document-flow">
-        <h2 class="t-h2">Diffuse</h2>
-        <p>
-          Diffuse reviews pull requests against the systems they change, with
-          the model of the codebase the change touches.
-        </p>
-        <p>
-          <a
-            href="https://github.com/arocomputer/diffuse"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="underline underline-offset-2"
-          >
-            View source
-          </a>
-        </p>
-      </section>
-      <section class="document-flow">
-        <h2 class="t-h2">Aero</h2>
-        <p>
-          A small, fast browser for macOS, built with AppKit and the system's
-          WebKit.
-        </p>
-        <p>
-          <a
-            href="https://aerobrowser.app"
-            class="underline underline-offset-2"
-          >
-            Visit Aero
-          </a>
-        </p>
-      </section>
-      <section class="document-flow">
-        <h2 class="t-h2">
-          <span class="product-e">𝑒</span>
-        </h2>
-        <p>
-          The coding agent you can put anywhere. Extend it with your own tools,
-          commands, themes, and skills.
-        </p>
-        <p>
-          <a href="https://e.aro.computer" class="underline underline-offset-2">
-            Visit e
-          </a>
-        </p>
-      </section>
-    </div>
-  </PageFrame>
+  <SiteFrame>
+    <main id="main" tabindex="-1" class="page-main">
+      <h1>Products</h1>
+      <ul class="entry-list">
+        {products.map((product) => (
+          <li>
+            <a href={product.href} target="_blank" rel="noopener noreferrer">
+              <span class="entry-meta">{product.destination}</span>
+              <h2>{product.name}</h2>
+              {product.summary && <p>{product.summary}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </SiteFrame>
 </Aro>

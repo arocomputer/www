@@ -2,7 +2,7 @@
 /** Render a published essay with its date and a return link to the index. */
 import type { GetStaticPaths } from "astro";
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import ReadingFrame from "@/sites/aro/components/ReadingFrame.astro";
+import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
 import { posts, type Post } from "@/sites/aro/content/posts";
 
 export const getStaticPaths = (() =>
@@ -25,8 +25,8 @@ const { post } = Astro.props as { post: Post };
     publishedTime: post.dateISO,
   }}
 >
-  <ReadingFrame>
-    <main id="main" tabindex="-1" class="reading-main">
+  <SiteFrame>
+    <main id="main" tabindex="-1" class="page-main">
       <article class="writing-article">
         <h1>{post.title}</h1>
         <p class="writing-date">
@@ -41,5 +41,5 @@ const { post } = Astro.props as { post: Post };
         All writings{" "}
       </a>
     </main>
-  </ReadingFrame>
+  </SiteFrame>
 </Aro>
