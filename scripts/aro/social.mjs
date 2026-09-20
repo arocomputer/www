@@ -12,7 +12,7 @@ const width = 1200;
 const height = 630;
 const artwork = readFileSync("public/aro/lockup.svg", "utf8").replaceAll(
   'fill="#000000"',
-  'fill="#DEE6D1"',
+  'fill="#FFFFFF"',
 );
 const lockup = `data:image/svg+xml;base64,${Buffer.from(artwork).toString("base64")}`;
 

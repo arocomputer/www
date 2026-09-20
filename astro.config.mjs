@@ -3,6 +3,7 @@ import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const INTERNAL_PREFIXES = [
   "/aro",
@@ -11,9 +12,15 @@ const INTERNAL_PREFIXES = [
   "/api",
   "/_astro",
   "/@vite",
+  "/@fs",
   "/node_modules",
   "/src",
 ];
+/** Astro asks for a page's own `<script>` by absolute path; Vite wants it relative to the root. */
+const PROJECT_ROOT = fileURLToPath(new URL(".", import.meta.url)).replace(
+  /\/$/,
+  "",
+);
 const ARO_PUBLIC_PATHS = new Set([
   "/.well-known/security.txt",
   "/apple-icon.png",
@@ -33,6 +40,10 @@ const aroDevRoutes = {
     server.middlewares.use(async (request, response, next) => {
       if (!request.url) return next();
       const requestUrl = new URL(request.url, "http://localhost");
+      if (requestUrl.pathname.startsWith(`${PROJECT_ROOT}/`)) {
+        request.url = `${requestUrl.pathname.slice(PROJECT_ROOT.length)}${requestUrl.search}`;
+        return next();
+      }
       if (
         INTERNAL_PREFIXES.some(
           (prefix) =>

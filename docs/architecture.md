@@ -56,26 +56,30 @@ their implementation through the `@/sites` alias. The email and contact modules
 in `src/shared` serve multiple sites and do not import site UI. `operator.ts`
 supplies the legal name used by the sites.
 
-The three sites have separate root layouts and stylesheets. Aro's homepage
-uses a black canvas, the canonical lockup in `#DEE6D1`, and Montserrat text.
-It appears immediately without an entrance animation. The product credit stays
-fixed and uses difference blending where it crosses the artwork. The lockup
-scrolls away. GitHub, Writings, and Contact form a centered vertical stack between
-the lockup and the bottom-centered Manifesto link. The team manifesto follows
-the hero. The Manifesto link scrolls to that section
-and leaves the screen with the hero. Hover underlines draw from left to right; reduced motion
-removes the transition. The cursor stays the native arrow. A fixed Legal link
-sits at the top left.
+The three sites have separate root layouts and stylesheets. Every aro.computer
+route renders inside `SiteFrame`: the mark, the page's own `<main>`, and a
+footer holding Products, Writings, GitHub, Contact, and Legal, in that order:
+the work first, the boilerplate last. The
+mark keeps the same size and position on every route, and links home on all of
+them but the homepage. The canvas is black with white Montserrat.
 
-The writings index and essays use the same black and pale green palette with
-Montserrat in a centered reading column, with the corner navigation fixed and
-using difference blending, matching the homepage. Published content lives in
-`src/sites/aro/content/posts.ts`; the retired essay redirects to the index. The legal
-directory, individual policies, product listings, robots transcript, unsubscribe
-states, and missing pages all share this reading layout.
-`PageFrame` supplies a static main landmark for policies and utility pages.
-The `Aro` layout owns Montserrat, dark browser chrome, and the skip link;
-there is no separate legacy header, footer, or page entrance animation.
+The homepage holds "We develop useful software. In the open." set large and
+placed about a third of the way down rather than at the centre of its row. It
+carries no other content. Every other route reads in one 680px column under the
+mark: the writings index and essays, the products index, the legal directory,
+individual policies, the robots transcript, unsubscribe states, and missing
+pages. The writings and products indexes share one row style, `entry-list`,
+where a row carries a meta line, a title, and an optional summary.
+`PageFrame` adds that column and the document type scale for policies and
+utility pages.
+
+Navigation and footer links carry no underline and dim on hover. A writings row
+dims its title alone, leaving the meta line, summary, and rule steady. Links inside a
+paragraph keep a standing underline, since colour alone would not mark them.
+Nothing on the site animates on entrance, and the cursor stays the native arrow.
+
+Published writing lives in `src/sites/aro/content/posts.ts`; the retired essay
+redirects to the index.
 
 e uses JetBrains Mono and a centered page frame. It follows the system
 light/dark preference automatically. Semantic custom properties at the top of

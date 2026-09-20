@@ -1,77 +1,16 @@
 ---
-/** Static lockup, navigation, and a team note; the product credit stays fixed. */
+/** Centered homepage: the mark above a two-line statement, over the footer links. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import AroLockup from "@/sites/aro/components/AroLockup.astro";
+import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
 ---
 
 <Aro>
-  <main id="main" tabindex="-1" class="identity-home">
-    <a href="/legal" class="identity-legal">
-      {" "}
-      Legal{" "}
-    </a>
-    <header class="identity-top">
-      <a
-        href="https://e.aro.computer"
-        class="identity-credit"
-        aria-label="The team behind e. Visit e."
-      >
-        <span>the team behind</span>
-        <svg
-          width="12"
-          height="15"
-          viewBox="0 0 400 500"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <rect x="100" width="300" height="100"></rect>
-          <rect y="200" width="300" height="100"></rect>
-          <rect x="100" y="400" width="300" height="100"></rect>
-        </svg>
-      </a>
-    </header>
-    <div class="identity-title">
-      <div class="identity-lockup-stage">
-        <h1 class="identity-lockup">
-          <span class="sr-only">Aro</span>
-          <AroLockup />
-        </h1>
-      </div>
-      <nav class="identity-page-links" aria-label="Explore Aro">
-        <a
-          href="https://github.com/arocomputer"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </a>
-        <a href="/writings">Writings</a>
-        <a href="mailto:contact@aro.computer">Contact</a>
-      </nav>
-      <a href="#manifesto" class="identity-manifesto-link">
-        {" "}
-        Manifesto{" "}
-      </a>
-    </div>
-    <section
-      id="manifesto"
-      class="identity-manifesto"
-      aria-label="Our manifesto"
-    >
-      <p>
-        Aro builds useful software for the future of humanity. We build in the
-        open so people can understand our work, question it, and contribute to
-        it.
-      </p>
-      <p>
-        Clarity matters in what we make and how we communicate. Our work should
-        be understandable to someone encountering it for the first time.
-      </p>
-      <p>
-        We want to build things that remain useful for years. That takes
-        patience, experimentation, and a willingness to change our minds.
-      </p>
-      <p class="identity-signoff">- From the Team</p>
-    </section>
-  </main>
+  <SiteFrame home>
+    <main id="main" tabindex="-1" class="home-main">
+      <h1 class="home-statement">
+        <span>We develop useful software.</span>
+        <span>In the open.</span>
+      </h1>
+    </main>
+  </SiteFrame>
 </Aro>

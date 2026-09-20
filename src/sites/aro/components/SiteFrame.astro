@@ -1,0 +1,46 @@
+---
+/**
+ * The frame every aro.computer page renders inside: the mark in the same place
+ * on every route, the page's own content, and the footer links. Pass `home` on
+ * the homepage, where the mark names the site rather than linking back to it.
+ * The page supplies its own `<main>` so each route controls its own column.
+ */
+import AroMark from "./AroMark.astro";
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+---
+
+<div class="page">
+  <div class="page-mark">
+    {home ? (
+      <>
+        <span class="sr-only">Aro</span>
+        <AroMark />
+      </>
+    ) : (
+      <a href="/" aria-label="Aro">
+        <AroMark />
+      </a>
+    )}
+  </div>
+  <slot />
+  <footer class="page-footer">
+    <nav aria-label="Aro">
+      <a href="/products">Products</a>
+      <a href="/writings">Writings</a>
+      <a
+        href="https://github.com/arocomputer"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
+      <a href="mailto:contact@aro.computer">Contact</a>
+      <a href="/legal">Legal</a>
+    </nav>
+  </footer>
+</div>

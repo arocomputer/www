@@ -1,7 +1,7 @@
 ---
 /** List published essays in publication order. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import ReadingFrame from "@/sites/aro/components/ReadingFrame.astro";
+import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
 import { posts } from "@/sites/aro/content/posts";
 ---
 
@@ -10,10 +10,10 @@ import { posts } from "@/sites/aro/content/posts";
   description="Notes on software, AI, and what we are building at Aro."
   canonical="https://aro.computer/writings"
 >
-  <ReadingFrame>
-    <main id="main" tabindex="-1" class="reading-main writings-index">
+  <SiteFrame>
+    <main id="main" tabindex="-1" class="page-main">
       <h1>Writings</h1>
-      <ul class="writings-list">
+      <ul class="entry-list">
         {posts.map((post) => (
           <li>
             <a href={`/writings/${post.slug}`}>
@@ -25,5 +25,5 @@ import { posts } from "@/sites/aro/content/posts";
         ))}
       </ul>
     </main>
-  </ReadingFrame>
+  </SiteFrame>
 </Aro>
