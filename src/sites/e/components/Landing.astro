@@ -56,27 +56,23 @@ const questions = [
   <section class="e-capabilities" aria-labelledby="working">
     <h2 id="working">What you can do with e</h2>
     <div class="e-capability-list">
-      {
-        capabilities.map(({ title, text }) => (
-          <section class="e-capability">
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </section>
-        ))
-      }
+      {capabilities.map(({ title, text }) => (
+        <section class="e-capability">
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </section>
+      ))}
     </div>
   </section>
   <section class="e-questions" aria-labelledby="faq">
     <h2 id="faq">FAQ</h2>
     <div class="e-faq">
-      {
-        questions.map(([question, answer]) => (
-          <details>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))
-      }
+      {questions.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
     </div>
   </section>
 </SiteFrame>

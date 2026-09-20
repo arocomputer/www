@@ -13,25 +13,23 @@ const here = (href: string) => (href === current ? "page" : undefined);
 
 <nav class="e-doc-nav" aria-label="Documentation" tabindex="0">
   <div class="e-doc-topics">
-    {
-      groups.map((group) => (
-        <div class="e-doc-group">
-          <p>
-            <a
-              class="e-doc-group-link"
-              aria-current={here(group.href)}
-              href={`${group.href}#top`}
-            >
-              {group.label}
-            </a>
-          </p>
-          {group.links.map(([href, title]) => (
-            <a aria-current={here(href)} href={`${href}#top`}>
-              {title}
-            </a>
-          ))}
-        </div>
-      ))
-    }
+    {groups.map((group) => (
+      <div class="e-doc-group">
+        <p>
+          <a
+            class="e-doc-group-link"
+            aria-current={here(group.href)}
+            href={`${group.href}#top`}
+          >
+            {group.label}
+          </a>
+        </p>
+        {group.links.map(([href, title]) => (
+          <a aria-current={here(href)} href={`${href}#top`}>
+            {title}
+          </a>
+        ))}
+      </div>
+    ))}
   </div>
 </nav>

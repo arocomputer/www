@@ -39,32 +39,30 @@ const escape = (text: string) =>
   );
 ---
 
-{
-  entry ? (
-    <Guide entry={entry} />
-  ) : (
-    <EDocs
+{entry ? (
+  <Guide entry={entry} />
+) : (
+  <EDocs
+    title={group.title}
+    description={group.description}
+    canonical={`https://e.aro.computer/docs/${group.slug}`}
+    current={`/e/docs/${group.slug}`}
+  >
+    <DocArticle
       title={group.title}
-      description={group.description}
-      canonical={`https://e.aro.computer/docs/${group.slug}`}
-      current={`/e/docs/${group.slug}`}
-    >
-      <DocArticle
-        title={group.title}
-        lead={group.description}
-        sections={[
-          {
-            id: "guides",
-            title: "Guides",
-            html: `<ul>${groupDocs(group.slug)
-              .map(
-                (doc) =>
-                  `<li><a href="${escape(doc.route)}">${escape(doc.title)}</a> — ${escape(doc.description)}</li>`,
-              )
-              .join("")}</ul>`,
-          },
-        ]}
-      />
-    </EDocs>
-  )
-}
+      lead={group.description}
+      sections={[
+        {
+          id: "guides",
+          title: "Guides",
+          html: `<ul>${groupDocs(group.slug)
+            .map(
+              (doc) =>
+                `<li><a href="${escape(doc.route)}">${escape(doc.title)}</a> — ${escape(doc.description)}</li>`,
+            )
+            .join("")}</ul>`,
+        },
+      ]}
+    />
+  </EDocs>
+)}

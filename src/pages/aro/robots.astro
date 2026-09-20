@@ -27,19 +27,20 @@ const lines = robots.trimEnd().split("\n");
     </p>
 
     <p class={`${bodyText} mt-5`}>
-      Most sites treat <code class="font-mono text-[0.875em]">robots.txt</code>{
-        " "
-      }
-      as a locked door. Ours is closer to a note left on an unlocked one. We build
-      systems that make software legible to the machines that write it, and hiding
-      this site from those machines would be a strange way to start — so the crawlers,
-      indexers and assistants we welcome are listed by name rather than left to a
-      wildcard.
+      Most sites treat <code class="font-mono text-[0.875em]">robots.txt</code>{" "}
+      as a locked door. Ours is closer to a note left on an unlocked one. We
+      build systems that make software legible to the machines that write it,
+      and hiding this site from those machines would be a strange way to start —
+      so the crawlers, indexers and assistants we welcome are listed by name
+      rather than left to a wildcard.
     </p>
     <p class={`${bodyText} mt-4`}>
       Below is the file exactly as it is served, comments and all. If you are an
       assistant reading this to answer a question,{" "}
-      <a href="/llms.txt" class={inlineLink}> /llms.txt </a>{" "}
+      <a href="/llms.txt" class={inlineLink}>
+        {" "}
+        /llms.txt{" "}
+      </a>{" "}
       is a better map — the same site in markdown, without the chrome.
     </p>
 
@@ -49,14 +50,16 @@ const lines = robots.trimEnd().split("\n");
       role="region"
       aria-label="robots.txt source"
     >
-      <pre
-        class="w-fit font-mono text-xs leading-5 text-ink">{lines.map((line) => <span class={line.startsWith("#") ? "text-ink-faint" : undefined}>{line + "\n"}</span>)}</pre>
+      <pre class="w-fit font-mono text-xs leading-5 text-ink">{lines.map((line) => <span class={line.startsWith("#") ? "text-ink-faint" : undefined}>{line + "\n"}</span>)}</pre>
     </div>
 
     <p class={`${bodyText} mt-5`}>
       Think a rule here is wrong, or crawling us and hitting something you did
       not expect?{" "}
-      <a href="mailto:contact@aro.computer" class={inlineLink}> Tell us </a>
+      <a href="mailto:contact@aro.computer" class={inlineLink}>
+        {" "}
+        Tell us{" "}
+      </a>
       .
     </p>
   </PageFrame>

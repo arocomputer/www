@@ -68,74 +68,66 @@ const monoAddr = "font-mono text-ink";
   robots="noindex, nofollow"
 >
   <PageFrame>
-    {
-      view === "invalid" && (
-        <>
-          <h1 class="t-page">This link isn’t valid</h1>
-          <p class={`${bodyText} mt-8`}>
-            This unsubscribe link is missing or has expired. Please use the link
-            in a recent email, or email{" "}
-            <a href="mailto:contact@aro.computer" class={inlineLink}>
-              contact@aro.computer
-            </a>{" "}
-            and we’ll take care of it.
-          </p>
-        </>
-      )
-    }
-    {
-      view === "done" && (
-        <>
-          <h1 class="t-page">You’re unsubscribed</h1>
-          <p class={`${bodyText} mt-8`}>
-            <span class={monoAddr}>{who}</span> won’t receive further marketing
-            email from Aro. Changes can take up to 48 hours to take full effect.
-          </p>
-          <p class={`${mutedText} mt-4`}>
-            Essential messages tied to your account or security may still be
-            sent. Changed your mind?{" "}
-            <a href="mailto:contact@aro.computer" class={inlineLink}>
-              Get in touch
-            </a>
-            .
-          </p>
-        </>
-      )
-    }
-    {
-      view === "error" && (
-        <>
-          <h1 class="t-page">Something went wrong</h1>
-          <p class={`${bodyText} mt-8`}>
-            We couldn’t update your preferences just now. Please email{" "}
-            <a href="mailto:contact@aro.computer" class={inlineLink}>
-              contact@aro.computer
-            </a>{" "}
-            and we’ll remove you right away.
-          </p>
-        </>
-      )
-    }
-    {
-      view === "confirm" && (
-        <>
-          <h1 class="t-page">Unsubscribe</h1>
-          <p class={`${bodyText} mt-8`}>
-            Stop sending marketing email to <span class={monoAddr}>{who}</span>?
-            You can resubscribe anytime by reaching out.
-          </p>
-          <form method="post" class="mt-10">
-            <input type="hidden" name="token" value={token} />
-            <button type="submit" class={buttonClass}>
-              Confirm unsubscribe
-            </button>
-          </form>
-          <p class={`${mutedText} mt-6`}>
-            Not you, or didn’t mean to open this? You can safely close this page
-            — nothing changes until you confirm.
-          </p>
-        </>
-      )
-    }
+    {view === "invalid" && (
+      <>
+        <h1 class="t-page">This link isn’t valid</h1>
+        <p class={`${bodyText} mt-8`}>
+          This unsubscribe link is missing or has expired. Please use the link
+          in a recent email, or email{" "}
+          <a href="mailto:contact@aro.computer" class={inlineLink}>
+            contact@aro.computer
+          </a>{" "}
+          and we’ll take care of it.
+        </p>
+      </>
+    )}
+    {view === "done" && (
+      <>
+        <h1 class="t-page">You’re unsubscribed</h1>
+        <p class={`${bodyText} mt-8`}>
+          <span class={monoAddr}>{who}</span> won’t receive further marketing
+          email from Aro. Changes can take up to 48 hours to take full effect.
+        </p>
+        <p class={`${mutedText} mt-4`}>
+          Essential messages tied to your account or security may still be sent.
+          Changed your mind?{" "}
+          <a href="mailto:contact@aro.computer" class={inlineLink}>
+            Get in touch
+          </a>
+          .
+        </p>
+      </>
+    )}
+    {view === "error" && (
+      <>
+        <h1 class="t-page">Something went wrong</h1>
+        <p class={`${bodyText} mt-8`}>
+          We couldn’t update your preferences just now. Please email{" "}
+          <a href="mailto:contact@aro.computer" class={inlineLink}>
+            contact@aro.computer
+          </a>{" "}
+          and we’ll remove you right away.
+        </p>
+      </>
+    )}
+    {view === "confirm" && (
+      <>
+        <h1 class="t-page">Unsubscribe</h1>
+        <p class={`${bodyText} mt-8`}>
+          Stop sending marketing email to <span class={monoAddr}>{who}</span>?
+          You can resubscribe anytime by reaching out.
+        </p>
+        <form method="post" class="mt-10">
+          <input type="hidden" name="token" value={token} />
+          <button type="submit" class={buttonClass}>
+            Confirm unsubscribe
+          </button>
+        </form>
+        <p class={`${mutedText} mt-6`}>
+          Not you, or didn’t mean to open this? You can safely close this page —
+          nothing changes until you confirm.
+        </p>
+      </>
+    )}
   </PageFrame>
 </Aro>
