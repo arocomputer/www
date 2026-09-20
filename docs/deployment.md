@@ -30,10 +30,10 @@ routing changes, run `npm run test:routes` against `npm run preview`, which
 covers Aro and e on the apex and e hosts. CI runs this suite after
 the production build.
 
-The deploy workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a
-token allowed to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. `npm run deploy`
-builds and deploys from a machine with the same access; use it only with
-authorization.
+The deploy workflow uses the `Production` environment. It needs a
+`CLOUDFLARE_API_TOKEN` secret allowed to edit Workers and a
+`CLOUDFLARE_ACCOUNT_ID` variable. `npm run deploy` builds and deploys from a
+machine with the same access; use it only with authorization.
 
 Runtime configuration lives on the Worker, not in the build. Set each secret
 from [Contact and email](contact.md) with `npx wrangler secret put NAME`; a new
