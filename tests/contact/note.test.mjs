@@ -4,7 +4,7 @@ import {
   NOTE_LIMITS,
   suggestSubject,
   validateNote,
-} from "../../src/lib/contact/note.ts";
+} from "../../src/shared/contact/note.ts";
 
 const note = {
   name: "Sam",

@@ -3,12 +3,12 @@
  * Release notes shared with GitHub, rendered per request from the release
  * list `cachedReleases` keeps for five minutes.
  */
-import E from "../../layouts/E.astro";
-import SiteFrame from "../../components/e/SiteFrame.astro";
-import ReleaseText from "../../components/e/ReleaseText.astro";
-import { cachedReleases, groups, type Release } from "../../lib/e/releases";
-import firstRelease from "../../lib/e/first-release.json";
-import "../../styles/e/changelog.css";
+import E from "@/sites/e/layouts/E.astro";
+import SiteFrame from "@/sites/e/components/SiteFrame.astro";
+import ReleaseText from "@/sites/e/components/ReleaseText.astro";
+import { cachedReleases, groups, type Release } from "@/sites/e/data/releases";
+import firstRelease from "@/sites/e/data/first-release.json";
+import "@/sites/e/styles/changelog.css";
 
 export const prerender = false;
 

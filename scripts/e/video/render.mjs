@@ -1,5 +1,5 @@
 import { spawn, execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, writeFile, rm, access } from "node:fs/promises";
+import { mkdtemp, writeFile, rm, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ if (!chrome)
   throw new Error(
     "Usage: node scripts/e/video/render.mjs /path/to/chrome [dev-origin]",
   );
-const route = join(root, "src/app/(products)/e/demo-export");
+const route = join(root, "src/pages/e/demo-export.astro");
 try {
   await access(route);
   throw new Error("demo-export already exists; refusing to replace it");
@@ -23,10 +23,9 @@ const scratch = await mkdtemp(join(tmpdir(), "e-video-"));
 let browser;
 let socket;
 try {
-  await mkdir(route);
   await writeFile(
-    join(route, "page.tsx"),
-    'export { default } from "../../../../../scripts/e/video/frame";\n',
+    route,
+    '---\nimport VideoFrame from "../../../scripts/e/video/frame";\n---\n<VideoFrame client:load />\n',
   );
   browser = spawn(
     chrome,
@@ -103,7 +102,7 @@ try {
   if (!duration)
     throw new Error("The export page did not load. Check the dev server.");
   await evaluate(
-    `document.fonts.ready.then(() => { document.querySelector('nextjs-portal')?.remove(); window.exportAnimations = new Map(); })`,
+    `document.fonts.ready.then(() => { window.exportAnimations = new Map(); })`,
   );
   const fps = 30;
   const count = Math.ceil((duration / 1000) * fps);

@@ -2,7 +2,7 @@
 
 Aro lists a direct `mailto:contact@aro.computer` link instead of a form. e keeps
 its product contact form and review flow through `/api/contact`, sharing
-`src/lib/contact/note.ts` for field limits and validation.
+`src/shared/contact/note.ts` for field limits and validation.
 e’s contact text fields retain their resting appearance on focus, with only the
 text caret indicating editing.
 Server delivery, subscriptions, and unsubscribe behavior use Resend.
@@ -36,7 +36,7 @@ out of Git.
 
 A missing sending key or sender returns 503. Missing timing-token keys disable
 that check. Contact attempts count in the `RateLimiter` Durable Object
-(`src/lib/contact/rate-limiter.ts`): five per IP in a window that opens at the
+(`src/shared/contact/rate-limiter.ts`): five per IP in a window that opens at the
 first attempt and lasts ten minutes, shared by every Worker instance. Without
 the binding (Node tests) the count is kept in memory; limiter errors are logged
 and fail open. A Cloudflare rate limiting rule on the zone is the outer burst
@@ -60,7 +60,7 @@ Ordinary development and browser checks must not send real mail.
 
 ## Subscriptions and campaigns
 
-`src/lib/email/` owns subscriber updates, recipient-specific marketing messages,
+`src/shared/email/` owns subscriber updates, recipient-specific marketing messages,
 campaign iteration, and signed unsubscribe links. The list key should have only
 the contact permissions it needs; do not give the public sending key broader
 permissions for convenience.
@@ -81,6 +81,7 @@ changing a query string alone must not imply a successful unsubscribe.
 
 ## Operator
 
-`src/lib/operator.ts` supplies the legal operator name. Keep legal-party names
-and outgoing postal details accurate. Do not add a corporate suffix based on
-branding or an assumption about incorporation.
+`src/shared/operator.ts` identifies the current operator as Fischer Hunt, doing
+business as The Aro Computer Co. Keep legal-party names and outgoing postal
+details accurate. Do not add a corporate suffix based on branding or an
+assumption about incorporation.

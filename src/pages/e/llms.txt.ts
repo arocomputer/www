@@ -1,4 +1,8 @@
-import { groupDocs, groups, publicDocPath } from "../../components/e/docs/data";
+import {
+  groupDocs,
+  groups,
+  publicDocPath,
+} from "@/sites/e/components/docs/data";
 
 /** Public product facts and primary documentation for assistants and readers. */
 export function GET() {

@@ -6,9 +6,9 @@
  * the previous/next links the index gives it.
  */
 import type { GetStaticPaths } from "astro";
-import EDocs from "../../../layouts/EDocs.astro";
-import DocArticle from "../../../components/e/docs/DocArticle.astro";
-import Guide from "../../../components/e/docs/Guide.astro";
+import EDocs from "@/sites/e/layouts/EDocs.astro";
+import DocArticle from "@/sites/e/components/docs/DocArticle.astro";
+import Guide from "@/sites/e/components/docs/Guide.astro";
 import {
   HOME_ROUTE,
   docs,
@@ -16,7 +16,7 @@ import {
   groups,
   type Doc,
   type Group,
-} from "../../../components/e/docs/data";
+} from "@/sites/e/components/docs/data";
 
 export const getStaticPaths = (() => [
   // The docs root renders the home guide, so its own slug is not a page.

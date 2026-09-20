@@ -8,8 +8,8 @@ the guides relevant to the task, then check the implementation.
 ## Working rules
 
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
-- Keep changes simple. Components belong to their site; shared contact and email
-  behavior belongs in `src/lib`. See [Architecture](docs/architecture.md).
+- Keep changes simple. Site code belongs in `src/sites`; shared contact and email
+  behavior belongs in `src/shared`. See [Architecture](docs/architecture.md).
 - Preserve public routes, contact protections, legal qualifiers, and consent.
   See [Contact and email](docs/contact.md) before touching delivery or subscriptions.
 - Use existing Astro and React components and CSS. Add dependencies only for a concrete need.
@@ -38,5 +38,5 @@ Follow [Deployment](docs/deployment.md). Do not merge, publish, send mail, or
 deploy without authorization. A merge to `main` deploys production through
 `.github/workflows/deploy.yml`; `npm run deploy` does the same from a machine.
 
-Keep the required check names `Lint & typecheck` and `Secret scan`. Worker
+Keep the required check names `Build and test` and `Scan for secrets`. Worker
 secrets are set with `wrangler secret put`, never committed or passed to the build.

@@ -4,9 +4,9 @@
  * lands on is the repository's own text rather than a copy of it. The guide's
  * slug is not a second URL for the same page.
  */
-import Guide from "../../components/e/docs/Guide.astro";
-import { home } from "../../components/e/docs/data";
-import { Installer } from "../../components/e/installer";
+import Guide from "@/sites/e/components/docs/Guide.astro";
+import { home } from "@/sites/e/components/docs/data";
+import { Installer } from "@/sites/e/components/installer";
 ---
 
 <Guide entry={home()} installSection="install">

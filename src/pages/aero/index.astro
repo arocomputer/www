@@ -1,21 +1,27 @@
 ---
-/** Aero's initial product page introduces the browser and its public source. */
-import Aero from "../../layouts/Aero.astro";
+/** Aero's product page introduces the native macOS browser. */
+import Aero from "@/sites/aero/layouts/Aero.astro";
+import Header from "@/sites/aero/components/Header.astro";
+import wordmarkUrl from "@/sites/aero/assets/wordmark.svg?url";
 ---
 
 <Aero canonical="https://aero.aro.computer">
-  <main id="main" class="aero-home">
-    <div class="aero-mark" aria-hidden="true">
-      <img src="/aero/icon.svg" alt="" />
-    </div>
-    <p class="aero-company">A browser by Aro</p>
-    <h1>Aero</h1>
-    <p class="aero-intro">
-      A small, fast browser for macOS, built with AppKit and the system&rsquo;s
-      WebKit.
-    </p>
-    <a class="aero-link" href="https://github.com/arocomputer/aero">
-      View Aero on GitHub <span aria-hidden="true">↗</span>
-    </a>
+  <Header />
+  <main id="main">
+    <section class="aero-home" aria-labelledby="aero-title">
+      <img class="aero-home-wordmark" src={wordmarkUrl} alt="Aero" />
+      <h1 id="aero-title">
+        <span>Extremely fast.</span>
+        <span>For agents and humans.</span>
+      </h1>
+      <p class="aero-home-status">In Development</p>
+    </section>
   </main>
+
+  <footer class="aero-footer">
+    <p>
+      © 2026 Fischer Hunt, doing business as{" "}
+      <a href="https://aro.computer">The Aro Computer Co.</a>
+    </p>
+  </footer>
 </Aero>
