@@ -1,9 +1,9 @@
 import type { APIContext } from "astro";
 import { env } from "cloudflare:workers";
-import { rateLimit } from "@/lib/contact/rate-limit";
-import { isConfigured, verifyFormToken } from "@/lib/contact/form-token";
-import { subscribeContact } from "@/lib/email/subscribers";
-import { validateNote, type ContactNote } from "@/lib/contact/note";
+import { rateLimit } from "@/shared/contact/rate-limit";
+import { isConfigured, verifyFormToken } from "@/shared/contact/form-token";
+import { subscribeContact } from "@/shared/email/subscribers";
+import { validateNote, type ContactNote } from "@/shared/contact/note";
 
 // Delivers contact-form submissions as email via Resend (https://resend.com).
 // Configuration lives in Worker secrets and vars — see docs/contact.md. If the

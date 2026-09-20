@@ -1,4 +1,4 @@
-import { isConfigured, mintFormToken } from "@/lib/contact/form-token";
+import { isConfigured, mintFormToken } from "@/shared/contact/form-token";
 
 // Mints the timing token the contact form submits back.
 export const prerender = false;

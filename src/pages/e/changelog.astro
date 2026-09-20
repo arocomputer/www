@@ -3,12 +3,12 @@
  * Release notes shared with GitHub, rendered per request from the release
  * list `cachedReleases` keeps for five minutes.
  */
-import E from "../../layouts/E.astro";
-import SiteFrame from "../../components/e/SiteFrame.astro";
-import ReleaseText from "../../components/e/ReleaseText.astro";
-import { cachedReleases, groups, type Release } from "../../lib/e/releases";
-import firstRelease from "../../lib/e/first-release.json";
-import "../../styles/e/changelog.css";
+import E from "@/sites/e/layouts/E.astro";
+import SiteFrame from "@/sites/e/components/SiteFrame.astro";
+import ReleaseText from "@/sites/e/components/ReleaseText.astro";
+import { cachedReleases, groups, type Release } from "@/sites/e/data/releases";
+import firstRelease from "@/sites/e/data/first-release.json";
+import "@/sites/e/styles/changelog.css";
 
 export const prerender = false;
 
@@ -33,55 +33,57 @@ Astro.response.headers.set(
 >
   <SiteFrame>
     <article class="e-changelog">
-      {releases.map((release, index) => {
-        const id = `v${release.version.replaceAll(".", "-")}`;
-        const url = release.url;
-        const Heading = index === 0 ? "h1" : "h2";
-        const GroupHeading = index === 0 ? "h2" : "h3";
-        return (
-          <section aria-labelledby={id}>
-            <div class="e-changelog-meta">
-              {url ? (
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  {release.version}
-                </a>
-              ) : (
-                <span>{release.version}</span>
-              )}
-              <time datetime={release.publishedAt}>
-                {date.format(new Date(release.publishedAt))}
-              </time>
-            </div>
-            <div>
-              <Heading id={id} class="e-release-title">
-                <ReleaseText text={release.title} />
-              </Heading>
-              <p>
-                <ReleaseText text={release.intro} />
-              </p>
-              {groups
-                .filter((group) => release.groups[group].length)
-                .map((group) => (
-                  <div>
-                    <GroupHeading>{group}</GroupHeading>
-                    <ul>
-                      {release.groups[group].map((item) => (
-                        <li>
-                          <ReleaseText text={item} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              {url && (
+      {
+        releases.map((release, index) => {
+          const id = `v${release.version.replaceAll(".", "-")}`;
+          const url = release.url;
+          const Heading = index === 0 ? "h1" : "h2";
+          const GroupHeading = index === 0 ? "h2" : "h3";
+          return (
+            <section aria-labelledby={id}>
+              <div class="e-changelog-meta">
+                {url ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {release.version}
+                  </a>
+                ) : (
+                  <span>{release.version}</span>
+                )}
+                <time datetime={release.publishedAt}>
+                  {date.format(new Date(release.publishedAt))}
+                </time>
+              </div>
+              <div>
+                <Heading id={id} class="e-release-title">
+                  <ReleaseText text={release.title} />
+                </Heading>
                 <p>
-                  <a href={url}>Release notes and downloads</a>
+                  <ReleaseText text={release.intro} />
                 </p>
-              )}
-            </div>
-          </section>
-        );
-      })}
+                {groups
+                  .filter((group) => release.groups[group].length)
+                  .map((group) => (
+                    <div>
+                      <GroupHeading>{group}</GroupHeading>
+                      <ul>
+                        {release.groups[group].map((item) => (
+                          <li>
+                            <ReleaseText text={item} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                {url && (
+                  <p>
+                    <a href={url}>Release notes and downloads</a>
+                  </p>
+                )}
+              </div>
+            </section>
+          );
+        })
+      }
     </article>
   </SiteFrame>
 </E>

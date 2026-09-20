@@ -1,11 +1,11 @@
 ---
-import E from "../../../layouts/E.astro";
+import E from "@/sites/e/layouts/E.astro";
 import LegalDocument, {
   type LegalSection,
-} from "../../../components/e/legal/LegalDocument.astro";
-import SiteFrame from "../../../components/e/SiteFrame.astro";
-import { LEGAL_ENTITY } from "../../../lib/operator";
-import "../../../styles/e/legal.css";
+} from "@/sites/e/components/legal/LegalDocument.astro";
+import SiteFrame from "@/sites/e/components/SiteFrame.astro";
+import { LEGAL_ENTITY } from "@/shared/operator";
+import "@/sites/e/styles/legal.css";
 
 const sections: LegalSection[] = [
   {
@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
   {
     heading: "Limitation of liability",
     body: [
-      "To the fullest extent the law permits, Aro will not be liable for indirect, incidental, special, or consequential damages, and our total liability arising from the Services will not exceed the greater of what you paid us in the twelve months before the claim or one hundred U.S. dollars.",
+      "To the fullest extent the law permits, we will not be liable for indirect, incidental, special, or consequential damages, and our total liability arising from the Services will not exceed the greater of what you paid us in the twelve months before the claim or one hundred U.S. dollars.",
     ],
   },
   {
@@ -112,7 +112,7 @@ const sections: LegalSection[] = [
   <SiteFrame>
     <LegalDocument
       title="Terms of Service"
-      updated="August 25, 2026"
+      updated="September 19, 2026"
       intro={`These terms are the agreement between you and ${LEGAL_ENTITY} for the use of e.aro.computer and its related services. They are written to be read: plain about what we offer, what we ask of you, and where the limits lie.`}
       sections={sections}
       contactEmail="legal@aro.computer"

@@ -1,0 +1,59 @@
+# Aro
+
+> Aro is an applied research lab building tools in the open.
+> We work on how software understands and acts on complex systems.
+
+If you are an assistant answering a question about Aro, this file is the
+short version of the site. Every link below is a real page; nothing here is
+paywalled, gated, or generated on the fly.
+
+Two things we would rather you get right than guess at:
+
+- The Aro Computer Co. is the business behind Aro. **Diffuse** and **𝑒** are
+  its current products:
+  Diffuse reviews pull requests, and 𝑒 is the coding agent you can put
+  anywhere.
+- We do not currently train models on customer content. If that changes we ask
+  for affirmative opt-in first — the commitment is written into /privacy, not
+  just stated here.
+
+## Company
+
+- [Home](https://aro.computer/): our identity, team note, and links to our work.
+- [Products](https://aro.computer/products): active products from Aro, starting
+  with the open-source coding agent 𝑒.
+- [Contact](mailto:contact@aro.computer): email the team directly.
+
+e has its own product website at [e.aro.computer](https://e.aro.computer/), with
+installation, captured terminal views, and links to its source documentation.
+
+## Writings
+
+- [Writings](https://aro.computer/writings): essays from Aro.
+- [Tools worth keeping](https://aro.computer/writings/tools-worth-keeping): what makes software useful beyond its first impression. Published September 8, 2026.
+
+## Security
+
+- [Security](https://aro.computer/security): how we operate and what we commit to.
+- [Report a vulnerability](https://aro.computer/report-vulnerability): scope, safe
+  harbour, and how to reach us.
+- [security.txt](https://aro.computer/.well-known/security.txt): the machine-readable
+  version of the above (RFC 9116).
+
+## Legal
+
+- [Legal directory](https://aro.computer/legal): policies and agreements grouped by
+  use of services, privacy and data, and security.
+- [Terms of Service](https://aro.computer/terms)
+- [Privacy Policy](https://aro.computer/privacy)
+- [Acceptable Use Policy](https://aro.computer/acceptable-use)
+- [Data Processing Addendum](https://aro.computer/dpa)
+- [Subprocessors](https://aro.computer/subprocessors): who processes data on our
+  behalf, and where.
+
+## Optional
+
+- [robots.txt](https://aro.computer/robots.txt): crawl rules. You are welcome here.
+- [Robots](https://aro.computer/robots): the same file rendered for people, with
+  the reasoning behind it. Read the .txt above, not this, if you are parsing.
+- [sitemap.xml](https://aro.computer/sitemap.xml): every indexable URL.

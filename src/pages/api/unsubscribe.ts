@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { verifyUnsubToken, unsubscribeEmail } from "@/lib/email/unsubscribe";
+import { verifyUnsubToken, unsubscribeEmail } from "@/shared/email/unsubscribe";
 
 export const prerender = false;
 

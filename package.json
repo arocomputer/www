@@ -15,12 +15,12 @@
     "format:check": "prettier --check .",
     "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs tests/e/releases.test.mjs tests/e/docs.test.mjs",
     "test:recording": "python3 -B -m unittest discover -s tests/e -p 'test_*.py'",
-    "test:routes": "node --test tests/e/home-routing.test.mjs",
+    "test:routes": "node --test tests/routing/hosts.test.mjs",
     "prebuild": "npm run docs",
     "predev": "npm run docs",
     "pretypecheck": "npm run docs && wrangler types",
     "docs": "node scripts/e/docs/docs.mjs",
-    "social": "for script in scripts/social/*.mjs; do node \"$script\" || exit 1; done"
+    "social": "node scripts/aro/social.mjs && node scripts/e/social/render.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.3.1",
@@ -43,7 +43,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9",
-    "@cloudflare/workers-types": "^5",
     "@eslint/js": "^10",
     "@types/node": "^26",
     "@types/react": "^19",

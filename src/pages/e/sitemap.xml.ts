@@ -1,4 +1,4 @@
-import { docs, groups, publicDocPath } from "../../components/e/docs/data";
+import { docs, groups, publicDocPath } from "@/sites/e/components/docs/data";
 
 /** Index e's stable pages and every generated guide on the canonical domain. */
 export function GET() {

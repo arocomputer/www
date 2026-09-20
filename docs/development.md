@@ -9,10 +9,10 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e
-under <http://localhost:4321/e>. Host routing, redirects, security headers, and
-the API endpoints belong to the Worker in `src/worker.ts`; check them against
-the built site:
+`npm run dev` is Astro's dev server: Aro at <http://localhost:4321>, e under
+<http://localhost:4321/e>, and Aero under <http://localhost:4321/aero>. Host
+routing, redirects, security headers, and the API endpoints belong to the Worker
+in `src/worker.ts`; check them against the built site:
 
 ```sh
 npm run preview                              # build, then serve the Worker
@@ -75,7 +75,7 @@ Recording tests require Python 3. The route tests require `npm run preview` at
 port 8787. For another port:
 
 ```sh
-E_TEST_ORIGIN=http://localhost:8790 npm run test:routes
+ROUTING_TEST_ORIGIN=http://localhost:8790 npm run test:routes
 ```
 
 `npm run build` runs `astro build`, then `scripts/e/docs/index-docs.mjs`. It
@@ -94,6 +94,7 @@ Report what was actually inspected.
 | Area          | Verify                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Aro layout    | Static lockup, fixed corner links, hover underlines, manifesto, writings, legal directory                                                                     |
+| Aero layout   | Detached header, official marks, static product introduction, source link, footer, and 404                                                                    |
 | e layout      | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                                                                        |
 | Terminal demo | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay                                                                    |
 | Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
@@ -111,7 +112,7 @@ rebuild after changing public docs content.
   generated types, and `.wrangler/` local Worker state. All are safe to delete;
   rebuild afterward.
 - `public/e/pagefind/` is the generated search index. Do not commit it.
-- Browser and iOS icons come from `scripts/icons/generate.sh`, which needs Node.js
+- Browser and iOS icons come from `scripts/aro/icons/generate.sh`, which needs Node.js
   and ImageMagick. The source artwork lives beside the script.
 - The published terminal recording is committed data. Its source and export
   procedure are documented in [Terminal demo](terminal-demo.md).
@@ -131,10 +132,10 @@ JavaScript. Run a build to regenerate the search index.
 
 The product changelog renders published stable release assets from e's GitHub
 releases. `scripts/release/notes.py` in e exports reviewed Markdown into
-`release.json`; `src/lib/e/releases.ts` validates the asset and uses GitHub's
+`release.json`; `src/sites/e/data/releases.ts` validates the asset and uses GitHub's
 publication date. The page renders per request from a release list the Worker
 caches for five minutes, so new releases appear without a deployment.
-The first release predates the asset and lives in `src/lib/e/first-release.json`.
+The first release predates the asset and lives in `src/sites/e/data/first-release.json`.
 
 Keep New features, Improvements, and Fixes in that order. Drafts, prereleases,
 channel pointers, and Unreleased never appear. A failed refresh serves the last
@@ -188,8 +189,8 @@ Check the text-link underlines and the native arrow cursor at desktop and mobile
 widths. Other controls retain their focus indicators. Writings rows underline only
 their title, leaving dates and excerpts plain.
 
-`src/components/aro/posts.ts` supplies the writing index, article pages,
-publication metadata, and sitemap entries. Update `public/llms.txt` when adding
+`src/sites/aro/content/posts.ts` supplies the writing index, article pages,
+publication metadata, and sitemap entries. Update `public/aro/llms.txt` when adding
 or replacing a published essay. Retired public URLs should redirect to the index.
 
 The Aro contact page is a standard form with no chat, modal, sound, or send

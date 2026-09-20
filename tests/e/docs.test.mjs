@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { renderMarkdown } from "../../src/components/e/docs/markdown.ts";
+import { renderMarkdown } from "../../src/sites/e/components/docs/markdown.ts";
 import {
   build,
   callouts,

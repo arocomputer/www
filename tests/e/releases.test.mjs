@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseRelease, publishedReleases } from "../../src/lib/e/releases.ts";
+import {
+  parseRelease,
+  publishedReleases,
+} from "../../src/sites/e/data/releases.ts";
 const release = {
   version: "1.2.3",
   title: "A release",

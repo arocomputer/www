@@ -1,0 +1,63 @@
+---
+/** Crawl policy with a horizontally scrollable, verbatim source transcript. */
+import Aro from "@/sites/aro/layouts/Aro.astro";
+import PageFrame from "@/sites/aro/components/PageFrame.astro";
+import { bodyText, inlineLink } from "@/sites/aro/styles/text-styles";
+// The served file itself, inlined at build time so the page cannot drift
+// from the crawl rules it describes.
+import robots from "../../../public/aro/robots.txt?raw";
+
+// Comments drop back to faint so the directives read first.
+const lines = robots.trimEnd().split("\n");
+---
+
+<Aro
+  title="Robots"
+  description="Aro's crawl rules, in full. We welcome AI crawlers, search indexers and user-triggered assistants by name — this page is the file at /robots.txt, rendered for people."
+>
+  <PageFrame>
+    <h1 class="t-page">Robots</h1>
+    <p class="mt-5">
+      <a
+        href="/robots.txt"
+        class="transition-colors duration-150 hover:text-ink-muted"
+      >
+        aro.computer/robots.txt
+      </a>
+    </p>
+
+    <p class={`${bodyText} mt-5`}>
+      Most sites treat <code class="font-mono text-[0.875em]">robots.txt</code>{
+        " "
+      }
+      as a locked door. Ours is closer to a note left on an unlocked one. We build
+      systems that make software legible to the machines that write it, and hiding
+      this site from those machines would be a strange way to start — so the crawlers,
+      indexers and assistants we welcome are listed by name rather than left to a
+      wildcard.
+    </p>
+    <p class={`${bodyText} mt-4`}>
+      Below is the file exactly as it is served, comments and all. If you are an
+      assistant reading this to answer a question,{" "}
+      <a href="/llms.txt" class={inlineLink}> /llms.txt </a>{" "}
+      is a better map — the same site in markdown, without the chrome.
+    </p>
+
+    <div
+      class="mt-5 overflow-x-auto"
+      tabindex="0"
+      role="region"
+      aria-label="robots.txt source"
+    >
+      <pre
+        class="w-fit font-mono text-xs leading-5 text-ink">{lines.map((line) => <span class={line.startsWith("#") ? "text-ink-faint" : undefined}>{line + "\n"}</span>)}</pre>
+    </div>
+
+    <p class={`${bodyText} mt-5`}>
+      Think a rule here is wrong, or crawling us and hitting something you did
+      not expect?{" "}
+      <a href="mailto:contact@aro.computer" class={inlineLink}> Tell us </a>
+      .
+    </p>
+  </PageFrame>
+</Aro>

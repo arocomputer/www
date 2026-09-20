@@ -1,16 +1,17 @@
 ---
 /** A missing Aero URL stays inside Aero's site and returns visitors home. */
-import Aero from "../../layouts/Aero.astro";
+import Aero from "@/sites/aero/layouts/Aero.astro";
+import Header from "@/sites/aero/components/Header.astro";
+import aeroIconUrl from "@/sites/aero/assets/icon.svg?url";
 ---
 
 <Aero title="Not found" canonical="https://aero.aro.computer">
   <meta slot="head" name="robots" content="noindex" />
+  <Header />
   <main id="main" class="aero-not-found">
-    <img src="/aero/icon.svg" alt="" />
+    <img src={aeroIconUrl} alt="" />
     <p>404</p>
     <h1>Nothing here yet.</h1>
-    <a class="aero-link" href="/aero">
-      Back to Aero
-    </a>
+    <a class="aero-link" href="/aero"> Back to Aero </a>
   </main>
 </Aero>
