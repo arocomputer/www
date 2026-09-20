@@ -19,16 +19,19 @@ changes locally with `npm run preview` before merging.
 - Preserve human attribution. Do not add model or agent attribution trailers.
 - Do not push directly to `main`, force-push, or bypass required checks.
 
-The required check names are `Lint & typecheck` and `Secret scan`. Keep those
+The required check names are `Build and test` and `Scan for secrets`. Keep those
 exact names in workflows because branch rules depend on them. GitHub-hosted
-runners run repository checks and Gitleaks scans the full history.
+runners run the same release checks documented below, including the built
+Worker routing suite. Gitleaks scans the full history in a separate security
+workflow.
 
 ## Release checks
 
 Run formatting checks, lint, TypeScript, tests, and a production build. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
 routing changes, run `npm run test:routes` against `npm run preview`, which
-covers `/e` on the apex host and e's subdomain behavior.
+covers Aro, Aero, and e on the apex and product hosts. CI runs this suite after
+the production build.
 
 The deploy workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a
 token allowed to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. `npm run deploy`

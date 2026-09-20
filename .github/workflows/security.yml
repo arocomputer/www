@@ -1,5 +1,5 @@
-# Secret scanning for aro.computer. Light + isolated, so GitHub-hosted.
-name: Secret scan
+# Scan the full repository history for committed credentials and tokens.
+name: Security
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: secret-scan-${{ github.ref }}
+  group: security-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -20,7 +20,7 @@ permissions:
 jobs:
   gitleaks:
     # Branch rules require this exact check name.
-    name: Secret scan
+    name: Scan for secrets
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

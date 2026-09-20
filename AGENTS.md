@@ -38,5 +38,5 @@ Follow [Deployment](docs/deployment.md). Do not merge, publish, send mail, or
 deploy without authorization. A merge to `main` deploys production through
 `.github/workflows/deploy.yml`; `npm run deploy` does the same from a machine.
 
-Keep the required check names `Lint & typecheck` and `Secret scan`. Worker
+Keep the required check names `Build and test` and `Scan for secrets`. Worker
 secrets are set with `wrangler secret put`, never committed or passed to the build.
