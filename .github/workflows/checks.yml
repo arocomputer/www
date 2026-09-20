@@ -1,4 +1,4 @@
-# PR gate for Aro and its product sites. It checks source quality, behavior,
+# PR gate for Aro and e. It checks source quality, behavior,
 # the production bundle, and the host routing that the Worker applies.
 name: CI
 

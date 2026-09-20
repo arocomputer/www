@@ -1,13 +1,10 @@
 # Deployment
 
-Aro, e, and Aero are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with
-canonical domains for `aro.computer`, `e.aro.computer`, and
-`aero.aro.computer`. The Worker keeps the
-old Intuitum domains attached only to redirect each URL to its Aro equivalent.
-Cloudflare renamed the Worker in place, preserving its secrets and Durable
-Object data. A merge to `main` runs `.github/workflows/deploy.yml`, which builds
-the site and runs `wrangler deploy`. Deploys queue rather than overlap. Review
-changes locally with `npm run preview` before merging.
+Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with canonical
+domains for `aro.computer` and `e.aro.computer`. A merge to `main` runs
+`.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
+Deploys queue rather than overlap. Review changes locally with `npm run preview`
+before merging.
 
 ## Pull requests
 
@@ -30,7 +27,7 @@ workflow.
 Run formatting checks, lint, TypeScript, tests, and a production build. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
 routing changes, run `npm run test:routes` against `npm run preview`, which
-covers Aro, Aero, and e on the apex and product hosts. CI runs this suite after
+covers Aro and e on the apex and e hosts. CI runs this suite after
 the production build.
 
 The deploy workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a
@@ -49,5 +46,5 @@ The public contact endpoint relies on application checks, a ten-minute
 per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
 the aro.computer zone that blocks an IP for 10 seconds after 5 POSTs to
 `/api/contact` within 10 seconds (the longest window the Free plan allows).
-Shared product hosts use the same endpoint and rules. See
+The e host uses the same endpoint and rules. See
 [Contact and email](contact.md) for signing keys and rate-limit behavior.

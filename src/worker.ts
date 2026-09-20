@@ -1,9 +1,9 @@
 /**
- * The Worker in front of Astro: one deployment answers aro.computer and
- * e.aro.computer and aero.aro.computer. Every site has a named directory in
- * `src/pages`; this entry maps each public host onto that internal prefix so
- * public URLs stay clean, applies the browser security headers, and serves the
- * site's own 404 page for anything missing. Everything else is Astro.
+ * The Worker in front of Astro answers aro.computer and e.aro.computer. Each
+ * site has a named directory in `src/pages`; this entry maps each public host
+ * onto that internal prefix so public URLs stay clean, applies the browser
+ * security headers, and serves the site's own 404 page for anything missing.
+ * Everything else is Astro.
  */
 import astro from "@astrojs/cloudflare/entrypoints/server";
 import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
@@ -11,13 +11,7 @@ import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
 export { RateLimiter } from "./shared/contact/rate-limiter";
 
 const E_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
-const AERO_HOSTS = new Set(["aero.aro.computer", "aero.localhost"]);
-const HOST_REDIRECTS = new Map([
-  ["www.aro.computer", "aro.computer"],
-  ["intuitum.sh", "aro.computer"],
-  ["www.intuitum.sh", "aro.computer"],
-  ["e.intuitum.sh", "e.aro.computer"],
-]);
+const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
@@ -60,7 +54,7 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-/** Move an old or non-canonical hostname to its Aro equivalent. */
+/** Move a non-canonical hostname to its Aro equivalent. */
 function redirectHost(url: URL, hostname: string): Response {
   url.protocol = "https:";
   url.hostname = hostname;
@@ -78,8 +72,8 @@ function redirectHost(url: URL, hostname: string): Response {
   );
 }
 
-/** Map a product-host path onto the internal `/e` tree, or answer with a redirect. */
-function productRoute(url: URL): Response | string {
+/** Map an e host path onto the internal `/e` tree, or answer with a redirect. */
+function eRoute(url: URL): Response | string {
   const { pathname } = url;
   if (pathname === "/e" || pathname.startsWith("/e/"))
     return redirect(url, pathname.slice(2) || "/");
@@ -96,17 +90,7 @@ function productRoute(url: URL): Response | string {
   return `/e${pathname === "/" ? "" : pathname}`;
 }
 
-/** Map an Aero-host path onto the internal `/aero` tree, or answer with a redirect. */
-function aeroRoute(url: URL): Response | string {
-  const { pathname } = url;
-  if (pathname === "/aero" || pathname.startsWith("/aero/"))
-    return redirect(url, pathname.slice(5) || "/");
-  if (pathname.startsWith("/_astro/")) return pathname;
-  if (pathname === "/favicon.ico") return "/aero/icon.svg";
-  return `/aero${pathname === "/" ? "" : pathname}`;
-}
-
-/** Map the apex host onto Aro while leaving product previews and APIs intact. */
+/** Map the apex host onto Aro while leaving the e preview and APIs intact. */
 function aroRoute(url: URL): Response | string {
   const { pathname } = url;
   if (pathname === "/aro" || pathname.startsWith("/aro/"))
@@ -114,8 +98,6 @@ function aroRoute(url: URL): Response | string {
   if (
     pathname === "/e" ||
     pathname.startsWith("/e/") ||
-    pathname === "/aero" ||
-    pathname.startsWith("/aero/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_astro/")
@@ -133,9 +115,8 @@ export default {
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 
-    const isAeroHost = Boolean(host && AERO_HOSTS.has(host));
     const isEHost = Boolean(host && E_HOSTS.has(host));
-    if (!isAeroHost && !isEHost) {
+    if (!isEHost) {
       if (url.pathname.startsWith("/blog/"))
         return redirect(
           url,
@@ -146,12 +127,8 @@ export default {
     }
 
     let internal: string;
-    if (isAeroHost) {
-      const route = aeroRoute(url);
-      if (route instanceof Response) return route;
-      internal = route;
-    } else if (isEHost) {
-      const route = productRoute(url);
+    if (isEHost) {
+      const route = eRoute(url);
       if (route instanceof Response) return route;
       internal = route;
     } else {
@@ -167,13 +144,11 @@ export default {
       request = new Request(url.toString(), request);
     }
     let response = await astro.fetch(request, env, ctx);
-    const site404 = internal.startsWith("/aero/")
-      ? "/aero/404"
-      : internal.startsWith("/e/")
-        ? "/e/404"
-        : internal.startsWith("/aro/")
-          ? "/aro/404"
-          : undefined;
+    const site404 = internal.startsWith("/e/")
+      ? "/e/404"
+      : internal.startsWith("/aro/")
+        ? "/aro/404"
+        : undefined;
     if (response.status === 404 && site404) {
       const page = await env.ASSETS.fetch(new URL(site404, url).toString());
       response = new Response(page.body, {

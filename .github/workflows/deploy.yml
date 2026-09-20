@@ -1,4 +1,4 @@
-# Ships main to the Cloudflare Worker that serves Aro and its product sites.
+# Ships main to the Cloudflare Worker that serves Aro and e.
 # Runtime secrets live on the Worker (docs/contact.md), not in this workflow.
 name: Deploy
 

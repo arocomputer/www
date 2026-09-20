@@ -23,6 +23,26 @@ function request(path, host) {
   });
 }
 
+/** Read one rendered page while preserving the same explicit host behavior. */
+function page(path, host) {
+  return new Promise((resolve, reject) => {
+    const req = get(
+      new URL(path, origin),
+      { headers: host ? { host } : {} },
+      (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => (body += chunk));
+        response.on("end", () => resolve({ response, body }));
+      },
+    );
+    req.on("error", reject);
+    req.setTimeout(10000, () =>
+      req.destroy(new Error("Preview server did not respond")),
+    );
+  });
+}
+
 /** Assert a 308 whose Location resolves to the given path and query. */
 async function assertRedirect(path, host, pathname, search = "") {
   const response = await request(path, host);
@@ -32,24 +52,14 @@ async function assertRedirect(path, host, pathname, search = "") {
   assert.equal(destination.search, search);
 }
 
-/** Assert that a retired host moves to its Aro replacement without losing the URL. */
+/** Assert that a host moves to its canonical replacement without losing the URL. */
 async function assertHostRedirect(path, host, destination) {
   const response = await request(path, host);
   assert.equal(response.statusCode, 308, `${host} ${path}`);
   assert.equal(response.headers.location, destination);
 }
 
-test("retired and www hosts redirect to the canonical Aro hosts", async () => {
-  await assertHostRedirect(
-    "/writings?page=2",
-    "intuitum.sh",
-    "https://aro.computer/writings?page=2",
-  );
-  await assertHostRedirect(
-    "/docs?from=old",
-    "e.intuitum.sh",
-    "https://e.aro.computer/docs?from=old",
-  );
+test("the www host redirects to the canonical Aro host", async () => {
   await assertHostRedirect(
     "/legal",
     "www.aro.computer",
@@ -57,7 +67,7 @@ test("retired and www hosts redirect to the canonical Aro hosts", async () => {
   );
 });
 
-test("product hosts canonicalize the home link and preserve its query", async () => {
+test("e hosts canonicalize the home link and preserve its query", async () => {
   for (const host of ["e.aro.computer", "e.localhost"]) {
     await assertRedirect("/e?from=docs", host, "/", "?from=docs");
   }
@@ -83,16 +93,15 @@ test("the apex host serves Aro at clean paths and hides its internal prefix", as
   );
 });
 
-test("the Aero host serves its clean root and canonicalizes its prefix", async () => {
-  for (const host of ["aero.aro.computer", "aero.localhost"]) {
-    const home = await request("/", host);
-    assert.equal(home.statusCode, 200);
-    await assertRedirect("/aero?from=apex", host, "/", "?from=apex");
-  }
+test("the Aro product directory links to Aero's canonical domain", async () => {
+  const { response, body } = await page("/products");
+  assert.equal(response.statusCode, 200);
+  assert.match(body, /href="https:\/\/aerobrowser\.app"/);
+  assert.doesNotMatch(body, /aero\.aro\.computer/);
 });
 
-// Product hosts drop the internal /e prefix so nav links land on clean URLs.
-test("product hosts canonicalize prefixed product paths", async () => {
+// e hosts drop the internal /e prefix so navigation lands on clean URLs.
+test("e hosts canonicalize prefixed paths", async () => {
   for (const host of ["e.aro.computer", "e.localhost"]) {
     await assertRedirect(
       "/e/docs/safety?from=nav",
@@ -109,17 +118,13 @@ test("each host serves its own favicon", async () => {
   assert.equal(product.statusCode, 200);
   assert.match(product.headers["content-type"], /svg/);
 
-  const aero = await request("/favicon.ico", "aero.localhost");
-  assert.equal(aero.statusCode, 200);
-  assert.match(aero.headers["content-type"], /svg/);
-
   const apex = await request("/favicon.ico");
   assert.equal(apex.statusCode, 200);
   assert.match(apex.headers["content-type"], /icon/);
 });
 
 test("each host serves its own security policy", async () => {
-  for (const host of [undefined, "e.localhost", "aero.localhost"]) {
+  for (const host of [undefined, "e.localhost"]) {
     const response = await request("/.well-known/security.txt", host);
     assert.equal(response.statusCode, 200, host ?? "apex");
     assert.match(response.headers["content-type"], /text\/plain/);
@@ -140,13 +145,13 @@ test("Aro public files keep their clean root URLs", async () => {
 });
 
 test("unknown paths use the current host's missing page", async () => {
-  for (const host of [undefined, "e.localhost", "aero.localhost"]) {
+  for (const host of [undefined, "e.localhost"]) {
     const response = await request("/definitely-not-a-route", host);
     assert.equal(response.statusCode, 404, host ?? "apex");
   }
 });
 
-test("retired guide slugs redirect on the apex and product hosts", async () => {
+test("retired guide slugs redirect on the Aro and e hosts", async () => {
   const aliases = [
     ["customization", "customize"],
     ["prompts", "prompt-templates"],
@@ -165,7 +170,7 @@ test("retired guide slugs redirect on the apex and product hosts", async () => {
   }
 });
 
-// The legacy safety guide moved to the legal tree; the product host answers
+// The legacy safety guide moved to the legal tree; the e host answers
 // with the prefixed path and the next request strips it, as the Next site did.
 test("the safety guide redirects to its legal page", async () => {
   await assertRedirect("/docs/safety", "e.localhost", "/e/legal/safety");
