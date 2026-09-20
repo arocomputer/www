@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 
 const INTERNAL_PREFIXES = [
   "/aro",
-  "/aero",
   "/e",
   "/api",
   "/_astro",
@@ -85,7 +84,7 @@ const aroDevRoutes = {
 };
 
 /**
- * One Astro project serves Aro and its product subdomains from one Worker.
+ * One Astro project serves Aro and e from one Worker.
  * Each site has a named tree under `src/pages`; `src/worker.ts` maps public
  * hosts onto those internal prefixes. Everything prerenders to static assets
  * except endpoints that mark `prerender = false`.

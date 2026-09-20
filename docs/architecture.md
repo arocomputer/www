@@ -1,6 +1,6 @@
 # Architecture
 
-One Astro project serves three independent websites and a shared set of server
+One Astro project serves two independent websites and a shared set of server
 endpoints, deployed as one Cloudflare Worker. Pages prerender to static assets;
 the endpoints and the changelog render on request.
 
@@ -10,14 +10,12 @@ src/
   pages/                      thin route entries grouped by internal site prefix
     aro/                      aro.computer
       writings/               essay pages
-    aero/                     aero.aro.computer; /aero preview on the apex host
     e/                        e.aro.computer; /e preview on the apex host
       docs/                   imported guides
       legal/                  product policies
     api/                      contact, form-token, and unsubscribe endpoints
   sites/
     aro/                      Aro assets, components, content, layout, and styles
-    aero/                     Aero assets, components, layout, and styles
     e/                        e assets, components, release data, layouts, and styles
   shared/
     contact/                  note validation, timing tokens, and rate limits
@@ -39,7 +37,6 @@ tests/
   routing/                    host mapping, redirects, public files, and missing pages
 public/
   aro/                        stable Aro assets mapped onto clean root URLs
-  aero/                       stable Aero favicon and security policy
   e/                          favicon, demo video, poster, and Pagefind assets
 docs/                         contributor guides
 wrangler.jsonc                Worker name, compatibility, and custom domains
@@ -56,7 +53,7 @@ their implementation through the `@/sites` alias. The email and contact modules
 in `src/shared` serve multiple sites and do not import site UI. `operator.ts`
 supplies the legal name used by the sites.
 
-The three sites have separate root layouts and stylesheets. Every aro.computer
+The two sites have separate root layouts and stylesheets. Every aro.computer
 route renders inside `SiteFrame`: the mark, the page's own `<main>`, and a
 footer holding Products, Writings, GitHub, Contact, and Legal, in that order:
 the work first, the boilerplate last. The
@@ -91,13 +88,6 @@ from the shared foreground with `color-mix()`. The terminal stays pure black,
 and the pale green accent marks text selection and input focus outside the
 contact form.
 
-Aero uses the same Montserrat package as aro.computer for interface text. Its
-landing page pairs a monochrome white canvas and detached liquid-glass
-navigation. The header uses the official mark, while the official wordmark sits
-above the centered product statement. Bundled marks live in
-`src/sites/aero/assets`; stable host files live in `public/aero`. The site lives
-under `/aero` internally and at the clean root of `aero.aro.computer`.
-
 Code that is part of a feature but not a route lives under its `src/sites`
 owner. The native video player lives in `src/sites/e/components/demo`. The video renderer lives in
 `scripts/e/video` and the PTY capture and cell export in `scripts/e/recording`;
@@ -118,14 +108,13 @@ bare path on every host. Legacy paths (`/blog`, retired guide slugs in
 `src/sites/e/data/docs-aliases.ts`, `/docs/safety`) redirect there too, and every
 response gets the browser security headers.
 
-The retired `intuitum.sh`, `www.intuitum.sh`, and `e.intuitum.sh` hosts redirect
-to their Aro equivalents before path routing. The redirect preserves the path
-and query string. `www.aro.computer` redirects to the apex host too.
+`www.aro.computer` redirects to the apex host before path routing and preserves
+the path and query string.
 
-All three sites have internal prefixes. The Worker maps ordinary apex requests
-onto `/aro`, e's host onto `/e`, and Aero's host onto `/aero`. On the apex host,
-`/e` and `/aero` remain product previews. Product components therefore keep
-their internal prefix in links. On e's host, `/api/contact` and
+Both sites have internal prefixes. The Worker maps ordinary apex requests onto
+`/aro` and e's host onto `/e`. On the apex host, `/e` remains a product preview.
+e components therefore keep their internal prefix in links. On e's host,
+`/api/contact` and
 `/api/form-token` reach the shared handlers. Missing paths use the current
 site's 404 page.
 
@@ -139,9 +128,6 @@ The lab's sitemap and `public/aro/llms.txt` describe its public routes. e owns i
 sitemap, robots, llms.txt, and social image under its route tree. Its
 theme-adaptive favicon stays at `public/e/icon.svg`; the Worker serves it for
 `/favicon.ico` on e's host.
-The Aero host follows the same prefix model: it maps clean public paths onto
-the `/aero` route and public trees, serves `public/aero/icon.svg` as its favicon,
-and publishes its own RFC 9116 security file.
 Update these indexes when a public route changes. Each robots.txt ends with its
 own commented mark: Aro's mark and e's three bars. The artwork does
 not change crawler directives.

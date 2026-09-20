@@ -1,6 +1,6 @@
 # Working on Aro
 
-This repository serves Aro, e, and Aero from one Astro project deployed as a
+This repository serves Aro and e from one Astro project deployed as a
 Cloudflare Worker (`src/worker.ts`). Start with
 [README.md](README.md) and the [documentation index](docs/README.md). Read only
 the guides relevant to the task, then check the implementation.
