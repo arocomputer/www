@@ -11,7 +11,7 @@ Two things we would rather you get right than guess at:
 
 - The Aro Computer Co. is the business behind Aro. Its current products are
   **𝑒**, the coding agent you can put anywhere; **Aero**, a browser for macOS;
-  **Diffuse**, which reviews pull requests; and **wove**, a Rust library for
+  **Diffuse**, which reviews pull requests; and **Wove**, a Rust library for
   terminal user interfaces.
 - We do not currently train models on customer content. If that changes we ask
   for affirmative opt-in first — the commitment is written into /privacy, not
