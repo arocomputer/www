@@ -23,13 +23,13 @@
     "social": "node scripts/aro/social.mjs && node scripts/e/social/render.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.3.1",
+    "@astrojs/cloudflare": "14.3.2",
     "@astrojs/react": "5.0.1",
     "@fontsource-variable/jetbrains-mono": "^5",
     "@fontsource-variable/montserrat": "^5",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4",
-    "astro": "7.3.2",
+    "astro": "7.3.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "rehype-highlight": "^7.0.2",
@@ -51,10 +51,10 @@
     "eslint-plugin-astro": "^3",
     "eslint-plugin-react-hooks": "^7",
     "pagefind": "1.5.2",
-    "prettier": "3.9.6",
+    "prettier": "3.9.8",
     "prettier-plugin-astro": "^1.0",
     "typescript": "^5",
     "typescript-eslint": "^8",
-    "wrangler": "4.132.0"
+    "wrangler": "4.135.0"
   }
 }
