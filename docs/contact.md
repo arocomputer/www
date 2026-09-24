@@ -1,16 +1,14 @@
 # Contact and email
 
-Aro lists a direct `mailto:contact@aro.computer` link instead of a form. e keeps
-its product contact form and review flow through `/api/contact`, sharing
-`src/shared/contact/note.ts` for field limits and validation.
-e’s contact text fields retain their resting appearance on focus, with only the
-text caret indicating editing.
-Server delivery, subscriptions, and unsubscribe behavior use Resend.
+Aro lists a direct `mailto:contact@aro.computer` link. The ulo product form
+lives in `arocomputer/ulo/crates/www` and calls this Worker's contact endpoints
+through a service binding. This repository owns delivery, subscriptions,
+unsubscribe behavior, signing keys, and the shared Durable Object limiter.
+Server delivery uses Resend.
 
-e keeps the draft visible and editable before sending. The form retains failed
-drafts, refreshes timing tokens after recoverable rejections, and prevents
-duplicate submissions while a request is pending. Name, email, and message are
-required; subject is optional. Subscription consent starts unchecked.
+Name, email, and message are required; subject is optional. The product form
+keeps drafts editable, refreshes recoverable timing tokens, and leaves
+subscription consent unchecked. Its UI tests run in the product repository.
 
 ## Configuration
 

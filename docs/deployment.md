@@ -1,10 +1,11 @@
 # Deployment
 
-Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`, with canonical
-domains for `aro.computer` and `e.aro.computer`. A merge to `main` runs
+The `aro` Cloudflare Worker serves `aro.computer` and redirects
+`e.aro.computer` to `ulo.sh`. A merge to `main` runs
 `.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
 Deploys queue rather than overlap. Review changes locally with `npm run preview`
-before merging.
+before merging. Deploy the product-site cutover only after the ulo installer
+is working. Its source now lives in `arocomputer/ulo` under `crates/www/`.
 
 ## Pull requests
 
@@ -27,7 +28,7 @@ workflow.
 Run formatting checks, lint, TypeScript, tests, and a production build. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
 routing changes, run `npm run test:routes` against `npm run preview`, which
-covers Aro and e on the apex and e hosts. CI runs this suite after
+covers Aro pages and the old-product redirects. CI runs this suite after
 the production build.
 
 The deploy workflow uses the `Production` environment. It needs a
@@ -43,8 +44,8 @@ screenshots.
 ## Contact protection
 
 The public contact endpoint relies on application checks, a ten-minute
-per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
-the aro.computer zone that blocks an IP for 10 seconds after 5 POSTs to
-`/api/contact` within 10 seconds (the longest window the Free plan allows).
-The e host uses the same endpoint and rules. See
+per-IP limit counted in a Durable Object. The ulo Worker calls this service
+for contact delivery and signing tokens. Its zone has a separate burst rule
+blocking an IP for 10 seconds after five POSTs within 10 seconds.
+See
 [Contact and email](contact.md) for signing keys and rate-limit behavior.

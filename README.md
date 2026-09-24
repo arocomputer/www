@@ -1,9 +1,12 @@
-# Aro websites
+# Aro website
 
-The `@arocomputer/aro` package deploys one Cloudflare Worker for
-[aro.computer](https://aro.computer) and
-[e.aro.computer](https://e.aro.computer). Each site owns its pages, layout, and
-visual identity. Contact delivery and email subscriptions are shared.
+The `@arocomputer/aro` package deploys the Cloudflare Worker for
+[aro.computer](https://aro.computer). The ulo product website has moved to
+`crates/www/` in [arocomputer/ulo](https://github.com/arocomputer/ulo).
+This Worker retains shared contact delivery and email subscriptions, and
+redirects the former product host and `/e` bookmarks to `https://ulo.sh`.
+
+Deploy this cutover only after ulo's website and renamed installer are live.
 
 ## Run locally
 
@@ -15,10 +18,9 @@ npm run dev
 ```
 
 - Aro: <http://localhost:4321>
-- e: <http://localhost:4321/e>
 
-`npm run preview` builds and serves the Worker itself, with e's host routing at
-<http://e.localhost:8787>. A merge to `main` deploys; see
+`npm run preview` builds and serves the Worker itself at
+<http://localhost:8787>. A merge to `main` deploys; see
 [Deployment](docs/deployment.md).
 
 Local pages and builds work without email credentials. Contact delivery requires

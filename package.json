@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/e/docs/index-docs.mjs",
+    "build": "astro build",
     "preview": "npm run build && node scripts/preview.mjs",
     "deploy": "npm run build && wrangler deploy",
     "lint": "eslint",
@@ -13,14 +13,10 @@
     "cf-typegen": "wrangler types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs tests/e/playback.test.mjs tests/e/install-route.test.mjs tests/e/releases.test.mjs tests/e/docs.test.mjs",
-    "test:recording": "python3 -B -m unittest discover -s tests/e -p 'test_*.py'",
+    "test": "node --experimental-strip-types --test tests/contact/*.test.mjs tests/email/*.test.mjs",
     "test:routes": "node --test tests/routing/hosts.test.mjs",
-    "prebuild": "npm run docs",
-    "predev": "npm run docs",
-    "pretypecheck": "npm run docs && wrangler types",
-    "docs": "node scripts/e/docs/docs.mjs",
-    "social": "node scripts/aro/social.mjs && node scripts/e/social/render.mjs"
+    "pretypecheck": "wrangler types",
+    "social": "node scripts/aro/social.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.3.2",

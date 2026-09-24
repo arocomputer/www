@@ -1,16 +1,14 @@
 /**
- * The Worker in front of Astro answers aro.computer and e.aro.computer. Each
+ * The Worker in front of Astro serves Aro and redirects retired product URLs. Each
  * site has a named directory in `src/pages`; this entry maps each public host
  * onto that internal prefix so public URLs stay clean, applies the browser
  * security headers, and serves the site's own 404 page for anything missing.
  * Everything else is Astro.
  */
 import astro from "@astrojs/cloudflare/entrypoints/server";
-import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
 
 export { RateLimiter } from "./shared/contact/rate-limiter";
 
-const E_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
@@ -25,10 +23,6 @@ const SECURITY_HEADERS: Record<string, string> = {
 const REDIRECTS: Record<string, string> = {
   "/blog": "/writings",
   "/writings/what-it-means-for-software-to-reason": "/writings",
-  "/e/docs/safety": "/e/legal/safety",
-  ...Object.fromEntries(
-    Object.entries(DOCS_ALIASES).map(([from, to]) => [`/e${from}`, `/e${to}`]),
-  ),
 };
 
 /** A relative redirect shaped like the one Vercel sent: plain-text body and a refresh fallback. */
@@ -72,32 +66,12 @@ function redirectHost(url: URL, hostname: string): Response {
   );
 }
 
-/** Map an e host path onto the internal `/e` tree, or answer with a redirect. */
-function eRoute(url: URL): Response | string {
-  const { pathname } = url;
-  if (pathname === "/e" || pathname.startsWith("/e/"))
-    return redirect(url, pathname.slice(2) || "/");
-  const alias = DOCS_ALIASES[pathname];
-  if (alias) return redirect(url, alias);
-  // Shared endpoints and Astro's bundled CSS/JS live outside the /e tree.
-  if (
-    pathname === "/api/contact" ||
-    pathname === "/api/form-token" ||
-    pathname.startsWith("/_astro/")
-  )
-    return pathname;
-  if (pathname === "/favicon.ico") return "/e/icon.svg";
-  return `/e${pathname === "/" ? "" : pathname}`;
-}
-
-/** Map the apex host onto Aro while leaving the e preview and APIs intact. */
+/** Map the apex host onto Aro while keeping shared APIs intact. */
 function aroRoute(url: URL): Response | string {
   const { pathname } = url;
   if (pathname === "/aro" || pathname.startsWith("/aro/"))
     return redirect(url, pathname.slice(4) || "/");
   if (
-    pathname === "/e" ||
-    pathname.startsWith("/e/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_astro/")
@@ -110,13 +84,21 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const host = request.headers.get("host")?.split(":")[0].toLowerCase();
+    if (
+      host === "e.aro.computer" ||
+      host === "e.localhost" ||
+      url.pathname === "/e" ||
+      url.pathname.startsWith("/e/")
+    ) {
+      url.pathname = url.pathname.replace(/^\/e(?=\/|$)/, "") || "/";
+      return redirectHost(url, "ulo.sh");
+    }
     const canonicalHost = host && HOST_REDIRECTS.get(host);
     if (canonicalHost) return redirectHost(url, canonicalHost);
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 
-    const isEHost = Boolean(host && E_HOSTS.has(host));
-    if (!isEHost) {
+    {
       if (url.pathname.startsWith("/blog/"))
         return redirect(
           url,
@@ -126,16 +108,9 @@ export default {
       if (publicRedirect) return redirect(url, publicRedirect);
     }
 
-    let internal: string;
-    if (isEHost) {
-      const route = eRoute(url);
-      if (route instanceof Response) return route;
-      internal = route;
-    } else {
-      const route = aroRoute(url);
-      if (route instanceof Response) return route;
-      internal = route;
-    }
+    const route = aroRoute(url);
+    if (route instanceof Response) return route;
+    const internal = route;
     const legacy = REDIRECTS[internal];
     if (legacy) return redirect(url, legacy);
 
@@ -144,11 +119,7 @@ export default {
       request = new Request(url.toString(), request);
     }
     let response = await astro.fetch(request, env, ctx);
-    const site404 = internal.startsWith("/e/")
-      ? "/e/404"
-      : internal.startsWith("/aro/")
-        ? "/aro/404"
-        : undefined;
+    const site404 = internal.startsWith("/aro/") ? "/aro/404" : undefined;
     if (response.status === 404 && site404) {
       const page = await env.ASSETS.fetch(new URL(site404, url).toString());
       response = new Response(page.body, {

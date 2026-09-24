@@ -1,9 +1,12 @@
 # Working on Aro
 
-This repository serves Aro and e from one Astro project deployed as a
+This repository serves Aro from an Astro project deployed as a
 Cloudflare Worker (`src/worker.ts`). Start with
 [README.md](README.md) and the [documentation index](docs/README.md). Read only
 the guides relevant to the task, then check the implementation.
+
+ulo's product website lives in `arocomputer/ulo` under `crates/www/`.
+This repository keeps shared contact delivery and old-product redirects.
 
 ## Working rules
 
