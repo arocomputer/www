@@ -1,7 +1,7 @@
 # Working on Aro
 
 These guides describe the Aro website. The ulo product website and its
-documentation build now live in `arocomputer/ulo` under `crates/www/`.
+documentation build now live in `arocomputer/ulo` under `services/www/`.
 
 | Task                                              | Guide                           |
 | ------------------------------------------------- | ------------------------------- |

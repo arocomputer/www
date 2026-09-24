@@ -5,7 +5,7 @@ The `aro` Cloudflare Worker serves `aro.computer` and redirects
 `.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
 Deploys queue rather than overlap. Review changes locally with `npm run preview`
 before merging. The ulo website is live and points to source builds while
-public packages are paused. Its source lives in `arocomputer/ulo` under `crates/www/`.
+public packages are paused. Its source lives in `arocomputer/ulo` under `services/www/`.
 
 ## Pull requests
 

@@ -1,14 +1,10 @@
 # Contact and email
 
-Aro lists a direct `mailto:contact@aro.computer` link. The ulo product form
-lives in `arocomputer/ulo/crates/www` and calls this Worker's contact endpoints
-through a service binding. This repository owns delivery, subscriptions,
-unsubscribe behavior, signing keys, and the shared Durable Object limiter.
-Server delivery uses Resend.
-
-Name, email, and message are required; subject is optional. The product form
-keeps drafts editable, refreshes recoverable timing tokens, and leaves
-subscription consent unchecked. Its UI tests run in the product repository.
+Aro and ulo list direct `mailto:contact@aro.computer` links. The standalone
+ulo website lives in `arocomputer/ulo/services/www` and has no form backend.
+This repository retains existing delivery, subscriptions, unsubscribe behavior,
+signing keys, and the Durable Object limiter. Server delivery uses Resend.
+Old unsubscribe links from the product site redirect here for validation.
 
 ## Configuration
 

@@ -5,8 +5,8 @@ Cloudflare Worker (`src/worker.ts`). Start with
 [README.md](README.md) and the [documentation index](docs/README.md). Read only
 the guides relevant to the task, then check the implementation.
 
-ulo's product website lives in `arocomputer/ulo` under `crates/www/`.
-This repository keeps shared contact delivery and old-product redirects.
+ulo's product website lives in `arocomputer/ulo` under `services/www/`.
+This repository keeps existing email handling and old-product redirects.
 
 ## Working rules
 

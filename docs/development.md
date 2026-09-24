@@ -24,7 +24,8 @@ footer link remains reachable at short viewport heights.
 Do not send real email during review. Mock shared contact responses and
 retain unsubscribe confirmation, signed success receipts, and unchecked
 subscription consent. The ulo product UI and its recording now live in
-`arocomputer/ulo/crates/www` and are checked there.
+`arocomputer/ulo/services/www` and are checked there. Its Contact page now uses
+a direct email link; existing unsubscribe links still resolve here.
 
 `dist/`, `.astro/`, and `.wrangler/` are ignored build output. Generated Aro
 icons and social cards remain committed. Use `npm run social` after changing

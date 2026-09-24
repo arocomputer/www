@@ -2,8 +2,8 @@
 
 The `@arocomputer/aro` package deploys the Cloudflare Worker for
 [aro.computer](https://aro.computer). The ulo product website has moved to
-`crates/www/` in [arocomputer/ulo](https://github.com/arocomputer/ulo).
-This Worker retains shared contact delivery and email subscriptions, and
+`services/www/` in [arocomputer/ulo](https://github.com/arocomputer/ulo).
+This Worker retains existing email subscriptions and unsubscribe links, and
 redirects the former product host and `/e` bookmarks to `https://ulo.sh`.
 
 ulo's website is live and points to source builds during development.
