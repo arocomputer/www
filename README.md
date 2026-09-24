@@ -6,7 +6,7 @@ The `@arocomputer/aro` package deploys the Cloudflare Worker for
 This Worker retains shared contact delivery and email subscriptions, and
 redirects the former product host and `/e` bookmarks to `https://ulo.sh`.
 
-Deploy this cutover only after ulo's website and renamed installer are live.
+ulo's website is live and points to source builds during development.
 
 ## Run locally
 

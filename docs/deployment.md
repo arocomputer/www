@@ -4,8 +4,8 @@ The `aro` Cloudflare Worker serves `aro.computer` and redirects
 `e.aro.computer` to `ulo.sh`. A merge to `main` runs
 `.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
 Deploys queue rather than overlap. Review changes locally with `npm run preview`
-before merging. Deploy the product-site cutover only after the ulo installer
-is working. Its source now lives in `arocomputer/ulo` under `crates/www/`.
+before merging. The ulo website is live and points to source builds while
+public packages are paused. Its source lives in `arocomputer/ulo` under `crates/www/`.
 
 ## Pull requests
 
