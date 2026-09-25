@@ -1,4 +1,4 @@
-# Ships main to the Cloudflare Worker that serves Aro and e.
+# Ships main to the Cloudflare Worker that serves Aro and shared contact delivery.
 # Runtime secrets live on the Worker (docs/contact.md), not in this workflow.
 name: Deploy
 
@@ -22,20 +22,9 @@ jobs:
     environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-
-      # Production always renders e's guides from its main branch.
-      - name: Checkout documentation source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          repository: arocomputer/e
-          ref: main
-          path: .e-docs-source
-          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
