@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Match the current site palette in each system theme. -->
+  <style>
+    .paper { fill: rgb(247 247 244); }
+    .ink { fill: rgb(38 37 30); }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: rgb(16 15 12); }
+      .ink { fill: rgb(237 236 236); }
+    }
+  </style>
+  <rect class="paper" width="64" height="64"/>
+  <g class="ink" transform="translate(4 18) scale(.509)">
+    <path d="M50 40C27.9086 40 10 22.0914 10 0H0V50H50V40Z"/>
+    <path d="M60 40C82.0914 40 100 22.0914 100 0H110V50H60V40Z"/>
+  </g>
+</svg>

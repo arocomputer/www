@@ -1,4 +1,4 @@
-// The Worker behind aro.computer and e.aro.computer. `astro build` writes the
+// The Worker behind aro.computer and the legacy e.aro.computer redirect. `astro build` writes the
 // deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
 // through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
 // Worker: `wrangler secret put NAME`.

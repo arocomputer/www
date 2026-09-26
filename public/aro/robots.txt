@@ -54,6 +54,7 @@ Disallow: /api/
 # crawled is what keeps it out of the index.
 
 Sitemap: https://aro.computer/sitemap.xml
+Sitemap: https://aro.computer/e/sitemap.xml
 
 
 # Aro

@@ -1,10 +1,16 @@
 # Contact and email
 
-Aro and ulo list direct `mailto:contact@aro.computer` links. The standalone
-ulo website lives in `arocomputer/ulo/services/www` and has no form backend.
-This repository retains existing delivery, subscriptions, unsubscribe behavior,
-signing keys, and the Durable Object limiter. Server delivery uses Resend.
-Old unsubscribe links from the product site redirect here for validation.
+Aro lists a direct `mailto:contact@aro.computer` link instead of a form. e keeps
+its product contact form and review flow through `/api/contact`, sharing
+`src/shared/contact/note.ts` for field limits and validation.
+e’s contact text fields retain their resting appearance on focus, with only the
+text caret indicating editing.
+Server delivery, subscriptions, and unsubscribe behavior use Resend.
+
+e keeps the draft visible and editable before sending. The form retains failed
+drafts, refreshes timing tokens after recoverable rejections, and prevents
+duplicate submissions while a request is pending. Name, email, and message are
+required; subject is optional. Subscription consent starts unchecked.
 
 ## Configuration
 

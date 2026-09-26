@@ -1,4 +1,4 @@
-# PR gate for Aro. It checks source quality, behavior,
+# PR gate for Aro and e. It checks source quality, behavior,
 # the production bundle, and the host routing that the Worker applies.
 name: CI
 
@@ -19,9 +19,23 @@ jobs:
     name: Build and test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+
+      # The guides are e's, so CI checks them out instead of fetching the
+      # tarball: same files as production, no network dependency on a release.
+      # `main` is the source of truth; the E_DOCS_REF repository variable exists
+      # only to preview a layout that has not merged, and must not be left set.
+      - name: Checkout documentation source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          repository: arocomputer/e
+          ref: ${{ vars.E_DOCS_REF || 'main' }}
+          path: .e-docs-source
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -46,7 +60,15 @@ jobs:
       - name: Behavior tests
         run: npm test
 
+      - name: Recording tests
+        run: npm run test:recording
+
       - name: Production build
+        # The changelog reads e's public releases from the GitHub API.
+        # Anonymous callers get 60 requests an hour per address, which shared
+        # runner addresses exhaust; the token raises it to 5,000.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
       - name: Worker routing
