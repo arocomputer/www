@@ -1,0 +1,63 @@
+---
+/**
+ * The documentation shell: e's document with its own header, search, and a
+ * workspace of sidebar, article, and page index. Documentation fills its own
+ * workspace, independent of the landing-page frame. `current` is the internal
+ * route (`/e/docs/...`) the navigation marks as the page; `title` is the
+ * page's own name, and the share card repeats it.
+ */
+import E from "./E.astro";
+import { Logo } from "@/sites/e/components/logo";
+import DocsSidebar from "@/sites/e/components/docs/DocsSidebar.astro";
+import { DocsSearch } from "@/sites/e/components/docs/search";
+import { MobileDocsMenu } from "@/sites/e/components/docs/mobile-menu";
+import { sidebar } from "@/sites/e/components/docs/data";
+import "@/sites/e/styles/docs.css";
+import "@/sites/e/styles/search.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  current: string;
+}
+
+const { title, description, canonical, current } = Astro.props;
+const groups = sidebar();
+---
+
+<E
+  title={title}
+  description={description}
+  canonical={canonical}
+  og={{ title: `${title} | AI Agent Harness`, description, url: canonical }}
+>
+  <div class="e-site e-doc-site">
+    <a class="e-skip" href="#main">
+      {" "}
+      Skip to content{" "}
+    </a>
+    <header class="e-doc-header">
+      <a class="e-mark" aria-label="e home" href="/e">
+        <Logo />
+      </a>
+      <DocsSearch client:load groups={groups} />
+      <nav aria-label="Main">
+        <a href="/e">Home</a>
+        <a href="/e/changelog">Changelog</a>
+        <a
+          href="https://github.com/arocomputer/e"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+      </nav>
+      <MobileDocsMenu client:load groups={groups} current={current} />
+    </header>
+    <div class="e-doc-workspace">
+      <DocsSidebar groups={groups} current={current} />
+      <slot />
+    </div>
+  </div>
+</E>
