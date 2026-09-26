@@ -7,9 +7,7 @@ A merge to `main` runs
 Deploys queue rather than overlap. Review changes locally with `npm run preview`
 before merging.
 For the return to e, merge the product repository first so this build reads its
-current guides. After this site is live at `/e`, run the product repository's
-`Legacy domain redirect` workflow to redirect `ulo.sh`; running it earlier
-would create a redirect loop.
+current guides.
 
 ## Pull requests
 
