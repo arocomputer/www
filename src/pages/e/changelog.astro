@@ -1,10 +1,13 @@
 ---
 /**
  * Release notes shared with GitHub, rendered per request from the release
- * list `cachedReleases` keeps for five minutes.
+ * list `cachedReleases` keeps for five minutes. Unlisted until e's first public
+ * release: nothing links here, the sitemap omits it, and it asks not to be
+ * indexed. Link it from SiteFrame and site-menu again when releases start.
  */
 import E from "@/sites/e/layouts/E.astro";
 import SiteFrame from "@/sites/e/components/SiteFrame.astro";
+import Name from "@/sites/e/components/Name.astro";
 import ReleaseText from "@/sites/e/components/ReleaseText.astro";
 import { cachedReleases, groups } from "@/sites/e/data/releases";
 import "@/sites/e/styles/changelog.css";
@@ -28,16 +31,17 @@ Astro.response.headers.set(
 <E
   title="Changelog"
   description="Published releases and improvements to e."
-  canonical="https://aro.computer/e/changelog"
+  canonical="https://e.aro.computer/changelog"
 >
+  <meta slot="head" name="robots" content="noindex" />
   <SiteFrame>
     <article class="e-changelog">
       {releases.length === 0 && (
-        <section>
-          <h1>In development</h1>
+        <section class="e-changelog-empty">
+          <h1>Changelog</h1>
           <p>
-            There are no public releases available.{" "}
-            <a href="/e/docs/install">Build from source</a> to try e.
+            Release notes begin with <Name />
+            's first public release.
           </p>
         </section>
       )}

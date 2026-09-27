@@ -2,8 +2,8 @@
 
 The `@arocomputer/aro` package deploys one Cloudflare Worker for
 [aro.computer](https://aro.computer) and
-[aro.computer/e](https://aro.computer/e). Each site owns its pages, layout, and
-visual identity. Contact delivery and email subscriptions are shared.
+[e.aro.computer](https://e.aro.computer). Each site owns its pages, layout, and
+visual identity. Email subscriptions are shared.
 
 ## Run locally
 
@@ -18,10 +18,10 @@ npm run dev
 - e: <http://localhost:4321/e>
 
 `npm run preview` builds and serves the Worker itself at
-<http://localhost:8787/e>. A merge to `main` deploys; see
+<http://localhost:8787> and <http://e.localhost:8787>. A merge to `main` deploys; see
 [Deployment](docs/deployment.md).
 
-Local pages and builds work without email credentials. Contact delivery requires
+Local pages and builds work without email credentials. Marketing email requires
 [configuration](docs/contact.md).
 
 ## Work on the site

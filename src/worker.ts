@@ -1,14 +1,12 @@
 /**
- * The Worker in front of Astro serves Aro and e at aro.computer/e. Each
- * site has a named directory in `src/pages`; this entry maps each public host
- * onto that internal prefix so public URLs stay clean, applies the browser
- * security headers, and serves the site's own 404 page for anything missing.
- * Everything else is Astro.
+ * The Worker in front of Astro serves Aro at aro.computer and e at
+ * e.aro.computer. Each site has a named directory in `src/pages` (`aro/`, `e/`);
+ * this entry maps each public host onto that internal prefix so public URLs
+ * stay clean, applies the browser security headers, and serves the site's own
+ * 404 page for anything missing. Everything else is Astro.
  */
 import astro from "@astrojs/cloudflare/entrypoints/server";
 import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
-
-export { RateLimiter } from "./shared/contact/rate-limiter";
 
 const E_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
@@ -21,14 +19,18 @@ const SECURITY_HEADERS: Record<string, string> = {
   "strict-transport-security": "max-age=63072000",
 };
 
-/** Redirects every host shares, keyed by the internal (`/e`-prefixed) path. */
-const REDIRECTS: Record<string, string> = {
+/** Retired Aro paths, keyed by public path. */
+const ARO_REDIRECTS: Record<string, string> = {
   "/blog": "/writings",
   "/writings/what-it-means-for-software-to-reason": "/writings",
-  "/e/docs/safety": "/e/legal/safety",
-  ...Object.fromEntries(
-    Object.entries(DOCS_ALIASES).map(([from, to]) => [`/e${from}`, `/e${to}`]),
-  ),
+};
+
+/** Retired e paths, keyed by public path on e's host. */
+const E_REDIRECTS: Record<string, string> = {
+  "/docs/safety": "/legal/safety",
+  // e takes questions by email; the contact page is gone.
+  "/contact": "/",
+  ...DOCS_ALIASES,
 };
 
 /** A relative redirect shaped like the one Vercel sent: plain-text body and a refresh fallback. */
@@ -54,11 +56,13 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-/** Move a non-canonical hostname to its Aro equivalent. */
-function redirectHost(url: URL, hostname: string): Response {
-  url.protocol = "https:";
+/** Move a request to another host, keeping its path and query. */
+function redirectHost(url: URL, hostname: string, local = false): Response {
+  if (!local) {
+    url.protocol = "https:";
+    url.port = "";
+  }
   url.hostname = hostname;
-  url.port = "";
   return withSecurityHeaders(
     new Response("Redirecting...", {
       status: 308,
@@ -72,19 +76,43 @@ function redirectHost(url: URL, hostname: string): Response {
   );
 }
 
-/** Map the apex host onto Aro while serving e from its public `/e` path. */
-function aroRoute(url: URL): Response | string {
+/** Whether a path lives under the given internal prefix. */
+function under(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+/** Paths every site shares: Astro's bundles and the unsubscribe endpoint. */
+function shared(pathname: string): boolean {
+  return pathname.startsWith("/_astro/") || under(pathname, "/api");
+}
+
+/** Map e's host onto the internal `/e` tree. */
+function eRoute(url: URL): Response | string {
   const { pathname } = url;
-  if (pathname === "/aro" || pathname.startsWith("/aro/"))
-    return redirect(url, pathname.slice(4) || "/");
-  if (
-    pathname === "/e" ||
-    pathname.startsWith("/e/") ||
-    pathname === "/api" ||
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/_astro/")
-  )
-    return pathname;
+  if (under(pathname, "/e")) return redirect(url, pathname.slice(2) || "/");
+  const retired = E_REDIRECTS[pathname];
+  if (retired) return redirect(url, retired);
+  if (shared(pathname)) return pathname;
+  return `/e${pathname === "/" ? "" : pathname}`;
+}
+
+/** Map the apex host onto the internal `/aro` tree; e's old `/e` paths move to its host. */
+function aroRoute(url: URL, host: string | undefined): Response | string {
+  const { pathname } = url;
+  if (under(pathname, "/aro")) return redirect(url, pathname.slice(4) || "/");
+  if (under(pathname, "/e")) {
+    // `astro dev` keeps e at /e on localhost (astro.config.mjs).
+    if (import.meta.env.DEV) return pathname;
+    url.pathname = pathname.slice(2) || "/";
+    // A local preview stays local: localhost:8787/e moves to e.localhost:8787.
+    const local = host === "localhost";
+    return redirectHost(url, local ? "e.localhost" : "e.aro.computer", local);
+  }
+  const retired = ARO_REDIRECTS[pathname];
+  if (retired) return redirect(url, retired);
+  if (url.pathname.startsWith("/blog/"))
+    return redirect(url, `/writings/${url.pathname.slice("/blog/".length)}`);
+  if (shared(pathname)) return pathname;
   return `/aro${pathname === "/" ? "" : pathname}`;
 }
 
@@ -92,40 +120,22 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const host = request.headers.get("host")?.split(":")[0].toLowerCase();
-    if (host && E_HOSTS.has(host)) {
-      if (
-        !url.pathname.startsWith("/e/") &&
-        url.pathname !== "/e" &&
-        !url.pathname.startsWith("/api/") &&
-        !url.pathname.startsWith("/_astro/")
-      )
-        url.pathname = `/e${url.pathname === "/" ? "" : url.pathname}`;
-      return redirectHost(url, "aro.computer");
-    }
     const canonicalHost = host && HOST_REDIRECTS.get(host);
     if (canonicalHost) return redirectHost(url, canonicalHost);
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 
-    if (url.pathname.startsWith("/blog/"))
-      return redirect(url, `/writings/${url.pathname.slice("/blog/".length)}`);
-    const publicRedirect = REDIRECTS[url.pathname];
-    if (publicRedirect) return redirect(url, publicRedirect);
-
-    const route = aroRoute(url);
+    const route = host && E_HOSTS.has(host) ? eRoute(url) : aroRoute(url, host);
     if (route instanceof Response) return route;
     const internal = route;
-    const legacy = REDIRECTS[internal];
-    if (legacy) return redirect(url, legacy);
-
     if (internal !== url.pathname) {
       url.pathname = internal;
       request = new Request(url.toString(), request);
     }
     let response = await astro.fetch(request, env, ctx);
-    const site404 = internal.startsWith("/e/")
+    const site404 = under(internal, "/e")
       ? "/e/404"
-      : internal.startsWith("/aro/")
+      : under(internal, "/aro")
         ? "/aro/404"
         : undefined;
     if (response.status === 404 && site404) {

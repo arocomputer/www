@@ -1,7 +1,8 @@
 # Deployment
 
 Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`. The canonical
-host is `aro.computer`; e lives at `/e`, and `e.aro.computer` redirects there.
+hosts are `aro.computer` and `e.aro.computer`; e's old `aro.computer/e` paths
+redirect to its host.
 A merge to `main` runs
 `.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
 Deploys queue rather than overlap. Review changes locally with `npm run preview`
@@ -42,12 +43,3 @@ Runtime configuration lives on the Worker, not in the build. Set each secret
 from [Contact and email](contact.md) with `npx wrangler secret put NAME`; a new
 secret applies without a rebuild. Keep secrets out of source, logs, and
 screenshots.
-
-## Contact protection
-
-The public contact endpoint relies on application checks, a ten-minute
-per-IP limit counted in a Durable Object, and a Cloudflare rate limiting rule on
-the aro.computer zone that blocks an IP for 10 seconds after 5 POSTs to
-`/api/contact` within 10 seconds (the longest window the Free plan allows).
-The e site uses the same endpoint and rules. See
-[Contact and email](contact.md) for signing keys and rate-limit behavior.

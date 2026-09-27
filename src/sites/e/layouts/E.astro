@@ -1,27 +1,69 @@
 ---
 /**
- * e's own document: JetBrains Mono, light and dark chrome, the share card,
+ * e's own document: IBM Plex Sans for prose and IBM Plex Mono for code and
+ * labels (Continue's faces: Sans at 400 and 500, so semibold headings are the
+ * browser's bolded 500), light-only chrome, the share card,
  * and the disclosure pointer handling every e page relies on. `title` is the
  * page's own name (`Docs`), rendered as `Docs | AI Agent Harness`; `og`
- * gives a page its own card (docs, contact, legal) instead of the site's;
- * its description defaults to the page's.
+ * gives a page its own share-card title and URL (docs, contact, legal)
+ * instead of the site's; its description defaults to the page's. Every page
+ * carries the share image.
  */
-import "@fontsource-variable/jetbrains-mono";
 import "@/sites/e/styles/site.css";
-import "@/sites/e/styles/demo.css";
+import sansRegular from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
+import sansMedium from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url";
+import monoRegular from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import monoMedium from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url";
 
 interface Props {
   title?: string;
   description?: string;
   canonical: string;
   og?: { title: string; description?: string; url: string };
+  /** Preload Plex Mono too, for pages that open on code (the docs). */
+  mono?: boolean;
 }
 
-const SITE = "https://aro.computer/e";
-const SITE_TITLE = "E | AI Agent Harness";
+/** Latin, as Fontsource subsets it; the site's copy is English. */
+const LATIN =
+  "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+/**
+ * The faces the site uses. `font-display: block` holds text invisible for the
+ * moment a face is still arriving instead of painting a fallback and swapping,
+ * which is what made text jump on every load; preloads and the browser cache
+ * make that moment near zero.
+ */
+const FACES = [
+  { family: "IBM Plex Sans", weight: 400, src: sansRegular },
+  { family: "IBM Plex Sans", weight: 500, src: sansMedium },
+  { family: "IBM Plex Mono", weight: 400, src: monoRegular },
+  { family: "IBM Plex Mono", weight: 500, src: monoMedium },
+];
+const fontFaces = FACES.map(
+  ({ family, weight, src }) =>
+    `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:block;src:url(${src}) format("woff2");unicode-range:${LATIN}}`,
+).join("");
+
+const SITE = "https://e.aro.computer";
+const SITE_TITLE = "AI Agent Harness";
 const SITE_DESCRIPTION =
   "The coding agent you can put anywhere. One Rust binary, your choice of model, and extensions in any language.";
-const { title, description = SITE_DESCRIPTION, canonical, og } = Astro.props;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  canonical,
+  og,
+  mono = false,
+} = Astro.props;
+/** The share card: a page's own title and URL when it gives them, else the site's. */
+const card = {
+  title: og?.title ?? SITE_TITLE,
+  description: og?.description ?? (og ? description : SITE_DESCRIPTION),
+  url: og?.url ?? SITE,
+};
+const preloads = mono
+  ? [sansRegular, sansMedium, monoRegular]
+  : [sansRegular, sansMedium];
 const fullTitle = title ? `${title} | AI Agent Harness` : SITE_TITLE;
 const image = `${SITE}/social`;
 ---
@@ -31,46 +73,38 @@ const image = `${SITE}/social`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="rgb(247 247 244)"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="rgb(16 15 12)"
-    />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="rgb(248 248 248)" />
+    <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {og ? (
-      <>
-        <meta property="og:title" content={og.title} />
-        <meta
-          property="og:description"
-          content={og.description ?? description}
-        />
-        <meta property="og:url" content={og.url} />
-      </>
-    ) : (
-      <>
-        <meta property="og:title" content={SITE_TITLE} />
-        <meta property="og:description" content={SITE_DESCRIPTION} />
-        <meta property="og:url" content={SITE} />
-        <meta property="og:site_name" content="e" />
-        <meta property="og:image" content={image} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:type" content="website" />
-      </>
-    )}
+    <meta property="og:title" content={card.title} />
+    <meta property="og:description" content={card.description} />
+    <meta property="og:url" content={card.url} />
+    <meta property="og:site_name" content="e" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={SITE_TITLE} />
-    <meta name="twitter:description" content={SITE_DESCRIPTION} />
+    <meta name="twitter:title" content={card.title} />
+    <meta name="twitter:description" content={card.description} />
     <meta name="twitter:image" content={image} />
-    <link rel="icon" href="/e/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <style set:html={fontFaces}></style>
+    {
+      /* Fetch the faces a page paints with before CSS discovers them, so the
+         first paint is already in Plex. */
+      preloads.map((href) => (
+        <link
+          rel="preload"
+          href={href}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+      ))
+    }
     <slot name="head" />
   </head>
   <body>
@@ -79,76 +113,32 @@ const image = `${SITE}/social`;
 </html>
 
 <style is:global>
-  /* Arial sized to JetBrains Mono's metrics, for glyphs the font lacks (→). */
+  /* Arial sized to IBM Plex Sans's metrics (Continue's values), so a late face
+     swaps in without reflowing the text. */
   @font-face {
-    font-family: "JetBrains Mono Fallback";
+    font-family: "IBM Plex Sans Fallback";
     src: local("Arial");
-    ascent-override: 75.79%;
-    descent-override: 22.29%;
+    ascent-override: 101.32%;
+    descent-override: 27.18%;
+    line-gap-override: 0%;
+    size-adjust: 101.17%;
+  }
+  /* Arial sized to IBM Plex Mono's metrics, for glyphs its Latin subset lacks (→). */
+  @font-face {
+    font-family: "IBM Plex Mono Fallback";
+    src: local("Arial");
+    ascent-override: 76.16%;
+    descent-override: 20.43%;
     line-gap-override: 0%;
     size-adjust: 134.59%;
   }
   html {
-    --e-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback";
+    --e-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
+    --e-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
   }
 </style>
 
 <script>
-  // Click toggles disclosures; dragging selects their labels without also toggling them.
-  let press:
-    { element: Element; x: number; y: number; dragged: boolean } | undefined;
-  const target = (event: Event) =>
-    event.target instanceof Element
-      ? event.target.closest(".e-site summary, .e-site button[aria-expanded]")
-      : null;
-  document.addEventListener(
-    "pointerdown",
-    (event) => {
-      const element = target(event);
-      press =
-        element && event.button === 0 && event.pointerType === "mouse"
-          ? { element, x: event.clientX, y: event.clientY, dragged: false }
-          : undefined;
-    },
-    true,
-  );
-  document.addEventListener(
-    "pointermove",
-    (event) => {
-      if (
-        press &&
-        Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4
-      )
-        press.dragged = true;
-    },
-    true,
-  );
-  document.addEventListener(
-    "mousedown",
-    (event) => {
-      if (target(event) && event.detail > 1) event.preventDefault();
-    },
-    true,
-  );
-  document.addEventListener(
-    "click",
-    (event) => {
-      const element = target(event);
-      if (!element || !press || event.detail === 0 || element !== press.element)
-        return;
-      const selection = window.getSelection();
-      if (press.dragged && selection && !selection.isCollapsed) {
-        event.preventDefault();
-        event.stopPropagation();
-      } else if (
-        !press.dragged &&
-        selection?.anchorNode &&
-        element.contains(selection.anchorNode)
-      ) {
-        selection.removeAllRanges();
-      }
-      press = undefined;
-    },
-    true,
-  );
+  import "../scripts/disclosures";
+  import "../scripts/faq";
 </script>

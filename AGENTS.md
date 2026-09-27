@@ -8,10 +8,10 @@ the guides relevant to the task, then check the implementation.
 ## Working rules
 
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
-- Keep changes simple. Site code belongs in `src/sites`; shared contact and email
-  behavior belongs in `src/shared`. See [Architecture](docs/architecture.md).
-- Preserve public routes, contact protections, legal qualifiers, and consent.
-  See [Contact and email](docs/contact.md) before touching delivery or subscriptions.
+- Keep changes simple. Site code belongs in `src/sites`; shared email behavior
+  belongs in `src/shared`. See [Architecture](docs/architecture.md).
+- Preserve public routes, legal qualifiers, and consent. See
+  [Contact and email](docs/contact.md) before touching email or subscriptions.
 - Use existing Astro and React components and CSS. Add dependencies only for a concrete need.
 - Name source files after their purpose. Use lowercase kebab-case, PascalCase
   components, and Python snake_case. Keep framework filenames unchanged.

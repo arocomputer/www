@@ -45,7 +45,7 @@ export const groups: Group[] = index.groups;
 export const docs: Doc[] = index.docs as Doc[];
 
 /** The docs root. `scripts/e/docs/docs.mjs` gives this route to the home guide. */
-export const HOME_ROUTE = "/e/docs";
+export const HOME_ROUTE = "/docs";
 
 /** The guide the docs root renders; the import fails without one. */
 export function home(): Doc {
@@ -81,20 +81,12 @@ export function neighbours(route: string): { previous?: Doc; next?: Doc } {
   return { previous: order[at - 1], next: order[at + 1] };
 }
 
-/** Return the product-relative suffix for canonical links on aro.computer/e. */
-export function publicDocPath(route: string): string {
-  if (!route.startsWith("/e/docs")) {
-    throw new Error(`not an e documentation route: ${route}`);
-  }
-  return route.slice(2);
-}
-
 /** Sidebar shape: each linked group and its guides. */
 export function sidebar(): DocNavGroup[] {
   return [...groups]
     .sort((a, b) => a.order - b.order)
     .map((group) => ({
-      href: `/e/docs/${group.slug}`,
+      href: `/docs/${group.slug}`,
       label: group.title,
       links: groupDocs(group.slug).map(
         (entry) => [entry.route, entry.title] as [string, string],

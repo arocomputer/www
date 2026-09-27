@@ -104,7 +104,7 @@ test("a group's README names it and orders it", async () => {
 test("a guide becomes a page with its sections and subsections", async () => {
   const index = await build(await fixture());
   const models = index.docs.find((entry) => entry.slug === "models");
-  assert.equal(models.route, "/e/docs/models");
+  assert.equal(models.route, "/docs/models");
   assert.equal(models.title, "Models");
   assert.equal(models.lead, "Models come from a file.");
   assert.deepEqual(
@@ -121,7 +121,7 @@ test("links point at routes, or at the repository when they are not pages", asyn
   const index = await build(await fixture());
   const body = index.docs.find((entry) => entry.slug === "models").sections[0]
     .body;
-  assert.match(body, /\]\(\/e\/docs\/sessions\)/);
+  assert.match(body, /\]\(\/docs\/sessions\)/);
   assert.match(
     body,
     /\]\(https:\/\/github\.com\/arocomputer\/e\/blob\/main\/src\/lib\.rs\)/,
@@ -161,10 +161,10 @@ test("guides under docs/guides link out of the repository from their real path",
 test("the getting-started guide is the docs root", async () => {
   const index = await build(await fixture());
   const home = index.docs.find((entry) => entry.slug === HOME_SLUG);
-  assert.equal(home.route, "/e/docs");
+  assert.equal(home.route, "/docs");
   const body = index.docs.find((entry) => entry.slug === "models").sections[0]
     .body;
-  assert.match(body, /\]\(\/e\/docs\)/, "a link to it is not the root");
+  assert.match(body, /\]\(\/docs\)/, "a link to it is not the root");
 });
 
 test("docs without a getting-started guide stop the import", async () => {

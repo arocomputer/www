@@ -9,8 +9,10 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e under
-<http://localhost:4321/e>. Host
+`npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e at
+<http://localhost:4321/e>, its internal path, so one host serves both. e links
+by public path (`/docs`), so in development a request sent from an e page
+redirects into `/e`. Host
 routing, redirects, security headers, and the API endpoints belong to the Worker
 in `src/worker.ts`; check them against the built site:
 
@@ -19,22 +21,23 @@ npm run preview                              # build, then serve the Worker
 node scripts/preview.mjs --port 8790         # serve an existing build
 ```
 
-<http://localhost:8787/e> serves e on the Aro host. Requests with an
-`e.localhost` Host header redirect to `aro.computer/e`, like the legacy domain.
+The preview behaves like production: <http://e.localhost:8787> serves e, and
+<http://localhost:8787/e> redirects there the way `aro.computer/e` redirects to
+`e.aro.computer`.
 
-The pages, tests, and build need no email credentials. Unconfigured contact
-submission returns 503. See [Contact and email](contact.md) for configuration.
+The pages, tests, and build need no email credentials. See
+[Contact and email](contact.md) for configuration.
 
 ## e's documentation
 
-`/e/docs` is not written here. It is rendered from `docs/` in
+e's `/docs` is not written here. It is rendered from `docs/` in
 [arocomputer/e](https://github.com/arocomputer/e), the same files GitHub shows and
 the binary embeds for `e docs`. `npm run docs` (and the `prebuild`, `predev`,
 and `pretypecheck` hooks) imports them into `src/generated/docs.json`; the
 pages, the sidebar, the search entries, and `llms.txt` all read that index.
 
 e's `start/getting-started.md` is the docs root: the import gives that guide
-the `/e/docs` route, and `/e/docs/getting-started` is not a page. A tree
+the `/docs` route, and `/docs/getting-started` is not a page. A tree
 without it fails the import, since the site's first page would have nothing to
 render.
 
@@ -58,17 +61,16 @@ to publish it.
 
 ## Checks
 
-| Command                        | Checks                                                              |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `npm run format`               | Format source, scripts, and contributor docs with Prettier          |
-| `npm run format:check`         | Check formatting without changing files                             |
-| `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                       |
-| `npm run typecheck`            | `astro check` over pages, components, and modules                   |
-| `npm test`                     | Contact validation, campaign safety, and terminal playback behavior |
-| `npm run test:recording`       | Python recording sequence and published keystrokes                  |
-| `npm run test:routes`          | Host routing, legacy redirects, and favicons on the built Worker    |
-| `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                      |
-| `npm run build`                | Static pages, the Worker bundle, and the Pagefind search index      |
+| Command                        | Checks                                                             |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `npm run format`               | Format source, scripts, and contributor docs with Prettier         |
+| `npm run format:check`         | Check formatting without changing files                            |
+| `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                      |
+| `npm run typecheck`            | `astro check` over pages, components, and modules                  |
+| `npm test`                     | Contact validation, campaign safety, install route, releases, docs |
+| `npm run test:routes`          | Host routing, legacy redirects, and favicons on the built Worker   |
+| `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                     |
+| `npm run build`                | Static pages, the Worker bundle, and the Pagefind search index     |
 
 Recording tests require Python 3. The route tests require `npm run preview` at
 port 8787. For another port:
@@ -82,7 +84,7 @@ needs no secrets; the Worker reads them at runtime.
 
 Run focused tests while editing, then format, lint, typecheck, test, audit, and
 build before a release. CI checks use the same commands. Formatting excludes
-generated assets and recorded terminal cells.
+generated assets.
 
 ## Browser review
 
@@ -93,15 +95,12 @@ Report what was actually inspected.
 | Area          | Verify                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Aro layout    | Mark position across routes, footer links, prose underlines, writings, legal directory                                                                        |
-| e layout      | Mobile menu, installer tabs and copy, FAQ click/drag behavior, contact and legal links                                                                        |
-| Terminal demo | Initial frame, individual typing, zoom, submission, streaming, play/pause, seeking, replay                                                                    |
+| e layout      | Mobile menu (Escape, scroll lock, focus), FAQ slide and click/drag behavior, page fade-in, legal links, the 404 page                                          |
 | Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
 | Docs search   | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
-| Contact       | Plain Aro form and e review flow; validation, unchecked opt-in, retained failed drafts, confirmed success                                                     |
-| Host routing  | Aro root, e's `/e` path, legacy host redirect, docs, policy pages, public assets, and unknown URLs                                                            |
+| Host routing  | Aro and e hosts, the `aro.computer/e` redirect, docs, policy pages, public assets, and unknown URLs                                                           |
 
-Intercept contact responses for browser tests. Do not send real messages as a
-side effect of UI verification. Pagefind assets are generated by a build, so
+Pagefind assets are generated by a build, so
 rebuild after changing public docs content.
 
 ## Generated files and troubleshooting
@@ -112,12 +111,10 @@ rebuild after changing public docs content.
 - `public/e/pagefind/` is the generated search index. Do not commit it.
 - Browser and iOS icons come from `scripts/aro/icons/generate.sh`, which needs Node.js
   and ImageMagick. The source artwork lives beside the script.
-- The published terminal recording is committed data. Its source and export
-  procedure are documented in [Terminal demo](terminal-demo.md).
 
 ## Product documentation and changelog
 
-e's scrollbars use transparent tracks in both themes. The desktop docs sidebar
+e's scrollbars use transparent tracks. The desktop docs sidebar
 keeps wheel scrolling inside its own list and can receive keyboard focus for
 arrow-key or Page Down scrolling. Check the last topic at shorter desktop heights.
 
@@ -133,19 +130,14 @@ releases. `scripts/release/notes.py` in e exports reviewed Markdown into
 `release.json`; `src/sites/e/data/releases.ts` validates the asset and uses GitHub's
 publication date. The page renders per request from a release list the Worker
 caches for five minutes, so new releases appear without a deployment.
-The first release predates the asset and lives in `src/sites/e/data/first-release.json`.
+The page is unlisted until e's first public release: nothing links to it, the
+sitemap omits it, and it asks not to be indexed. Link it from `SiteFrame` and
+`site-menu` again when releases start.
 
 Keep New features, Improvements, and Fixes in that order. Drafts, prereleases,
 channel pointers, and Unreleased never appear. A failed refresh serves the last
-good list for up to a day, then the first release alone.
+good list for up to a day, then the empty state.
 Inline code and bold render through escaped React nodes, without raw HTML.
-
-The hero documents the stable installations. curl and brew can install beta
-beside production; dev uses npm or bun; npm and bun switch the version of one
-package. Keep commands aligned with e's `contributing/releases.md`.
-
-`installer.tsx` renders the hero's picker. Verify all four methods, arrow-key
-selection, copied command text, and clipboard failure feedback when changing it.
 
 Article sections render as h2 headings. Add `subsections` only for content that
 belongs under that section; they render as h3 headings and indented links in both

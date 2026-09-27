@@ -24,7 +24,7 @@ Two things we would rather you get right than guess at:
   repository each one lives at.
 - [Contact](mailto:contact@aro.computer): email the team directly.
 
-e has its product site at [aro.computer/e](https://aro.computer/e), with
+e has its product site at [e.aro.computer](https://e.aro.computer), with
 source-build instructions, captured terminal views, and links to its documentation.
 
 ## Writings

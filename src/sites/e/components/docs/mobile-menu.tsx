@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { MenuIcon } from "../menu-icon";
+import { useMenuLock } from "../menu-lock";
 import type { DocNavGroup } from "./data";
 
 /** Mobile docs navigation opened by the hamburger in the sticky header; `current` is the page's route. */
@@ -11,7 +12,8 @@ export function MobileDocsMenu({
   current: string;
 }) {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const close = useCallback(() => setOpen(false), []);
+  useMenuLock(open, close, ".e-doc-workspace");
 
   return (
     <div className="e-doc-mobile-menu">
@@ -32,7 +34,7 @@ export function MobileDocsMenu({
         hidden={!open}
       >
         <div className="e-doc-mobile-primary">
-          <a href="/e" onClick={close}>
+          <a href="/" onClick={close}>
             Home
           </a>
           <a
@@ -42,9 +44,6 @@ export function MobileDocsMenu({
             onClick={close}
           >
             GitHub
-          </a>
-          <a href="/e/changelog" onClick={close}>
-            Changelog
           </a>
         </div>
         {groups.map((group) => (

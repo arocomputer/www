@@ -5,7 +5,6 @@ dist/
 worker-configuration.d.ts
 src/generated/
 public/
-scripts/e/video/recording.json
 package-lock.json
 LICENSE
 .e-docs-source/
