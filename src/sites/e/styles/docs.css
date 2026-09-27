@@ -36,6 +36,9 @@
   gap: 20px;
   font-size: 14px;
 }
+.e-doc-header .e-mark {
+  cursor: pointer;
+}
 .e-doc-github {
   display: grid;
   place-items: center;
@@ -450,6 +453,12 @@
     flex-direction: column;
     gap: 10px;
     padding: 16px 0 0 20px;
+  }
+}
+/* Phones drop the in-page disclosure; the page index returns at desktop widths. */
+@media (max-width: 760px) {
+  .e-mobile-toc {
+    display: none;
   }
 }
 @media (max-width: 760px) {

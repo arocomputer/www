@@ -110,8 +110,8 @@ body {
   outline: none;
   box-shadow: 0 0 0 3px var(--highlight);
 }
-/* Continue's measure: the left half of the page holds a centered 576px
-   column with the links pinned above it; the right half stays open. */
+/* The left half holds a centered 576px column; the right half stays open.
+   The header sits above the content and scrolls with the page. */
 .e-shell {
   position: relative;
   display: flex;
@@ -119,19 +119,20 @@ body {
   align-items: center;
   width: 50%;
   min-height: 100dvh;
-  padding: 128px 48px 0;
+  padding: 0 48px;
 }
 .e-shell > * {
   width: 100%;
   max-width: 576px;
 }
 .e-header {
-  position: absolute;
-  top: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  height: 64px;
+  margin-bottom: 64px;
+  background: var(--paper);
 }
 .e-mark {
   display: inline-flex;
@@ -162,6 +163,7 @@ html.e-menu-open {
 /* The header, and its close button, stay on screen above the open panel. */
 html.e-menu-open .e-header {
   position: fixed;
+  top: 0;
   z-index: 6;
   background: var(--paper);
 }
@@ -333,12 +335,18 @@ html.e-menu-open .e-header {
 /* Pages enter the way fschrhunt.com's do: the content rises 6px out of a 4px
    blur and fades in over 800ms, all at once rather than line by line. The
    header and the docs sidebar hold still, so navigation never moves under
-   the pointer. */
+   the pointer. The footer only fades to avoid temporary page overflow. */
 @keyframes e-appear {
   from {
     opacity: 0;
     filter: blur(4px);
     transform: translateY(6px);
+  }
+}
+@keyframes e-footer-appear {
+  from {
+    opacity: 0;
+    filter: blur(4px);
   }
 }
 .e-shell main,
@@ -347,6 +355,9 @@ html.e-menu-open .e-header {
 .e-page-index,
 .e-missing main {
   animation: e-appear 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.e-footer {
+  animation-name: e-footer-appear;
 }
 @media (prefers-reduced-motion: reduce) {
   .e-shell main,
@@ -486,11 +497,11 @@ main > section:first-child h1 {
 @media (max-width: 1023px) {
   .e-shell {
     width: 100%;
-    padding: 96px 24px 0;
+    padding: 0 24px;
   }
   .e-header {
-    top: 24px;
-    padding: 0 24px;
+    height: 56px;
+    margin-bottom: 40px;
     max-width: 624px;
   }
   main > section:first-child h1 {
@@ -516,7 +527,7 @@ main > section:first-child h1 {
   }
   .e-site-mobile-panel {
     position: fixed;
-    inset: 64px 0 0;
+    inset: 56px 0 0;
     z-index: 5;
     display: flex;
     flex-direction: column;
@@ -525,6 +536,13 @@ main > section:first-child h1 {
     padding: 24px 20px max(24px, env(safe-area-inset-bottom));
     background: var(--paper);
     overflow-y: auto;
+  }
+  /* Full-bleed header while the panel is open, so the close button clears
+     the panel edge on every side. */
+  html.e-menu-open .e-header {
+    width: 100%;
+    max-width: none;
+    padding-inline: 24px;
   }
   .e-site-mobile-panel[hidden] {
     display: none;
@@ -542,8 +560,7 @@ main > section:first-child h1 {
   }
 
   .e-footer {
-    margin-top: 88px;
-    padding: 20px 0 36px;
+    padding: 108px 0 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

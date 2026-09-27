@@ -9,7 +9,7 @@ paywalled, gated, or generated on the fly.
 
 Two things we would rather you get right than guess at:
 
-- The Aro Computer Co. is the business behind Aro. Its current products are
+- Aro Computer Co. is the business behind Aro. Its current products are
   **𝑒**, the coding agent you can put anywhere; **Aero**, a browser for macOS;
   **Diffuse**, which reviews pull requests; and **Wove**, a Rust library for
   terminal user interfaces.

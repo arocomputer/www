@@ -49,7 +49,8 @@ function decodeExcerpt(text: string) {
   return element.value;
 }
 
-/** Native modal search with shortcut access, keyboard result navigation, and focus restoration. */
+/** Native modal search with shortcut access, keyboard result navigation, focus
+ * restoration, and a mobile clear/close control. */
 export function DocsSearch({ groups }: { groups: Entry[] }) {
   const pages = pagesFrom(groups);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -231,12 +232,33 @@ export function DocsSearch({ groups }: { groups: Entry[] }) {
                 }
               }}
             />
+            {/* Desktop keeps the Esc hint and closes; phones swap it for an ×
+                that clears the query, or closes once the field is empty. */}
             <button
               className="e-search-close"
               onClick={() => dialog.current?.close()}
               aria-label="Close search"
             >
               Esc
+            </button>
+            <button
+              className="e-search-clear"
+              onClick={() => {
+                if (query) {
+                  setQuery("");
+                  setResults([]);
+                  setActive(0);
+                  setState("idle");
+                  input.current?.focus();
+                } else {
+                  dialog.current?.close();
+                }
+              }}
+              aria-label={query ? "Clear search" : "Close search"}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
             </button>
           </div>
           <div className="e-search-body">
