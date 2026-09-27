@@ -1,7 +1,7 @@
 /* Documentation has no outer frame. Navigation stays beside a bounded reading measure. */
 /* Scope boundary handling to desktop docs; leave mobile and other pages native. */
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) {
-  html:has(.e-doc-site) {
+  .e-doc-scroll {
     overscroll-behavior-y: none;
   }
 }
@@ -9,11 +9,17 @@
    chrome and metadata, and the mono label for group names. */
 .e-doc-site {
   --field: var(--docs-field);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
   font-size: 15px;
   line-height: 1.7;
 }
 .e-doc-article {
   color: var(--ink);
+  /* Keep bottom breathing room inside the grid so sticky navigation stays below the header. */
+  padding-bottom: 112px;
 }
 /* The docs bar: the mark on the left; search and the GitHub mark on the right. */
 .e-doc-header {
@@ -24,8 +30,7 @@
   column-gap: 16px;
   align-items: center;
   border-bottom: 1px solid var(--rule);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 5;
   background: var(--paper);
 }
@@ -58,10 +63,24 @@
 .e-doc-mobile-menu {
   display: none;
 }
+/* The header spans the viewport; the content owns the scrollbar beneath it.
+   A stable gutter prevents short and long guides from shifting the columns. */
+.e-doc-scroll {
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+.e-doc-scroll:focus-visible {
+  outline-offset: -2px;
+}
+html.e-menu-open .e-doc-scroll,
+.e-doc-site:has(.e-search-dialog[open]) .e-doc-scroll {
+  overflow: hidden;
+}
 .e-doc-workspace {
   max-width: 1280px;
   margin: auto;
-  padding: 56px 32px 112px;
+  padding: 56px 32px 0;
   display: grid;
   grid-template-columns: 220px minmax(0, 720px) 200px;
   gap: 56px;
@@ -69,7 +88,7 @@
 }
 .e-doc-nav {
   position: sticky;
-  top: 120px;
+  top: 56px;
   max-height: calc(100dvh - 152px);
   overflow: auto;
   overscroll-behavior-y: contain;
@@ -137,7 +156,7 @@
   font-weight: 600;
   line-height: 1.35;
   margin-bottom: 16px;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 36px;
   letter-spacing: -0.02em;
 }
 .e-doc-section p + p {
@@ -374,7 +393,7 @@
    leaves room for the dot, which sits across the line's edge. */
 .e-page-index {
   position: sticky;
-  top: 120px;
+  top: 56px;
   max-height: calc(100dvh - 144px);
   margin-left: -6px;
   padding: 0 0 8px 6px;
@@ -514,7 +533,10 @@
   }
   .e-doc-workspace {
     display: block;
-    padding: 32px 24px 56px;
+    padding: 32px 24px 0;
+  }
+  .e-doc-article {
+    padding-bottom: 56px;
   }
   .e-doc-nav {
     display: none;
@@ -530,7 +552,7 @@
   }
   .e-doc-section h2 {
     font-size: 21px;
-    scroll-margin-top: 84px;
+    scroll-margin-top: 28px;
   }
   .e-doc-section + .e-doc-section {
     margin-top: 40px;
@@ -587,7 +609,7 @@
   color: var(--ink);
   font-size: 17px;
   font-weight: 600;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 36px;
 }
 .e-index-track li {
   position: relative;
@@ -636,6 +658,9 @@
   transition: offset-distance 180ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
+  .e-doc-scroll {
+    scroll-behavior: auto;
+  }
   .e-index-active-line,
   .e-index-dot {
     transition: none;

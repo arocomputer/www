@@ -76,7 +76,9 @@ redirects to the index.
 
 e is light only. Every page outside the docs reads in one 576px column in the
 left half of the page (`SiteFrame`), under a header holding the mark and the
-page links; the docs keep their own sticky bar, sidebar, and page index. Type
+page links; the docs keep their own full-width bar above a scrolling content
+area containing the sidebar, article, and page index. The scrollbar starts
+below the bar, and its gutter stays stable between short and long guides. Type
 is IBM Plex Sans for prose and IBM Plex Mono for code and labels, declared in
 `E.astro` with `font-display: block` and preloaded so text never paints in a
 fallback and swaps. The product name renders as Euler's e through

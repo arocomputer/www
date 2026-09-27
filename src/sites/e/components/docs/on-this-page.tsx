@@ -17,7 +17,8 @@ const READING_MIN = 110;
  * first scroll it covers the first entry alone, dot at its bottom. Only the
  * entry the dot is on is emphasized. When the
  * index is taller than the window it scrolls on its own and keeps the current
- * entry in view without moving the page.
+ * entry in view without moving the article. Reads scroll position from the
+ * docs content area below the header, not the browser window.
  */
 export function OnThisPage({ sections }: Props) {
   const [current, setCurrent] = useState(0);
@@ -32,10 +33,12 @@ export function OnThisPage({ sections }: Props) {
   const index = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const scroller = index.current?.closest(".e-doc-scroll");
+    if (!(scroller instanceof HTMLElement)) return;
     let frame = 0;
     let mounted = true;
     let shown = -1;
-    let lastY = scrollY;
+    let lastY = scroller.scrollTop;
     let scrolled = false;
     let up = false;
     const headings = sections.map(({ id }) => document.getElementById(id));
@@ -49,7 +52,7 @@ export function OnThisPage({ sections }: Props) {
         if (heading && heading.getBoundingClientRect().top <= reading) at = i;
       });
       const bottom =
-        innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 2;
       if (bottom) {
         for (let i = headings.length - 1; i > at; i--) {
           const top = headings[i]?.getBoundingClientRect().top;
@@ -60,11 +63,11 @@ export function OnThisPage({ sections }: Props) {
         }
       }
       // Direction follows real movement; a jitter of a pixel or two keeps the last one.
-      const delta = scrollY - lastY;
+      const delta = scroller.scrollTop - lastY;
       if (Math.abs(delta) > 2) {
         scrolled = true;
         up = delta < 0;
-        lastY = scrollY;
+        lastY = scroller.scrollTop;
       }
       const last = headings.length - 1;
       const start = !scrolled ? 0 : up ? at : Math.max(0, at - 1);
@@ -134,8 +137,9 @@ export function OnThisPage({ sections }: Props) {
       if (mounted && !frame) frame = requestAnimationFrame(measure);
     };
     const observer = new ResizeObserver(schedule);
+    observer.observe(scroller);
     if (list.current) observer.observe(list.current);
-    window.addEventListener("scroll", schedule, { passive: true });
+    scroller.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     void document.fonts.ready.then(schedule);
     schedule();
@@ -143,7 +147,7 @@ export function OnThisPage({ sections }: Props) {
       mounted = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("scroll", schedule);
+      scroller.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [sections]);

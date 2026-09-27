@@ -2,7 +2,7 @@
 /**
  * The documentation shell: e's document with its own header, search, and a
  * workspace of sidebar, article, and page index. Documentation fills its own
- * workspace, independent of the landing-page frame. `current` is the internal
+ * scroll area below a full-width header, independent of the landing-page frame. `current` is the internal
  * route (`/docs/...`) the navigation marks as the page; `title` is the
  * page's own name, and the share card repeats it.
  */
@@ -58,9 +58,16 @@ const groups = sidebar();
       </nav>
       <MobileDocsMenu client:load groups={groups} current={current} />
     </header>
-    <div class="e-doc-workspace">
-      <DocsSidebar groups={groups} current={current} />
-      <slot />
+    <div
+      class="e-doc-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Documentation content"
+    >
+      <div class="e-doc-workspace" id="top">
+        <DocsSidebar groups={groups} current={current} />
+        <slot />
+      </div>
     </div>
   </div>
 </E>

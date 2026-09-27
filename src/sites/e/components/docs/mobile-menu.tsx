@@ -13,7 +13,7 @@ export function MobileDocsMenu({
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  useMenuLock(open, close, ".e-doc-workspace");
+  useMenuLock(open, close, ".e-doc-scroll");
 
   return (
     <div className="e-doc-mobile-menu">
