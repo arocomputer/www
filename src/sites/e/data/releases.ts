@@ -143,7 +143,7 @@ const FRESH_MS = 300_000;
  * the releases up.
  */
 export async function cachedReleases(fallback: Release[]): Promise<Release[]> {
-  const key = new Request("https://aro.computer/e/changelog/releases.json");
+  const key = new Request("https://e.aro.computer/changelog/releases.json");
   let cache: Cache | undefined;
   let stored: { at: number; releases: Release[] } | undefined;
   try {

@@ -1,10 +1,10 @@
 type LogoProps = { height?: number };
 
-/** Product mark; inherits the surrounding text color. */
-export function Logo({ height = 30 }: LogoProps) {
+/** The e mark: two curved halves meeting under an open bowl, in the surrounding ink color. */
+export function Logo({ height = 22 }: LogoProps) {
   return (
     <svg
-      width={height * 2.2}
+      width={(height * 110) / 50}
       height={height}
       viewBox="0 0 110 50"
       fill="currentColor"

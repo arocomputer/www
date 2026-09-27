@@ -1,11 +1,11 @@
-/** Product crawl rules for the `/e` site. */
+/** Product crawl rules for e.aro.computer. */
 export function GET() {
   return new Response(
     `User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://aro.computer/e/sitemap.xml
+Sitemap: https://e.aro.computer/sitemap.xml
 
 `,
     { headers: { "Content-Type": "text/plain" } },

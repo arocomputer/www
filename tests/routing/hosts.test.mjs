@@ -4,6 +4,7 @@ import { get } from "node:http";
 
 // Run against the built Worker: `npm run build && node scripts/preview.mjs`.
 const origin = process.env.ROUTING_TEST_ORIGIN || "http://localhost:8787";
+const E = "e.localhost";
 
 /** Send explicit Host headers without fetch normalizing them to the connection URL. */
 function request(path, host) {
@@ -67,25 +68,35 @@ test("the www host redirects to the canonical Aro host", async () => {
   );
 });
 
-test("e hosts redirect to the apex product path and preserve the query", async () => {
-  for (const host of ["e.aro.computer", "e.localhost"]) {
-    await assertHostRedirect(
-      "/?from=docs",
-      host,
-      "https://aro.computer/e?from=docs",
-    );
-    await assertHostRedirect(
-      "/e/docs?from=nav",
-      host,
-      "https://aro.computer/e/docs?from=nav",
-    );
-  }
+test("the apex moves e's old /e paths to its host with the query", async () => {
+  await assertHostRedirect(
+    "/e?from=docs",
+    "aro.computer",
+    "https://e.aro.computer/?from=docs",
+  );
+  await assertHostRedirect(
+    "/e/docs/models?from=nav",
+    "aro.computer",
+    "https://e.aro.computer/docs/models?from=nav",
+  );
 });
 
-test("the apex host keeps e's home at /e", async () => {
-  const response = await request("/e");
-  assert.equal(response.statusCode, 200);
-  assert.equal(response.headers.location, undefined);
+test("a local apex preview moves /e to the local e host", async () => {
+  const response = await request("/e/docs");
+  assert.equal(response.statusCode, 308);
+  const destination = new URL(response.headers.location);
+  assert.equal(destination.hostname, "e.localhost");
+  assert.equal(destination.port, new URL(origin).port);
+  assert.equal(destination.pathname, "/docs");
+});
+
+test("the e host serves e at clean paths and hides its internal prefix", async () => {
+  for (const path of ["/", "/docs", "/docs/models", "/legal"]) {
+    const response = await request(path, E);
+    assert.equal(response.statusCode, 200, path);
+  }
+  await assertRedirect("/e/docs?from=internal", E, "/docs", "?from=internal");
+  await assertRedirect("/e", E, "/");
 });
 
 test("the apex host serves Aro at clean paths and hides its internal prefix", async () => {
@@ -109,9 +120,8 @@ test("the Aro product directory links to Aero's canonical domain", async () => {
   assert.doesNotMatch(body, /aero\.aro\.computer/);
 });
 
-// The product icon has a distinct public path under /e.
-test("the product serves its own icon", async () => {
-  const product = await request("/e/icon.svg");
+test("each site serves its own icon", async () => {
+  const product = await request("/icon.svg", E);
   assert.equal(product.statusCode, 200);
   assert.match(product.headers["content-type"], /svg/);
 
@@ -120,14 +130,12 @@ test("the product serves its own icon", async () => {
   assert.match(apex.headers["content-type"], /icon/);
 });
 
-test("the apex serves both security policies", async () => {
-  for (const path of [
-    "/.well-known/security.txt",
-    "/e/.well-known/security.txt",
-  ]) {
-    const response = await request(path);
-    assert.equal(response.statusCode, 200, path);
+test("each site serves its own security policy", async () => {
+  for (const host of [undefined, E]) {
+    const { response, body } = await page("/.well-known/security.txt", host);
+    assert.equal(response.statusCode, 200, host);
     assert.match(response.headers["content-type"], /text\/plain/);
+    assert.match(body, host ? /e\.aro\.computer/ : /\/\/aro\.computer/);
   }
 });
 
@@ -145,32 +153,33 @@ test("Aro public files keep their clean root URLs", async () => {
 });
 
 test("unknown paths use the current site's missing page", async () => {
-  for (const path of ["/definitely-not-a-route", "/e/definitely-not-a-route"]) {
-    const response = await request(path);
-    assert.equal(response.statusCode, 404, path);
+  for (const host of [undefined, E]) {
+    const { response, body } = await page("/definitely-not-a-route", host);
+    assert.equal(response.statusCode, 404, host);
+    assert.equal(body.includes("e-missing"), host === E, host);
   }
 });
 
-test("retired guide slugs redirect on the Aro and e hosts", async () => {
+test("retired guide slugs redirect on the e host", async () => {
   const aliases = [
     ["customization", "customize"],
     ["prompts", "prompt-templates"],
   ];
   for (const [oldSlug, currentSlug] of aliases) {
-    await assertRedirect(
-      `/e/docs/${oldSlug}`,
-      undefined,
-      `/e/docs/${currentSlug}`,
-    );
+    await assertRedirect(`/docs/${oldSlug}`, E, `/docs/${currentSlug}`);
   }
 });
 
 // The legacy safety guide moved to the legal tree.
 test("the safety guide redirects to its legal page", async () => {
-  await assertRedirect("/e/docs/safety", undefined, "/e/legal/safety");
+  await assertRedirect("/docs/safety", E, "/legal/safety");
+});
+
+test("the retired e contact page redirects home", async () => {
+  await assertRedirect("/contact", E, "/");
 });
 
 test("a trailing slash redirects to the bare path on both sites", async () => {
   await assertRedirect("/writings/?page=2", undefined, "/writings", "?page=2");
-  await assertRedirect("/e/docs/", undefined, "/e/docs");
+  await assertRedirect("/docs/", E, "/docs");
 });

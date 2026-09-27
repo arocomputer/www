@@ -2,10 +2,24 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = { sections: { id: string; title: string; depth: number }[] };
 
-/** Track visible headings and lead their measured text range with a direction-aware dot. */
+/** Headings above this line count as read: 30% down the window, never above where a clicked anchor lands. */
+const READING_FRACTION = 0.3;
+const READING_MIN = 110;
+
+/**
+ * The page index beside a guide. The current section is the last heading that
+ * has scrolled above the reading line (at the very bottom of the page, the last
+ * heading in view), so the index follows what is being read rather than what
+ * merely entered the window. The line covers two entries and its dot leads in
+ * the direction of reading: scrolling down, it spans the previous and current
+ * entries with the dot at the current one's bottom; scrolling up, it spans the
+ * current and next entries with the dot at the current one's top. Before the
+ * first scroll it covers the first entry alone, dot at its bottom. Only the
+ * entry the dot is on is emphasized. When the
+ * index is taller than the window it scrolls on its own and keeps the current
+ * entry in view without moving the page.
+ */
 export function OnThisPage({ sections }: Props) {
-  const [active, setActive] = useState(0);
-  const [lastVisible, setLastVisible] = useState(0);
   const [current, setCurrent] = useState(0);
   const [line, setLine] = useState({
     path: "",
@@ -15,48 +29,51 @@ export function OnThisPage({ sections }: Props) {
     end: 0,
   });
   const list = useRef<HTMLOListElement>(null);
+  const index = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let frame = 0;
     let mounted = true;
-    let visible = sections.map(() => false);
-    let first = 0;
-    let last = 0;
-    let hasScrolled = window.scrollY > 0;
-    let previousRange: { first: number; last: number; up: boolean } | undefined;
+    let shown = -1;
+    let lastY = scrollY;
+    let scrolled = false;
+    let up = false;
     const headings = sections.map(({ id }) => document.getElementById(id));
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
     const measure = () => {
       frame = 0;
-      hasScrolled ||= window.scrollY > 0;
-      const initial = !hasScrolled;
-      const returnedToTop = hasScrolled && window.scrollY <= 0;
-      const up =
-        returnedToTop ||
-        (previousRange !== undefined &&
-          (first < previousRange.first ||
-            last < previousRange.last ||
-            (first === previousRange.first &&
-              last === previousRange.last &&
-              previousRange.up)));
-      previousRange = { first, last, up };
-      let startIndex = initial || returnedToTop ? 0 : first;
-      let endIndex = initial
-        ? 0
-        : returnedToTop
-          ? Math.min(1, sections.length - 1)
-          : last;
-      // First load highlights only the first link; returning to the top keeps the connection.
-      if (!initial && startIndex === endIndex && sections.length > 1) {
-        if (up && endIndex < sections.length - 1) endIndex += 1;
-        else if (startIndex > 0) startIndex -= 1;
-        else endIndex += 1;
+      const reading = Math.max(READING_MIN, innerHeight * READING_FRACTION);
+      let at = 0;
+      headings.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top <= reading) at = i;
+      });
+      const bottom =
+        innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      if (bottom) {
+        for (let i = headings.length - 1; i > at; i--) {
+          const top = headings[i]?.getBoundingClientRect().top;
+          if (top !== undefined && top < innerHeight) {
+            at = i;
+            break;
+          }
+        }
       }
-      setActive(startIndex);
-      setLastVisible(endIndex);
-      setCurrent(initial || up ? startIndex : endIndex);
+      // Direction follows real movement; a jitter of a pixel or two keeps the last one.
+      const delta = scrollY - lastY;
+      if (Math.abs(delta) > 2) {
+        scrolled = true;
+        up = delta < 0;
+        lastY = scrollY;
+      }
+      const last = headings.length - 1;
+      const start = !scrolled ? 0 : up ? at : Math.max(0, at - 1);
+      const end = !scrolled ? 0 : up ? Math.min(last, at + 1) : at;
+      setCurrent(at);
+
       const rows = Array.from(list.current?.children ?? []) as HTMLElement[];
       if (!rows.length) return;
-      // Measure link text, excluding padding, and share one path for both strokes and the dot.
+      // Measure link text, excluding padding, and share one path for the line and the dot.
       const positions = rows.map((row, i) => {
         const link = row.querySelector("a")!;
         const style = getComputedStyle(link);
@@ -67,7 +84,8 @@ export function OnThisPage({ sections }: Props) {
       });
       let path = "";
       let distance = 0;
-      const lengths = positions.map(({ top, bottom, x }, i) => {
+      const starts: number[] = [];
+      const ends = positions.map(({ top, bottom, x }, i) => {
         if (i === 0) path = `M ${x} ${top}`;
         else {
           const previous = positions[i - 1];
@@ -75,74 +93,63 @@ export function OnThisPage({ sections }: Props) {
           path += ` V ${middle} H ${x} V ${top}`;
           distance += top - previous.bottom + Math.abs(x - previous.x);
         }
-        const start = distance;
+        starts.push(distance);
         path += ` V ${bottom}`;
         distance += bottom - top;
-        return { start, end: distance };
+        return distance;
       });
       const height = positions.at(-1)!.bottom;
-      const top = positions[startIndex].top;
-      const bottom = height - positions[endIndex].bottom;
-      const end =
-        !initial && up ? lengths[startIndex].start : lengths[endIndex].end;
+      const next = {
+        path,
+        height,
+        top: positions[start].top,
+        bottom: height - positions[end].bottom,
+        end: scrolled && up ? starts[at] : ends[at],
+      };
       setLine((previous) =>
-        previous.path === path &&
-        previous.height === height &&
-        previous.top === top &&
-        previous.bottom === bottom &&
-        previous.end === end
+        previous.path === next.path &&
+        previous.height === next.height &&
+        previous.top === next.top &&
+        previous.bottom === next.bottom &&
+        previous.end === next.end
           ? previous
-          : { path, height, top, bottom, end },
+          : next,
       );
+
+      // A long index scrolls itself so the current entry stays in view.
+      const box = index.current;
+      if (box && at !== shown && box.scrollHeight > box.clientHeight) {
+        const row = rows[at].getBoundingClientRect();
+        const view = box.getBoundingClientRect();
+        const margin = 48;
+        if (row.top < view.top + margin || row.bottom > view.bottom - margin)
+          box.scrollTo({
+            top: box.scrollTop + row.top - view.top - box.clientHeight / 3,
+            behavior: reduceMotion.matches ? "auto" : "smooth",
+          });
+      }
+      shown = at;
     };
     const schedule = () => {
       if (mounted && !frame) frame = requestAnimationFrame(measure);
     };
     const observer = new ResizeObserver(schedule);
     if (list.current) observer.observe(list.current);
-    // Match the heading observer: intersecting headings win, then the nearest heading to the top.
-    const headingsObserver = new IntersectionObserver(
-      (entries) => {
-        visible = visible.map((previous, i) => {
-          const entry = entries.find(({ target }) => target === headings[i]);
-          return entry ? entry.isIntersecting : previous;
-        });
-        first = visible.indexOf(true);
-        last = visible.lastIndexOf(true);
-        if (first === -1) {
-          const top = entries[0]?.rootBounds?.top ?? 0;
-          let nearest = Infinity;
-          headings.forEach((heading, i) => {
-            if (!heading) return;
-            const distance = Math.abs(
-              heading.getBoundingClientRect().top - top,
-            );
-            if (distance < nearest) {
-              first = last = i;
-              nearest = distance;
-            }
-          });
-        }
-        if (first !== -1) schedule();
-      },
-      { threshold: 0.9 },
-    );
-    headings.forEach((heading) => heading && headingsObserver.observe(heading));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     void document.fonts.ready.then(schedule);
+    schedule();
     return () => {
       mounted = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      headingsObserver.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [sections]);
 
   return (
-    <aside className="e-page-index">
+    <aside className="e-page-index" ref={index}>
       <nav aria-label="On this page">
         <p>On this page</p>
         <div className="e-index-track">
@@ -179,14 +186,10 @@ export function OnThisPage({ sections }: Props) {
           )}
           <ol ref={list}>
             {sections.map(({ id, title, depth }, i) => (
-              <li
-                key={id}
-                data-depth={depth}
-                data-active={i >= active && i <= lastVisible}
-              >
+              <li key={id} data-depth={depth} data-active={i === current}>
                 <a
                   href={"#" + id}
-                  aria-current={current === i ? "location" : undefined}
+                  aria-current={i === current ? "location" : undefined}
                 >
                   {title}
                 </a>

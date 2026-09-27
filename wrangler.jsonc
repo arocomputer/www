@@ -1,4 +1,4 @@
-// The Worker behind aro.computer and the legacy e.aro.computer redirect. `astro build` writes the
+// The Worker behind aro.computer and e.aro.computer. `astro build` writes the
 // deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
 // through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
 // Worker: `wrangler secret put NAME`.
@@ -24,12 +24,12 @@
   // Addresses only; keys and signing secrets are Worker secrets (docs/contact.md).
   "vars": {
     "CONTACT_FROM": "Aro <noreply@aro.computer>",
-    "CONTACT_TO": "contact@aro.computer",
     "MARKETING_REPLY_TO": "contact@aro.computer",
   },
-  "durable_objects": {
-    "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }],
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+  // v2 retires the contact form's rate limiter along with the form.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RateLimiter"] },
+    { "tag": "v2", "deleted_classes": ["RateLimiter"] },
+  ],
   "observability": { "enabled": true },
 }

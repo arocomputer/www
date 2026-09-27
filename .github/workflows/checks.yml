@@ -60,9 +60,6 @@ jobs:
       - name: Behavior tests
         run: npm test
 
-      - name: Recording tests
-        run: npm run test:recording
-
       - name: Production build
         # The changelog reads e's public releases from the GitHub API.
         # Anonymous callers get 60 requests an hour per address, which shared

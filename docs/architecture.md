@@ -10,15 +10,14 @@ src/
   pages/                      thin route entries grouped by internal site prefix
     aro/                      aro.computer
       writings/               essay pages
-    e/                        aro.computer/e
+    e/                        e.aro.computer
       docs/                   imported guides
       legal/                  product policies
-    api/                      contact, form-token, and unsubscribe endpoints
+    api/                      the unsubscribe endpoint
   sites/
     aro/                      Aro assets, components, content, layout, and styles
     e/                        e assets, components, release data, layouts, and styles
   shared/
-    contact/                  note validation, timing tokens, and rate limits
     email/                    subscribers, marketing mail, campaigns, and unsubscribe
     operator.ts               legal operator name shared by the sites
   generated/                  docs.json, imported from arocomputer/e (not committed)
@@ -26,18 +25,15 @@ scripts/
   aro/                        favicon, iOS icon, and share-card generation
   e/
     docs/                     guide import and search indexing
-    recording/                provider-backed PTY capture and cell export
     social/                   share-card generation and its font
-    video/                    source frames, renderer, and MP4 export
   preview.mjs                 serve the built Worker locally on both hosts
 tests/
-  contact/                    shared contact behavior
-  e/                          docs, playback, recording, and release behavior
+  e/                          docs, install route, and release behavior
   email/                      campaign preview and message preparation
   routing/                    host mapping, redirects, public files, and missing pages
 public/
   aro/                        stable Aro assets mapped onto clean root URLs
-  e/                          favicon, demo video, poster, and Pagefind assets
+  e/                          favicon and Pagefind assets
 docs/                         contributor guides
 wrangler.jsonc                Worker name, compatibility, and custom domains
 ```
@@ -78,51 +74,55 @@ Nothing on the site animates on entrance, and the cursor stays the native arrow.
 Published writing lives in `src/sites/aro/content/posts.ts`; the retired essay
 redirects to the index.
 
-e uses JetBrains Mono and a centered page frame. It follows the system
-light/dark preference automatically. Semantic custom properties at the top of
-`src/sites/e/styles/site.css` define its colors with `rgb()` and `light-dark()`, while page styles
-refer only to those properties. The main background is `rgb(247 247 244)` /
-`rgb(16 15 12)`. Docs override the surface tokens with `rgb(253 253 252)` /
-`rgb(21 20 16)` for a distinct reading canvas. Secondary text and rules derive
-from the shared foreground with `color-mix()`. The terminal stays pure black,
-and the pale green accent marks text selection and input focus outside the
-contact form.
+e is light only. Every page outside the docs reads in one 576px column in the
+left half of the page (`SiteFrame`), under a header holding the mark and the
+page links; the docs keep their own sticky bar, sidebar, and page index. Type
+is IBM Plex Sans for prose and IBM Plex Mono for code and labels, declared in
+`E.astro` with `font-display: block` and preloaded so text never paints in a
+fallback and swaps. The product name renders as Euler's e through
+`Name.astro`, an inline SVG over a plain text "e". Semantic custom properties
+at the top of `src/sites/e/styles/site.css` define the colors, and page styles
+refer only to those properties; secondary text and rules derive from the ink
+with `color-mix()`. The blue accent marks the primary button, focus rings, and
+the favicon; text selection keeps the browser's own color. Links keep the
+native arrow cursor. Page content fades in from a slight blur on load, and FAQ
+answers slide open (`src/sites/e/scripts/faq.ts`); both stop under reduced
+motion. Missing paths render `NotFound.astro`, centered.
 
 Code that is part of a feature but not a route lives under its `src/sites`
-owner. The native video player lives in `src/sites/e/components/demo`. The video renderer lives in
-`scripts/e/video` and the PTY capture and cell export in `scripts/e/recording`;
-only the MP4 and poster are served to visitors.
+owner.
 The generated documentation index supplies the topic order for the desktop
 sidebar, mobile menu, empty search results, sitemap, and `llms.txt`. It also
-routes e's `start/getting-started.md` to `/e/docs`, so the docs root is the
+routes e's `start/getting-started.md` to `/docs`, so the docs root is the
 repository's guide rather than a page written here.
 
 ## Hosts and URLs
 
-`src/worker.ts` answers every request before Astro. The apex host serves e
-directly at `/e`; `e.aro.computer` redirects to the corresponding
-`aro.computer/e` URL, preserving the path and query. A trailing slash redirects
-to the bare path on the apex host. Legacy paths (`/blog`, retired guide slugs in
-`src/sites/e/data/docs-aliases.ts`, `/e/docs/safety`) redirect to their current
-paths, and every response gets the browser security headers.
+`src/worker.ts` answers every request before Astro. `aro.computer` serves Aro
+and `e.aro.computer` serves e, each at clean paths. e's old home under
+`aro.computer/e` redirects to the same path on `e.aro.computer`, preserving the
+query. A trailing slash redirects to the bare path on either host. Legacy paths
+(Aro's `/blog`; e's retired guide slugs in `src/sites/e/data/docs-aliases.ts`,
+`/docs/safety`, and `/contact`) redirect to their current paths, and every
+response gets the browser security headers.
 
 `www.aro.computer` redirects to the apex host before path routing and preserves
 the path and query string.
 
-Both sites have internal prefixes. The Worker maps ordinary apex requests onto
-`/aro` and keeps `/e` paths for the product. e components include `/e` in
-their links. Contact APIs remain shared at `/api/contact` and `/api/form-token`.
+Both sites have internal prefixes. The Worker maps apex requests onto `/aro`
+and e's host onto `/e`, and redirects a request that names its own prefix to
+the clean path. Components link by public path (`/docs`, not `/e/docs`).
 Missing paths use the current site's 404 page.
 
 Public assets retain their clean URLs even though every site owns a named
 directory under `public`; the Worker applies the same prefix mapping it uses for
-pages. `public/e/pagefind/` is generated by
+pages. `dist/client/e/pagefind/` is generated by
 `scripts/e/docs/index-docs.mjs`, which indexes compiled articles after a build.
 Moving a route group or source component does not require moving a public asset.
 
 The lab's sitemap and `public/aro/llms.txt` describe its public routes. e owns its
 sitemap, robots, llms.txt, and social image under its route tree. Its
-theme-adaptive favicon stays at `public/e/icon.svg` and is linked from e's pages.
+favicon stays at `public/e/icon.svg` and is linked from e's pages.
 Update these indexes when a public route changes. The artwork does not change
 crawler directives.
 
@@ -137,10 +137,10 @@ these guides. Avoid configuration switches for retired features and wrappers
 that only rename an existing operation. Add a shared module when there is an
 actual shared consumer.
 
-Public URLs, API payloads, legal text, and contact protections are behavior.
+Public URLs, API payloads, and legal text are behavior.
 A file move must preserve them. Follow the [development checks](development.md)
 after structural changes.
 
-`/e/install.sh` serves the installer from the e repository, cached
+`e.aro.computer/install.sh` serves the installer from the e repository, cached
 for five minutes. Upstream errors return 502 so `curl -f` fails before the shell
 runs anything. The website does not maintain a separate installer copy.

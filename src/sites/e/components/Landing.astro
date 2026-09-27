@@ -1,80 +1,139 @@
 ---
 /**
- * e's landing page body: development setup, the recorded demo,
- * capabilities, and the FAQ. Detailed setup and reference live in the guides.
+ * e's homepage: the headline, a few paragraphs, and the FAQ, in the one
+ * reading column every page shares. The FAQ answers the first questions a
+ * visitor has; keep each answer true to the product and link to the guide
+ * that owns the detail.
  */
 import SiteFrame from "./SiteFrame.astro";
-import { TerminalDemo } from "./demo/player";
-
-const capabilities = [
-  {
-    title: "Make changes in your repository",
-    text: "Ask e to trace a bug, change an implementation, or add a test. It reads the relevant files, edits code, and runs shell commands. You review the diff and results in your existing workflow.",
-  },
-  {
-    title: "Return to work without starting over",
-    text: "Reopen a saved conversation or return to an earlier message to try another approach. The original branch stays in the history. Long sessions compact older context as you work.",
-  },
-  {
-    title: "Use your models and tools",
-    text: "Connect a provider account or a local model. Add project rules in AGENTS.md, save prompts you repeat, and extend e with tools written in your language. The core ships as one Rust binary.",
-  },
-];
-const questions = [
-  [
-    "What do I need to run e?",
-    "A terminal on macOS or Linux, the Rust toolchain, and access to a model. e is in development and currently runs from source; public installation packages are not available yet.",
-  ],
-  [
-    "Is e free?",
-    "Yes. e is open source under the MIT license. You supply your own provider account, API key, or local model. Provider usage and subscription costs are separate.",
-  ],
-  [
-    "Where does my data go?",
-    "Saved sessions stay under ~/.e/sessions/. Model requests go to your selected provider and may include code and tool output. That provider's data policies apply.",
-  ],
-  [
-    "Can e change files and run commands?",
-    "Yes. Tools run with your user permissions, without a permission prompt by default. Directory trust controls loaded context, not execution. Use a container, VM, or OS sandbox when the task needs isolation.",
-  ],
-];
+import Name from "./Name.astro";
 ---
 
 <SiteFrame>
   <section class="e-intro" aria-labelledby="intro">
-    <h1 id="intro">The coding agent you can put anywhere.</h1>
-    <p>
-      Work on your code with a hosted or local model. One Rust binary, with
-      extensions in any language.
-    </p>
-    <div id="install">
-      <p class="e-development">
-        e is in development. Public packages are not available yet.{" "}
-        <a href="/e/docs/install">Build from source</a> to try it locally.
+    <h1 id="intro">The coding agent you can put anywhere</h1>
+    <div class="e-prose">
+      <p>
+        <Name /> works on your code in the terminal. It reads files, makes
+        edits, and runs commands, with a hosted or local model of your choice.
+      </p>
+      <p>
+        It ships as one Rust binary. Sessions stay on your machine, and
+        extensions can be written in any language.
       </p>
     </div>
   </section>
-  <TerminalDemo client:load />
-  <section class="e-capabilities" aria-labelledby="working">
-    <h2 id="working">What you can do with e</h2>
-    <div class="e-capability-list">
-      {capabilities.map(({ title, text }) => (
-        <section class="e-capability">
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </section>
-      ))}
-    </div>
-  </section>
-  <section class="e-questions" aria-labelledby="faq">
-    <h2 id="faq">FAQ</h2>
-    <div class="e-faq">
-      {questions.map(([question, answer]) => (
-        <details>
-          <summary>{question}</summary>
-          <p>{answer}</p>
-        </details>
-      ))}
-    </div>
+  <section class="e-faq" aria-labelledby="faq">
+    <p class="e-label" id="faq">
+      FAQs
+    </p>
+    <details>
+      <summary>
+        <span>
+          What is <Name />?
+        </span>
+      </summary>
+      <p>
+        <Name /> is a coding agent for your terminal. You describe a task, and
+        it reads your code, edits files, and runs commands with the model you
+        choose. It is one Rust binary, and extensions can be written in any
+        language.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          How do I use <Name />?
+        </span>
+      </summary>
+      <p>
+        Install it with Cargo, start it in a project with <code>e</code>, sign
+        in to a model with <code>/login</code>, and describe what you want.{" "}
+        <a href="/docs">Getting started</a> walks through each step.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          Do I need an AI subscription to use <Name />?
+        </span>
+      </summary>
+      <p>
+        You need access to a model, but not necessarily a subscription. Use an
+        API key from a provider such as Anthropic, OpenAI, or Google, or run a
+        local model with Ollama or LM Studio at no cost.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          Can I use my existing AI subscription with <Name />?
+        </span>
+      </summary>
+      <p>
+        Yes, for ChatGPT plans and for SuperGrok or X Premium: sign in with{" "}
+        <code>/login</code> and use the models your plan includes. Other
+        providers connect with an API key.{" "}
+        <a href="/docs/models">Models &amp; providers</a> lists them all.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          Can I only use <Name /> in the terminal?
+        </span>
+      </summary>
+      <p>
+        No. <code>e -p</code> runs one task from a script, <code>e rpc</code>{" "}
+        drives sessions from an editor, bot, or CI job, and the Rust SDK embeds{" "}
+        <Name /> in your own program. See{" "}
+        <a href="/docs/automation">Automation</a>.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          How much does <Name /> cost?
+        </span>
+      </summary>
+      <p>
+        <Name /> is free. You pay only your model provider, at their usual
+        rates, or nothing with a local model.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>What about data and privacy?</span>
+      </summary>
+      <p>
+        <Name /> sends no telemetry. Sessions and credentials stay on your
+        machine. Your prompts, and the code and output the tools read, go to the
+        model provider you choose, under that provider's data policy.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          Is it safe to let <Name /> run commands?
+        </span>
+      </summary>
+      <p>
+        Tools run with your user's permissions, and <Name /> does not ask before
+        running them. Work in a container, VM, or OS sandbox when a task needs
+        containment. <a href="/docs/sandboxing">Sandboxing</a> covers the
+        options.
+      </p>
+    </details>
+    <details>
+      <summary>
+        <span>
+          Is <Name /> open source?
+        </span>
+      </summary>
+      <p>
+        Yes, under the MIT license. The source is on{" "}
+        <a href="https://github.com/arocomputer/e">GitHub</a>.
+      </p>
+    </details>
   </section>
 </SiteFrame>

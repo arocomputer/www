@@ -1,5 +1,5 @@
 /**
- * Render e's share card to `src/sites/e/assets/social.png`, which `/e/social`
+ * Render e's share card to `src/sites/e/assets/social.png`, which `/social`
  * serves as-is. The layout is the one `next/og` drew for the Next site:
  * satori with Geist Regular (its default font, so weight 600 still draws
  * regular) and no kerning, like the satori it bundled, rasterized by resvg
@@ -99,7 +99,7 @@ const card = h(
           lineHeight: 1.6,
         },
         h("span", {}, "One Rust binary. Your choice of model."),
-        h("span", {}, "aro.computer/e"),
+        h("span", {}, "e.aro.computer"),
       ),
     ),
   ),

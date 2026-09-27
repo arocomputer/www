@@ -1,14 +1,14 @@
 /* Legal shares e's frame but uses grouped directory rows and a quieter reading column. */
 .e-legal-directory {
-  padding: 64px 80px 40px;
+  padding: 0;
 }
 .e-legal-directory h1,
 .e-legal-article h1 {
   color: var(--ink);
   font-size: 36px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: -0.025em;
 }
 .e-legal-directory header > p,
 .e-legal-article header > p {
@@ -57,7 +57,7 @@
 .e-legal-article {
   max-width: 840px;
   margin: auto;
-  padding: 48px 60px 64px;
+  padding: 0;
   overflow-wrap: anywhere;
 }
 .e-legal-back {
@@ -110,12 +110,12 @@
 }
 @media (max-width: 1000px) {
   .e-legal-directory {
-    padding-inline: 40px;
+    padding-inline: 0;
   }
 }
 @media (max-width: 640px) {
   .e-legal-directory {
-    padding: 36px 20px 28px;
+    padding: 0;
   }
   .e-legal-directory h1,
   .e-legal-article h1 {
@@ -131,6 +131,6 @@
     font-size: 17px;
   }
   .e-legal-article {
-    padding: 28px 20px 40px;
+    padding: 0 0 40px;
   }
 }

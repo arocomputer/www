@@ -3,7 +3,7 @@
  * request's Host to the first configured route, which would hide e's host
  * routing, so this strips the routes from the build's Worker config and
  * serves it as a plain local Worker: http://localhost:8787 is aro.computer and
- * http://e.localhost:8787 is aro.computer/e. Explicit Host headers provide the
+ * http://e.localhost:8787 is e.aro.computer. Explicit Host headers provide the
  * same routing.
  * Extra arguments pass through to wrangler (`--port 8790`).
  */

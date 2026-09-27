@@ -28,7 +28,7 @@ let loadAttempt = 0;
 
 /** Load the generated search bundle only when a visitor searches; allow retry after failure. */
 function loadSearch() {
-  const path = `/e/pagefind/pagefind.js${loadAttempt ? `?retry=${loadAttempt}` : ""}`;
+  const path = `/pagefind/pagefind.js${loadAttempt ? `?retry=${loadAttempt}` : ""}`;
   engine ??= import(/* @vite-ignore */ path)
     .then(async (search: Pagefind) => {
       await search.options({ baseUrl: "/" });
@@ -133,7 +133,7 @@ export function DocsSearch({ groups }: { groups: Entry[] }) {
           })
           .filter(
             (result) =>
-              result.url.startsWith("/e/docs") && !result.url.startsWith("//"),
+              result.url.startsWith("/docs") && !result.url.startsWith("//"),
           )
           .slice(0, 12);
         setResults(matches);

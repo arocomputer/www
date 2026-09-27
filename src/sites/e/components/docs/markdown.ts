@@ -210,3 +210,22 @@ const processor = unified()
   .use(rehypeCodeBlocks)
   .use(rehypeTables)
   .use(rehypeStringify, { characterReferences: { useNamedReferences: true } });
+
+const escapeHtml = (text: string) =>
+  text.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        character
+      ]!,
+  );
+
+/** A guide heading as HTML: the text escaped, and `code` spans rendered as code. */
+export function renderTitle(title: string): string {
+  return escapeHtml(title).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+/** A guide heading as plain text, for page indexes: code spans lose their backticks. */
+export function plainTitle(title: string): string {
+  return title.replace(/`([^`]+)`/g, "$1");
+}

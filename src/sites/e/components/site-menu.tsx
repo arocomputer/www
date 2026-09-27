@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { MenuIcon } from "./menu-icon";
+import { useMenuLock } from "./menu-lock";
 
 /** Mobile navigation for product pages outside the documentation workspace. */
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const close = useCallback(() => setOpen(false), []);
+  useMenuLock(open, close, "#main, .e-footer");
 
   return (
     <div className="e-site-mobile-menu">
@@ -24,8 +26,11 @@ export function SiteMenu() {
         aria-label="Main"
         hidden={!open}
       >
-        <a href="/e" onClick={close}>
+        <a href="/" onClick={close}>
           Home
+        </a>
+        <a href="/docs" onClick={close}>
+          Docs
         </a>
         <a
           href="https://github.com/arocomputer/e"
@@ -34,12 +39,6 @@ export function SiteMenu() {
           onClick={close}
         >
           GitHub
-        </a>
-        <a href="/e/docs" onClick={close}>
-          Docs
-        </a>
-        <a href="/e/changelog" onClick={close}>
-          Changelog
         </a>
       </nav>
     </div>

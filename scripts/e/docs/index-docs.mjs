@@ -6,7 +6,7 @@ import * as pagefind from "pagefind";
  * Index only built e articles, using their real routes and heading anchors.
  * Runs after `astro build`: reads the prerendered pages under
  * `dist/client/e/` and writes the bundle the docs search loads from
- * `/e/pagefind/`.
+ * `/pagefind/` on e's host.
  */
 async function indexDocs() {
   const base = "dist/client/e";
@@ -28,7 +28,7 @@ async function indexDocs() {
     if (!content.includes("data-pagefind-body"))
       throw new Error(`Missing search body: ${file}`);
     const result = await index.addHTMLFile({
-      url: `/e/${file.replace(/\.html$/, "")}`,
+      url: `/${file.replace(/\.html$/, "")}`,
       content,
     });
     if (result.errors.length) throw new Error(result.errors.join("\n"));

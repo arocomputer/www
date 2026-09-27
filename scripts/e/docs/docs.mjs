@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
  * tarball (`E_DOCS_REF`, default `main`), rewrites the links to site routes or
  * GitHub, and writes `src/generated/docs.json` for the pages, the sidebar,
  * the search index, and llms.txt. The guide named `getting-started` becomes the
- * docs root, `/e/docs`, so the site shows e's own text before anything else.
+ * docs root, `/docs`, so the site shows e's own text before anything else.
  *
  * The front matter contract is documented in e's `docs/README.md`; changing it
  * means changing this file in the same breath.
@@ -36,7 +36,7 @@ const MAX_GROUPS = 20;
 const MAX_GUIDES = 100;
 const MAX_GUIDE_BYTES = 512 * 1024;
 
-/** The guide the website renders at `/e/docs`; e's `docs/README.md` names it. */
+/** The guide the website renders at `/docs`; e's `docs/README.md` names it. */
 export const HOME_SLUG = "getting-started";
 
 /** Accept ordinary Git refs and commit hashes, never URL syntax or traversal. */
@@ -372,7 +372,7 @@ export async function build(docs, prefix = "docs") {
       slugs.add(slugName);
       sources.push({
         slug: slugName,
-        route: slugName === HOME_SLUG ? "/e/docs" : `/e/docs/${slugName}`,
+        route: slugName === HOME_SLUG ? "/docs" : `/docs/${slugName}`,
         group: group.slug,
         order: fields.order,
         title: fields.title,
