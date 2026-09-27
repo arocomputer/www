@@ -117,6 +117,11 @@ rebuild after changing public docs content.
 e's scrollbars use transparent tracks. The desktop docs sidebar
 keeps wheel scrolling inside its own list and can receive keyboard focus for
 arrow-key or Page Down scrolling. Check the last topic at shorter desktop heights.
+The docs content scrolls below the full-width header instead of scrolling the
+window. Check the header divider reaches both viewport edges, section tracking
+follows the content area, direct heading links land below the header, and search
+and the mobile menu lock the content without shifting it. The content area can
+receive keyboard focus for Page Down scrolling.
 
 Public guides come from `docs/` in the e repository. Edit and review them there;
 this site imports their groups, routes, sidebar, sitemap, and `llms.txt` entries at

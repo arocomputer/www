@@ -1,6 +1,6 @@
 ---
 /**
- * e's homepage: the headline, a few paragraphs, and the FAQ, in the one
+ * e's homepage: the headline, a short introduction, and the FAQ, in the one
  * reading column every page shares. The FAQ answers the first questions a
  * visitor has; keep each answer true to the product and link to the guide
  * that owns the detail.
@@ -14,12 +14,8 @@ import Name from "./Name.astro";
     <h1 id="intro">The coding agent you can put anywhere</h1>
     <div class="e-prose">
       <p>
-        <Name /> works on your code in the terminal. It reads files, makes
-        edits, and runs commands, with a hosted or local model of your choice.
-      </p>
-      <p>
-        It ships as one Rust binary. Sessions stay on your machine, and
-        extensions can be written in any language.
+        Use <Name /> on its own or build it into your software. Choose your
+        model and write extensions in the language you already use.
       </p>
     </div>
   </section>
@@ -34,22 +30,10 @@ import Name from "./Name.astro";
         </span>
       </summary>
       <p>
-        <Name /> is a coding agent for your terminal. You describe a task, and
-        it reads your code, edits files, and runs commands with the model you
-        choose. It is one Rust binary, and extensions can be written in any
+        <Name /> is a coding agent for your terminal. Describe a task, and it
+        reads your code, makes the edits, and runs the commands with the model
+        you choose. It is one Rust binary, and you can extend it in any
         language.
-      </p>
-    </details>
-    <details>
-      <summary>
-        <span>
-          How do I use <Name />?
-        </span>
-      </summary>
-      <p>
-        Install it with Cargo, start it in a project with <code>e</code>, sign
-        in to a model with <code>/login</code>, and describe what you want.{" "}
-        <a href="/docs">Getting started</a> walks through each step.
       </p>
     </details>
     <details>
@@ -59,35 +43,9 @@ import Name from "./Name.astro";
         </span>
       </summary>
       <p>
-        You need access to a model, but not necessarily a subscription. Use an
-        API key from a provider such as Anthropic, OpenAI, or Google, or run a
-        local model with Ollama or LM Studio at no cost.
-      </p>
-    </details>
-    <details>
-      <summary>
-        <span>
-          Can I use my existing AI subscription with <Name />?
-        </span>
-      </summary>
-      <p>
-        Yes, for ChatGPT plans and for SuperGrok or X Premium: sign in with{" "}
-        <code>/login</code> and use the models your plan includes. Other
-        providers connect with an API key.{" "}
-        <a href="/docs/models">Models &amp; providers</a> lists them all.
-      </p>
-    </details>
-    <details>
-      <summary>
-        <span>
-          Can I only use <Name /> in the terminal?
-        </span>
-      </summary>
-      <p>
-        No. <code>e -p</code> runs one task from a script, <code>e rpc</code>{" "}
-        drives sessions from an editor, bot, or CI job, and the Rust SDK embeds{" "}
-        <Name /> in your own program. See{" "}
-        <a href="/docs/automation">Automation</a>.
+        Not necessarily. Use an API key from a provider, run a local model with
+        Ollama or LM Studio at no cost, or sign in with a plan you already pay
+        for, such as ChatGPT Plus or SuperGrok.
       </p>
     </details>
     <details>
@@ -97,8 +55,8 @@ import Name from "./Name.astro";
         </span>
       </summary>
       <p>
-        <Name /> is free. You pay only your model provider, at their usual
-        rates, or nothing with a local model.
+        <Name /> is free. The only bill is your model provider at their usual
+        rates, and there is none at all if you run a local model.
       </p>
     </details>
     <details>
@@ -106,22 +64,9 @@ import Name from "./Name.astro";
         <span>What about data and privacy?</span>
       </summary>
       <p>
-        <Name /> sends no telemetry. Sessions and credentials stay on your
-        machine. Your prompts, and the code and output the tools read, go to the
-        model provider you choose, under that provider's data policy.
-      </p>
-    </details>
-    <details>
-      <summary>
-        <span>
-          Is it safe to let <Name /> run commands?
-        </span>
-      </summary>
-      <p>
-        Tools run with your user's permissions, and <Name /> does not ask before
-        running them. Work in a container, VM, or OS sandbox when a task needs
-        containment. <a href="/docs/sandboxing">Sandboxing</a> covers the
-        options.
+        <Name /> sends no telemetry. Your sessions, files, and credentials stay
+        on your machine; what you ask, and the code the model reads, go only to
+        the provider you chose, under their policy.
       </p>
     </details>
     <details>
@@ -131,7 +76,7 @@ import Name from "./Name.astro";
         </span>
       </summary>
       <p>
-        Yes, under the MIT license. The source is on{" "}
+        Yes. <Name /> is MIT-licensed, and the source is on{" "}
         <a href="https://github.com/arocomputer/e">GitHub</a>.
       </p>
     </details>

@@ -1,7 +1,7 @@
 ---
 /**
  * One documentation article. Each heading renders once, and the in-page
- * navigation (mobile disclosure and the page index) derives from the same
+ * navigation (the disclosure and the page index) derives from the same
  * sections. Bodies are HTML already rendered at build time (`markdown.ts`);
  * `lead` is a plain paragraph, `leadHtml` a rendered introduction.
  * Previous and next links show only the direction; their accessible names
@@ -94,7 +94,7 @@ const headings = sections.flatMap(({ id, title, subsections }) => [
     </nav>
   )}
 </main>
-<OnThisPage client:load sections={headings} />
+<OnThisPage client:media="(min-width: 1201px)" sections={headings} />
 
 <script>
   import "../../scripts/code-copy";

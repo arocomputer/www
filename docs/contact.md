@@ -51,6 +51,6 @@ changing a query string alone must not imply a successful unsubscribe.
 ## Operator
 
 `src/shared/operator.ts` identifies the current operator as Fischer Hunt, doing
-business as The Aro Computer Co. Keep legal-party names and outgoing postal
+business as Aro Computer Co. Keep legal-party names and outgoing postal
 details accurate. Do not add a corporate suffix based on branding or an
 assumption about incorporation.
