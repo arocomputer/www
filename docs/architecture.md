@@ -84,10 +84,12 @@ fallback and swaps. The product name renders as Euler's e through
 at the top of `src/sites/e/styles/site.css` define the colors, and page styles
 refer only to those properties; secondary text and rules derive from the ink
 with `color-mix()`. The blue accent marks the primary button, focus rings, and
-the favicon; text selection keeps the browser's own color. Links keep the
-native arrow cursor. Page content fades in from a slight blur on load, and FAQ
-answers slide open (`src/sites/e/scripts/faq.ts`); both stop under reduced
-motion. Missing paths render `NotFound.astro`, centered.
+the favicon; text selection keeps the browser's own color. Most links keep the
+native arrow cursor; the docs logo uses a pointer. Navigation between e pages
+uses native cross-document view transitions: a brief fade through paper with
+a slight blur. Browsers without support navigate normally. FAQ answers slide
+open (`src/sites/e/scripts/faq.ts`); both effects stop under reduced motion.
+Missing paths render `NotFound.astro`, centered.
 
 Code that is part of a feature but not a route lives under its `src/sites`
 owner.

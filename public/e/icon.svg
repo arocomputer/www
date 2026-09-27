@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 62 62">
   <!-- The left half of e's mark on a transparent ground, in the site's ink,
-       or near-white when the system is dark. -->
+       or near-white when the system is dark. Padding keeps the square corners
+       clear of browser icon masks. -->
   <style>
     path { fill: rgb(16 19 28); }
     @media (prefers-color-scheme: dark) {

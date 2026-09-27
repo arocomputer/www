@@ -332,40 +332,38 @@ html.e-menu-open .e-header {
 .e-site .e-missing nav a:not(.e-button):hover {
   color: var(--ink);
 }
-/* Pages enter the way fschrhunt.com's do: the content rises 6px out of a 4px
-   blur and fades in over 800ms, all at once rather than line by line. The
-   header and the docs sidebar hold still, so navigation never moves under
-   the pointer. The footer only fades to avoid temporary page overflow. */
-@keyframes e-appear {
-  from {
+/* Native page snapshots fade through paper without moving layout or scrollbars.
+   Both pages must opt in; other sites and reduced motion use normal navigation. */
+@view-transition {
+  navigation: auto;
+}
+@keyframes e-page-out {
+  to {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(6px);
+    filter: blur(3px);
   }
 }
-@keyframes e-footer-appear {
+@keyframes e-page-in {
   from {
     opacity: 0;
-    filter: blur(4px);
+    filter: blur(3px);
   }
 }
-.e-shell main,
-.e-footer,
-.e-doc-article,
-.e-page-index,
-.e-missing main {
-  animation: e-appear 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+::view-transition-group(root) {
+  animation-duration: 240ms;
 }
-.e-footer {
-  animation-name: e-footer-appear;
+::view-transition-old(root) {
+  animation: e-page-out 120ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: e-page-in 160ms ease-out 80ms both;
+}
+::view-transition-image-pair(root) {
+  background: var(--paper);
 }
 @media (prefers-reduced-motion: reduce) {
-  .e-shell main,
-  .e-footer,
-  .e-doc-article,
-  .e-page-index,
-  .e-missing main {
-    animation: none;
+  @view-transition {
+    navigation: none;
   }
 }
 /* The product name is Euler's e (Name.astro): a 412 × 1000 glyph box in font
