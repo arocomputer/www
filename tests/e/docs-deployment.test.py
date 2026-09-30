@@ -11,6 +11,16 @@ A, B, C = 'a'*40, 'b'*40, 'c'*40
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_final_source_check_rejects_a_newer_main(self):
+        with patch.object(deployment, 'api', return_value={'sha': A}):
+            self.assertTrue(deployment.is_current(A))
+            self.assertFalse(deployment.is_current(B))
+
+    def test_api_uses_current_repository_identity(self):
+        with patch.object(deployment, 'REPOSITORY', 'owner/renamed-site'), patch.object(deployment.subprocess, 'check_output', return_value='{}') as command:
+            deployment.api('commits/main')
+        self.assertIn('repos/owner/renamed-site/commits/main', command.call_args.args[0])
+
     def test_schedule_is_quiet_until_guides_change(self):
         with patch.object(deployment, 'previous', return_value={'web_sha': A, 'docs_tree': C}):
             self.assertFalse(deployment.plan('schedule', A, A, B, C)['deploy'])

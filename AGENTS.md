@@ -40,3 +40,15 @@ deploy without authorization. A merge to `main` deploys production through
 
 Keep the required check names `Build and test` and `Scan for secrets`. Worker
 secrets are set with `wrangler secret put`, never committed or passed to the build.
+
+## Infrastructure changes
+
+Run `npm run workflows` and `npm run test:infra` for workflow or repository
+maintenance changes. The required `Build and test` gate validates the selection
+contract; selected work must succeed and only explicitly unselected work may
+skip. Keep CI and deployment's exact-source documentation checks aligned.
+
+Privileged reporting runs trusted default-branch code only. Never check out a
+triggering PR/run revision or consume its artifacts with the reporter token.
+Preserve accurate authorship, service identities, signatures, and agent attribution.
+A named contributor remains responsible for reviewing and maintaining the result.
