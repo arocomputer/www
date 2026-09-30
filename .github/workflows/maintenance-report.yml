@@ -1,0 +1,28 @@
+name: Infrastructure report
+on:
+  # Execute trusted default-branch tooling; never read triggering artifacts/code.
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- only trusted main code and API metadata
+    workflows: [CI, Deploy]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: infrastructure-report-${{ github.event.workflow_run.workflow_id }}
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Reconcile production or health failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/report.py

@@ -5,6 +5,8 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * 1"
 
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
@@ -14,9 +16,45 @@ permissions:
   contents: read
 
 jobs:
-  build-test:
-    # Branch rules require this exact check name.
-    name: Build and test
+  changes:
+    name: Select checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/changes.py
+
+  quality:
+    name: Repository quality
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run workflows
+      - run: npm run test:infra
+
+  site:
+    name: Site build and routes
+    needs: changes
+    if: fromJSON(needs.changes.outputs.plan).build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -54,12 +92,6 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high
 
-      - name: Workflow syntax and security
-        run: npm run workflows
-
-      - name: Formatting
-        run: npm run format:check
-
       - name: Lint
         run: npm run lint
 
@@ -74,9 +106,6 @@ jobs:
           E_DOCS_REF: main
         run: node --experimental-strip-types --test tests/e/docs.test.mjs
 
-      - name: Documentation deployment decisions
-        run: npm run test:infra
-
       - name: Production build
         # The changelog reads e's public releases from the GitHub API.
         # Anonymous callers get 60 requests an hour per address, which shared
@@ -87,3 +116,19 @@ jobs:
 
       - name: Worker routing
         run: npm run test:worker
+
+  build-test:
+    # Branch rules require this exact check name.
+    name: Build and test
+    needs: [changes, quality, site]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify every selected check
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/ci/ready.py

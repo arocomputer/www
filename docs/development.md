@@ -56,8 +56,8 @@ E_DOCS_REF=docs/my-branch npm run docs       # from an unmerged branch
 The layout, the front matter contract, and the rules for links are documented
 in e's own `docs/README.md`; changing them means changing
 `scripts/e/docs/docs.mjs` in the same pull request. Adding or editing a guide needs
-no change here — merge it in `e`, then run this repository's Deploy workflow
-to publish it.
+no change here — merge it in `e`; the twice-hourly Deploy workflow publishes
+changed guides, or a maintainer can dispatch it sooner.
 
 ## Checks
 
@@ -67,6 +67,8 @@ to publish it.
 | `npm run format:check`         | Check formatting without changing files                            |
 | `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                      |
 | `npm run typecheck`            | `astro check` over pages, components, and modules                  |
+| `npm run workflows`            | Checksum-pinned action syntax and workflow security                |
+| `npm run test:infra`           | CI selection/gates, deployment decisions, failure reporting, tools |
 | `npm test`                     | Contact validation, campaign safety, install route, releases, docs |
 | `npm run test:routes`          | Host routing, legacy redirects, and favicons on the built Worker   |
 | `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                     |

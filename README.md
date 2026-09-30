@@ -36,7 +36,7 @@ npm run build
 
 Start with the [documentation index](docs/README.md). It links to the source map,
 local checks, and deployment process. Agent-specific instructions
-live in [AGENTS.md](AGENTS.md).
+live in [AGENTS.md](AGENTS.md). Report vulnerabilities using [Security](SECURITY.md).
 
 ## License and contact
 

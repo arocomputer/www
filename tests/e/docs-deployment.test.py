@@ -1,5 +1,6 @@
 """Deployment decisions never run PR code or mark failed uploads current."""
 import importlib.util
+import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -11,6 +12,19 @@ A, B, C = 'a'*40, 'b'*40, 'c'*40
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_final_source_check_rejects_a_newer_main(self):
+        with patch.object(deployment, 'api', return_value={'sha': A}):
+            self.assertTrue(deployment.is_current(A))
+            self.assertFalse(deployment.is_current(B))
+
+    def test_api_uses_current_repository_identity(self):
+        with patch.dict(os.environ, GITHUB_REPOSITORY='owner/renamed-site'):
+            renamed = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(renamed)
+        with patch.object(renamed.subprocess, 'check_output', return_value='{}') as command:
+            renamed.api('commits/main')
+        self.assertIn('repos/owner/renamed-site/commits/main', command.call_args.args[0])
+
     def test_schedule_is_quiet_until_guides_change(self):
         with patch.object(deployment, 'previous', return_value={'web_sha': A, 'docs_tree': C}):
             self.assertFalse(deployment.plan('schedule', A, A, B, C)['deploy'])

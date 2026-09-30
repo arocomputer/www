@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-REPOSITORY = 'arocomputer/web'
+REPOSITORY = os.environ.get('GITHUB_REPOSITORY', 'arocomputer/site')
 ENVIRONMENT = 'docs-source'
 
 
@@ -44,6 +44,10 @@ def plan(event, workflow_sha, current_main, docs_sha, docs_tree):
     return values | {'deploy': event != 'schedule' or changed}
 
 
+def is_current(web_sha):
+    return sha(web_sha) == sha(api('commits/main')['sha'])
+
+
 def record(values, run_url):
     data = {key: sha(values[key]) for key in ('web_sha', 'docs_sha', 'docs_tree')}
     deployment = api('deployments', 'POST', {'ref': data['web_sha'], 'environment': ENVIRONMENT,
@@ -55,7 +59,7 @@ def record(values, run_url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('plan', 'record'))
+    parser.add_argument('action', choices=('plan', 'current', 'record'))
     args = parser.parse_args()
     if args.action == 'plan':
         def git(ref):
@@ -65,6 +69,10 @@ def main():
         with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
             for key, value in result.items():
                 output.write(f'{key}={str(value).lower() if isinstance(value, bool) else value}\n')
+    elif args.action == 'current':
+        current = is_current(os.environ['WEB_SHA'])
+        with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
+            output.write(f'current={str(current).lower()}\n')
     else:
         record({key: os.environ[key.upper()] for key in ('web_sha', 'docs_sha', 'docs_tree')},
                f"{os.environ['GITHUB_SERVER_URL']}/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}")
