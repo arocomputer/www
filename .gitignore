@@ -49,3 +49,6 @@ __pycache__/
 # generated
 /.e-docs-source/
 /src/generated/
+
+# Checksum-pinned workflow tooling
+/target/infra-tools/

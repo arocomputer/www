@@ -23,7 +23,9 @@ jobs:
       E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The guides are e's, so CI checks them out instead of fetching the
       # tarball: same files as production, no network dependency on a release.
@@ -48,6 +50,9 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high
 
+      - name: Workflow syntax and security
+        run: npm run workflows
+
       - name: Formatting
         run: npm run format:check
 
@@ -60,6 +65,9 @@ jobs:
       - name: Behavior tests
         run: npm test
 
+      - name: Documentation deployment decisions
+        run: npm run test:infra
+
       - name: Production build
         # The changelog reads e's public releases from the GitHub API.
         # Anonymous callers get 60 requests an hour per address, which shared
@@ -69,32 +77,4 @@ jobs:
         run: npm run build
 
       - name: Worker routing
-        run: |
-          set -m
-          node scripts/preview.mjs --port 8787 > "$RUNNER_TEMP/worker-preview.log" 2>&1 &
-          preview_pid=$!
-          cleanup() {
-            kill -- -"$preview_pid" 2>/dev/null || true
-            wait "$preview_pid" 2>/dev/null || true
-          }
-          trap cleanup EXIT
-
-          ready=false
-          for attempt in {1..30}; do
-            if curl --fail --silent http://localhost:8787/ > /dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$preview_pid" 2>/dev/null; then
-              cat "$RUNNER_TEMP/worker-preview.log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != true ]]; then
-            cat "$RUNNER_TEMP/worker-preview.log"
-            exit 1
-          fi
-
-          npm run test:routes
+        run: npm run test:worker

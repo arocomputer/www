@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "11,41 * * * *"
   workflow_dispatch:
 
 # Queue deploys instead of cancelling one mid-upload.
@@ -17,23 +19,58 @@ permissions:
   contents: read
 
 jobs:
+  source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      deploy: ${{ steps.source.outputs.deploy }}
+      web_sha: ${{ steps.source.outputs.web_sha }}
+      docs_sha: ${{ steps.source.outputs.docs_sha }}
+      docs_tree: ${{ steps.source.outputs.docs_tree }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: arocomputer/e
+          ref: main
+          path: .e-docs-source
+          persist-credentials: false
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/docs-deployment.py plan
   deploy:
     name: Deploy
+    needs: source
+    if: needs.source.outputs.deploy == 'true'
+    permissions:
+      contents: read
+      deployments: write
     environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      E_DOCS_REF: ${{ needs.source.outputs.docs_sha }}
       E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.web_sha }}
+          persist-credentials: false
 
-      # Production always renders e's guides from its main branch.
+      # Render the exact merged source selected before the build.
       - name: Checkout documentation source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           repository: arocomputer/e
-          ref: main
+          ref: ${{ needs.source.outputs.docs_sha }}
           path: .e-docs-source
           persist-credentials: false
 
@@ -45,13 +82,32 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify source and documentation contracts
+        run: |
+          npm audit --audit-level=high
+          npm run workflows
+          npm run lint
+          npm test
+          npm run test:infra
+          npm run typecheck
       - name: Production build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
+
+      - name: Verify built Worker routes
+        run: npm run test:worker
 
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      - name: Record successful documentation source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_SHA: ${{ needs.source.outputs.web_sha }}
+          DOCS_SHA: ${{ needs.source.outputs.docs_sha }}
+          DOCS_TREE: ${{ needs.source.outputs.docs_tree }}
+        run: python3 scripts/docs-deployment.py record
