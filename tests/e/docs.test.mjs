@@ -23,6 +23,7 @@ import {
  */
 
 const lines = (...rows) => rows.join("\n") + "\n";
+const repositoryBlob = `https://github.com/arocomputer/e/blob/${docsRef(process.env.E_DOCS_REF).split("/").map(encodeURIComponent).join("/")}`;
 
 /** A small docs tree with the shapes that matter, built in a temp directory. */
 async function fixture() {
@@ -122,10 +123,7 @@ test("links point at routes, or at the repository when they are not pages", asyn
   const body = index.docs.find((entry) => entry.slug === "models").sections[0]
     .body;
   assert.match(body, /\]\(\/docs\/sessions\)/);
-  assert.match(
-    body,
-    /\]\(https:\/\/github\.com\/arocomputer\/e\/blob\/main\/src\/lib\.rs\)/,
-  );
+  assert.ok(body.includes(`](${repositoryBlob}/src/lib.rs)`));
 });
 
 test("guides under docs/guides link out of the repository from their real path", async () => {
@@ -151,9 +149,10 @@ test("guides under docs/guides link out of the repository from their real path",
   const { dir, prefix } = guidesIn(checkout);
   assert.equal(prefix, "docs/guides");
   const index = await build(dir, prefix);
-  assert.match(
-    index.docs[0].lead,
-    /\]\(https:\/\/github\.com\/arocomputer\/e\/blob\/main\/contributing\/releases\.md\)/,
+  assert.ok(
+    index.docs[0].lead.includes(
+      `](${repositoryBlob}/contributing/releases.md)`,
+    ),
   );
   await rm(checkout, { recursive: true, force: true });
 });
