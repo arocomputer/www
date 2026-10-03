@@ -1,5 +1,5 @@
-# PR gate for Aro and e. It checks source quality, behavior,
-# the production bundle, and the host routing that the Worker applies.
+# Required through an organization workflow ruleset using trusted main definitions.
+# PR check names alone do not authenticate this gate; see docs/deployment.md.
 name: CI
 
 on:
@@ -22,16 +22,26 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Selection and policy execute base-branch code, never PR helpers.
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Checkout candidate history for immutable diff
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
           persist-credentials: false
       - id: plan
         env:
-          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          CANDIDATE_SHA: ${{ github.sha }}
+          CANDIDATE_PATH: candidate
         run: python3 scripts/ci/changes.py
 
   quality:
@@ -127,6 +137,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A separate runner keeps the gate away from candidate code/artifacts.
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
       - name: Verify every selected check
         env:

@@ -28,17 +28,54 @@ only after merge; Cloudflare credentials remain in the Production environment.
 - Preserve accurate human, agent, and service attribution. A human owns verification and review; do not rewrite provenance.
 - Do not push directly to `main`, force-push, or bypass required checks.
 
-The required check names are `Build and test` and `Scan for secrets`. Keep those
-exact names in workflows because branch rules depend on them. `Build and test`
-is a final gate: repository quality always runs, while the site build and Worker
-routes skip only for repository prose and policy changes. Unknown paths, runtime
-changes, dependency lockfiles, build tooling, and deployment workflows select the
-full build. Renames check both paths; incomplete GitHub diffs select all checks.
-The gate rejects selection errors, failures, cancellations, and unexpected skips.
-Manual runs and the weekly Monday health run select the full build and audit.
-GitHub-hosted runners run the same release checks documented below, including the
-built Worker routing suite. Gitleaks scans the full history in a separate security
-workflow.
+The required check names remain `Build and test` and `Scan for secrets`, but
+names alone do not prove which workflow ran. The active repository rule observed
+on 2026-10-02 requires only those names and does not authenticate the definitions.
+An administrator must activate the organization ruleset in
+[`.github/required-checks-ruleset.json`](../.github/required-checks-ruleset.json)
+after reviewing and publishing these workflow changes to trusted main. This is
+an organization ruleset payload for `arocomputer/site`, not a repository ruleset;
+workflow requirements need GitHub Enterprise Cloud. Require both workflows from
+this repository's protected `refs/heads/main`, require current code-owner review,
+and allow no routine bypass. Keep the existing strict status checks as well.
+[GitHub's workflow rules](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging)
+authenticate the source workflow, so a PR cannot substitute a job with the same
+name. Restrict organization rule editing to trusted administrators. If this plan
+is unavailable, use an independent trusted check service; these check names alone
+cannot close the finding. The JSON file does not change live settings by itself.
+
+`Build and test` selects checks and evaluates results on separate runners using
+helpers checked out at the PR's exact trusted base commit. The selection helper
+reads the full Git diff between the exact event base and candidate merge commits;
+it never reads a moving PR file list and fails closed if either commit or the diff
+is unavailable. Ordinary PRs can change `src/`, `public/`,
+`docs/`, and the named root prose files; changes anywhere else fail the gate
+before candidate tooling runs. This protects workflows, scripts, tests, dependency
+manifests/lockfiles, and configuration from replacement with false-green checks.
+Renames inspect both paths. Repository quality always runs, and only prose-only
+changes may skip the site build and Worker routes. The final gate rejects failed
+selection, failures, cancellations, and unexpected skips. Manual and weekly
+health runs select the full build and audit.
+
+Check-policy and dependency maintenance deliberately requires a separate trusted
+procedure: a maintainer reviews the exact diff, performs the release checks,
+and an administrator authorizes a narrowly scoped, temporary rule exception to
+publish that reviewed baseline to main. Restore enforcement immediately and
+rerun checks against the new baseline. The bootstrap of this security change
+needs that same review; its tooling changes intentionally cannot pass the new
+ordinary-PR policy. Do not widen the allowlist or disable enforcement for ordinary
+PRs. A main merge deploys, so baseline publication also needs release authorization.
+
+`Scan for secrets` runs the checksum-pinned Gitleaks binary against the candidate's
+full Git history (`fetch-depth: 0`, `--all`). The workflow creates its own built-in
+rules configuration and empty ignore file outside the candidate tree and ignores
+inline `gitleaks:allow` suppression comments. Candidate scan policy cannot suppress
+a leak, and the scanner never executes candidate scripts. No PR job receives
+production secrets, persistent checkout credentials, or write permissions.
+
+Neither the workflow source changes nor the settings payload have been activated
+by editing this checkout. Until trusted main and organization settings are updated,
+the check-definition finding remains open in the deployed repository policy.
 
 ## Release checks
 

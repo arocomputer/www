@@ -1,4 +1,4 @@
-"""Select expensive site checks conservatively from both sides of a PR diff."""
+"""Select checks from trusted base code and reject changes to their execution policy."""
 import json
 import os
 from pathlib import Path
@@ -22,29 +22,33 @@ def needs_build(paths):
     return False
 
 
+def check_policy(paths):
+    """Ordinary PRs may change site content, not the tools that judge those PRs."""
+    prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
+    for path in paths:
+        if path in prose or path.startswith(('src/', 'public/', 'docs/')):
+            continue
+        raise ValueError(f'Check policy change requires trusted maintenance: {path}')
+
+
 def changed_paths():
-    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
-    pr = event['pull_request']
-    command = ['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/pulls/{pr["number"]}/files', '--paginate', '--slurp']
-    pages = json.loads(subprocess.check_output(command, text=True))
-    files = [entry for page in pages for entry in page]
-    if len(files) >= 3000 or len(files) != pr['changed_files']:
-        raise ValueError('incomplete GitHub changed-file listing')
-    paths = []
-    for entry in files:
-        paths.append(entry['filename'])
-        if entry.get('previous_filename'):
-            paths.append(entry['previous_filename'])
-    return paths
+    """Read both sides of renames from the exact event commits, never a moving PR API."""
+    candidate = os.environ['CANDIDATE_PATH']
+    base = os.environ['BASE_SHA']
+    head = os.environ['CANDIDATE_SHA']
+    command = ['git', '-C', candidate, 'diff', '--no-ext-diff', '--no-textconv',
+               '--name-only', '--no-renames', '-z', base, head, '--']
+    return subprocess.check_output(command).decode('utf-8').split('\0')[:-1]
 
 
 def main():
     build = True
     if os.environ['GITHUB_EVENT_NAME'] == 'pull_request':
-        try:
-            build = needs_build(changed_paths())
-        except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
-            print('Cannot verify the diff; selecting all checks.')
+        # Missing commits or an unreadable diff fail closed before candidate
+        # tooling runs. Full history avoids GitHub's truncated file-list API.
+        paths = changed_paths()
+        check_policy(paths)
+        build = needs_build(paths)
     plan = {'quality': True, 'build': build}
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
         output.write('plan=' + json.dumps(plan, separators=(',', ':')) + '\n')

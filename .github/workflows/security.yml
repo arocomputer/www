@@ -1,4 +1,5 @@
-# Scan the full repository history for committed credentials and tokens.
+# Require this trusted-main workflow by identity in the organization ruleset.
+# Scan candidate history with a pinned tool and built-in rules, never PR policy.
 name: Security
 
 on:
@@ -26,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
+          path: candidate
           fetch-depth: 0
           persist-credentials: false
 
@@ -43,5 +45,13 @@ jobs:
           tar -xzf "$archive" gitleaks
 
       - name: Run Gitleaks
-        # Scan the full history, including repositories with only a few commits.
-        run: ./gitleaks detect --source . --redact --exit-code 1
+        # Explicit rules and ignore policy prevent a PR from disabling detection.
+        # --all includes full history even in repositories with very few commits.
+        run: |
+          set -euo pipefail
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          touch "$RUNNER_TEMP/gitleaksignore"
+          ./gitleaks git candidate --log-opts="--all" --redact --exit-code 1 \
+            --config "$RUNNER_TEMP/gitleaks.toml" \
+            --gitleaks-ignore-path "$RUNNER_TEMP/gitleaksignore" \
+            --ignore-gitleaks-allow

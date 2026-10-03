@@ -8,13 +8,15 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { safeUrl } from "./safe-url.mjs";
 
 /**
  * Render one guide's markdown to the article HTML the docs pages embed, at
  * build time. GitHub Flavored Markdown brings the tables, task lists, and
  * autolinks the guides are written in; fenced blocks gain highlight classes
  * here, so the pages ship no highlighter and the code theme lives in
- * `docs.css` alone. Raw HTML in a guide is dropped, never passed through: the
+ * `docs.css` alone. Raw HTML in a guide is dropped, never passed through.
+ * URL properties are scheme-checked immediately before serialization. The
  * only tags the import emits are its `<Callout kind="…">` pairs, which become
  * the callout markup below. Copy buttons are wired by the script in `DocArticle.astro`.
  */
@@ -201,6 +203,27 @@ function rehypeTables() {
   };
 }
 
+/** Strip unsafe URL properties after all HTML transforms, before raw HTML sinks. */
+function rehypeSafeUrls() {
+  return (tree: HastRoot) => {
+    visit(tree, "element", (node) => {
+      for (const name of [
+        "href",
+        "src",
+        "cite",
+        "action",
+        "formAction",
+        "poster",
+        "xLinkHref",
+      ]) {
+        if (name in node.properties && !safeUrl(node.properties[name])) {
+          delete node.properties[name];
+        }
+      }
+    });
+  };
+}
+
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
@@ -209,6 +232,7 @@ const processor = unified()
   .use(rehypeHighlight)
   .use(rehypeCodeBlocks)
   .use(rehypeTables)
+  .use(rehypeSafeUrls)
   .use(rehypeStringify, { characterReferences: { useNamedReferences: true } });
 
 const escapeHtml = (text: string) =>

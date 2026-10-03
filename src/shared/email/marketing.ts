@@ -1,4 +1,4 @@
-/** Prepare and send recipient-specific marketing email with signed unsubscribe links. */
+/** Prepare and send recipient-specific marketing email with authenticated unsubscribe links. */
 import { unsubscribeHeaders, unsubscribeUrl } from "./unsubscribe.ts";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -8,7 +8,7 @@ const REPLY_TO = process.env.MARKETING_REPLY_TO;
 
 const POSTAL_ADDRESS = process.env.MARKETING_POSTAL_ADDRESS;
 
-/** Replaced with the recipient's signed unsubscribe URL. Required in the body. */
+/** Replaced with the recipient's encrypted unsubscribe URL. Required in the body. */
 export const UNSUBSCRIBE_PLACEHOLDER = "{{unsubscribe_url}}";
 
 /** Replaced with MARKETING_POSTAL_ADDRESS. Required in the body. */
@@ -105,7 +105,7 @@ export function prepareMarketingEmail(email: MarketingEmail): Preparation {
     url = unsubscribeUrl(email.to);
     headers = unsubscribeHeaders(email.to);
   } catch (err) {
-    console.error("Marketing send: cannot sign unsubscribe token:", err);
+    console.error("Marketing send: cannot prepare unsubscribe token:", err);
     return { ok: false, reason: "not_configured" };
   }
 

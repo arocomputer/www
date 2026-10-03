@@ -1,6 +1,6 @@
 ---
 /**
- * Confirm signed unsubscribe requests. GET only renders state from the query;
+ * Confirm authenticated unsubscribe requests. GET only renders state from the query;
  * the unsubscribe happens on the form's POST, because email scanners and link
  * prefetchers fire GETs and acting on them would unsubscribe people who never
  * clicked. POST redirects (303) back here with the outcome and, on success, a
@@ -30,7 +30,7 @@ if (Astro.request.method === "POST") {
   if (!email) return Astro.redirect("/unsubscribe?state=invalid", 303);
   const result = await unsubscribeEmail(email);
   const q = `token=${encodeURIComponent(token)}`;
-  const receipt = encodeURIComponent(signUnsubReceipt(token));
+  const receipt = result.ok ? encodeURIComponent(signUnsubReceipt(token)) : "";
   return Astro.redirect(
     result.ok
       ? `/unsubscribe?${q}&state=done&receipt=${receipt}`
@@ -39,6 +39,7 @@ if (Astro.request.method === "POST") {
   );
 }
 
+Astro.response.headers.set("referrer-policy", "no-referrer");
 Astro.response.headers.set("content-type", "text/html; charset=utf-8");
 Astro.response.headers.set(
   "cache-control",
@@ -72,8 +73,8 @@ const monoAddr = "font-mono text-ink";
       <>
         <h1 class="t-page">This link isn’t valid</h1>
         <p class={`${bodyText} mt-8`}>
-          This unsubscribe link is missing or has expired. Please use the link
-          in a recent email, or email{" "}
+          This unsubscribe link is missing or no longer valid. Please use the
+          link in a recent email, or email{" "}
           <a href="mailto:contact@aro.computer" class={inlineLink}>
             contact@aro.computer
           </a>{" "}
@@ -102,12 +103,19 @@ const monoAddr = "font-mono text-ink";
       <>
         <h1 class="t-page">Something went wrong</h1>
         <p class={`${bodyText} mt-8`}>
-          We couldn’t update your preferences just now. Please email{" "}
+          We couldn’t update your preferences just now. Try again below, or
+          email{" "}
           <a href="mailto:contact@aro.computer" class={inlineLink}>
             contact@aro.computer
           </a>{" "}
           and we’ll remove you right away.
         </p>
+        <form method="post" class="mt-10">
+          <input type="hidden" name="token" value={token} />
+          <button type="submit" class={buttonClass}>
+            Try unsubscribe again
+          </button>
+        </form>
       </>
     )}
     {view === "confirm" && (

@@ -21,7 +21,7 @@
     { "pattern": "www.aro.computer", "custom_domain": true },
     { "pattern": "e.aro.computer", "custom_domain": true },
   ],
-  // Addresses only; keys and signing secrets are Worker secrets (docs/contact.md).
+  // Addresses only; API and unsubscribe keys are Worker secrets (docs/contact.md).
   "vars": {
     "CONTACT_FROM": "Aro <noreply@aro.computer>",
     "MARKETING_REPLY_TO": "contact@aro.computer",
