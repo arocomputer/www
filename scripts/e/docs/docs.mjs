@@ -280,7 +280,7 @@ export function rewriteLinks(body, sourcePath, routes) {
     const target = node.url;
     if (!safeUrl(target))
       throw new Error(`${sourcePath} has an unsafe link URL`);
-    if (/^(?:[a-z][a-z0-9+.-]*:|[\/#])/i.test(target)) return;
+    if (/^(?:[a-z][a-z0-9+.-]*:|[/#])/i.test(target)) return;
     const [file, fragment] = target.split("#");
     if (!file) return;
     const resolved = posix.normalize(

@@ -1,12 +1,11 @@
 """Prevent runtime changes and incomplete diffs from skipping site verification."""
-import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from changes import changed_paths, main, needs_build
+from changes import changed_paths, check_policy, main, needs_build
 
 
 class SelectionTests(unittest.TestCase):
@@ -18,26 +17,30 @@ class SelectionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 
-    def listing(self, entries, count):
-        with tempfile.TemporaryDirectory() as temp:
-            event = Path(temp) / 'event.json'
-            event.write_text(json.dumps({'pull_request': {'number': 1, 'changed_files': count}}))
-            with patch.dict(os.environ, GITHUB_EVENT_PATH=str(event), GITHUB_REPOSITORY='owner/site'), patch('changes.subprocess.check_output', return_value=json.dumps([entries])):
-                return changed_paths()
+    def listing(self, names):
+        with patch.dict(os.environ, CANDIDATE_PATH='/candidate', BASE_SHA='base', CANDIDATE_SHA='head'), \
+                patch('changes.subprocess.check_output', return_value='\0'.join(names).encode() + b'\0') as run:
+            paths = changed_paths()
+        self.assertEqual(run.call_args.args[0], [
+            'git', '-C', '/candidate', 'diff', '--no-ext-diff', '--no-textconv',
+            '--name-only', '--no-renames', '-z', 'base', 'head', '--',
+        ])
+        return paths
 
     def test_both_sides_of_renames_are_checked(self):
-        paths = self.listing([{'filename': 'docs/worker.md', 'previous_filename': 'src/worker.ts'}], 1)
+        paths = self.listing(['docs/worker.md', 'src/worker.ts'])
         self.assertTrue(needs_build(paths))
 
-    def test_incomplete_or_truncated_lists_are_rejected(self):
-        with self.assertRaises(ValueError):
-            self.listing([{'filename': 'README.md'}], 2)
-        with self.assertRaises(ValueError):
-            self.listing([{'filename': 'README.md'}] * 3000, 3000)
+    def test_policy_changes_are_rejected_but_site_content_is_allowed(self):
+        check_policy(['src/worker.ts', 'docs/deployment.md'])
+        with self.assertRaisesRegex(ValueError, 'Check policy change'):
+            check_policy(['.github/workflows/checks.yml'])
 
-    def test_selection_errors_select_every_check(self):
+    def test_selection_errors_fail_closed_before_writing_a_plan(self):
         with tempfile.TemporaryDirectory() as temp:
             output, summary = Path(temp) / 'output', Path(temp) / 'summary'
-            with patch.dict(os.environ, GITHUB_EVENT_NAME='pull_request', GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(summary)), patch('changes.changed_paths', side_effect=ValueError('incomplete')):
-                main()
-            self.assertEqual(json.loads(output.read_text().split('=', 1)[1]), {'quality': True, 'build': True})
+            with patch.dict(os.environ, GITHUB_EVENT_NAME='pull_request', GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(summary)), \
+                    patch('changes.changed_paths', side_effect=ValueError('incomplete')):
+                with self.assertRaisesRegex(ValueError, 'incomplete'):
+                    main()
+            self.assertFalse(output.exists())
