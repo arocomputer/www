@@ -1,4 +1,4 @@
-# Required through the organization protection policy using trusted main definitions.
+# Required through an organization workflow ruleset using trusted main definitions.
 # PR check names alone do not authenticate this gate; see docs/deployment.md.
 name: CI
 

@@ -31,10 +31,9 @@ only after merge; Cloudflare credentials remain in the Production environment.
 The required check names remain `Build and test` and `Scan for secrets`, but
 names alone do not prove which workflow ran. The active repository rule observed
 on 2026-10-02 requires only those names and does not authenticate the definitions.
-An administrator must activate the organization protection policy in
-[`.github/trusted-workflow-protection.json`](../.github/trusted-workflow-protection.json)
-after reviewing and publishing these workflow changes to trusted main. This policy
-applies to `arocomputer/site`; workflow requirements need GitHub Enterprise Cloud.
+An administrator must activate the organization protection policy for
+`arocomputer/site` after reviewing and publishing these workflow changes to trusted
+main. Workflow requirements need GitHub Enterprise Cloud.
 Require both workflows from this repository's protected `refs/heads/main`, require
 current code-owner review,
 and allow no routine bypass. Keep the existing strict status checks as well.
