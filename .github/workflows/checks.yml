@@ -57,9 +57,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run workflows
-      - run: npm run test:infra
+      - run: ./x format
+      - name: Prepare workflow tools
+        run: python3 scripts/ci/workflows.py --setup
+      - run: ./x workflows
+      - run: ./x infra
 
   site:
     name: Site build and routes
@@ -103,18 +105,18 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Lint
-        run: npm run lint
+        run: ./x lint
 
       - name: Typecheck
-        run: npm run typecheck
+        run: ./x typecheck
 
       - name: Behavior tests
-        run: npm test
+        run: ./x test
 
       - name: Default-branch documentation links
         env:
           E_DOCS_REF: main
-        run: node --experimental-strip-types --test tests/e/docs.test.mjs
+        run: ./x docs-links
 
       - name: Production build
         # The changelog reads e's public releases from the GitHub API.
@@ -122,10 +124,10 @@ jobs:
         # runner addresses exhaust; the token raises it to 5,000.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build
+        run: ./x build
 
       - name: Worker routing
-        run: npm run test:worker
+        run: ./x worker
 
   build-test:
     # Branch rules require this exact check name.

@@ -1,14 +1,15 @@
-## What changed?
+## What and why
 
-Describe the problem and resulting behavior. Include migration or configuration
-steps when needed.
+<!-- Explain the problem, what changed, and why. Link issues and note any
+     migration/configuration steps. Preserve accurate contributor attribution. -->
 
-## Validation
+## Verification
 
-List the checks run and their results. For interface changes, include desktop and
-mobile captures and keyboard/reduced-motion review.
+- `./x check` —
+- UI/interaction evidence (if applicable) —
 
-## Deployment
-
-Describe any required environment changes. Passing checks does not authorize
-merging or deploying. Preserve accurate human, agent, and service attribution.
+<!-- Covers format, workflows/infra, lint/types, tests/docs, build, and Worker routes.
+     Requires dependencies, workflow tools, and E_DOCS_PATH; see docs/development.md.
+     For UI changes: desktop/mobile captures, keyboard, and reduced motion.
+     Add focused test results and limitations; update affected docs.
+     Passing checks does not authorize merging or deploying. -->

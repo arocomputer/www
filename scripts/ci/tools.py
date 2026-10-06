@@ -11,7 +11,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def ensure(name):
+def ensure(name, *, install=True):
+    """Locate a pinned tool; download only when installation is explicitly allowed."""
     spec = json.loads((ROOT / '.github/infra-tools.json').read_text())[name]
     machine = {'x86_64': 'amd64', 'amd64': 'amd64', 'aarch64': 'arm64', 'arm64': 'arm64'}[platform.machine().lower()]
     key = f'{platform.system().lower()}-{machine}'
@@ -20,6 +21,8 @@ def ensure(name):
     binary = ROOT / 'target/infra-tools' / f'{name}-{spec["version"]}-{key}' / executable_name
     if binary.is_file():
         return str(binary)
+    if not install:
+        raise FileNotFoundError(f'{name}: run python3 scripts/ci/workflows.py --setup first')
     print(f'Installing {name} {spec["version"]}', flush=True)
     with urllib.request.urlopen(asset['url'], timeout=60) as response:
         archive = response.read(64 * 1024 * 1024 + 1)

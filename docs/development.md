@@ -61,6 +61,24 @@ changed guides, or a maintainer can dispatch it sooner.
 
 ## Checks
 
+`./x` defaults to `./x check`, the complete local validation entrypoint. It checks
+formatting without rewriting source, workflow policy, infrastructure tests, lint,
+types, behavior tests, default-branch documentation links, the build, and Worker
+routes. Generated type/build files are expected; maintained source is not rewritten.
+`./x help` lists individual checks used by CI's existing jobs.
+
+Install dependencies with `npm ci` and prepare checksum-pinned workflow tools with
+`python3 scripts/ci/workflows.py --setup` separately. Workflow validation fails if
+those tools are missing rather than downloading them during a check. Provide an
+existing e checkout through `E_DOCS_PATH`; this prevents typecheck/build hooks from
+fetching remote documentation. Set `E_DOCS_REF` to its exact commit for source links,
+as CI and deployment do. Use a main checkout for a release.
+
+```sh
+E_DOCS_PATH=/path/to/e E_DOCS_REF="$(git -C /path/to/e rev-parse HEAD)" ./x check
+npm audit --audit-level=high                 # separate network audit
+```
+
 | Command                        | Checks                                                             |
 | ------------------------------ | ------------------------------------------------------------------ |
 | `npm run format`               | Format source, scripts, and contributor docs with Prettier         |
@@ -84,8 +102,8 @@ ROUTING_TEST_ORIGIN=http://localhost:8790 npm run test:routes
 `npm run build` runs `astro build`, then `scripts/e/docs/index-docs.mjs`. It
 needs no secrets; the Worker reads them at runtime.
 
-Run focused tests while editing, then format, lint, typecheck, test, audit, and
-build before a release. CI checks use the same commands. Formatting excludes
+Run focused tests while editing, then format, run `./x check`, and run the separate
+network audit before a release. CI validation routes through the same entrypoint. Formatting excludes
 generated assets.
 
 ## Browser review

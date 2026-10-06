@@ -82,21 +82,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+      - name: Prepare workflow tools
+        run: python3 scripts/ci/workflows.py --setup
+
       - name: Verify source and documentation contracts
         run: |
-          npm audit --audit-level=high
-          npm run workflows
-          npm run lint
-          npm test
-          npm run test:infra
-          npm run typecheck
+          ./x workflows
+          ./x lint
+          ./x test
+          ./x infra
+          ./x typecheck
       - name: Production build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build
+        run: ./x build
 
       - name: Verify built Worker routes
-        run: npm run test:worker
+        run: ./x worker
 
       # A newer main may land while the bundle builds. Do not upload stale code.
       - name: Recheck current website source
