@@ -1,4 +1,4 @@
-# Require this trusted-main workflow by identity in the organization ruleset.
+# Require this trusted-main workflow by identity in the organization protection policy.
 # Scan candidate history with a pinned tool and built-in rules, never PR policy.
 name: Security
 

@@ -1,5 +1,5 @@
 {
-  "name": "Trusted site checks",
+  "name": "Trusted",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],

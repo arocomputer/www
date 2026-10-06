@@ -31,16 +31,16 @@ only after merge; Cloudflare credentials remain in the Production environment.
 The required check names remain `Build and test` and `Scan for secrets`, but
 names alone do not prove which workflow ran. The active repository rule observed
 on 2026-10-02 requires only those names and does not authenticate the definitions.
-An administrator must activate the organization ruleset in
-[`.github/required-checks-ruleset.json`](../.github/required-checks-ruleset.json)
-after reviewing and publishing these workflow changes to trusted main. This is
-an organization ruleset payload for `arocomputer/site`, not a repository ruleset;
-workflow requirements need GitHub Enterprise Cloud. Require both workflows from
-this repository's protected `refs/heads/main`, require current code-owner review,
+An administrator must activate the organization protection policy in
+[`.github/trusted-workflow-protection.json`](../.github/trusted-workflow-protection.json)
+after reviewing and publishing these workflow changes to trusted main. This policy
+applies to `arocomputer/site`; workflow requirements need GitHub Enterprise Cloud.
+Require both workflows from this repository's protected `refs/heads/main`, require
+current code-owner review,
 and allow no routine bypass. Keep the existing strict status checks as well.
-[GitHub's workflow rules](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging)
-authenticate the source workflow, so a PR cannot substitute a job with the same
-name. Restrict organization rule editing to trusted administrators. If this plan
+GitHub Enterprise Cloud's required-workflow protection authenticates the source
+workflow, so a PR cannot substitute a job with the same name. Restrict organization
+policy editing to trusted administrators. If this plan
 is unavailable, use an independent trusted check service; these check names alone
 cannot close the finding. The JSON file does not change live settings by itself.
 
