@@ -11,6 +11,12 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import remarkStringify from "remark-stringify";
+import { visit } from "unist-util-visit";
+import { safeUrl } from "../../../src/sites/e/components/docs/safe-url.mjs";
 
 /**
  * Import e's guides into the site.
@@ -257,20 +263,51 @@ export function sections(body) {
 /**
  * Point a guide's links at their destinations on the site: another guide
  * becomes its route, and anything outside `docs/` becomes the repository, since
- * only this folder is published.
+ * only this folder is published. Parse every Markdown URL form and reject
+ * unsafe schemes before serializing; references become self-contained links
+ * because article sections are rendered independently.
  */
 export function rewriteLinks(body, sourcePath, routes) {
-  return body.replace(/\]\(([^)\s]+)\)/g, (whole, target) => {
-    if (/^(https?:|mailto:|#)/.test(target)) return whole;
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkStringify);
+  const tree = processor.parse(body);
+  visit(tree, (node) => {
+    // Definitions cover full, collapsed, and shortcut references; parsed links
+    // also cover URI/email autolinks, titles, entities, and escaped destinations.
+    if (!["link", "image", "definition"].includes(node.type)) return;
+    const target = node.url;
+    if (!safeUrl(target))
+      throw new Error(`${sourcePath} has an unsafe link URL`);
+    if (/^(?:[a-z][a-z0-9+.-]*:|[/#])/i.test(target)) return;
     const [file, fragment] = target.split("#");
-    if (!file) return whole;
+    if (!file) return;
     const resolved = posix.normalize(
       posix.join(posix.dirname(sourcePath), file),
     );
     const route = routes.get(resolved);
-    if (route) return `](${route}${fragment ? `#${fragment}` : ""})`;
-    return `](${BLOB}/${resolved}${fragment ? `#${fragment}` : ""})`;
+    node.url = `${route || `${BLOB}/${resolved}`}${fragment ? `#${fragment}` : ""}`;
+    if (!safeUrl(node.url))
+      throw new Error(`${sourcePath} has an unsafe rewritten URL`);
   });
+  const definitions = new Map();
+  visit(tree, "definition", (node) => {
+    if (!definitions.has(node.identifier))
+      definitions.set(node.identifier, node);
+  });
+  visit(tree, (node) => {
+    if (node.type !== "linkReference" && node.type !== "imageReference") return;
+    const definition = definitions.get(node.identifier);
+    if (!definition) return;
+    node.type = node.type === "linkReference" ? "link" : "image";
+    node.url = definition.url;
+    node.title = definition.title;
+    delete node.identifier;
+    delete node.label;
+    delete node.referenceType;
+  });
+  return processor.stringify(tree);
 }
 
 /**
@@ -397,7 +434,8 @@ export async function build(docs, prefix = "docs") {
   const docs_ = sources
     .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug))
     .map((doc) => {
-      const body = callouts(rewriteLinks(doc.body, doc.source, routes));
+      // Expand alerts before Markdown serialization escapes their literal brackets.
+      const body = rewriteLinks(callouts(doc.body), doc.source, routes);
       const split = sections(body);
       const ids = split.sections.flatMap((section) => [
         section.id,

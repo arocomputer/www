@@ -49,10 +49,14 @@ function redirect(url: URL, pathname: string, status = 308): Response {
   );
 }
 
+/** Apply browser defaults while retaining no-referrer on bearer-token responses. */
 function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(SECURITY_HEADERS))
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (name === "referrer-policy" && headers.get(name) === "no-referrer")
+      continue;
     headers.set(name, value);
+  }
   return new Response(response.body, { status: response.status, headers });
 }
 

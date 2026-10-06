@@ -42,7 +42,9 @@
     "remark-rehype": "^11",
     "satori": "0.33.5",
     "tailwindcss": "^4",
-    "unified": "^11"
+    "unified": "^11",
+    "remark-stringify": "^11.0.0",
+    "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9",

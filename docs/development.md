@@ -129,8 +129,15 @@ Public guides come from `docs/` in the e repository. Edit and review them there;
 this site imports their groups, routes, sidebar, sitemap, and `llms.txt` entries at
 build time. Set `E_DOCS_PATH` to a local e checkout while editing both repositories,
 or `E_DOCS_REF` to a branch or commit. The importer bounds and validates remote
-archives, accepts only the documented metadata shape, and renders MDX without
-JavaScript. Run a build to regenerate the search index.
+archives, accepts only the documented metadata shape, and renders Markdown without
+JavaScript. Link destinations are parsed as Markdown nodes, so inline links,
+images, full/collapsed/shortcut references, definitions, and URI/GFM autolinks all
+receive the same import validation and route rewriting. Resolved references become
+inline links so they work when sections render independently. Unsafe URL schemes fail
+the import. At the final HTML serialization boundary, the renderer independently
+removes unsafe URL attributes before article HTML reaches `set:html`; only HTTP,
+HTTPS, mailto, and relative URLs are allowed. Raw guide HTML is dropped. Code
+fences remain literal content. Run a build to regenerate the search index.
 
 The product changelog renders published stable release assets from e's GitHub
 releases. `scripts/release/notes.py` in e exports reviewed Markdown into

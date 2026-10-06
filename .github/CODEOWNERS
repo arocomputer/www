@@ -7,10 +7,16 @@
 # The import from e's docs/ and the pages that render it.
 /scripts/e/           @fschrhunt
 /src/pages/e/         @fschrhunt
-/src/components/e/    @fschrhunt
+/src/sites/e/    @fschrhunt
 
 # Deployment: a merge to main ships the Worker through .github/workflows/deploy.yml.
 /src/worker.ts        @fschrhunt
 /wrangler.jsonc       @fschrhunt
 /astro.config.mjs     @fschrhunt
 /.github/             @fschrhunt
+
+# Required-check policy needs trusted maintenance, not a candidate-defined green check.
+/scripts/             @fschrhunt
+/tests/               @fschrhunt
+/package.json         @fschrhunt
+/package-lock.json    @fschrhunt

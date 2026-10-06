@@ -2,7 +2,7 @@
 /**
  * One documentation article. Each heading renders once, and the in-page
  * navigation (the disclosure and the page index) derives from the same
- * sections. Bodies are HTML already rendered at build time (`markdown.ts`);
+ * sections. Bodies must be URL-sanitized HTML from `renderMarkdown` in `markdown.ts`;
  * `lead` is a plain paragraph, `leadHtml` a rendered introduction.
  * Previous and next links show only the direction; their accessible names
  * carry the neighbouring guide's title.
