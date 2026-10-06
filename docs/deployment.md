@@ -78,7 +78,9 @@ the check-definition finding remains open in the deployed repository policy.
 
 ## Release checks
 
-Run formatting checks, lint, TypeScript, tests, and a production build. Use the
+Prepare dependencies, pinned workflow tools, and the exact documentation checkout
+as described in [Development](development.md#checks), then run `./x check` and
+the separate `npm audit --audit-level=high` network audit. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
 routing changes, run `npm run test:routes` against `npm run preview`, which
 covers Aro and e on the apex and e hosts. CI runs this suite after
@@ -96,9 +98,10 @@ screenshots.
 
 ## Tooling checks and dependency security
 
-`npm run workflows` checks action syntax and security with checksum-pinned tools.
-`npm run test:infra` covers deployment decisions and verified tool installation,
-including Windows ZIP archives. `npm run test:worker` starts the built Worker and
+`./x workflows` checks action syntax and security with separately prepared,
+checksum-pinned tools (`python3 scripts/ci/workflows.py --setup`).
+`./x infra` covers deployment decisions and verified tool installation,
+including Windows ZIP archives. `./x worker` starts the built Worker and
 checks both public hosts; both CI and deployment run that same command.
 
 Wrangler and the Cloudflare Vite plugin are updated to their patched versions.

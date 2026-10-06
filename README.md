@@ -28,11 +28,12 @@ Local pages and builds work without email credentials. Marketing email requires
 
 ```sh
 npm run format
-npm run lint
-npm run typecheck
-npm test
-npm run build
+./x check
 ```
+
+Prepare pinned workflow tools and an e documentation checkout before checking; see
+[Development](docs/development.md#checks). `./x` defaults to `check`, and `./x help`
+lists individual checks. Dependency installation and network audit are separate.
 
 Start with the [documentation index](docs/README.md). It links to the source map,
 local checks, and deployment process. Agent-specific instructions
