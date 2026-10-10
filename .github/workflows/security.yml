@@ -49,6 +49,11 @@ jobs:
         # --all includes full history even in repositories with very few commits.
         run: |
           set -euo pipefail
+          # Gitleaks also loads the source-root ignore file despite the explicit path.
+          if [ -e candidate/.gitleaksignore ] || [ -L candidate/.gitleaksignore ]; then
+            echo 'Repository ignore files are not allowed in the required scan.' >&2
+            exit 1
+          fi
           printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
           touch "$RUNNER_TEMP/gitleaksignore"
           ./gitleaks git candidate --log-opts="--all" --redact --exit-code 1 \

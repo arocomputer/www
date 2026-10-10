@@ -69,7 +69,9 @@ PRs. A main merge deploys, so baseline publication also needs release authorizat
 full Git history (`fetch-depth: 0`, `--all`). The workflow creates its own built-in
 rules configuration and empty ignore file outside the candidate tree and ignores
 inline `gitleaks:allow` suppression comments. Candidate scan policy cannot suppress
-a leak, and the scanner never executes candidate scripts. No PR job receives
+a leak: a candidate-root `.gitleaksignore` (including a symlink) fails the scan,
+because Gitleaks also loads that file despite the explicit ignore path.
+The scanner never executes candidate scripts. No PR job receives
 production secrets, persistent checkout credentials, or write permissions.
 
 Neither the workflow source changes nor the settings payload have been activated
@@ -126,8 +128,10 @@ secret to fetch it.
 
 Dependabot keeps minor/patch updates grouped weekly and major changes separate;
 TypeScript's documented peer-compatibility exception remains. Dependency PRs
-receive no automatic labels. There is no persistent build cache to clean up,
-and production builds continue to install the locked dependencies afresh.
+receive no automatic labels. CI quality and site jobs cache npm downloads using
+the root lockfile; `node_modules` is installed afresh. There is no persistent build
+cache to clean up, and production builds continue to install the locked
+dependencies afresh.
 
 Both default-branch and immutable-commit documentation links are tested. PR builds
 use the exact checked-out e commit, matching production. Schedules and reporting
