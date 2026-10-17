@@ -2,7 +2,7 @@ name: Dependency updates
 
 on:
   schedule:
-    - cron: '0 9 * * 1'
+    - cron: "0 9 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version: "22"
       - run: npm ci
       - name: Update minor and patch versions
         run: npx --yes npm-check-updates@23.1.1 --target minor --upgrade && npm install --package-lock-only
