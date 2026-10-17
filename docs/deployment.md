@@ -126,9 +126,9 @@ hard-coded metadata destination. Locally the fallback is `arocomputer/site`.
 The website repo is private; e's public PR checks do not use a cross-repository
 secret to fetch it.
 
-Dependabot keeps minor/patch updates grouped weekly and major changes separate;
-TypeScript's documented peer-compatibility exception remains. Dependency PRs
-receive no automatic labels. CI quality and site jobs cache npm downloads using
+The custom workflow groups npm minor/patch updates weekly and leaves majors
+manual; TypeScript's documented peer-compatibility exception remains.
+Dependency PRs receive no automatic labels. CI quality and site jobs cache npm downloads using
 the root lockfile; `node_modules` is installed afresh. There is no persistent build
 cache to clean up, and production builds continue to install the locked
 dependencies afresh.
