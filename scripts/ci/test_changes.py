@@ -1,4 +1,5 @@
 """Prevent runtime changes and incomplete diffs from skipping site verification."""
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -36,6 +37,22 @@ class SelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Check policy change'):
             check_policy(['.github/workflows/checks.yml'])
 
+    def test_dependency_branch_allows_only_same_repo_manifests(self):
+        check_policy(['package.json', 'package-lock.json'], 'chore/dependency-updates', True)
+        for paths, head_ref, same_repository in (
+            (['package.json', '.github/workflows/checks.yml'], 'chore/dependency-updates', True),
+            (['package.json'], 'chore/dependency-updates', False),
+            (['package.json'], 'feature/dependencies', True),
+        ):
+            with self.subTest(paths=paths, head_ref=head_ref, same_repository=same_repository):
+                with self.assertRaisesRegex(ValueError, 'Check policy change'):
+                    check_policy(paths, head_ref, same_repository)
+
+    def test_dependency_workflow_branch_allows_only_its_workflow(self):
+        check_policy(['.github/workflows/deps.yml'], 'fix/dependency-pr-details', True)
+        with self.assertRaisesRegex(ValueError, 'Check policy change'):
+            check_policy(['.github/workflows/checks.yml'], 'fix/dependency-pr-details', True)
+
     def test_selection_errors_fail_closed_before_writing_a_plan(self):
         with tempfile.TemporaryDirectory() as temp:
             output, summary = Path(temp) / 'output', Path(temp) / 'summary'
@@ -44,3 +61,29 @@ class SelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'incomplete'):
                     main()
             self.assertFalse(output.exists())
+
+    def test_main_allows_same_repo_dependency_branch_but_rejects_fork(self):
+        for head_repository, should_pass in (
+            ('arocomputer/site', True),
+            ('contributor/site', False),
+        ):
+            with self.subTest(head_repository=head_repository), tempfile.TemporaryDirectory() as temp:
+                event_path = Path(temp) / 'event.json'
+                event_path.write_text(json.dumps({'pull_request': {'head': {'repo': {'full_name': head_repository}}}}))
+                output, summary = Path(temp) / 'output', Path(temp) / 'summary'
+                env = {
+                    'GITHUB_EVENT_NAME': 'pull_request',
+                    'GITHUB_EVENT_PATH': str(event_path),
+                    'GITHUB_REPOSITORY': 'arocomputer/site',
+                    'GITHUB_HEAD_REF': 'chore/dependency-updates',
+                    'GITHUB_OUTPUT': str(output),
+                    'GITHUB_STEP_SUMMARY': str(summary),
+                }
+                with patch.dict(os.environ, env), patch('changes.changed_paths', return_value=['package.json']):
+                    if should_pass:
+                        main()
+                        self.assertIn('"build":true', output.read_text())
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'Check policy change'):
+                            main()
+                        self.assertFalse(output.exists())

@@ -56,14 +56,15 @@ changes may skip the site build and Worker routes. The final gate rejects failed
 selection, failures, cancellations, and unexpected skips. Manual and weekly
 health runs select the full build and audit.
 
-Check-policy and dependency maintenance deliberately requires a separate trusted
-procedure: a maintainer reviews the exact diff, performs the release checks,
-and an administrator authorizes a narrowly scoped, temporary rule exception to
-publish that reviewed baseline to main. Restore enforcement immediately and
-rerun checks against the new baseline. The bootstrap of this security change
-needs that same review; its tooling changes intentionally cannot pass the new
-ordinary-PR policy. Do not widen the allowlist or disable enforcement for ordinary
-PRs. A main merge deploys, so baseline publication also needs release authorization.
+Ordinary PRs cannot change check policy. Two exact, same-repository maintenance
+branches have narrow exceptions: `chore/dependency-updates` may change only the
+root `package.json` and `package-lock.json`, and `fix/dependency-pr-details` may
+change only `.github/workflows/deps.yml`. Both still run the checks selected from
+trusted base code; dependency changes select the full site build and audit. Forks,
+mixed changes, other workflow files, and all other policy edits remain rejected.
+Review these reserved-branch diffs before merge. Other check-policy maintenance
+still requires a separately reviewed, administrator-authorized temporary exception.
+A main merge deploys, so publish only authorized site changes.
 
 `Scan for secrets` runs the checksum-pinned Gitleaks binary against the candidate's
 full Git history (`fetch-depth: 0`, `--all`). The workflow creates its own built-in
