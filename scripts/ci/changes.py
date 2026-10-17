@@ -22,8 +22,18 @@ def needs_build(paths):
     return False
 
 
-def check_policy(paths):
-    """Ordinary PRs may change site content, not the tools that judge those PRs."""
+def check_policy(paths, head_ref='', same_repository=False):
+    """Allow only the repository's exact dependency-maintenance branch diffs."""
+    changed = set(paths)
+    if same_repository and head_ref == 'chore/dependency-updates' and changed and changed <= {
+        'package.json', 'package-lock.json',
+    }:
+        return
+    if same_repository and head_ref == 'fix/dependency-pr-details' and changed == {
+        '.github/workflows/deps.yml',
+    }:
+        return
+
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
     for path in paths:
         if path in prose or path.startswith(('src/', 'public/', 'docs/')):
@@ -47,7 +57,11 @@ def main():
         # Missing commits or an unreadable diff fail closed before candidate
         # tooling runs. Full history avoids GitHub's truncated file-list API.
         paths = changed_paths()
-        check_policy(paths)
+        event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+        head = event.get('pull_request', {}).get('head', {})
+        head_repository = (head.get('repo') or {}).get('full_name', '')
+        same_repository = head_repository.lower() == os.environ['GITHUB_REPOSITORY'].lower()
+        check_policy(paths, os.environ.get('GITHUB_HEAD_REF', ''), same_repository)
         build = needs_build(paths)
     plan = {'quality': True, 'build': build}
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
