@@ -47,10 +47,12 @@ cannot close the finding. The JSON file does not change live settings by itself.
 helpers checked out at the PR's exact trusted base commit. The selection helper
 reads the full Git diff between the exact event base and candidate merge commits;
 it never reads a moving PR file list and fails closed if either commit or the diff
-is unavailable. Ordinary PRs can change `src/`, `public/`,
-`docs/`, and the named root prose files; changes anywhere else fail the gate
-before candidate tooling runs. This protects workflows, scripts, tests, dependency
-manifests/lockfiles, and configuration from replacement with false-green checks.
+is unavailable. Ordinary PRs can change `src/`, `public/`, `docs/`, `tests/`,
+and the named root prose files; changes anywhere else fail the gate before
+candidate tooling runs. Candidate tests run in the site job, so reviewers must
+check that test changes preserve meaningful assertions. This protects workflows,
+scripts, dependency manifests/lockfiles, and configuration from replacement with
+false-green checks.
 Renames inspect both paths. Repository quality always runs, and only prose-only
 changes may skip the site build and Worker routes. The final gate rejects failed
 selection, failures, cancellations, and unexpected skips. Manual and weekly

@@ -14,7 +14,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(needs_build(['README.md', 'docs/deployment.md', 'scripts/ci/report.py', '.github/workflows/maintenance-report.yml']))
 
     def test_runtime_and_unknown_paths_build(self):
-        for path in ('src/worker.ts', 'public/e/icon.svg', 'package-lock.json', 'astro.config.mjs', 'scripts/docs-deployment.py', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
+        for path in ('src/worker.ts', 'public/e/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/docs-deployment.py', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 
@@ -32,10 +32,12 @@ class SelectionTests(unittest.TestCase):
         paths = self.listing(['docs/worker.md', 'src/worker.ts'])
         self.assertTrue(needs_build(paths))
 
-    def test_policy_changes_are_rejected_but_site_content_is_allowed(self):
-        check_policy(['src/worker.ts', 'docs/deployment.md'])
-        with self.assertRaisesRegex(ValueError, 'Check policy change'):
-            check_policy(['.github/workflows/checks.yml'])
+    def test_tests_and_site_content_are_allowed_but_check_policy_is_protected(self):
+        check_policy(['src/worker.ts', 'docs/deployment.md', 'tests/routing/hosts.test.mjs'])
+        for path in ('scripts/ci/changes.py', '.github/workflows/checks.yml'):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, 'Check policy change'):
+                    check_policy([path])
 
     def test_dependency_branch_allows_only_same_repo_manifests(self):
         check_policy(['package.json', 'package-lock.json'], 'chore/dependency-updates', True)

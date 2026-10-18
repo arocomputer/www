@@ -23,7 +23,7 @@ def needs_build(paths):
 
 
 def check_policy(paths, head_ref='', same_repository=False):
-    """Allow only the repository's exact dependency-maintenance branch diffs."""
+    """Allow product, documentation, and test changes; keep CI policy protected."""
     changed = set(paths)
     if same_repository and head_ref == 'chore/dependency-updates' and changed and changed <= {
         'package.json', 'package-lock.json',
@@ -36,7 +36,7 @@ def check_policy(paths, head_ref='', same_repository=False):
 
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
     for path in paths:
-        if path in prose or path.startswith(('src/', 'public/', 'docs/')):
+        if path in prose or path.startswith(('src/', 'public/', 'docs/', 'tests/')):
             continue
         raise ValueError(f'Check policy change requires trusted maintenance: {path}')
 
