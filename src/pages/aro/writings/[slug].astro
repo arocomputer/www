@@ -2,7 +2,7 @@
 /** Render a published essay with its date and a return link to the index. */
 import type { GetStaticPaths } from "astro";
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
+import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
 import { posts, type Post } from "@/sites/aro/content/posts";
 
 export const getStaticPaths = (() =>
@@ -25,21 +25,18 @@ const { post } = Astro.props as { post: Post };
     publishedTime: post.dateISO,
   }}
 >
-  <SiteFrame>
-    <main id="main" tabindex="-1" class="page-main">
-      <article class="writing-article">
-        <h1>{post.title}</h1>
-        <p class="writing-date">
-          <time datetime={post.dateISO}>{post.date}</time>
-        </p>
-        {post.body.map((para) => (
-          <p>{para}</p>
-        ))}
-      </article>
-      <a class="writing-back" href="/writings">
-        {" "}
-        All writings{" "}
-      </a>
-    </main>
-  </SiteFrame>
+  <LandingFrame>
+    <article class="writing-article">
+      <h1>{post.title}</h1>
+      <p class="writing-date">
+        <time datetime={post.dateISO}>{post.date}</time>
+      </p>
+      {post.body.map((para) => (
+        <p>{para}</p>
+      ))}
+    </article>
+    <a class="writing-back" href="/writings">
+      All writings
+    </a>
+  </LandingFrame>
 </Aro>

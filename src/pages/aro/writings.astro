@@ -1,8 +1,12 @@
 ---
 /** List published essays in publication order. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
+import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
 import { posts } from "@/sites/aro/content/posts";
+
+/** Estimate reading time at 200 words per minute, with a one-minute minimum. */
+const readingTime = (body: string[]) =>
+  `${Math.max(1, Math.ceil(body.join(" ").trim().split(/\s+/).length / 200))} min read`;
 ---
 
 <Aro
@@ -10,20 +14,17 @@ import { posts } from "@/sites/aro/content/posts";
   description="Notes on software, AI, and what we are building at Aro."
   canonical="https://aro.computer/writings"
 >
-  <SiteFrame>
-    <main id="main" tabindex="-1" class="page-main">
-      <h1>Writings</h1>
-      <ul class="entry-list">
-        {posts.map((post) => (
-          <li>
-            <a href={`/writings/${post.slug}`}>
-              <time datetime={post.dateISO}>{post.date}</time>
-              <h2>{post.title}</h2>
-              <p>{post.excerpt}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </main>
-  </SiteFrame>
+  <LandingFrame>
+    <h1 class="sr-only">Writings</h1>
+    <ul class="writing-index">
+      {posts.map((post) => (
+        <li>
+          <a href={`/writings/${post.slug}`}>
+            <span>{post.title}</span>
+            <span class="writing-index-time">{readingTime(post.body)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </LandingFrame>
 </Aro>

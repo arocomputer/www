@@ -113,11 +113,13 @@ test("the apex host serves Aro at clean paths and hides its internal prefix", as
   );
 });
 
-test("the Aro product directory links to Aero's canonical domain", async () => {
+test("the Aro product directory lists current products, not archived Aero", async () => {
   const { response, body } = await page("/products");
   assert.equal(response.statusCode, 200);
-  assert.match(body, /href="https:\/\/aerobrowser\.app"/);
-  assert.doesNotMatch(body, /aero\.aro\.computer/);
+  assert.match(body, /href="https:\/\/e\.aro\.computer"/);
+  assert.match(body, /href="https:\/\/github\.com\/arocomputer\/diffuse"/);
+  assert.match(body, /href="https:\/\/wovetui\.com"/);
+  assert.doesNotMatch(body, /\bAero\b|aerobrowser\.app/i);
 });
 
 test("each site serves its own icon", async () => {

@@ -6,7 +6,6 @@
  * card applies. `robots` is the robots meta content for pages kept out of
  * search (unsubscribe, the 404).
  */
-import "@fontsource-variable/montserrat";
 import iconUrl from "@/sites/aro/assets/icon.svg?url";
 import "@/sites/aro/styles/site.css";
 
@@ -99,18 +98,3 @@ const image = `${SITE}/opengraph-image.png`;
     </div>
   </body>
 </html>
-
-<style is:global>
-  /* Arial sized to Montserrat's metrics, for glyphs the font lacks. */
-  @font-face {
-    font-family: "Montserrat Fallback";
-    src: local("Arial");
-    ascent-override: 85.79%;
-    descent-override: 22.25%;
-    line-gap-override: 0%;
-    size-adjust: 112.83%;
-  }
-  html {
-    --font-identity: "Montserrat Variable", "Montserrat Fallback";
-  }
-</style>

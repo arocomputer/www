@@ -1,40 +1,29 @@
 ---
-/** The products index: one row per product, with its destination. */
+/** The products index: one linked row per current product. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
+import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
 
 /** `summary` is optional so a product can be listed before it has a line written. */
 const products: {
   name: string;
   href: string;
-  destination: string;
   summary?: string;
 }[] = [
   {
     name: "e",
     href: "https://e.aro.computer",
-    destination: "e.aro.computer",
     summary:
       "The coding agent you can put anywhere. Extend it with your own tools, commands, themes, and skills.",
   },
   {
-    name: "Aero",
-    href: "https://aerobrowser.app",
-    destination: "aerobrowser.app",
-    summary:
-      "A small, fast browser for macOS, built with AppKit and the system's WebKit.",
-  },
-  {
     name: "Diffuse",
     href: "https://github.com/arocomputer/diffuse",
-    destination: "github.com/arocomputer/diffuse",
     summary:
       "Reviews pull requests against the systems they change, with the model of the codebase the change touches.",
   },
   {
     name: "Wove",
     href: "https://wovetui.com",
-    destination: "wovetui.com",
     summary:
       "A Rust library for building terminal user interfaces, with flexbox and grid layouts and rendering you can test without opening a terminal. Early in development, and its API is still changing.",
   },
@@ -43,23 +32,22 @@ const products: {
 
 <Aro
   title="Products"
-  description="Software built by Aro: e, Aero, Diffuse, and Wove."
+  description="Software built by Aro: e, Diffuse, and Wove."
   canonical="https://aro.computer/products"
 >
-  <SiteFrame>
-    <main id="main" tabindex="-1" class="page-main">
-      <h1>Products</h1>
-      <ul class="entry-list">
-        {products.map((product) => (
-          <li>
-            <a href={product.href} target="_blank" rel="noopener noreferrer">
-              <span class="entry-meta">{product.destination}</span>
-              <h2>{product.name}</h2>
-              {product.summary && <p>{product.summary}</p>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </main>
-  </SiteFrame>
+  <LandingFrame>
+    <h1 class="sr-only">Products</h1>
+    <ul class="product-index">
+      {products.map((product) => (
+        <li>
+          <a href={product.href} target="_blank" rel="noopener noreferrer">
+            <span class="product-index-name">{product.name}</span>
+            {product.summary && (
+              <span class="product-index-summary">{product.summary}</span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </LandingFrame>
 </Aro>
