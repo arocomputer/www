@@ -10,7 +10,7 @@ visual identity. Email subscriptions are shared.
 Use Node.js 22 or newer.
 
 ```sh
-npm ci
+./x setup
 npm run dev
 ```
 
@@ -27,13 +27,13 @@ Local pages and builds work without email credentials. Marketing email requires
 ## Work on the site
 
 ```sh
-npm run format
+npx prettier --write path/to/changed-file.astro
 ./x check
 ```
 
-Prepare pinned workflow tools and an e documentation checkout before checking; see
-[Development](docs/development.md#checks). `./x` defaults to `check`, and `./x help`
-lists individual checks. Dependency installation and network audit are separate.
+For local work against a checkout of e, set `E_DOCS_PATH`; see
+[Development](docs/development.md). `./x` defaults to `check`, and `./x help`
+lists individual checks. The separate network audit is `npm audit --audit-level=high`.
 
 Start with the [documentation index](docs/README.md). It links to the source map,
 local checks, and deployment process. Agent-specific instructions

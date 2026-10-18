@@ -5,16 +5,20 @@
 Use Node.js 22 or newer and the committed npm lockfile.
 
 ```sh
-npm ci
+./x setup
 npm run dev
 ```
 
 `npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e at
 <http://localhost:4321/e>, its internal path, so one host serves both. e links
 by public path (`/docs`), so in development a request sent from an e page
-redirects into `/e`. Host
-routing, redirects, security headers, and the API endpoints belong to the Worker
-in `src/worker.ts`; check them against the built site:
+redirects into `/e`. Host routing, redirects, security headers, and API
+endpoints belong to the Worker in `src/worker.ts`; check them against the built
+site. Dev startup imports e's docs. Without `E_DOCS_PATH`, it downloads the
+source from GitHub; use a local e
+checkout to avoid that network dependency. The server uses port 4321 and fails
+clearly if it is occupied instead of silently moving to another port. For a
+second worktree, choose a port explicitly, e.g. `npm run dev -- --port 4322`.
 
 ```sh
 npm run preview                              # build, then serve the Worker
@@ -67,21 +71,26 @@ types, behavior tests, default-branch documentation links, the build, and Worker
 routes. Generated type/build files are expected; maintained source is not rewritten.
 `./x help` lists individual checks used by CI's existing jobs.
 
-Install dependencies with `npm ci` and prepare checksum-pinned workflow tools with
-`python3 scripts/ci/workflows.py --setup` separately. Workflow validation fails if
-those tools are missing rather than downloading them during a check. Provide an
-existing e checkout through `E_DOCS_PATH`; this prevents typecheck/build hooks from
-fetching remote documentation. Set `E_DOCS_REF` to its exact commit for source links,
-as CI and deployment do. Use a main checkout for a release.
+`./x setup` installs dependencies and checksum-pinned workflow tools once per
+checkout. Workflow validation fails if those tools are missing rather than
+downloading them during a check. Set `E_DOCS_PATH` to an existing e checkout to
+avoid network fetching and use that local source. Set `E_DOCS_REF` to its exact
+commit for source links, as CI and deployment do. Use a main checkout for a
+release.
 
 ```sh
 E_DOCS_PATH=/path/to/e E_DOCS_REF="$(git -C /path/to/e rev-parse HEAD)" ./x check
 npm audit --audit-level=high                 # separate network audit
 ```
 
+For local development against a checkout, prefix the command with
+`E_DOCS_PATH=/path/to/e`. For Aro-only work, the remote docs fallback is
+sufficient. Use `npm run format:check` for a repository-wide formatting check;
+format only touched files with Prettier instead of rewriting the whole tree.
+
 | Command                        | Checks                                                             |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `npm run format`               | Format source, scripts, and contributor docs with Prettier         |
+| `npm run format`               | Rewrite formatting across the entire repository                    |
 | `npm run format:check`         | Check formatting without changing files                            |
 | `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                      |
 | `npm run typecheck`            | `astro check` over pages, components, and modules                  |
