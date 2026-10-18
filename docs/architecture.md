@@ -49,27 +49,25 @@ their implementation through the `@/sites` alias. The email and contact modules
 in `src/shared` serve multiple sites and do not import site UI. `operator.ts`
 supplies the legal name used by the sites.
 
-The two sites have separate root layouts and stylesheets. Every aro.computer
-route renders inside `SiteFrame`: the mark, the page's own `<main>`, and a
-footer holding Products, Writings, GitHub, Contact, and Legal, in that order:
-the work first, the boilerplate last. The
-mark keeps the same size and position on every route, and links home on all of
-them but the homepage. The canvas is black with white Montserrat.
+The two sites have separate root layouts and stylesheets. Most aro.computer
+routes render inside `SiteFrame`: the centered mark and the page's own `<main>`.
+These routes have no site-wide footer. The canvas is black with Helvetica
+throughout.
 
-The homepage holds "We develop useful software. In the open." set large and
-placed about a third of the way down rather than at the centre of its row. It
-carries no other content. Every other route reads in one 680px column under the
-mark: the writings index and essays, the products index, the legal directory,
-individual policies, the robots transcript, unsubscribe states, and missing
-pages. The writings and products indexes share one row style, `entry-list`,
-where a row carries a meta line, a title, and an optional summary.
-`PageFrame` adds that column and the document type scale for policies and
+The homepage, Products and Writings indexes, and essays use `LandingFrame`: a
+small mark and a left-aligned 470px Helvetica column, with content starting at
+the same vertical position. Only the homepage has the link footer, 40px below
+its copy. Products is a compact linked list of product names and short
+descriptions; Writings is a compact title and reading-time list. Essays use
+article-specific prose styling. The legal directory, individual policies,
+the robots transcript, unsubscribe states, and missing pages use the 680px
+`SiteFrame` column. `PageFrame` adds the document type scale for policies and
 utility pages.
 
-Navigation and footer links carry no underline and dim on hover. A writings row
-dims its title alone, leaving the meta line, summary, and rule steady. Links inside a
-paragraph keep a standing underline, since colour alone would not mark them.
-Nothing on the site animates on entrance, and the cursor stays the native arrow.
+Links use the pointer cursor and reveal a spinning square on hover or focus.
+The logo and page content enter with a staggered fade, blur, and slight rise on
+each page load/navigation. Both effects are disabled for reduced-motion
+preferences. Links inside paragraphs keep a standing underline.
 
 Published writing lives in `src/sites/aro/content/posts.ts`; the retired essay
 redirects to the index.

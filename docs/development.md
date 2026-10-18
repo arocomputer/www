@@ -114,7 +114,7 @@ Report what was actually inspected.
 
 | Area          | Verify                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aro layout    | Mark position across routes, footer links, prose underlines, writings, legal directory                                                                        |
+| Aro layout    | Shared landing positions, home-only footer, link/entrance animation, prose underlines, legal pages                                                            |
 | e layout      | Mobile menu (Escape, scroll lock, focus), FAQ slide and click/drag behavior, page fade-in, legal links, the 404 page                                          |
 | Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
 | Docs search   | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
@@ -203,14 +203,19 @@ All Aro routes use the black reading design. Include individual policies,
 layout. Verify that the robots transcript scrolls inside its column and that
 unsubscribe GET requests only display a confirmation or status.
 
-The homepage holds the mark and the two-line statement over the footer. Check
-that the statement stays clear of the mark at short window heights, and that
-the mark sits in the same place on the homepage, the writings index, an essay,
-the legal directory, a policy, and a missing URL.
-Footer and navigation links dim on hover without an underline, a writings row
-dims only its title, and links inside a paragraph stay underlined. Products is
-listed with `entry-list`, not the document layout, so its rows stay block-level. Check both, and the native arrow cursor, at desktop
-and mobile widths. Other controls retain their focus indicators.
+The homepage, Products and Writings indexes, and essays use the same small-mark,
+left-aligned content position. Only the homepage has a footer, 40px below its
+copy; Products and Writings have none. Check the shared logo and content
+positions at desktop and phone widths. Legal pages and missing URLs use the
+shared frame's larger centered mark and no footer.
+Links use the pointer cursor and reveal the spinning-square hover/focus
+animation. Logo and page content use the staggered entrance animation on
+navigation, disabled under reduced motion. The square on a writings row stays
+beside its title, and links inside paragraphs remain underlined. Products and
+Writings are compact indexes without visible headings; Products pairs each
+name with a short description, while Writings pairs each title with a reading
+time. Check their alignment at desktop and mobile widths. Other controls retain
+their focus indicators.
 
 `src/sites/aro/content/posts.ts` supplies the writing index, article pages,
 publication metadata, and sitemap entries. Update `public/aro/llms.txt` when adding

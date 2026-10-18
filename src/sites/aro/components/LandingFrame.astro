@@ -1,0 +1,37 @@
+---
+/** Shared small-mark layout; only the homepage opts into the link footer. */
+import AroMark from "./AroMark.astro";
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+---
+
+<div class:list={["landing", { "landing-home": home }]}>
+  <div class="landing-mark">
+    <a href="/" aria-label="Aro home">
+      <AroMark />
+    </a>
+  </div>
+  <main id="main" tabindex="-1" class="landing-content">
+    <slot />
+  </main>
+  {home && (
+    <footer class="landing-footer">
+      <nav class="landing-links" aria-label="Aro">
+        <a href="/products">Products</a>
+        <a href="/writings">Writings</a>
+        <a
+          href="https://github.com/arocomputer"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+        <a href="mailto:contact@aro.computer">Contact</a>
+      </nav>
+    </footer>
+  )}
+</div>

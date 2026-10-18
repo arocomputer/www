@@ -1,16 +1,18 @@
 ---
-/** Centered homepage: the mark above a two-line statement, over the footer links. */
+/**
+ * Aro's homepage: a short statement inside the shared small-mark landing layout.
+ */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import SiteFrame from "@/sites/aro/components/SiteFrame.astro";
+import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
 ---
 
 <Aro>
-  <SiteFrame home>
-    <main id="main" tabindex="-1" class="home-main">
-      <h1 class="home-statement">
-        <span>We develop useful software.</span>
-        <span>In the open.</span>
-      </h1>
-    </main>
-  </SiteFrame>
+  <LandingFrame home>
+    <h1 class="sr-only">Aro</h1>
+    <p>
+      We build software in the open, including coding agents and tools for
+      developers.
+    </p>
+    <p>We share what we are working on and what we learn along the way.</p>
+  </LandingFrame>
 </Aro>

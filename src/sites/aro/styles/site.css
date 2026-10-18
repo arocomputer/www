@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Aro uses a black canvas, white type, and inverted selection. */
+/* Aro uses a black canvas and white type. */
 @theme {
   --color-paper: #000000;
   --color-paper-raised: #000000;
@@ -8,15 +8,16 @@
   --color-ink: #fff;
   --color-on-ink: #000000;
   --color-bubble: #e9e9eb;
-  --color-ink-muted: #c4c4c4;
-  --color-ink-faint: #a3a3a3;
-  --color-highlight: #fff;
-  --color-rule: #dddddd;
-  --color-rule-strong: #8a8a8a;
+  --color-ink-muted: #fff;
+  --color-ink-faint: #fff;
+  --color-link: #fff;
+  --color-link-hover: #fff;
+  --color-rule: #fff;
+  --color-rule-strong: #fff;
 
-  --font-display: var(--font-identity), sans-serif;
-  --font-sans: var(--font-identity), sans-serif;
-  --font-serif: var(--font-identity), sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --radius: 0px;
 }
@@ -49,34 +50,73 @@ body {
   min-height: 100dvh;
 }
 
-::selection {
-  background: var(--color-highlight);
-  color: #000;
-}
-
 @layer base {
   a {
-    color: var(--color-ink-muted);
+    color: var(--color-link);
+    cursor: pointer;
     text-decoration: none;
     transition: color 150ms;
   }
 
   a:hover,
   button:not(:disabled):hover {
-    color: var(--color-ink-faint);
+    color: var(--color-link-hover);
+  }
+}
+
+a::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0.72em;
+  margin-right: 0;
+  background: currentColor;
+  vertical-align: 0;
+  transition:
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover::before,
+a:focus-visible::before {
+  width: 0.72em;
+  margin-right: 0.6em;
+  animation: link-cube-spin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skip-link::before,
+.landing-mark a::before,
+.page-mark a::before {
+  display: none;
+}
+
+@keyframes link-cube-spin {
+  from {
+    transform: perspective(40px) rotateY(0deg);
+  }
+
+  to {
+    transform: perspective(40px) rotateY(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
   }
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-ink);
+  outline: 1px solid var(--color-link);
   outline-offset: 4px;
-}
-
-/* Keep the native arrow cursor throughout the lab site. */
-*,
-*::before,
-*::after {
-  cursor: default !important;
 }
 
 .t-page,
@@ -163,9 +203,8 @@ body {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -200,34 +239,24 @@ html::-webkit-scrollbar-button {
   height: 0;
 }
 
-/*
- * Every route renders in this frame: the mark, the page's own column, and the
- * footer. The first row and the top padding are the same everywhere, so the
- * mark holds its position from the homepage through to a policy page.
- */
+/* Standard pages share the centered mark and content frame. */
 .page {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   min-height: 100svh;
   padding: 44px var(--page-margin) 28px;
-  font-family: var(--font-identity), sans-serif;
+  font-family: var(--font-sans);
 }
 
-/* Navigation carries no underline; it dims on hover instead. */
+/* Standard-page links use the shared hover treatment without underlines. */
 .page a {
-  color: inherit;
   text-decoration: none;
-  transition: opacity 150ms;
-}
-
-.page a:hover {
-  opacity: 0.6;
 }
 
 .page :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--color-link);
 }
 
 .page-mark {
@@ -241,46 +270,217 @@ html::-webkit-scrollbar-button {
   height: auto;
 }
 
+.page-mark svg,
+.landing-mark svg {
+  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0.05s;
+}
+
 .page-mark a {
+  display: block;
+  color: var(--color-ink);
+}
+
+/* Homepage, indexes, and essays share a small-mark, left-aligned column. */
+.landing {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 470px;
+  margin-left: clamp(40px, 10.8vw, 220px);
+  margin-right: var(--page-margin);
+  padding-block: clamp(56px, 9vh, 108px) 68px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.landing-content {
+  margin-top: clamp(96px, 20vh, 180px);
+}
+
+.landing-content > * + * {
+  margin-top: 1.25em;
+}
+
+.landing-content > *,
+.page > main {
+  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--appear-delay, 0.05s);
+}
+
+.landing-content > :nth-child(2) {
+  --appear-delay: 0.1s;
+}
+
+.landing-content > :nth-child(3) {
+  --appear-delay: 0.15s;
+}
+
+.landing-content > :nth-child(4) {
+  --appear-delay: 0.2s;
+}
+
+.landing-content > .writing-article {
+  animation: none;
+}
+
+.writing-article > * {
+  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--appear-delay, 0.05s);
+}
+
+.writing-article > :nth-child(2) {
+  --appear-delay: 0.1s;
+}
+
+.writing-article > :nth-child(3) {
+  --appear-delay: 0.15s;
+}
+
+.writing-article > :nth-child(4) {
+  --appear-delay: 0.2s;
+}
+
+.writing-article > :nth-child(5) {
+  --appear-delay: 0.25s;
+}
+
+.writing-article > :nth-child(6) {
+  --appear-delay: 0.3s;
+}
+
+.writing-article > :nth-child(7) {
+  --appear-delay: 0.35s;
+}
+
+.writing-article > :nth-child(8) {
+  --appear-delay: 0.4s;
+}
+
+.landing-mark {
+  width: 30px;
+  transform: translateY(calc(clamp(96px, 20vh, 180px) - 40px));
+}
+
+.landing-mark a,
+.landing-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.landing-mark a {
+  color: var(--color-ink);
+}
+
+.landing h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.landing .entry-list {
+  margin-top: 28px;
+}
+
+.landing .entry-list a {
+  padding-block: 18px;
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+.landing .entry-list h2 {
+  margin-block: 5px 4px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.landing .entry-list p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.landing .entry-list time {
+  font-size: 12px;
+}
+
+.landing .writing-index {
+  margin-top: 0;
+  list-style: none;
+}
+
+.writing-index li + li {
+  margin-top: 18px;
+}
+
+.writing-index a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.writing-index a::before {
+  position: absolute;
+  top: 0.5em;
+  left: -18px;
+}
+
+.writing-index-time {
+  flex-shrink: 0;
+  color: #888;
+}
+
+.landing .product-index {
+  margin-top: 0;
+  list-style: none;
+}
+
+.product-index li + li {
+  margin-top: 24px;
+}
+
+.product-index a {
+  position: relative;
   display: block;
 }
 
-.page-footer {
-  grid-row: 3;
-  padding-top: 64px;
+.product-index a::before {
+  position: absolute;
+  top: 0.5em;
+  left: -18px;
 }
 
-.page-footer nav {
+.product-index-name,
+.product-index-summary {
+  display: block;
+}
+
+.product-index-name {
+  line-height: 1.6;
+}
+
+.product-index-summary {
+  margin-top: 2px;
+  color: #888;
+}
+
+.landing-home .landing-footer {
+  margin-top: 40px;
+  padding-top: 0;
+  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0.2s;
+}
+
+.landing-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 24px;
-  font-size: 13px;
-  color: var(--color-ink-muted);
-}
-
-/*
- * The homepage statement sits high rather than at the centre of its row. The
- * reserved space below lifts it by half of that space; on a short window the
- * row cannot rise past the mark, which keeps the two apart.
- */
-.home-main {
-  grid-row: 2;
-  align-self: center;
-  max-width: 100%;
-  margin-bottom: 296px;
-  text-align: center;
-}
-
-.home-statement {
-  display: flex;
-  flex-direction: column;
-  max-width: 100%;
-  margin: 0;
-  font-size: clamp(22px, 6vw, 76px);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  gap: 24px;
+  padding-top: 2px;
+  color: var(--color-ink);
+  font-size: 15px;
 }
 
 /* Every other route reads in one column under the mark. */
@@ -313,22 +513,30 @@ html::-webkit-scrollbar-button {
 }
 
 .entry-list a {
+  position: relative;
   display: block;
   padding-block: 24px;
   border-top: 1px solid rgb(255 255 255 / 0.2);
 }
 
-/* Hovering a row lights only its title; the meta line, summary, and rule hold. */
+.entry-list a::before {
+  position: absolute;
+  top: 1.5em;
+  left: -18px;
+  font-size: 16px;
+  vertical-align: initial;
+}
+
+/* Row links show the animation beside the title without shifting the text. */
 .entry-list a:hover {
   opacity: 1;
 }
 
 .entry-list a:hover h2 {
-  opacity: 0.6;
+  color: var(--color-link-hover);
 }
 
 .entry-list time,
-.entry-meta,
 .writing-date {
   font-size: 13px;
   color: var(--color-ink-faint);
