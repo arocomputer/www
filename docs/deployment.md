@@ -62,11 +62,17 @@ Ordinary PRs cannot change check policy. Two exact, same-repository maintenance
 branches have narrow exceptions: `chore/dependency-updates` may change only the
 root `package.json` and `package-lock.json`, and `fix/dependency-pr-details` may
 change only `.github/workflows/deps.yml`. Both still run the checks selected from
-trusted base code; dependency changes select the full site build and audit. Forks,
-mixed changes, other workflow files, and all other policy edits remain rejected.
-Review these reserved-branch diffs before merge. Other check-policy maintenance
-still requires a separately reviewed, administrator-authorized temporary exception.
-A main merge deploys, so publish only authorized site changes.
+trusted base code; dependency changes select the full site build and audit.
+
+Beyond those branches, the gate distinguishes by author trust, read from the
+pull request event's `author_association`: forks and outside or first-time
+contributors fail closed when they touch policy paths. Same-repository pull
+requests from trusted authors — the repository owner, an organization member,
+or an invited collaborator — may change policy files such as `x`,
+`astro.config.mjs`, workflow definitions, and CI scripts, because those authors
+can already push to `main` directly and the pull request gate adds no protection
+there; the full diff and selected checks still run for review. A main merge
+deploys, so publish only authorized site changes.
 
 `Scan for secrets` runs the checksum-pinned Gitleaks binary against the candidate's
 full Git history (`fetch-depth: 0`, `--all`). The workflow creates its own built-in
