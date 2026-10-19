@@ -22,8 +22,19 @@ def needs_build(paths):
     return False
 
 
-def check_policy(paths, head_ref='', same_repository=False):
-    """Allow product, documentation, and test changes; keep CI policy protected."""
+TRUSTED_ASSOCIATIONS = {'OWNER', 'MEMBER', 'COLLABORATOR'}
+
+
+def check_policy(paths, head_ref='', same_repository=False, author_association='NONE'):
+    """Allow product, documentation, and test changes; keep CI policy protected.
+
+    Policy paths fail closed for forks and outside contributions. Same-repo
+    pull requests from trusted authors (repository owner, organization member,
+    or invited collaborator per GitHub's author_association) may change policy
+    files: those authors can already push to main, so the pull request gate
+    adds no protection there. The named dependency-maintenance branches keep
+    their narrow exceptions for automation.
+    """
     changed = set(paths)
     if same_repository and head_ref == 'chore/dependency-updates' and changed and changed <= {
         'package.json', 'package-lock.json',
@@ -35,10 +46,15 @@ def check_policy(paths, head_ref='', same_repository=False):
         return
 
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
-    for path in paths:
-        if path in prose or path.startswith(('src/', 'public/', 'docs/', 'tests/')):
-            continue
-        raise ValueError(f'Check policy change requires trusted maintenance: {path}')
+    disallowed = [
+        path for path in paths
+        if path not in prose and not path.startswith(('src/', 'public/', 'docs/', 'tests/'))
+    ]
+    if not disallowed:
+        return
+    if same_repository and author_association in TRUSTED_ASSOCIATIONS:
+        return
+    raise ValueError(f'Check policy change requires trusted maintenance: {disallowed[0]}')
 
 
 def changed_paths():
@@ -61,7 +77,8 @@ def main():
         head = event.get('pull_request', {}).get('head', {})
         head_repository = (head.get('repo') or {}).get('full_name', '')
         same_repository = head_repository.lower() == os.environ['GITHUB_REPOSITORY'].lower()
-        check_policy(paths, os.environ.get('GITHUB_HEAD_REF', ''), same_repository)
+        association = event.get('pull_request', {}).get('author_association', 'NONE')
+        check_policy(paths, os.environ.get('GITHUB_HEAD_REF', ''), same_repository, association)
         build = needs_build(paths)
     plan = {'quality': True, 'build': build}
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
