@@ -2,10 +2,10 @@
 /**
  * Shared product frame for e's pages outside the docs: header, mobile menu,
  * `<main>`, and the copyright (the business name, linking to aro.computer;
- * the legal pages name the operator in full) and resource links under the
+ * the Privacy page names the operator in full) and resource links under the
  * content. Render it inside `layouts/E.astro`; the page's content
- * is the default slot. Every page is one reading column in the left half; the
- * header holds the mark, which links home, and the page links.
+ * is the default slot. Pages use the left reading column; Privacy links lead
+ * to the Aro-wide policy rather than a separate product policy.
  */
 import { Logo } from "./logo";
 import { SiteMenu } from "./site-menu";
@@ -22,6 +22,9 @@ import { SiteMenu } from "./site-menu";
         <Logo />
       </a>
       <nav aria-label="Main">
+        <a class="e-nav-link" href="/privacy">
+          Privacy
+        </a>
         <a class="e-nav-link" href="/docs">
           {" "}
           Docs{" "}
@@ -45,7 +48,7 @@ import { SiteMenu } from "./site-menu";
         © 2026 <a href="https://aro.computer">Aro Computer Co.</a>
       </p>
       <nav aria-label="Resources">
-        <a href="/legal">Legal</a>
+        <a href="/privacy">Privacy</a>
         <a href="mailto:contact@aro.computer">Contact</a>
       </nav>
     </footer>

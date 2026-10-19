@@ -7,6 +7,7 @@
  */
 import astro from "@astrojs/cloudflare/entrypoints/server";
 import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
+import { ARO_POLICY_ANCHORS, E_POLICY_ANCHORS } from "./shared/policy-routes";
 
 const E_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
@@ -27,15 +28,22 @@ const ARO_REDIRECTS: Record<string, string> = {
 
 /** Retired e paths, keyed by public path on e's host. */
 const E_REDIRECTS: Record<string, string> = {
-  "/docs/safety": "/legal/safety",
+  "/docs/safety": "/docs/sandboxing",
+  "/legal/safety": "/docs/sandboxing",
+  "/legal/license": "https://github.com/arocomputer/e/blob/main/LICENSE",
   // e takes questions by email; the contact page is gone.
   "/contact": "/",
   ...DOCS_ALIASES,
 };
 
-/** A relative redirect shaped like the one Vercel sent: plain-text body and a refresh fallback. */
+/** Redirect to a maintained path or external resource, retaining the query before any anchor. */
 function redirect(url: URL, pathname: string, status = 308): Response {
-  const location = pathname + url.search;
+  const target = new URL(pathname, url);
+  target.search = url.search;
+  const location =
+    target.origin === url.origin
+      ? target.pathname + target.search + target.hash
+      : target.toString();
   return withSecurityHeaders(
     new Response("Redirecting...", {
       status,
@@ -49,7 +57,7 @@ function redirect(url: URL, pathname: string, status = 308): Response {
   );
 }
 
-/** Apply browser defaults while retaining no-referrer on bearer-token responses. */
+/** Apply browser defaults while retaining explicitly private no-referrer responses. */
 function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -60,7 +68,7 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-/** Move a request to another host, keeping its path and query. */
+/** Move a request to another host, keeping its path, query, and fragment. */
 function redirectHost(url: URL, hostname: string, local = false): Response {
   if (!local) {
     url.protocol = "https:";
@@ -128,6 +136,32 @@ export default {
     if (canonicalHost) return redirectHost(url, canonicalHost);
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
+
+    const eHost = !!host && E_HOSTS.has(host);
+    // Dev serves both sites at internal prefixes; normalize only for policy lookup.
+    const internalE = import.meta.env.DEV && under(url.pathname, "/e");
+    const internalAro = import.meta.env.DEV && under(url.pathname, "/aro");
+    const policyPath = internalE
+      ? url.pathname.slice(2)
+      : internalAro
+        ? url.pathname.slice(4)
+        : url.pathname;
+    const anchor = (eHost || internalE ? E_POLICY_ANCHORS : ARO_POLICY_ANCHORS)[
+      policyPath
+    ];
+    if (anchor !== undefined) {
+      if (import.meta.env.DEV) {
+        const response = redirect(url, `/privacy${anchor ? `#${anchor}` : ""}`);
+        // Dev's referrer-based product routing must not send this request back into e.
+        response.headers.set("referrer-policy", "no-referrer");
+        return response;
+      }
+      if (!eHost) return redirect(url, `/privacy${anchor ? `#${anchor}` : ""}`);
+      url.pathname = "/privacy";
+      url.hash = anchor;
+      const local = host === "e.localhost";
+      return redirectHost(url, local ? "localhost" : "aro.computer", local);
+    }
 
     const route = host && E_HOSTS.has(host) ? eRoute(url) : aroRoute(url, host);
     if (route instanceof Response) return route;

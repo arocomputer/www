@@ -25,14 +25,12 @@ ${groups
   )
   .join("\n")}
 
-Legal and source:
-- [Legal](https://e.aro.computer/legal)
-- [Software license](https://e.aro.computer/legal/license)
-- [Privacy](https://e.aro.computer/legal/privacy)
-- [Safety and privacy](https://e.aro.computer/legal/safety)
+Privacy and source:
+- [Privacy](https://aro.computer/privacy): how Aro handles personal information and privacy requests.
+- [Software license](https://github.com/arocomputer/e/blob/main/LICENSE)
+- [Sandboxing](https://e.aro.computer/docs/sandboxing)
 - [Source](https://github.com/arocomputer/e)
-- [Terms](https://e.aro.computer/legal/terms)
-- [Report a vulnerability](https://e.aro.computer/legal/report-vulnerability)
+- [Report a vulnerability](mailto:security@aro.computer)
 `,
     { headers: { "Content-Type": "text/plain" } },
   );

@@ -1,0 +1,210 @@
+---
+/**
+ * The standalone privacy notice with a compact section-based reading navigator.
+ * Use inside Aro's Privacy layout. Policy text is trusted source-owned
+ * HTML. The update date is metadata, separate from the policy's section headings.
+ */
+interface Props {
+  title: string;
+  lead: string;
+  updated?: string;
+  sections: {
+    id: string;
+    title: string;
+    html: string;
+  }[];
+}
+
+const { title, lead, updated, sections } = Astro.props;
+---
+
+<article class="privacy-article">
+  <header>
+    <h1>{title}</h1>
+    {updated && (
+      <p id="updated" class="privacy-updated">
+        Last updated: {updated}
+      </p>
+    )}
+  </header>
+  <nav class="privacy-progress" aria-labelledby="privacy-contents-title">
+    <p id="privacy-contents-title" class="privacy-progress-title">
+      On this page
+    </p>
+    {sections.map((section) => (
+      <a
+        class="privacy-progress-step"
+        href={`#${section.id}`}
+        aria-label={section.title}
+      >
+        <span class="privacy-progress-ticks" aria-hidden="true">
+          {Array.from({ length: 7 }, () => (
+            <span class="privacy-progress-tick"></span>
+          ))}
+        </span>
+        <span class="privacy-progress-label">{section.title}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="privacy-prose" id="privacy-policy">
+    <p class="privacy-lead">{lead}</p>
+    {sections.map((section) => (
+      <section aria-labelledby={section.id}>
+        <h2 id={section.id} tabindex="-1">
+          {section.title}
+        </h2>
+        <Fragment set:html={section.html} />
+      </section>
+    ))}
+  </div>
+</article>
+
+<script>
+  /** Estimate reading progress in the upper third of the viewport, moving lower near the document end. */
+  const prose = document.querySelector<HTMLElement>(".privacy-prose");
+  const indicator = document.querySelector<HTMLElement>(".privacy-progress");
+  if (prose && indicator) {
+    const ticks = [
+      ...indicator.querySelectorAll<HTMLElement>(".privacy-progress-tick"),
+    ];
+    const links = [...indicator.querySelectorAll<HTMLAnchorElement>("a")];
+    const ticksPerSection = ticks.length / links.length;
+    const headings = links.map((link) =>
+      document.getElementById(link.hash.slice(1))!,
+    );
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let position: number | undefined;
+    let previousTime = 0;
+    let scheduled = false;
+    let selectedHeading: HTMLElement | undefined;
+    const update = (time: number) => {
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const offsets = headings.map(
+        (heading) => window.scrollY + heading.getBoundingClientRect().top,
+      );
+      const proseEnd = window.scrollY + prose.getBoundingClientRect().bottom;
+      const readingLine = Math.max(88, window.innerHeight * 0.35);
+      // Near the end, readers naturally scan lower because there is no more
+      // page to bring up. Ease toward the end of the prose without merging
+      // the final sections into one artificial scroll boundary.
+      const endApproach =
+        maxScroll > 0
+          ? Math.max(
+              0,
+              Math.min(
+                1,
+                1 - (maxScroll - window.scrollY) / window.innerHeight,
+              ),
+            )
+          : 0;
+      const endEase = endApproach * endApproach * (3 - 2 * endApproach);
+      let readingPoint =
+        window.scrollY +
+        readingLine +
+        endEase * Math.max(0, proseEnd - (maxScroll + readingLine));
+      // A section link is explicit reading intent. Honor it once the heading
+      // is visible, especially when several short final sections share a screen.
+      if (selectedHeading) {
+        const selected = selectedHeading.getBoundingClientRect();
+        if (selected.top >= 87 && selected.top < window.innerHeight) {
+          readingPoint = window.scrollY + selected.top;
+        }
+      }
+      let current = 0;
+      offsets.forEach((offset, index) => {
+        if (readingPoint >= offset - 1) current = index;
+      });
+      const next = offsets[current + 1] ?? proseEnd;
+      const fraction =
+        next > offsets[current]
+          ? Math.min(
+              1,
+              Math.max(
+                0,
+                (readingPoint - offsets[current]) / (next - offsets[current]),
+              ),
+            )
+          : 0;
+      const target =
+        current * ticksPerSection +
+        fraction *
+          (current === links.length - 1
+            ? ticksPerSection - 1
+            : ticksPerSection);
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      if (position === undefined || reducedMotion.matches) position = target;
+      const elapsed = previousTime ? Math.min(64, time - previousTime) : 16;
+      previousTime = time;
+      const distanceToTarget = target - position;
+      position += distanceToTarget * (1 - Math.exp(-elapsed / 65));
+      const settling = Math.abs(target - position) > 0.01;
+      if (!settling) position = target;
+      const spread = 1.8 + Math.min(1.5, Math.abs(target - position) * 0.3);
+      const center = position;
+      ticks.forEach((tick, index) => {
+        const distance = (index - center) / spread;
+        const emphasis = Math.exp(-0.5 * distance * distance);
+        tick.style.setProperty("--emphasis", emphasis.toFixed(4));
+      });
+      if (settling) requestAnimationFrame(update);
+      else {
+        scheduled = false;
+        previousTime = 0;
+      }
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(update);
+      }
+    };
+    /** Keep the sidebar at its original viewport height, even when loading a section deep link. */
+    const pinToStart = () => {
+      const top = window.scrollY + prose.getBoundingClientRect().top;
+      indicator.style.setProperty("--privacy-contents-top", `${top}px`);
+      schedule();
+    };
+    links.forEach((link, index) =>
+      link.addEventListener("click", () => {
+        selectedHeading = headings[index];
+        schedule();
+      }),
+    );
+    const resumeReading = () => {
+      selectedHeading = undefined;
+      schedule();
+    };
+    window.addEventListener("wheel", resumeReading, { passive: true });
+    window.addEventListener("touchstart", resumeReading, { passive: true });
+    window.addEventListener("pointerdown", (event) => {
+      if (event.target instanceof Node && !indicator.contains(event.target))
+        resumeReading();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (
+        [
+          "ArrowUp",
+          "ArrowDown",
+          "PageUp",
+          "PageDown",
+          "Home",
+          "End",
+          " ",
+        ].includes(event.key)
+      )
+        resumeReading();
+    });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", pinToStart);
+    reducedMotion.addEventListener("change", schedule);
+    // Font metrics can change the reading range after the first layout.
+    document.fonts.ready.then(pinToStart);
+    pinToStart();
+  }
+</script>

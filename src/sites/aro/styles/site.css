@@ -576,43 +576,7 @@ html::-webkit-scrollbar-button {
   color: var(--color-ink-muted);
 }
 
-.legal-groups {
-  margin-top: clamp(40px, 6vw, 64px);
-}
-
-.legal-groups section + section {
-  margin-top: 48px;
-}
-
-.legal-groups h2 {
-  margin-bottom: 12px;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-faint);
-}
-
-.legal-groups ul {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.legal-groups li {
-  padding-block: 16px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.legal-groups a {
-  font-size: 18px;
-}
-
-.legal-groups li p {
-  margin-top: 4px;
-  font-size: 15px;
-  color: var(--color-ink-muted);
-}
-
-/* Long documents keep policy text and utility content readable on every width. */
+/* Utility documents keep readable type on every width. */
 .document-page {
   font-size: 17px;
   line-height: 1.75;

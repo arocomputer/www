@@ -10,9 +10,9 @@ src/
   pages/                      thin route entries grouped by internal site prefix
     aro/                      aro.computer
       writings/               essay pages
+      privacy.astro           standalone Aro Privacy Policy
     e/                        e.aro.computer
       docs/                   imported guides
-      legal/                  product policies
     api/                      the unsubscribe endpoint
   sites/
     aro/                      Aro assets, components, content, layout, and styles
@@ -20,6 +20,8 @@ src/
   shared/
     email/                    subscribers, marketing mail, campaigns, and unsubscribe
     operator.ts               legal operator name shared by the sites
+    privacy.ts                privacy notice text and stable section anchors
+    policy-routes.ts          retired policy URLs and their destination anchors
   generated/                  docs.json, imported from arocomputer/e (not committed)
 scripts/
   aro/                        favicon, iOS icon, and share-card generation
@@ -51,18 +53,18 @@ supplies the legal name used by the sites.
 
 The two sites have separate root layouts and stylesheets. Most aro.computer
 routes render inside `SiteFrame`: the centered mark and the page's own `<main>`.
-These routes have no site-wide footer. The canvas is black with Helvetica
-throughout.
+These routes have no site-wide footer. These standard pages use a black canvas
+and Helvetica; the canonical Privacy document has its own light layout.
 
 The homepage, Products and Writings indexes, and essays use `LandingFrame`: a
 small mark and a left-aligned 470px Helvetica column, with content starting at
 the same vertical position. Only the homepage has the link footer, 40px below
 its copy. Products is a compact linked list of product names and short
 descriptions; Writings is a compact title and reading-time list. Essays use
-article-specific prose styling. The legal directory, individual policies,
-the robots transcript, unsubscribe states, and missing pages use the 680px
-`SiteFrame` column. `PageFrame` adds the document type scale for policies and
-utility pages.
+article-specific prose styling. The robots transcript, unsubscribe states, and
+missing pages use the 680px
+`SiteFrame` column. `PageFrame` adds the document type scale for utility pages.
+The former policy routes now redirect to sections of Aro's canonical Privacy page.
 
 Links use the pointer cursor and reveal a spinning square on hover or focus.
 The logo and page content enter with a staggered fade, blur, and slight rise on
@@ -72,9 +74,10 @@ preferences. Links inside paragraphs keep a standing underline.
 Published writing lives in `src/sites/aro/content/posts.ts`; the retired essay
 redirects to the index.
 
-e is light only. Every page outside the docs reads in one 576px column in the
+e is light only. Normal pages outside the docs read in one 576px column in the
 left half of the page (`SiteFrame`), under a header holding the mark and the
-page links; the docs keep their own full-width bar above a scrolling content
+page links. The docs keep
+their own full-width bar above a scrolling content
 area containing the sidebar, article, and page index. The scrollbar starts
 below the bar, and its gutter stays stable between short and long guides. Type
 is IBM Plex Sans for prose and IBM Plex Mono for code and labels, declared in
@@ -90,6 +93,21 @@ uses native cross-document view transitions: a brief fade through paper with
 a slight blur. Browsers without support navigate normally. FAQ answers slide
 open (`src/sites/e/scripts/faq.ts`); both effects stop under reduced motion.
 Missing paths render `NotFound.astro`, centered.
+
+`aro.computer/privacy` is the standalone Aro Privacy Policy. Its Aro-owned
+`Privacy.astro` layout and `privacy.css` use a light, regular-weight Archivo
+reading surface, Aro branding, a 600px prose column, and a small progress marker.
+It has a sticky “On this page” section navigator beside the prose on desktop,
+flowing above it on mobile, with a continuous reading-progress tick scale.
+There are no legal appendices. The notice ends at Contact.
+Software licensing remains in e's repository and product safety in its docs.
+Old policy routes
+on both hosts redirect to the notice, relevant privacy sections, or the maintained
+software license and sandboxing guide. There is no legal directory. The shared
+privacy route map and product redirect map drive the Worker's public and normalized
+internal-prefix dev redirects. Product policy routes move to the Aro host (the
+local apex in preview); dev redirects omit referrers to avoid product routing
+loops. Sitemaps index only the canonical Aro page, not the old redirect routes.
 
 Code that is part of a feature but not a route lives under its `src/sites`
 owner.

@@ -27,15 +27,8 @@ const routes = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/writings", priority: 0.8, changeFrequency: "weekly" },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/legal", priority: 0.5, changeFrequency: "monthly" },
-  { path: "/security", priority: 0.6, changeFrequency: "monthly" },
-  { path: "/report-vulnerability", priority: 0.6, changeFrequency: "monthly" },
   { path: "/robots", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/acceptable-use", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/dpa", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/subprocessors", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.5, changeFrequency: "monthly" },
 ];
 
 export const GET: APIRoute = () => {

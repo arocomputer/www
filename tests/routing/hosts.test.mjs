@@ -44,13 +44,14 @@ function page(path, host) {
   });
 }
 
-/** Assert a 308 whose Location resolves to the given path and query. */
-async function assertRedirect(path, host, pathname, search = "") {
+/** Assert a 308 whose Location resolves to the given path, query, and section. */
+async function assertRedirect(path, host, pathname, search = "", hash = "") {
   const response = await request(path, host);
   assert.equal(response.statusCode, 308, `${host ?? "apex"} ${path}`);
   const destination = new URL(response.headers.location, origin);
   assert.equal(destination.pathname, pathname);
   assert.equal(destination.search, search);
+  assert.equal(destination.hash, hash);
 }
 
 /** Assert that a host moves to its canonical replacement without losing the URL. */
@@ -91,7 +92,7 @@ test("a local apex preview moves /e to the local e host", async () => {
 });
 
 test("the e host serves e at clean paths and hides its internal prefix", async () => {
-  for (const path of ["/", "/docs", "/docs/models", "/legal"]) {
+  for (const path of ["/", "/docs", "/docs/models"]) {
     const response = await request(path, E);
     assert.equal(response.statusCode, 200, path);
   }
@@ -100,7 +101,7 @@ test("the e host serves e at clean paths and hides its internal prefix", async (
 });
 
 test("the apex host serves Aro at clean paths and hides its internal prefix", async () => {
-  for (const path of ["/", "/privacy", "/writings"]) {
+  for (const path of ["/", "/products", "/writings", "/privacy"]) {
     const response = await request(path);
     assert.equal(response.statusCode, 200, path);
   }
@@ -172,13 +173,83 @@ test("retired guide slugs redirect on the e host", async () => {
   }
 });
 
-// The legacy safety guide moved to the legal tree.
-test("the safety guide redirects to its legal page", async () => {
-  await assertRedirect("/docs/safety", E, "/legal/safety");
+test("legacy safety links lead to the maintained product sandboxing guide", async () => {
+  for (const path of ["/docs/safety", "/legal/safety"]) {
+    await assertRedirect(
+      `${path}?from=old`,
+      E,
+      "/docs/sandboxing",
+      "?from=old",
+    );
+  }
+  assert.equal((await request("/docs/sandboxing", E)).statusCode, 200);
+});
+
+test("the old software-license page leads to the license distributed with e", async () => {
+  await assertHostRedirect(
+    "/legal/license?from=old",
+    "e.aro.computer",
+    "https://github.com/arocomputer/e/blob/main/LICENSE?from=old",
+  );
 });
 
 test("the retired e contact page redirects home", async () => {
   await assertRedirect("/contact", E, "/");
+});
+
+test("all retired policy URLs lead to existing sections of the single Privacy page", async () => {
+  const { response, body } = await page("/privacy");
+  assert.equal(response.statusCode, 200);
+  const eRoutes = [
+    ["/privacy", ""],
+    ["/legal", ""],
+    ["/legal/privacy", "privacy-policy"],
+    ["/legal/terms", ""],
+    ["/legal/report-vulnerability", "security"],
+  ];
+  const aroRoutes = [
+    ["/legal", ""],
+    ["/terms", ""],
+    ["/acceptable-use", ""],
+    ["/security", "security"],
+    ["/report-vulnerability", "security"],
+    ["/subprocessors", "sharing"],
+    ["/dpa", ""],
+  ];
+  for (const [path, anchor] of eRoutes) {
+    const hash = anchor ? `#${anchor}` : "";
+    await assertHostRedirect(
+      `${path}?from=old`,
+      "e.aro.computer",
+      `https://aro.computer/privacy?from=old${hash}`,
+    );
+    if (anchor) assert.ok(body.includes(`id="${anchor}"`), anchor);
+  }
+  for (const [path, anchor] of aroRoutes) {
+    const hash = anchor ? `#${anchor}` : "";
+    await assertRedirect(
+      `${path}?from=old`,
+      undefined,
+      "/privacy",
+      "?from=old",
+      hash,
+    );
+    if (anchor) assert.ok(body.includes(`id="${anchor}"`), anchor);
+  }
+});
+
+test("e policy redirects stay on the local Aro host in preview", async () => {
+  const response = await request(
+    "/legal/privacy?from=preview",
+    `${E}:${new URL(origin).port}`,
+  );
+  assert.equal(response.statusCode, 308);
+  const target = new URL(response.headers.location);
+  assert.equal(target.hostname, "localhost");
+  assert.equal(target.port, new URL(origin).port);
+  assert.equal(target.pathname, "/privacy");
+  assert.equal(target.search, "?from=preview");
+  assert.equal(target.hash, "#privacy-policy");
 });
 
 test("a trailing slash redirects to the bare path on both sites", async () => {

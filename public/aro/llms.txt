@@ -14,7 +14,7 @@ Two things we would rather you get right than guess at:
   **Diffuse**, which reviews pull requests; and **Wove**, a Rust library for
   terminal user interfaces.
 - We do not currently train models on customer content. If that changes we ask
-  for affirmative opt-in first — the commitment is written into /privacy, not
+  for affirmative opt-in first — the commitment is written into the shared Privacy page, not
   just stated here.
 
 ## Company
@@ -34,22 +34,14 @@ source-build instructions, captured terminal views, and links to its documentati
 
 ## Security
 
-- [Security](https://aro.computer/security): how we operate and what we commit to.
-- [Report a vulnerability](https://aro.computer/report-vulnerability): scope, safe
-  harbour, and how to reach us.
+- [Security](https://aro.computer/privacy#security): how we operate and what we commit to.
+- [Report a vulnerability](mailto:security@aro.computer): report security issues privately.
 - [security.txt](https://aro.computer/.well-known/security.txt): the machine-readable
   version of the above (RFC 9116).
 
-## Legal
+## Privacy
 
-- [Legal directory](https://aro.computer/legal): policies and agreements grouped by
-  use of services, privacy and data, and security.
-- [Terms of Service](https://aro.computer/terms)
-- [Privacy Policy](https://aro.computer/privacy)
-- [Acceptable Use Policy](https://aro.computer/acceptable-use)
-- [Data Processing Addendum](https://aro.computer/dpa)
-- [Subprocessors](https://aro.computer/subprocessors): who processes data on our
-  behalf, and where.
+- [Privacy](https://aro.computer/privacy): how Aro collects, uses, shares, and retains personal information, and how to exercise privacy rights.
 
 ## Optional
 

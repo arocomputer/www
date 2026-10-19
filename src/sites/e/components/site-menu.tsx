@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { MenuIcon } from "./menu-icon";
 import { useMenuLock } from "./menu-lock";
 
-/** Mobile navigation for product pages outside the documentation workspace. */
+/** Mobile product navigation, including the shared Aro Privacy policy. */
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -28,6 +28,9 @@ export function SiteMenu() {
       >
         <a href="/" onClick={close}>
           Home
+        </a>
+        <a href="/privacy" onClick={close}>
+          Privacy
         </a>
         <a href="/docs" onClick={close}>
           Docs

@@ -1,0 +1,81 @@
+---
+/** Aro-owned, light editorial document for the canonical privacy policy. */
+import AroMark from "@/sites/aro/components/AroMark.astro";
+import archivo from "@fontsource/archivo/files/archivo-latin-400-normal.woff2?url";
+import "@/sites/aro/styles/privacy.css";
+
+const title = "Aro Privacy Policy";
+const description =
+  "How Aro collects, uses, and protects personal information, and how to exercise your privacy rights.";
+const canonical = "https://aro.computer/privacy";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="rgb(248 248 248)" />
+    <meta name="color-scheme" content="light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Aro" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://aro.computer/opengraph-image.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta
+      name="twitter:image"
+      content="https://aro.computer/opengraph-image.png"
+    />
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="preload"
+      href={archivo}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style
+      set:html={`@font-face{font-family:"Archivo";font-style:normal;font-weight:400;font-display:swap;src:url("${archivo}") format("woff2");}`}
+    ></style>
+  </head>
+  <body>
+    <a class="privacy-skip" href="#main">
+      Skip to content
+    </a>
+    <div class="privacy-shell">
+      <header class="privacy-header">
+        <nav aria-label="Main">
+          <a href="/">Home</a>
+          <a href="/privacy" aria-current="page">
+            Privacy
+          </a>
+        </nav>
+        <a class="privacy-mark" href="/" aria-label="Aro home">
+          <AroMark />
+        </a>
+        <a class="privacy-contact" href="mailto:contact@aro.computer">
+          Contact
+        </a>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <footer class="privacy-footer">
+        <p>
+          © 2026 <a href="/">Aro Computer Co.</a>
+        </p>
+        <a href="mailto:legal@aro.computer">Privacy questions</a>
+      </footer>
+    </div>
+  </body>
+</html>

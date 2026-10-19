@@ -8,12 +8,6 @@ export function GET() {
     "/docs",
     ...groups.map((group) => `/docs/${group.slug}`),
     ...docs.map((entry) => entry.route),
-    "/legal",
-    "/legal/license",
-    "/legal/privacy",
-    "/legal/terms",
-    "/legal/report-vulnerability",
-    "/legal/safety",
   ]);
   const urls = [...paths]
     .map((path) => `<url><loc>https://e.aro.computer${path}</loc></url>`)

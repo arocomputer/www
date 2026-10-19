@@ -1,0 +1,277 @@
+/* A quiet policy reading surface, isolated from Aro's dark product and writing pages. */
+:root {
+  --paper: rgb(248 248 248);
+  --ink: rgb(16 19 28);
+  --muted: rgb(91 94 99);
+  --accent: rgb(84 106 172);
+  color-scheme: light;
+  background: var(--paper);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--muted);
+  font:
+    16px/1.5 "Archivo",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+}
+.privacy-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding-inline: 32px;
+}
+.privacy-shell > * {
+  width: 100%;
+  max-width: 1228px;
+}
+.privacy-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: none;
+  height: 64px;
+  margin-bottom: 76px;
+  font-size: 14px;
+}
+/* A smooth opacity falloff avoids the rectangular compositing edge of a backdrop filter. */
+.privacy-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 -32px auto;
+  height: 160px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(248 248 248 / 98%) 0%,
+    rgb(248 248 248 / 80%) 20%,
+    rgb(248 248 248 / 50%) 35%,
+    rgb(248 248 248 / 22%) 50%,
+    rgb(248 248 248 / 7%) 65%,
+    rgb(248 248 248 / 1%) 82%,
+    rgb(248 248 248 / 0%) 100%
+  );
+}
+.privacy-header nav {
+  display: flex;
+  gap: 20px;
+}
+.privacy-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.privacy-mark {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+}
+.privacy-mark svg {
+  width: 26px;
+  height: 22px;
+}
+.privacy-article {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 600px) minmax(0, 1fr);
+  gap: 60px 56px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.privacy-article > header {
+  grid-column: 2;
+}
+h1 {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.privacy-updated {
+  margin-top: 20px;
+  font-size: 12px;
+  font-style: italic;
+  scroll-margin-top: 88px;
+}
+.privacy-progress {
+  position: sticky;
+  top: var(--privacy-contents-top, 274px);
+  grid-column: 1;
+  grid-row: 2;
+  max-height: calc(100dvh - var(--privacy-contents-top, 274px) - 32px);
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.privacy-progress-title {
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.privacy-progress-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  /* Seven ticks at the original 4.8px pitch; taller navigation must not stretch them. */
+  height: 33.6px;
+}
+.privacy-progress-ticks {
+  display: grid;
+  grid-template-rows: repeat(7, 4.8px);
+  align-items: center;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+}
+.privacy-progress-tick {
+  width: 11px;
+  height: 1px;
+  background: var(--ink);
+  opacity: calc(0.3 + var(--emphasis, 0) * 0.7);
+  transform: scaleX(calc(0.23 + var(--emphasis, 0) * 0.77));
+  transform-origin: left;
+}
+.privacy-progress-label {
+  grid-column: 2;
+  line-height: 16.8px;
+  color: var(--muted);
+}
+.privacy-progress-step[aria-current="location"] .privacy-progress-label {
+  color: var(--ink);
+}
+.privacy-progress-step:hover .privacy-progress-label,
+.privacy-progress-step:focus-visible .privacy-progress-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+.privacy-progress-step:focus-visible,
+.privacy-prose h2:focus-visible {
+  outline: none;
+}
+.privacy-prose {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  scroll-margin-top: 88px;
+}
+.privacy-lead {
+  margin-bottom: 48px;
+}
+.privacy-prose > section + section {
+  margin-top: 56px;
+}
+.privacy-prose h2 {
+  color: var(--ink);
+  font-weight: 400;
+  scroll-margin-top: max(88px, 35dvh);
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.025em;
+}
+.privacy-prose section p {
+  margin-top: 24px;
+}
+.privacy-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.privacy-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: auto;
+  padding: 112px 0 32px;
+  font-size: 13px;
+}
+.privacy-skip {
+  position: absolute;
+  left: 20px;
+  top: -70px;
+  z-index: 10;
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.privacy-skip:focus {
+  top: 12px;
+}
+.privacy-skip:hover {
+  color: var(--paper);
+}
+/* Keep section jumps immediate for readers who request reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 1100px) {
+  .privacy-article {
+    grid-template-columns: 220px minmax(0, 600px);
+    column-gap: 40px;
+  }
+}
+@media (max-width: 800px) {
+  .privacy-shell {
+    padding-inline: 24px;
+  }
+  .privacy-header {
+    height: 56px;
+    margin-bottom: 84px;
+  }
+  .privacy-header::before {
+    inset-inline: -24px;
+  }
+  .privacy-header nav {
+    gap: 12px;
+  }
+  .privacy-article {
+    display: block;
+    max-width: 600px;
+    margin-inline: auto;
+  }
+  .privacy-progress {
+    position: static;
+    max-height: none;
+    margin-top: 48px;
+  }
+  .privacy-prose {
+    margin-top: 60px;
+  }
+}

@@ -16,9 +16,11 @@ redirects into `/e`. Host routing, redirects, security headers, and API
 endpoints belong to the Worker in `src/worker.ts`; check them against the built
 site. Dev startup imports e's docs. Without `E_DOCS_PATH`, it downloads the
 source from GitHub; use a local e
-checkout to avoid that network dependency. The server uses port 4321 and fails
-clearly if it is occupied instead of silently moving to another port. For a
-second worktree, choose a port explicitly, e.g. `npm run dev -- --port 4322`.
+checkout to avoid that network dependency. Port 4321 is the configured default;
+check the startup output for the actual bound port when other worktrees are
+running. Choose a port explicitly when needed, e.g.
+`npm run dev -- --port 4323`. `npx astro dev status` reports this checkout's server;
+`npx astro dev stop` stops it without touching other checkouts.
 
 ```sh
 npm run preview                              # build, then serve the Worker
@@ -123,8 +125,8 @@ Report what was actually inspected.
 
 | Area          | Verify                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aro layout    | Shared landing positions, home-only footer, link/entrance animation, prose underlines, legal pages                                                            |
-| e layout      | Mobile menu (Escape, scroll lock, focus), FAQ slide and click/drag behavior, page fade-in, legal links, the 404 page                                          |
+| Aro layout    | Shared landing positions, home-only footer, link/entrance animation, prose underlines, Privacy link                                                           |
+| e layout      | Mobile menu (Escape, scroll lock, focus), FAQ slide and click/drag behavior, page fade-in, Privacy page, the 404 page                                         |
 | Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
 | Docs search   | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
 | Host routing  | Aro and e hosts, the `aro.computer/e` redirect, docs, policy pages, public assets, and unknown URLs                                                           |
@@ -207,16 +209,17 @@ clipboard, and preserves the original whitespace, including trailing newlines.
 
 ## Aro writings and contact
 
-All Aro routes use the black reading design. Include individual policies,
-`/products`, `/robots`, `/unsubscribe`, and a missing URL when checking the shared
-layout. Verify that the robots transcript scrolls inside its column and that
+Standard Aro routes use the black reading design; `/privacy` has its own light,
+Archivo reading layout and Aro header. Include `/products`, `/robots`,
+`/unsubscribe`, and a missing URL when checking the shared layout. Verify that
+the robots transcript scrolls inside its column and that
 unsubscribe GET requests only display a confirmation or status.
 
 The homepage, Products and Writings indexes, and essays use the same small-mark,
 left-aligned content position. Only the homepage has a footer, 40px below its
 copy; Products and Writings have none. Check the shared logo and content
-positions at desktop and phone widths. Legal pages and missing URLs use the
-shared frame's larger centered mark and no footer.
+positions at desktop and phone widths. Missing URLs use the shared frame's
+larger centered mark and no footer; old policy paths redirect to Privacy on Aro.
 Links use the pointer cursor and reveal the spinning-square hover/focus
 animation. Logo and page content use the staggered entrance animation on
 navigation, disabled under reduced motion. The square on a writings row stays
@@ -230,8 +233,11 @@ their focus indicators.
 publication metadata, and sitemap entries. Update `public/aro/llms.txt` when adding
 or replacing a published essay. Retired public URLs should redirect to the index.
 
-The Aro contact page is a standard form with no chat, modal, sound, or send
-animation. Verify name, email, optional subject, message, unchecked subscription
-consent, and the email alternative. Mock responses to exercise successful sends,
-rejections with a fresh timing token, timeouts, and duplicate submissions. Never
-send a real message as a review side effect.
+Both sites use email contact links rather than contact forms. Verify the
+destination without sending a real message. When reviewing policies, check the
+Privacy navigation, the Aro Privacy Policy heading and canonical URL, named
+section anchors, update metadata, the progress marker, and the security inbox.
+Confirm old policy routes on both hosts preserve queries
+and land at the right section, including local preview. See [Privacy policy](legal.md) for policy boundaries and
+operator verification required before publication. Do not add summary callouts
+until their separate design is agreed.
