@@ -39,6 +39,20 @@ class SelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
                     check_policy([path])
 
+    def test_same_repo_trusted_author_may_change_policy_but_forks_fail(self):
+        paths = ['x', 'astro.config.mjs', 'scripts/ci/test_entrypoint.py']
+        for association in ('OWNER', 'MEMBER', 'COLLABORATOR'):
+            with self.subTest(association=association):
+                check_policy(paths, 'fix/trusted-policy-prs', True, association)
+        for association, same_repository in (
+            ('NONE', True),
+            ('FIRST_TIME_CONTRIBUTOR', True),
+            ('MEMBER', False),
+        ):
+            with self.subTest(association=association, same_repository=same_repository):
+                with self.assertRaisesRegex(ValueError, 'Check policy change'):
+                    check_policy(paths, 'fix/trusted-policy-prs', same_repository, association)
+
     def test_dependency_branch_allows_only_same_repo_manifests(self):
         check_policy(['package.json', 'package-lock.json'], 'chore/dependency-updates', True)
         for paths, head_ref, same_repository in (
@@ -71,7 +85,10 @@ class SelectionTests(unittest.TestCase):
         ):
             with self.subTest(head_repository=head_repository), tempfile.TemporaryDirectory() as temp:
                 event_path = Path(temp) / 'event.json'
-                event_path.write_text(json.dumps({'pull_request': {'head': {'repo': {'full_name': head_repository}}}}))
+                event_path.write_text(json.dumps({'pull_request': {
+                    'head': {'repo': {'full_name': head_repository}},
+                    'author_association': 'MEMBER' if should_pass else 'NONE',
+                }}))
                 output, summary = Path(temp) / 'output', Path(temp) / 'summary'
                 env = {
                     'GITHUB_EVENT_NAME': 'pull_request',
