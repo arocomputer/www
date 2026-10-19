@@ -117,6 +117,7 @@ export default defineConfig({
   site: "https://aro.computer",
   output: "static",
   trailingSlash: "never",
+  server: { port: 4321, strictPort: true },
   build: { format: "file" },
   adapter: cloudflare({ imageService: "compile" }),
   integrations: [react()],

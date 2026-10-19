@@ -16,7 +16,7 @@ class EntrypointTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         shutil.copy2(ROOT / 'x', self.root / 'x')
-        for tool in ('npm', 'node'):
+        for tool in ('npm', 'node', 'python3'):
             stub = self.root / tool
             stub.write_text('#!/bin/sh\n'
                             'printf "%s %s\\n" "${0##*/}" "$*" >> "$COMMAND_LOG"\n'
@@ -38,6 +38,14 @@ class EntrypointTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn('Usage:', result.stderr)
                 self.assertFalse(self.log.exists())
+
+    def test_setup_installs_dependencies_and_pinned_workflow_tools(self):
+        result = self.run_x('setup')
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(self.log.read_text().splitlines(), [
+            'npm ci',
+            'python3 scripts/ci/workflows.py --setup',
+        ])
 
     def test_default_and_explicit_check_preserve_coverage(self):
         expected = ['npm run format:check', 'npm run workflows', 'npm run test:infra',

@@ -29,11 +29,12 @@ only after merge; Cloudflare credentials remain in the Production environment.
 - Do not push directly to `main`, force-push, or bypass required checks.
 
 The required check names remain `Build and test` and `Scan for secrets`, but
-names alone do not prove which workflow ran. The active repository rule observed
-on 2026-10-02 requires only those names and does not authenticate the definitions.
-An administrator must activate the organization protection policy for
-`arocomputer/site` after reviewing and publishing these workflow changes to trusted
-main. Workflow requirements need GitHub Enterprise Cloud.
+names alone do not prove which workflow ran. On 2026-10-18, the active rulesets
+required those names but did not authenticate workflow sources, require code-owner
+review, or require an approval. An administrator must activate the organization
+protection policy for `arocomputer/site` after reviewing and publishing these
+workflow changes to trusted main. Workflow requirements need GitHub Enterprise
+Cloud.
 Require both workflows from this repository's protected `refs/heads/main`, require
 current code-owner review,
 and allow no routine bypass. Keep the existing strict status checks as well.
