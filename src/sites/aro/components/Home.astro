@@ -1,40 +1,14 @@
 ---
 /** A long company introduction over a seamless painting that follows the article’s height. */
-import { homePainting as painting } from "@/sites/aro/content/home-artwork";
 ---
 
 <div class="home-canvas">
-  <svg
-    class="home-artwork"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <defs>
-      <pattern
-        id="aro-home-painting"
-        patternUnits="userSpaceOnUse"
-        width="100%"
-        height="300vw"
-        viewBox="0 0 1024 3072"
-      >
-        <image href={painting.src} width="1024" height="1536" />
-        <image
-          href={painting.src}
-          width="1024"
-          height="1536"
-          transform="translate(0 3072) scale(1 -1)"
-        />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#aro-home-painting)" />
-  </svg>
   <main id="main" tabindex="-1">
     <article class="home-intro" aria-labelledby="home-title">
       <h1 id="home-title" class="home-headline">
         We build software for all your creations.
       </h1>
-      <div class="home-description">
+      <div class="home-panel home-description">
         <p>
           The Aro Computer Company makes tools for people who like making
           things. We want to build software you get to know well, the kind you

@@ -43,7 +43,24 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
       Back
     </a>
   )}
-  <nav aria-label="Main">
+  <button
+    class="aro-menu-toggle"
+    type="button"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="aro-main-navigation"
+  >
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="m7.3 2.5.9.9L5.6 6l2.6 2.6-.9.9L3.8 6Z" fill="currentColor" />
+    </svg>
+  </button>
+  <nav id="aro-main-navigation" aria-label="Main">
     <a
       href="/products"
       data-navigation-images={JSON.stringify(galleryImages)}
@@ -66,3 +83,47 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
     </a>
   </nav>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".aro-header")!;
+  const toggle = header.querySelector<HTMLButtonElement>(".aro-menu-toggle")!;
+  const navigation = header.querySelector<HTMLElement>("#aro-main-navigation")!;
+  const mobile = matchMedia("(max-width: 640px)");
+
+  /** The mobile disclosure uses the same links as desktop and restores focus on Escape. */
+  function setOpen(open: boolean) {
+    header.classList.toggle("is-menu-open", open);
+    navigation.inert = mobile.matches && !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute(
+      "aria-label",
+      open ? "Close navigation" : "Open navigation",
+    );
+  }
+  toggle.addEventListener("click", () =>
+    setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+  );
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      toggle.getAttribute("aria-expanded") === "true"
+    ) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Node && !header.contains(event.target))
+      setOpen(false);
+  });
+  header.addEventListener("focusout", (event) => {
+    if (
+      !(event.relatedTarget instanceof Node) ||
+      !header.contains(event.relatedTarget)
+    )
+      setOpen(false);
+  });
+  mobile.addEventListener("change", () => setOpen(false));
+  addEventListener("pageshow", () => setOpen(false));
+  setOpen(false);
+</script>

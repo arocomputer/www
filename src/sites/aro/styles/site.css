@@ -157,17 +157,15 @@ body {
 .home-canvas {
   position: relative;
   isolation: isolate;
-  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   padding: clamp(112px, 18vh, 200px) 24px 6px;
 }
-.home-artwork {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+
+/* Fill unused viewport space without fixing the footer over longer content. */
+.home-canvas > main {
+  flex: 1;
 }
 
 .home-intro {
@@ -176,7 +174,7 @@ body {
   margin-inline: auto;
 }
 
-/* Align Privacy with the header; match copyright's left inset to its font's bottom gap. */
+/* Align Privacy with the header; give the copyright a small inset from the left edge. */
 .home-footer {
   display: flex;
   align-items: center;
@@ -190,26 +188,44 @@ body {
 
 .home-footer p {
   position: absolute;
-  left: 2.5px;
+  left: 7.5px;
   bottom: 0;
   margin: 0;
   color: #000;
   line-height: 1.2;
 }
 
-.home-headline {
-  display: flex;
-  width: max-content;
+.home-headline,
+.home-panel {
+  /* Mirror the opening paragraph's A position (70.83px inset), without squeezing the label on phones. */
+  width: max(270.5px, calc(100% - 141.66px));
   max-width: 100%;
-  margin: 0 auto 8px;
+  margin-inline: auto;
+}
+
+.home-headline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin-block: 0;
   text-align: center;
 }
 
-/* A comfortable reading measure sits independently beneath the compact capsule heading. */
+/* Tuck the flat panel top beneath the capsule's lower curve for an unbroken join. */
+.home-panel {
+  padding: 24px 16px 16px;
+  margin-top: -12px;
+  border-radius: 0 0 12px 12px;
+  background: rgb(230 230 230 / 75%);
+  -webkit-backdrop-filter: blur(22.8px) saturate(45%);
+  backdrop-filter: blur(22.8px) saturate(45%);
+}
+
+/* Slightly larger essay text sits inside the connected frosted panel. */
 .home-description {
   color: #000;
   font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
-  font-size: 20px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: -0.02em;
@@ -223,13 +239,6 @@ body {
 .home-description p + p {
   margin-top: 0.8em;
   text-indent: 1.25em;
-}
-
-.home-description p:first-child::first-letter {
-  float: left;
-  margin: 0 0.06em 0 0;
-  font-size: 3.3em;
-  line-height: 0.8;
 }
 
 /* Thin rules continue the small section titles and project captions. */

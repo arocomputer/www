@@ -89,8 +89,13 @@ paths, policy pages, public assets, and unknown URLs.
 - `dist/` is the build (static assets and the Worker), `.astro/` Astro's
   generated types, and `.wrangler/` local Worker state. All are safe to delete;
   rebuild afterward.
-- Browser and iOS icons come from `scripts/aro/icons/generate.sh`, which needs Node.js
-  and ImageMagick. The source artwork lives beside the script.
+- Page-specific browser and touch icons come from `src/sites/aro/assets/favicon/`
+  through `Favicon.astro`. All five painted variants use the same 1110px square
+  crop: their solid silhouette occupies about 99% of the width and 96% of the
+  height, optically matching Google's full-canvas circular favicon without
+  clipping the painted edge. Preserve that padding when replacing artwork.
+- Legacy public icon files come from `scripts/aro/icons/generate.sh`, which needs
+  Node.js and ImageMagick. That script does not regenerate the painted variants.
 
 ## Aro writings and contact
 
@@ -99,6 +104,9 @@ Helvetica reading layout on cobalt blue, with a left wordmark and right-hand nav
 `/robots`, `/unsubscribe`, and a missing URL when checking the shared layout.
 Verify that the robots transcript scrolls inside its column and that unsubscribe
 GET requests only display a confirmation or status.
+
+For missing page URLs, verify a 302 redirect to `/` without carrying the query.
+Missing asset requests must retain HTTP 404 rather than receiving homepage HTML.
 
 All Aro pages, including product pages, share the fixed, overlaid capsule header.
 Check Home, Software, Writing, an essay, Privacy, and utility pages. The header
