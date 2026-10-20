@@ -1,9 +1,8 @@
 # Aro websites
 
 The `@arocomputer/aro` package deploys one Cloudflare Worker for
-[aro.computer](https://aro.computer) and
-[e.aro.computer](https://e.aro.computer). Each site owns its pages, layout, and
-visual identity. Email subscriptions are shared.
+[aro.computer](https://aro.computer). Diffuse, e, and Wove live at `/diffuse`,
+`/e`, and `/wove`; their product subdomains are redirects only.
 
 ## Run locally
 
@@ -15,10 +14,11 @@ npm run dev
 ```
 
 - Aro: <http://localhost:4321>
-- e: <http://localhost:4321/e>
+- Products: `/diffuse`, `/e`, and `/wove`
 
 `npm run preview` builds and serves the Worker itself at
-<http://localhost:8787> and <http://e.localhost:8787>. A merge to `main` deploys; see
+<http://localhost:8787>. Product aliases such as `e.localhost:8787` redirect to
+the corresponding local product page. A merge to `main` deploys; see
 [Deployment](docs/deployment.md).
 
 Local pages and builds work without email credentials. Marketing email requires
@@ -31,11 +31,11 @@ npx prettier --write path/to/changed-file.astro
 ./x check
 ```
 
-For local work against a checkout of e, set `E_DOCS_PATH`; see
-[Development](docs/development.md). `./x` defaults to `check`, and `./x help`
+See [Development](docs/development.md) for local checks. `./x` defaults to `check`, and `./x help`
 lists individual checks. The separate network audit is `npm audit --audit-level=high`.
 
-Start with the [documentation index](docs/README.md). It links to the source map,
+Start with [Design](docs/design.md) for visual and editorial work, and the
+[documentation index](docs/README.md) for other tasks. It links to the source map,
 local checks, and deployment process. Agent-specific instructions
 live in [AGENTS.md](AGENTS.md). Report vulnerabilities using [Security](SECURITY.md).
 

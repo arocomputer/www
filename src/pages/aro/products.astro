@@ -1,53 +1,15 @@
 ---
-/** The products index: one linked row per current product. */
+/** The orange software collection uses its approved compact composition. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
-
-/** `summary` is optional so a product can be listed before it has a line written. */
-const products: {
-  name: string;
-  href: string;
-  summary?: string;
-}[] = [
-  {
-    name: "e",
-    href: "https://e.aro.computer",
-    summary:
-      "The coding agent you can put anywhere. Extend it with your own tools, commands, themes, and skills.",
-  },
-  {
-    name: "Diffuse",
-    href: "https://github.com/arocomputer/diffuse",
-    summary:
-      "Reviews pull requests against the systems they change, with the model of the codebase the change touches.",
-  },
-  {
-    name: "Wove",
-    href: "https://wovetui.com",
-    summary:
-      "A Rust library for building terminal user interfaces, with flexbox and grid layouts and rendering you can test without opening a terminal. Early in development, and its API is still changing.",
-  },
-];
+import Software from "@/sites/aro/components/Software.astro";
 ---
 
 <Aro
-  title="Products"
+  title="Software"
   description="Software built by Aro: e, Diffuse, and Wove."
   canonical="https://aro.computer/products"
+  surface="orange"
+  favicon="orange.black"
 >
-  <LandingFrame>
-    <h1 class="sr-only">Products</h1>
-    <ul class="product-index">
-      {products.map((product) => (
-        <li>
-          <a href={product.href} target="_blank" rel="noopener noreferrer">
-            <span class="product-index-name">{product.name}</span>
-            {product.summary && (
-              <span class="product-index-summary">{product.summary}</span>
-            )}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </LandingFrame>
+  <Software />
 </Aro>

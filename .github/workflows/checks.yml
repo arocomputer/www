@@ -70,29 +70,11 @@ jobs:
     if: fromJSON(needs.changes.outputs.plan).build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      # The guides are e's, so CI checks them out instead of fetching the
-      # tarball: same files as production, no network dependency on a release.
-      # `main` is the source of truth; the E_DOCS_REF repository variable exists
-      # only to preview a layout that has not merged, and must not be left set.
-      - name: Checkout documentation source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          repository: arocomputer/e
-          ref: ${{ vars.E_DOCS_REF || 'main' }}
-          path: .e-docs-source
-          persist-credentials: false
-
-      # Match deployment's immutable documentation links in every PR build.
-      - name: Pin documentation revision
-        run: echo "E_DOCS_REF=$(git -C .e-docs-source rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -115,17 +97,7 @@ jobs:
       - name: Behavior tests
         run: ./x test
 
-      - name: Default-branch documentation links
-        env:
-          E_DOCS_REF: main
-        run: ./x docs-links
-
       - name: Production build
-        # The changelog reads e's public releases from the GitHub API.
-        # Anonymous callers get 60 requests an hour per address, which shared
-        # runner addresses exhaust; the token raises it to 5,000.
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./x build
 
       - name: Worker routing

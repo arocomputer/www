@@ -1,14 +1,16 @@
-/**
- * The Worker in front of Astro serves Aro at aro.computer and e at
- * e.aro.computer. Each site has a named directory in `src/pages` (`aro/`, `e/`);
- * this entry maps each public host onto that internal prefix so public URLs
- * stay clean, applies the browser security headers, and serves the site's own
- * 404 page for anything missing. Everything else is Astro.
- */
+/** Serve Aro pages and redirect product subdomains to their canonical product pages. */
 import astro from "@astrojs/cloudflare/entrypoints/server";
-import { DOCS_ALIASES } from "./sites/e/data/docs-aliases";
+import { ARO_POLICY_ANCHORS } from "./shared/policy-routes";
 
-const E_HOSTS = new Set(["e.aro.computer", "e.localhost"]);
+/** Product hosts are redirects only, including all paths on the former e site. */
+const PRODUCT_REDIRECTS = new Map([
+  ["diffuse.aro.computer", "/diffuse"],
+  ["e.aro.computer", "/e"],
+  ["wove.aro.computer", "/wove"],
+  ["diffuse.localhost", "/diffuse"],
+  ["e.localhost", "/e"],
+  ["wove.localhost", "/wove"],
+]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
@@ -23,19 +25,24 @@ const SECURITY_HEADERS: Record<string, string> = {
 const ARO_REDIRECTS: Record<string, string> = {
   "/blog": "/writings",
   "/writings/what-it-means-for-software-to-reason": "/writings",
+  "/writings/room-to-play": "/writings",
+  "/writings/tools-worth-keeping": "/writings",
+  "/writings/let-it-be-a-file": "/writings",
+  "/writings/while-you-wait": "/writings",
+  "/writings/the-settings-you-never-open": "/writings",
+  "/writings/tell-me-what-happened": "/writings",
+  "/writings/where-the-button-was": "/writings",
+  "/writings/leaving-something-out": "/writings",
 };
 
-/** Retired e paths, keyed by public path on e's host. */
-const E_REDIRECTS: Record<string, string> = {
-  "/docs/safety": "/legal/safety",
-  // e takes questions by email; the contact page is gone.
-  "/contact": "/",
-  ...DOCS_ALIASES,
-};
-
-/** A relative redirect shaped like the one Vercel sent: plain-text body and a refresh fallback. */
+/** Redirect to a maintained path or external resource, retaining the query before any anchor. */
 function redirect(url: URL, pathname: string, status = 308): Response {
-  const location = pathname + url.search;
+  const target = new URL(pathname, url);
+  target.search = url.search;
+  const location =
+    target.origin === url.origin
+      ? target.pathname + target.search + target.hash
+      : target.toString();
   return withSecurityHeaders(
     new Response("Redirecting...", {
       status,
@@ -49,7 +56,7 @@ function redirect(url: URL, pathname: string, status = 308): Response {
   );
 }
 
-/** Apply browser defaults while retaining no-referrer on bearer-token responses. */
+/** Apply browser defaults while retaining explicitly private no-referrer responses. */
 function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -60,7 +67,7 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-/** Move a request to another host, keeping its path and query. */
+/** Move a request to another host, keeping its path, query, and fragment. */
 function redirectHost(url: URL, hostname: string, local = false): Response {
   if (!local) {
     url.protocol = "https:";
@@ -85,33 +92,20 @@ function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-/** Paths every site shares: Astro's bundles and the unsubscribe endpoint. */
+/** Astro bundles, its development-only image endpoint, and the unsubscribe endpoint bypass Aro. */
 function shared(pathname: string): boolean {
-  return pathname.startsWith("/_astro/") || under(pathname, "/api");
+  return (
+    pathname.startsWith("/_astro/") ||
+    (import.meta.env.DEV && pathname === "/_image") ||
+    under(pathname, "/api")
+  );
 }
 
-/** Map e's host onto the internal `/e` tree. */
-function eRoute(url: URL): Response | string {
-  const { pathname } = url;
-  if (under(pathname, "/e")) return redirect(url, pathname.slice(2) || "/");
-  const retired = E_REDIRECTS[pathname];
-  if (retired) return redirect(url, retired);
-  if (shared(pathname)) return pathname;
-  return `/e${pathname === "/" ? "" : pathname}`;
-}
-
-/** Map the apex host onto the internal `/aro` tree; e's old `/e` paths move to its host. */
-function aroRoute(url: URL, host: string | undefined): Response | string {
+/** Map Aro pages onto the internal prefix and retire former /e subpaths. */
+function aroRoute(url: URL): Response | string {
   const { pathname } = url;
   if (under(pathname, "/aro")) return redirect(url, pathname.slice(4) || "/");
-  if (under(pathname, "/e")) {
-    // `astro dev` keeps e at /e on localhost (astro.config.mjs).
-    if (import.meta.env.DEV) return pathname;
-    url.pathname = pathname.slice(2) || "/";
-    // A local preview stays local: localhost:8787/e moves to e.localhost:8787.
-    const local = host === "localhost";
-    return redirectHost(url, local ? "e.localhost" : "e.aro.computer", local);
-  }
+  if (pathname.startsWith("/e/")) return redirect(url, "/e");
   const retired = ARO_REDIRECTS[pathname];
   if (retired) return redirect(url, retired);
   if (url.pathname.startsWith("/blog/"))
@@ -126,10 +120,24 @@ export default {
     const host = request.headers.get("host")?.split(":")[0].toLowerCase();
     const canonicalHost = host && HOST_REDIRECTS.get(host);
     if (canonicalHost) return redirectHost(url, canonicalHost);
+    const productPath = host && PRODUCT_REDIRECTS.get(host);
+    if (productPath) {
+      url.pathname = productPath;
+      const local = host!.endsWith(".localhost");
+      return redirectHost(url, local ? "localhost" : "aro.computer", local);
+    }
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 
-    const route = host && E_HOSTS.has(host) ? eRoute(url) : aroRoute(url, host);
+    const policyPath =
+      import.meta.env.DEV && under(url.pathname, "/aro")
+        ? url.pathname.slice(4)
+        : url.pathname;
+    const anchor = ARO_POLICY_ANCHORS[policyPath];
+    if (anchor !== undefined)
+      return redirect(url, `/privacy${anchor ? `#${anchor}` : ""}`);
+
+    const route = aroRoute(url);
     if (route instanceof Response) return route;
     const internal = route;
     if (internal !== url.pathname) {
@@ -137,11 +145,7 @@ export default {
       request = new Request(url.toString(), request);
     }
     let response = await astro.fetch(request, env, ctx);
-    const site404 = under(internal, "/e")
-      ? "/e/404"
-      : under(internal, "/aro")
-        ? "/aro/404"
-        : undefined;
+    const site404 = under(internal, "/aro") ? "/aro/404" : undefined;
     if (response.status === 404 && site404) {
       const page = await env.ASSETS.fetch(new URL(site404, url).toString());
       response = new Response(page.body, {

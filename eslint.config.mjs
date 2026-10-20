@@ -1,26 +1,18 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import astro from "eslint-plugin-astro";
-import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   globalIgnores([
     "dist/**",
-    ".e-docs-source/**",
     ".astro/**",
     ".wrangler/**",
-    "public/e/pagefind/**",
     "worker-configuration.d.ts",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
-  {
-    files: ["**/*.{ts,tsx}"],
-    plugins: { "react-hooks": reactHooks },
-    rules: { ...reactHooks.configs.recommended.rules },
-  },
   {
     languageOptions: {
       globals: {

@@ -1,22 +1,17 @@
 # Deployment
 
-Aro and e are one Cloudflare Worker, `aro` in `wrangler.jsonc`. The canonical
-hosts are `aro.computer` and `e.aro.computer`; e's old `aro.computer/e` paths
-redirect to its host.
-A merge to `main` runs
-`.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
-Deploys queue rather than overlap. Review changes locally with `npm run preview`
-before merging.
-The same trusted-main workflow checks for merged e guide changes twice an hour.
-It skips unchanged guide trees, pins the exact e commit for the build and source
-links, and records successful publication in the `docs-source` deployment history.
-Failed uploads leave the previous source current so the next run retries. Delayed
-runs from older website commits cannot replace current site code. The upload
-step rechecks main after building and skips both upload and source recording if
-a newer website revision has arrived. This narrows the stale-source window;
-GitHub and Cloudflare do not provide an atomic cross-service commit check. No cross-repository
-write token or PR-triggered privileged workflow is used. Scheduled workflows activate
-only after merge; Cloudflare credentials remain in the Production environment.
+Aro is one Cloudflare Worker, `aro` in `wrangler.jsonc`. Its canonical host is
+`aro.computer`; `diffuse.aro.computer`, `e.aro.computer`, and `wove.aro.computer`
+are redirects to `/diffuse`, `/e`, and `/wove`. Wrangler declares the product
+hosts as custom domains. New host bindings take effect on deployment and require
+the `aro.computer` zone to be managed by the deploying Cloudflare account.
+
+A merge to `main` runs `.github/workflows/deploy.yml`, which validates, builds,
+and deploys the site. Deploys queue rather than overlap. The upload step checks
+that its commit is still current on main before deploying, so an outdated build
+cannot intentionally replace a newer revision. This check is not atomic across
+GitHub and Cloudflare. Builds need no external product documentation checkout.
+Review locally with `npm run preview` before merging.
 
 ## Pull requests
 
@@ -90,12 +85,12 @@ the check-definition finding remains open in the deployed repository policy.
 
 ## Release checks
 
-Prepare dependencies, pinned workflow tools, and the exact documentation checkout
+Prepare dependencies and pinned workflow tools
 as described in [Development](development.md#checks), then run `./x check` and
 the separate `npm audit --audit-level=high` network audit. Use the
 [browser checklist](development.md#browser-review) for affected pages. For host
 routing changes, run `npm run test:routes` against `npm run preview`, which
-covers Aro and e on the apex and e hosts. CI runs this suite after
+covers Aro and all product subdomain redirects. CI runs this suite after
 the production build.
 
 The deploy workflow uses the `Production` environment. It needs a
@@ -114,7 +109,7 @@ screenshots.
 checksum-pinned tools (`python3 scripts/ci/workflows.py --setup`).
 `./x infra` covers deployment decisions and verified tool installation,
 including Windows ZIP archives. `./x worker` starts the built Worker and
-checks both public hosts; both CI and deployment run that same command.
+checks the apex and product subdomains; both CI and deployment run that same command.
 
 Wrangler and the Cloudflare Vite plugin are updated to their patched versions.
 The `fflate` override pins the compatible 0.7.5 security patch for Satori's ZIP64
@@ -133,8 +128,6 @@ GitHub Issues for this repository to use the reporter.
 
 Repository API calls use `GITHUB_REPOSITORY`, so a rename does not require a
 hard-coded metadata destination. Locally the fallback is `arocomputer/site`.
-The website repo is private; e's public PR checks do not use a cross-repository
-secret to fetch it.
 
 The custom workflow groups npm minor/patch updates weekly and leaves majors
 manual; TypeScript's documented peer-compatibility exception remains.
@@ -143,7 +136,5 @@ the root lockfile; `node_modules` is installed afresh. There is no persistent bu
 cache to clean up, and production builds continue to install the locked
 dependencies afresh.
 
-Both default-branch and immutable-commit documentation links are tested. PR builds
-use the exact checked-out e commit, matching production. Schedules and reporting
-activate after merging this workflow to main. Passing checks do not authorize
+Workflow changes activate after merging to main. Passing checks do not authorize
 merging, deployment, email sending, or modifying administrator settings.

@@ -1,4 +1,4 @@
-// The Worker behind aro.computer and e.aro.computer. `astro build` writes the
+// The Worker behind aro.computer and the product subdomain redirects. `astro build` writes the
 // deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
 // through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
 // Worker: `wrangler secret put NAME`.
@@ -8,8 +8,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Pages must reach the Worker before static assets so host routing (aro.computer
-  // vs e.aro.computer) works; the boolean form also matches `/*` in dev, which
+  // Pages must reach the Worker before static assets so product host redirects
+  // work; the boolean form also matches `/*` in dev, which
   // 404s Vite's module URLs (the web font, stylesheets). List the exceptions so
   // dev serves them and production routes real paths to the Worker unchanged.
   "assets": {
@@ -20,6 +20,8 @@
     { "pattern": "aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
     { "pattern": "e.aro.computer", "custom_domain": true },
+    { "pattern": "diffuse.aro.computer", "custom_domain": true },
+    { "pattern": "wove.aro.computer", "custom_domain": true },
   ],
   // Addresses only; API and unsubscribe keys are Worker secrets (docs/contact.md).
   "vars": {

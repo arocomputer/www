@@ -1,4 +1,4 @@
-# Ships main to the Cloudflare Worker that serves Aro and e.
+# Ships main to the Cloudflare Worker that serves Aro and product redirects.
 # Runtime secrets live on the Worker (docs/contact.md), not in this workflow.
 name: Deploy
 
@@ -6,8 +6,6 @@ on:
   push:
     branches:
       - main
-  schedule:
-    - cron: "11,41 * * * *"
   workflow_dispatch:
 
 # Queue deploys instead of cancelling one mid-upload.
@@ -19,59 +17,19 @@ permissions:
   contents: read
 
 jobs:
-  source:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      deployments: read
-    outputs:
-      deploy: ${{ steps.source.outputs.deploy }}
-      web_sha: ${{ steps.source.outputs.web_sha }}
-      docs_sha: ${{ steps.source.outputs.docs_sha }}
-      docs_tree: ${{ steps.source.outputs.docs_tree }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: arocomputer/e
-          ref: main
-          path: .e-docs-source
-          persist-credentials: false
-      - id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/docs-deployment.py plan
   deploy:
     name: Deploy
-    needs: source
-    if: needs.source.outputs.deploy == 'true'
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
-      deployments: write
     environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      E_DOCS_REF: ${{ needs.source.outputs.docs_sha }}
-      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.source.outputs.web_sha }}
-          persist-credentials: false
-
-      # Render the exact merged source selected before the build.
-      - name: Checkout documentation source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          repository: arocomputer/e
-          ref: ${{ needs.source.outputs.docs_sha }}
-          path: .e-docs-source
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Setup Node.js
@@ -88,7 +46,7 @@ jobs:
       - name: Prepare workflow tools
         run: python3 scripts/ci/workflows.py --setup
 
-      - name: Verify source and documentation contracts
+      - name: Verify site contracts
         run: |
           ./x workflows
           ./x lint
@@ -96,8 +54,6 @@ jobs:
           ./x infra
           ./x typecheck
       - name: Production build
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./x build
 
       - name: Verify built Worker routes
@@ -108,8 +64,14 @@ jobs:
         id: current
         env:
           GH_TOKEN: ${{ github.token }}
-          WEB_SHA: ${{ needs.source.outputs.web_sha }}
-        run: python3 scripts/docs-deployment.py current
+          WEB_SHA: ${{ github.sha }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$WEB_SHA" = "$current_sha" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Deploy Worker
         if: steps.current.outputs.current == 'true'
@@ -117,12 +79,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
-
-      - name: Record successful documentation source
-        if: steps.current.outputs.current == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          WEB_SHA: ${{ needs.source.outputs.web_sha }}
-          DOCS_SHA: ${{ needs.source.outputs.docs_sha }}
-          DOCS_TREE: ${{ needs.source.outputs.docs_tree }}
-        run: python3 scripts/docs-deployment.py record

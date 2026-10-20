@@ -3,8 +3,6 @@ dist/
 .astro/
 .wrangler/
 worker-configuration.d.ts
-src/generated/
 public/
 package-lock.json
 LICENSE
-.e-docs-source/

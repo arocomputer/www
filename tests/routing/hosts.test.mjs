@@ -4,7 +4,6 @@ import { get } from "node:http";
 
 // Run against the built Worker: `npm run build && node scripts/preview.mjs`.
 const origin = process.env.ROUTING_TEST_ORIGIN || "http://localhost:8787";
-const E = "e.localhost";
 
 /** Send explicit Host headers without fetch normalizing them to the connection URL. */
 function request(path, host) {
@@ -44,13 +43,14 @@ function page(path, host) {
   });
 }
 
-/** Assert a 308 whose Location resolves to the given path and query. */
-async function assertRedirect(path, host, pathname, search = "") {
+/** Assert a 308 whose Location resolves to the given path, query, and section. */
+async function assertRedirect(path, host, pathname, search = "", hash = "") {
   const response = await request(path, host);
   assert.equal(response.statusCode, 308, `${host ?? "apex"} ${path}`);
   const destination = new URL(response.headers.location, origin);
   assert.equal(destination.pathname, pathname);
   assert.equal(destination.search, search);
+  assert.equal(destination.hash, hash);
 }
 
 /** Assert that a host moves to its canonical replacement without losing the URL. */
@@ -68,39 +68,15 @@ test("the www host redirects to the canonical Aro host", async () => {
   );
 });
 
-test("the apex moves e's old /e paths to its host with the query", async () => {
-  await assertHostRedirect(
-    "/e?from=docs",
-    "aro.computer",
-    "https://e.aro.computer/?from=docs",
-  );
-  await assertHostRedirect(
-    "/e/docs/models?from=nav",
-    "aro.computer",
-    "https://e.aro.computer/docs/models?from=nav",
-  );
-});
-
-test("a local apex preview moves /e to the local e host", async () => {
-  const response = await request("/e/docs");
-  assert.equal(response.statusCode, 308);
-  const destination = new URL(response.headers.location);
-  assert.equal(destination.hostname, "e.localhost");
-  assert.equal(destination.port, new URL(origin).port);
-  assert.equal(destination.pathname, "/docs");
-});
-
-test("the e host serves e at clean paths and hides its internal prefix", async () => {
-  for (const path of ["/", "/docs", "/docs/models", "/legal"]) {
-    const response = await request(path, E);
-    assert.equal(response.statusCode, 200, path);
-  }
-  await assertRedirect("/e/docs?from=internal", E, "/docs", "?from=internal");
-  await assertRedirect("/e", E, "/");
+test("the apex serves the e product page at its canonical route", async () => {
+  const { response, body } = await page("/e?from=gallery", "aro.computer");
+  assert.equal(response.statusCode, 200);
+  assert.match(body, /class="product-placeholder-hero"/);
+  assert.match(body, /href="\/products#e"/);
 });
 
 test("the apex host serves Aro at clean paths and hides its internal prefix", async () => {
-  for (const path of ["/", "/privacy", "/writings"]) {
+  for (const path of ["/", "/products", "/writings", "/privacy"]) {
     const response = await request(path);
     assert.equal(response.statusCode, 200, path);
   }
@@ -116,29 +92,13 @@ test("the apex host serves Aro at clean paths and hides its internal prefix", as
 test("the Aro product directory lists current products, not archived Aero", async () => {
   const { response, body } = await page("/products");
   assert.equal(response.statusCode, 200);
-  assert.match(body, /href="https:\/\/e\.aro\.computer"/);
-  assert.match(body, /href="https:\/\/github\.com\/arocomputer\/diffuse"/);
-  assert.match(body, /href="https:\/\/wovetui\.com"/);
+  assert.match(body, /href="\/e"/);
+  assert.match(body, /href="\/diffuse"/);
+  assert.match(
+    body,
+    /href="https:\/\/wovetui\.com" target="_blank" rel="noopener noreferrer"/,
+  );
   assert.doesNotMatch(body, /\bAero\b|aerobrowser\.app/i);
-});
-
-test("each site serves its own icon", async () => {
-  const product = await request("/icon.svg", E);
-  assert.equal(product.statusCode, 200);
-  assert.match(product.headers["content-type"], /svg/);
-
-  const apex = await request("/favicon.ico");
-  assert.equal(apex.statusCode, 200);
-  assert.match(apex.headers["content-type"], /icon/);
-});
-
-test("each site serves its own security policy", async () => {
-  for (const host of [undefined, E]) {
-    const { response, body } = await page("/.well-known/security.txt", host);
-    assert.equal(response.statusCode, 200, host);
-    assert.match(response.headers["content-type"], /text\/plain/);
-    assert.match(body, host ? /e\.aro\.computer/ : /\/\/aro\.computer/);
-  }
 });
 
 test("Aro public files keep their clean root URLs", async () => {
@@ -154,34 +114,137 @@ test("Aro public files keep their clean root URLs", async () => {
   }
 });
 
-test("unknown paths use the current site's missing page", async () => {
-  for (const host of [undefined, E]) {
-    const { response, body } = await page("/definitely-not-a-route", host);
-    assert.equal(response.statusCode, 404, host);
-    assert.equal(body.includes("e-missing"), host === E, host);
-  }
-});
-
-test("retired guide slugs redirect on the e host", async () => {
-  const aliases = [
-    ["customization", "customize"],
-    ["prompts", "prompt-templates"],
+test("all retired policy URLs lead to existing sections of the single Privacy page", async () => {
+  const { response, body } = await page("/privacy");
+  assert.equal(response.statusCode, 200);
+  const aroRoutes = [
+    ["/legal", ""],
+    ["/terms", ""],
+    ["/acceptable-use", ""],
+    ["/security", "security"],
+    ["/report-vulnerability", "security"],
+    ["/subprocessors", "sharing"],
+    ["/dpa", ""],
   ];
-  for (const [oldSlug, currentSlug] of aliases) {
-    await assertRedirect(`/docs/${oldSlug}`, E, `/docs/${currentSlug}`);
+  for (const [path, anchor] of aroRoutes) {
+    const hash = anchor ? `#${anchor}` : "";
+    await assertRedirect(
+      `${path}?from=old`,
+      undefined,
+      "/privacy",
+      "?from=old",
+      hash,
+    );
+    if (anchor) assert.ok(body.includes(`id="${anchor}"`), anchor);
   }
 });
 
-// The legacy safety guide moved to the legal tree.
-test("the safety guide redirects to its legal page", async () => {
-  await assertRedirect("/docs/safety", E, "/legal/safety");
+test("replaced essays redirect to the writing index without losing query parameters", async () => {
+  for (const slug of [
+    "room-to-play",
+    "tools-worth-keeping",
+    "let-it-be-a-file",
+    "while-you-wait",
+    "the-settings-you-never-open",
+    "tell-me-what-happened",
+    "where-the-button-was",
+    "leaving-something-out",
+  ]) {
+    await assertRedirect(
+      `/writings/${slug}?from=bookmark`,
+      undefined,
+      "/writings",
+      "?from=bookmark",
+    );
+  }
 });
 
-test("the retired e contact page redirects home", async () => {
-  await assertRedirect("/contact", E, "/");
+test("MDX publication metadata connects the writing index, article, and sitemap", async () => {
+  const path = "/writings/when-a-save-is-really-saved";
+  const { body: index } = await page("/writings");
+  assert.ok(index.includes(`href="${path}"`));
+  assert.ok(index.includes("Engineering"));
+  assert.equal((index.match(/class="writing-entry"/g) || []).length, 1);
+
+  const { response, body: article } = await page(path);
+  assert.equal(response.statusCode, 200);
+  assert.ok(article.includes("When a save is really saved"));
+  assert.ok(article.includes('property="article:published_time"'));
+  assert.ok(article.includes('class="save-sequence writing-wide"'));
+  assert.ok(
+    article.includes("https://man7.org/linux/man-pages/man2/fsync.2.html"),
+  );
+
+  const { body: sitemap } = await page("/sitemap.xml");
+  assert.ok(sitemap.includes(`https://aro.computer${path}`));
+  assert.ok(!sitemap.includes("/writings/let-it-be-a-file"));
 });
 
-test("a trailing slash redirects to the bare path on both sites", async () => {
+// Every product host is redirect-only, including old pages and static assets.
+for (const product of ["diffuse", "e", "wove"]) {
+  test(`${product} subdomain redirects every path directly to its Aro product page`, async () => {
+    for (const path of [
+      "/",
+      "/docs/models",
+      "/privacy/",
+      "/icon.svg",
+      "/install.sh",
+      "/_astro/old.js",
+    ]) {
+      await assertHostRedirect(
+        `${path}?from=old`,
+        `${product}.aro.computer`,
+        `https://aro.computer/${product}?from=old`,
+      );
+    }
+  });
+  test(`${product} local redirect preserves the preview port`, async () => {
+    const response = await request(
+      "/docs?from=preview",
+      `${product}.localhost:${new URL(origin).port}`,
+    );
+    assert.equal(response.statusCode, 308);
+    assert.equal(
+      response.headers.location,
+      `${origin}/${product}?from=preview`,
+    );
+    assert.equal(response.headers["x-content-type-options"], "nosniff");
+    const target = await request(`/${product}`);
+    assert.equal(target.statusCode, 200);
+  });
+}
+
+test("former apex e subpaths redirect to the product page", async () => {
+  await assertRedirect(
+    "/e/docs/models?from=old",
+    "aro.computer",
+    "/e",
+    "?from=old",
+  );
+});
+
+test("Wove is an unindexed placeholder with a return to its gallery position", async () => {
+  const { response, body } = await page("/wove");
+  assert.equal(response.statusCode, 200);
+  assert.match(body, /class="product-placeholder-hero"/);
+  assert.match(body, /href="\/products#wove"/);
+  assert.match(body, /name="robots" content="noindex"/);
+  assert.match(body, /rel="canonical" href="https:\/\/aro.computer\/wove"/);
+});
+
+test("Aro serves its icon and security policy", async () => {
+  const icon = await request("/favicon.ico");
+  assert.equal(icon.statusCode, 200);
+  assert.match(icon.headers["content-type"], /icon/);
+  const { response, body } = await page("/.well-known/security.txt");
+  assert.equal(response.statusCode, 200);
+  assert.match(body, /https:\/\/aro.computer/);
+});
+
+test("unknown Aro paths use the missing page", async () => {
+  assert.equal((await request("/definitely-not-a-route")).statusCode, 404);
+});
+
+test("trailing slashes normalize on the Aro host", async () => {
   await assertRedirect("/writings/?page=2", undefined, "/writings", "?page=2");
-  await assertRedirect("/docs/", E, "/docs");
 });

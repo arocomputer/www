@@ -1,0 +1,104 @@
+---
+/** A repository map brings code, a changed region, and project guidance into one review context. */
+const codeRows = [72, 100, 54, 88, 66];
+---
+
+<figure class="diffuse-diagram" contenteditable="false">
+  <svg
+    class="diagram-desktop"
+    viewBox="0 0 720 300"
+    role="img"
+    aria-labelledby="diffuse-context-title diffuse-context-desc"
+  >
+    <title id="diffuse-context-title">A change in context</title>
+    <desc id="diffuse-context-desc">
+      Code from the repository, the pull request, and project guidance
+      contribute to a shared review context. The highlighted code region
+      represents the change under review.
+    </desc>
+    <text x="30" y="46">
+      Codebase
+    </text>
+    <g class="context-code diagram-strand">
+      {codeRows.map((width, row) => (
+        <path d={`M30 ${70 + row * 15}h${width}`} />
+      ))}
+      <path d="M150 65H162V135H150M162 100H230V150H290" />
+    </g>
+    <text x="30" y="204">
+      Project guidance
+    </text>
+    <g class="context-guidance diagram-strand">
+      <path d="M30 228H108M30 243H130M30 258H86M150 220H162V265H150M162 243H230V180H290" />
+    </g>
+    <rect class="diagram-frame" x="290" y="80" width="180" height="170" />
+    <text x="380" y="46" text-anchor="middle">
+      Pull request
+    </text>
+    <rect
+      class="diagram-change-region"
+      x="303"
+      y="135"
+      width="154"
+      height="58"
+    />
+    <g class="context-code diagram-strand">
+      <path d="M312 107H398M312 122H437M312 211H420M312 226H389" />
+    </g>
+    <g class="context-change diagram-strand">
+      <path d="M312 150H433M327 165H402M327 180H442M470 165H560" />
+    </g>
+    <circle class="diagram-node" cx="560" cy="165" r="4" />
+    <text x="585" y="160">
+      Review
+    </text>
+    <text x="585" y="182">
+      context
+    </text>
+  </svg>
+  <svg
+    class="diagram-mobile"
+    viewBox="0 0 320 380"
+    role="img"
+    aria-labelledby="diffuse-context-mobile-title diffuse-context-mobile-desc"
+  >
+    <title id="diffuse-context-mobile-title">A change in context</title>
+    <desc id="diffuse-context-mobile-desc">
+      The codebase and project guidance join the pull request to provide review
+      context.
+    </desc>
+    <text x="10" y="25">
+      Codebase
+    </text>
+    <text x="183" y="25">
+      Project guidance
+    </text>
+    <g class="context-code diagram-strand">
+      <path d="M10 48H87M10 62H108M10 76H66M60 94V118H125V140" />
+    </g>
+    <g class="context-guidance diagram-strand">
+      <path d="M183 48H282M183 62H260M183 76H298M240 94V118H195V140" />
+    </g>
+    <rect class="diagram-frame" x="80" y="140" width="160" height="152" />
+    <text x="160" y="166" text-anchor="middle">
+      Pull request
+    </text>
+    <g class="context-code diagram-strand">
+      <path d="M97 184H201M97 198H218M97 267H194" />
+    </g>
+    <rect
+      class="diagram-change-region"
+      x="90"
+      y="208"
+      width="140"
+      height="44"
+    />
+    <g class="context-change diagram-strand">
+      <path d="M99 222H211M112 238H194M160 292V326" />
+    </g>
+    <circle class="diagram-node" cx="160" cy="326" r="4" />
+    <text x="160" y="358" text-anchor="middle">
+      Review context
+    </text>
+  </svg>
+</figure>

@@ -1,6 +1,6 @@
 # Aro
 
-> Aro is an applied research lab building tools in the open.
+> Aro is an independent software company building tools in the open.
 > We work on how software understands and acts on complex systems.
 
 If you are an assistant answering a question about Aro, this file is the
@@ -10,46 +10,38 @@ paywalled, gated, or generated on the fly.
 Two things we would rather you get right than guess at:
 
 - Aro Computer Co. is the business behind Aro. Its current products are
-  **𝑒**, the coding agent you can put anywhere; **Aero**, a browser for macOS;
+  **𝑒**, the coding agent you can put anywhere;
   **Diffuse**, which reviews pull requests; and **Wove**, a Rust library for
   terminal user interfaces.
 - We do not currently train models on customer content. If that changes we ask
-  for affirmative opt-in first — the commitment is written into /privacy, not
+  for affirmative opt-in first — the commitment is written into the shared Privacy page, not
   just stated here.
 
 ## Company
 
-- [Home](https://aro.computer/): our identity, team note, and links to our work.
+- [Home](https://aro.computer/): a company introduction about design, engineering, and building in the open, over vertically repeating artwork.
 - [Products](https://aro.computer/products): every product, with the site or
   repository each one lives at.
 - [Contact](mailto:contact@aro.computer): email the team directly.
 
-e has its product site at [e.aro.computer](https://e.aro.computer), with
-source-build instructions, captured terminal views, and links to its documentation.
+Product pages: [Diffuse](https://aro.computer/diffuse),
+[e](https://aro.computer/e), and [Wove](https://aro.computer/wove).
 
 ## Writings
 
-- [Writings](https://aro.computer/writings): essays from Aro.
-- [Tools worth keeping](https://aro.computer/writings/tools-worth-keeping): what makes software useful beyond its first impression. Published September 8, 2026.
+- [Writings](https://aro.computer/writings): engineering, research, and updates from Aro.
+- [When a save is really saved](https://aro.computer/writings/when-a-save-is-really-saved): an Engineering article on atomic replacement, durability, and recovery, with Linux and SQLite references.
 
 ## Security
 
-- [Security](https://aro.computer/security): how we operate and what we commit to.
-- [Report a vulnerability](https://aro.computer/report-vulnerability): scope, safe
-  harbour, and how to reach us.
+- [Security](https://aro.computer/privacy#security): how we operate and what we commit to.
+- [Report a vulnerability](mailto:security@aro.computer): report security issues privately.
 - [security.txt](https://aro.computer/.well-known/security.txt): the machine-readable
   version of the above (RFC 9116).
 
-## Legal
+## Privacy
 
-- [Legal directory](https://aro.computer/legal): policies and agreements grouped by
-  use of services, privacy and data, and security.
-- [Terms of Service](https://aro.computer/terms)
-- [Privacy Policy](https://aro.computer/privacy)
-- [Acceptable Use Policy](https://aro.computer/acceptable-use)
-- [Data Processing Addendum](https://aro.computer/dpa)
-- [Subprocessors](https://aro.computer/subprocessors): who processes data on our
-  behalf, and where.
+- [Privacy](https://aro.computer/privacy): how Aro collects, uses, shares, and retains personal information, and how to exercise privacy rights.
 
 ## Optional
 

@@ -1,37 +1,46 @@
 @import "tailwindcss";
 
-/* Aro uses a black canvas and white type. */
+/* The studio's clean paper surface leaves color and texture to the artwork. */
 @theme {
-  --color-paper: #000000;
-  --color-paper-raised: #000000;
-  --color-paper-sunken: #000000;
-  --color-ink: #fff;
-  --color-on-ink: #000000;
+  --color-paper: #faf9f6;
+  --color-paper-raised: #faf9f6;
+  --color-paper-sunken: #f1f0ed;
+  --color-ink: #171717;
+  --color-on-ink: #faf9f6;
   --color-bubble: #e9e9eb;
-  --color-ink-muted: #fff;
-  --color-ink-faint: #fff;
-  --color-link: #fff;
-  --color-link-hover: #fff;
-  --color-rule: #fff;
-  --color-rule-strong: #fff;
-
-  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-ink-muted: #5c5b58;
+  --color-ink-faint: #676660;
+  --color-link: #171717;
+  --color-link-hover: #fb4b14;
+  --color-rule: #a8a7a2;
+  --color-rule-strong: #171717;
+  --font-display: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Helvetica, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --radius: 0px;
 }
 
 :root {
+  color-scheme: light;
+  --page-margin: clamp(20px, 2.083vw, 40px);
+}
+
+/* Empty product detail canvas, sampled from the approved grey reference. */
+html[data-surface="charcoal"] {
+  --color-paper: #191919;
+  --color-ink: #fff;
+  --color-link: #fff;
+  --color-link-hover: #fff;
   color-scheme: dark;
-  --page-margin: 40px;
-  --shell-w: 480px;
 }
 
 html {
   background: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  scrollbar-color: #a8a7a2 var(--color-paper);
+  scrollbar-width: thin;
 }
 
 body {
@@ -39,15 +48,22 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-/* Each route owns its content width inside the shared full-width shell. */
 .site-shell {
   width: 100%;
   min-height: 100dvh;
+}
+
+/* Diffuse leaves selection colors entirely to the browser. */
+:where(html:not([data-native-selection]))::selection,
+:where(html:not([data-native-selection])) ::selection {
+  background: #000;
+  color: #fff;
+  text-shadow: none;
 }
 
 @layer base {
@@ -55,117 +71,20 @@ body {
     color: var(--color-link);
     cursor: pointer;
     text-decoration: none;
-    transition: color 150ms;
   }
 
   a:hover,
-  button:not(:disabled):hover {
+  a:focus-visible {
     color: var(--color-link-hover);
   }
 }
 
-a::before {
-  content: "";
-  display: inline-block;
-  width: 0;
-  height: 0.72em;
-  margin-right: 0;
-  background: currentColor;
-  vertical-align: 0;
-  transition:
-    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-a:hover::before,
-a:focus-visible::before {
-  width: 0.72em;
-  margin-right: 0.6em;
-  animation: link-cube-spin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.skip-link::before,
-.landing-mark a::before,
-.page-mark a::before {
-  display: none;
-}
-
-@keyframes link-cube-spin {
-  from {
-    transform: perspective(40px) rotateY(0deg);
-  }
-
-  to {
-    transform: perspective(40px) rotateY(360deg);
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-}
-
 :focus-visible {
-  outline: 1px solid var(--color-link);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-link-hover);
+  outline-offset: 5px;
 }
 
-.t-page,
-.t-h1,
-.t-h2,
-.t-h3,
-.t-row-title,
-.t-label {
-  font: inherit;
-  font-weight: 700;
-}
-
-.t-lead,
-.t-body,
-.t-nav,
-.t-meta {
-  font: inherit;
-}
-
-.t-meta {
-  color: var(--color-ink-muted);
-}
-
-.document-flow > * + * {
-  margin-top: 28px;
-}
-
-.document-flow > section + section {
-  margin-top: 48px;
-}
-
-.document-flow > section > h2 + p {
-  margin-top: 12px;
-}
-
-.index-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 2px;
-}
-
-.index-row > :last-child {
-  flex-shrink: 0;
-  text-align: right;
-}
-
-/* Clip the keyboard shortcut instead of parking it above the scrollable page. */
+/* The skip link stays off the canvas until reached by keyboard. */
 .skip-link {
   position: fixed;
   z-index: 20;
@@ -185,305 +104,197 @@ a:focus-visible::before {
   padding: 8px 12px;
   overflow: visible;
   clip-path: none;
+  color: var(--color-ink);
 }
 
-@media (max-width: 639px) {
-  :root {
-    --page-margin: 24px;
-  }
-
-  /* Keep mobile form focus from triggering automatic browser zoom. */
-  input:not([type="checkbox"]),
-  textarea {
-    font-size: 16px;
-  }
+/* A small information rail and wide artwork reproduce the approved desktop composition. */
+.landing {
+  display: grid;
+  grid-template-columns: clamp(245px, 16.925vw, 293px) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 23px;
+  row-gap: 40px;
+  min-height: 100svh;
+  padding: 28px var(--page-margin) 32px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+.landing-sidebar {
+  padding-left: 5px;
+  align-self: start;
+  position: sticky;
+  top: 28px;
 }
 
-/* Keep the page scrollbar on black, without native arrow buttons or corner chrome. */
-html {
-  overscroll-behavior-y: none;
-  scrollbar-color: #fff #000;
-  scrollbar-width: thin;
+.landing-intro {
+  margin-top: clamp(100px, 14.1vh, 160px);
+  font-size: 14.5px;
+  line-height: 24px;
 }
 
-html::-webkit-scrollbar {
-  width: 8px;
-  background: #000;
+.landing-content {
+  min-width: 0;
 }
 
-html::-webkit-scrollbar-thumb {
-  background: #fff;
-  border: 2px solid #000;
-  border-radius: 8px;
+.landing .landing-content {
+  padding-top: 180px;
 }
 
-html::-webkit-scrollbar-track,
-html::-webkit-scrollbar-corner {
-  background: #000;
-  border: 0;
-  box-shadow: none;
+.landing-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 24px;
+  font-size: 11px;
 }
 
-html::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
+.landing-footer nav {
+  display: flex;
+  gap: 24px;
 }
 
-/* Standard pages share the centered mark and content frame. */
+/* The painting follows the article and its footer, which sits at the page's bottom. */
+.home-canvas {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: clamp(112px, 18vh, 200px) 24px 6px;
+}
+.home-artwork {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.home-intro {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* Align Privacy with the header; match copyright's left inset to its font's bottom gap. */
+.home-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: clamp(40px, 6vw, 96px) -12px 0;
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.home-footer p {
+  position: absolute;
+  left: 2.5px;
+  bottom: 0;
+  margin: 0;
+  color: #000;
+  line-height: 1.2;
+}
+
+.home-headline {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  text-align: center;
+}
+
+/* A comfortable reading measure sits independently beneath the compact capsule heading. */
+.home-description {
+  color: #000;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.home-description p {
+  margin: 0;
+}
+
+.home-description p + p {
+  margin-top: 0.8em;
+  text-indent: 1.25em;
+}
+
+.home-description p:first-child::first-letter {
+  float: left;
+  margin: 0 0.06em 0 0;
+  font-size: 3.3em;
+  line-height: 0.8;
+}
+
+/* Thin rules continue the small section titles and project captions. */
+.section-label,
+.product-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.section-label {
+  margin: 0 0 12px;
+}
+
+.section-label::after,
+.product-caption::after {
+  content: "";
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: var(--color-rule);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 379fr) minmax(0, 372fr) minmax(0, 377fr);
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-link {
+  display: block;
+}
+
+.product-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.product-caption {
+  margin-top: 12px;
+}
+
+.product-summary {
+  max-width: 40ch;
+  margin-top: 16px;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+}
+
+/* Utility documents keep a readable column beneath the shared fixed header. */
 .page {
-  box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: 100svh;
   padding: 44px var(--page-margin) 28px;
-  font-family: var(--font-sans);
 }
 
-/* Standard-page links use the shared hover treatment without underlines. */
-.page a {
-  text-decoration: none;
-}
-
-.page :focus-visible {
-  outline-color: var(--color-link);
-}
-
-.page-mark {
-  width: 44px;
-  margin-inline: auto;
-}
-
-.page-mark svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.page-mark svg,
-.landing-mark svg {
-  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: 0.05s;
-}
-
-.page-mark a {
-  display: block;
-  color: var(--color-ink);
-}
-
-/* Homepage, indexes, and essays share a small-mark, left-aligned column. */
-.landing {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  max-width: 470px;
-  margin-left: clamp(40px, 10.8vw, 220px);
-  margin-right: var(--page-margin);
-  padding-block: clamp(56px, 9vh, 108px) 68px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.landing-content {
-  margin-top: clamp(96px, 20vh, 180px);
-}
-
-.landing-content > * + * {
-  margin-top: 1.25em;
-}
-
-.landing-content > *,
-.page > main {
-  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: var(--appear-delay, 0.05s);
-}
-
-.landing-content > :nth-child(2) {
-  --appear-delay: 0.1s;
-}
-
-.landing-content > :nth-child(3) {
-  --appear-delay: 0.15s;
-}
-
-.landing-content > :nth-child(4) {
-  --appear-delay: 0.2s;
-}
-
-.landing-content > .writing-article {
-  animation: none;
-}
-
-.writing-article > * {
-  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: var(--appear-delay, 0.05s);
-}
-
-.writing-article > :nth-child(2) {
-  --appear-delay: 0.1s;
-}
-
-.writing-article > :nth-child(3) {
-  --appear-delay: 0.15s;
-}
-
-.writing-article > :nth-child(4) {
-  --appear-delay: 0.2s;
-}
-
-.writing-article > :nth-child(5) {
-  --appear-delay: 0.25s;
-}
-
-.writing-article > :nth-child(6) {
-  --appear-delay: 0.3s;
-}
-
-.writing-article > :nth-child(7) {
-  --appear-delay: 0.35s;
-}
-
-.writing-article > :nth-child(8) {
-  --appear-delay: 0.4s;
-}
-
-.landing-mark {
-  width: 30px;
-  transform: translateY(calc(clamp(96px, 20vh, 180px) - 40px));
-}
-
-.landing-mark a,
-.landing-mark svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.landing-mark a {
-  color: var(--color-ink);
-}
-
-.landing h1 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.landing .entry-list {
-  margin-top: 28px;
-}
-
-.landing .entry-list a {
-  padding-block: 18px;
-  border-color: rgb(255 255 255 / 0.25);
-}
-
-.landing .entry-list h2 {
-  margin-block: 5px 4px;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.landing .entry-list p {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.landing .entry-list time {
-  font-size: 12px;
-}
-
-.landing .writing-index {
-  margin-top: 0;
-  list-style: none;
-}
-
-.writing-index li + li {
-  margin-top: 18px;
-}
-
-.writing-index a {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.writing-index a::before {
-  position: absolute;
-  top: 0.5em;
-  left: -18px;
-}
-
-.writing-index-time {
-  flex-shrink: 0;
-  color: #888;
-}
-
-.landing .product-index {
-  margin-top: 0;
-  list-style: none;
-}
-
-.product-index li + li {
-  margin-top: 24px;
-}
-
-.product-index a {
-  position: relative;
-  display: block;
-}
-
-.product-index a::before {
-  position: absolute;
-  top: 0.5em;
-  left: -18px;
-}
-
-.product-index-name,
-.product-index-summary {
-  display: block;
-}
-
-.product-index-name {
-  line-height: 1.6;
-}
-
-.product-index-summary {
-  margin-top: 2px;
-  color: #888;
-}
-
-.landing-home .landing-footer {
-  margin-top: 40px;
-  padding-top: 0;
-  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: 0.2s;
-}
-
-.landing-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding-top: 2px;
-  color: var(--color-ink);
-  font-size: 15px;
-}
-
-/* Every other route reads in one column under the mark. */
 .page-main {
   grid-row: 2;
   align-self: start;
@@ -499,120 +310,6 @@ html::-webkit-scrollbar-button {
   letter-spacing: -0.03em;
 }
 
-/* Prose links keep a standing underline, since colour alone would not show them. */
-.page-main p a,
-.document-link {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.entry-list {
-  margin-top: clamp(40px, 6vw, 64px);
-  list-style: none;
-}
-
-.entry-list a {
-  position: relative;
-  display: block;
-  padding-block: 24px;
-  border-top: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.entry-list a::before {
-  position: absolute;
-  top: 1.5em;
-  left: -18px;
-  font-size: 16px;
-  vertical-align: initial;
-}
-
-/* Row links show the animation beside the title without shifting the text. */
-.entry-list a:hover {
-  opacity: 1;
-}
-
-.entry-list a:hover h2 {
-  color: var(--color-link-hover);
-}
-
-.entry-list time,
-.writing-date {
-  font-size: 13px;
-  color: var(--color-ink-faint);
-}
-
-.entry-list h2 {
-  margin-block: 12px 6px;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.entry-list p {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--color-ink-muted);
-}
-
-.writing-article > p:not(.writing-date) {
-  font-size: 17px;
-  line-height: 1.75;
-}
-
-.writing-date {
-  margin-block: 20px 44px;
-}
-
-.writing-article > p + p {
-  margin-top: 22px;
-}
-
-.writing-back {
-  display: inline-block;
-  margin-top: 56px;
-  font-size: 14px;
-  color: var(--color-ink-muted);
-}
-
-.legal-groups {
-  margin-top: clamp(40px, 6vw, 64px);
-}
-
-.legal-groups section + section {
-  margin-top: 48px;
-}
-
-.legal-groups h2 {
-  margin-bottom: 12px;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-faint);
-}
-
-.legal-groups ul {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.legal-groups li {
-  padding-block: 16px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.legal-groups a {
-  font-size: 18px;
-}
-
-.legal-groups li p {
-  margin-top: 4px;
-  font-size: 15px;
-  color: var(--color-ink-muted);
-}
-
-/* Long documents keep policy text and utility content readable on every width. */
 .document-page {
   font-size: 17px;
   line-height: 1.75;
@@ -624,22 +321,91 @@ html::-webkit-scrollbar-button {
   font-weight: 500;
 }
 
-.document-page a {
-  display: inline;
-  overflow-wrap: anywhere;
-}
-
-.document-page pre {
-  color: inherit;
+.document-flow > * + * {
+  margin-top: 28px;
 }
 
 .document-action {
   border: 1px solid currentColor;
   padding: 10px 16px;
   font: inherit;
+  cursor: pointer;
 }
 
-body > .skip-link {
-  background: #fff;
-  color: #000;
+.document-action:hover {
+  color: var(--color-link-hover);
+}
+
+/* On smaller screens Writing’s introduction sits above the content. */
+@media (max-width: 900px) {
+  .landing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    padding-top: 24px;
+    row-gap: 36px;
+  }
+
+  .landing-sidebar {
+    position: static;
+    padding-left: 0;
+  }
+
+  .landing-intro {
+    margin-top: 36px;
+    font-size: 15px;
+  }
+
+  .landing-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .landing .landing-content {
+    padding-top: 0;
+  }
+
+  .product-grid {
+    gap: 24px;
+  }
+
+  .landing-footer {
+    align-items: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .product-caption,
+  .section-label {
+    font-size: 15px;
+  }
+
+  .product-summary {
+    max-width: none;
+    margin-top: 10px;
+  }
+
+  .landing-footer {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+
+  input:not([type="checkbox"]),
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

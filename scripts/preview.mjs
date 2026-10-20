@@ -1,11 +1,8 @@
 /**
- * Run the built site locally on both hosts. `wrangler dev` rewrites every
- * request's Host to the first configured route, which would hide e's host
- * routing, so this strips the routes from the build's Worker config and
- * serves it as a plain local Worker: http://localhost:8787 is aro.computer and
- * http://e.localhost:8787 is e.aro.computer. Explicit Host headers provide the
- * same routing.
- * Extra arguments pass through to wrangler (`--port 8790`).
+ * Serve the built Worker with real Host headers for routing checks. Strip the
+ * configured routes so Wrangler does not replace Host with the first domain.
+ * localhost serves Aro; product.localhost redirects to its local product page.
+ * Extra arguments pass through to Wrangler (for example, --port 8790).
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";

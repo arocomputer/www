@@ -9,97 +9,56 @@ Use Node.js 22 or newer and the committed npm lockfile.
 npm run dev
 ```
 
-`npm run dev` is Astro's dev server: Aro at <http://localhost:4321> and e at
-<http://localhost:4321/e>, its internal path, so one host serves both. e links
-by public path (`/docs`), so in development a request sent from an e page
-redirects into `/e`. Host routing, redirects, security headers, and API
-endpoints belong to the Worker in `src/worker.ts`; check them against the built
-site. Dev startup imports e's docs. Without `E_DOCS_PATH`, it downloads the
-source from GitHub; use a local e
-checkout to avoid that network dependency. The server uses port 4321 and fails
-clearly if it is occupied instead of silently moving to another port. For a
-second worktree, choose a port explicitly, e.g. `npm run dev -- --port 4322`.
+`npm run dev` serves Aro at <http://localhost:4321>, including `/diffuse`,
+`/e`, and `/wove`. There is no external documentation checkout or import step.
+The configured port is 4321; check startup output when other worktrees run.
+Choose a different port with `npm run dev -- --port 4323`.
+
+Vite dependency caches are separated by command and mode in
+`node_modules/.vite/aro-*`. Keep this separation: production sync/build commands
+otherwise invalidate optimized content modules referenced by the running
+Cloudflare dev Worker, causing Writing to return 500. When changing this setup,
+load `/writings` and its MDX article in dev, run `./x check` without stopping dev,
+then reload both routes and verify they still return rendered pages.
 
 ```sh
-npm run preview                              # build, then serve the Worker
-node scripts/preview.mjs --port 8790         # serve an existing build
+npm run preview                            # build, then serve the Worker
+node scripts/preview.mjs --port 8790       # serve an existing build
 ```
 
-The preview behaves like production: <http://e.localhost:8787> serves e, and
-<http://localhost:8787/e> redirects there the way `aro.computer/e` redirects to
-`e.aro.computer`.
+Check host redirects, security headers, and API endpoints against the built Worker.
+At <http://localhost:8787>, `diffuse.localhost`, `e.localhost`, and
+`wove.localhost` redirect to their local product page on the same port.
 
 The pages, tests, and build need no email credentials. See
 [Contact and email](contact.md) for configuration.
-
-## e's documentation
-
-e's `/docs` is not written here. It is rendered from `docs/` in
-[arocomputer/e](https://github.com/arocomputer/e), the same files GitHub shows and
-the binary embeds for `e docs`. `npm run docs` (and the `prebuild`, `predev`,
-and `pretypecheck` hooks) imports them into `src/generated/docs.json`; the
-pages, the sidebar, the search entries, and `llms.txt` all read that index.
-
-e's `start/getting-started.md` is the docs root: the import gives that guide
-the `/docs` route, and `/docs/getting-started` is not a page. A tree
-without it fails the import, since the site's first page would have nothing to
-render.
-
-A guide is plain Markdown, and the article renders what both readers expect:
-lists, tables, block quotes, rules, and GitHub's alert syntax. `rehype-highlight`
-colors fenced blocks at build time from the fence's language, the theme lives in
-`docs.css` beside the article rules, and `pre.tsx` labels a block from its info
-string.
-
-```sh
-npm run dev                                  # from main, over the network
-E_DOCS_PATH=../e npm run dev                 # from a checkout you are editing
-E_DOCS_REF=docs/my-branch npm run docs       # from an unmerged branch
-```
-
-The layout, the front matter contract, and the rules for links are documented
-in e's own `docs/README.md`; changing them means changing
-`scripts/e/docs/docs.mjs` in the same pull request. Adding or editing a guide needs
-no change here — merge it in `e`; the twice-hourly Deploy workflow publishes
-changed guides, or a maintainer can dispatch it sooner.
 
 ## Checks
 
 `./x` defaults to `./x check`, the complete local validation entrypoint. It checks
 formatting without rewriting source, workflow policy, infrastructure tests, lint,
-types, behavior tests, default-branch documentation links, the build, and Worker
+types, behavior tests, the build, and Worker
 routes. Generated type/build files are expected; maintained source is not rewritten.
 `./x help` lists individual checks used by CI's existing jobs.
 
 `./x setup` installs dependencies and checksum-pinned workflow tools once per
 checkout. Workflow validation fails if those tools are missing rather than
-downloading them during a check. Set `E_DOCS_PATH` to an existing e checkout to
-avoid network fetching and use that local source. Set `E_DOCS_REF` to its exact
-commit for source links, as CI and deployment do. Use a main checkout for a
-release.
-
-```sh
-E_DOCS_PATH=/path/to/e E_DOCS_REF="$(git -C /path/to/e rev-parse HEAD)" ./x check
-npm audit --audit-level=high                 # separate network audit
-```
-
-For local development against a checkout, prefix the command with
-`E_DOCS_PATH=/path/to/e`. For Aro-only work, the remote docs fallback is
-sufficient. Use `npm run format:check` for a repository-wide formatting check;
-format only touched files with Prettier instead of rewriting the whole tree.
+downloading them during a check. Use `./x check` for the full local checks and
+`npm audit --audit-level=high` for the separate network audit. Format only touched
+files with Prettier instead of rewriting the whole tree.
 
 | Command                        | Checks                                                             |
 | ------------------------------ | ------------------------------------------------------------------ |
 | `npm run format`               | Rewrite formatting across the entire repository                    |
 | `npm run format:check`         | Check formatting without changing files                            |
-| `npm run lint`                 | TypeScript, React hooks, and Astro lint rules                      |
+| `npm run lint`                 | TypeScript and Astro lint rules                                    |
 | `npm run typecheck`            | `astro check` over pages, components, and modules                  |
 | `npm run workflows`            | Checksum-pinned action syntax and workflow security                |
 | `npm run test:infra`           | CI selection/gates, deployment decisions, failure reporting, tools |
-| `npm test`                     | Contact validation, campaign safety, install route, releases, docs |
+| `npm test`                     | Campaign safety and native navigation readiness policy             |
 | `npm run test:routes`          | Host routing, legacy redirects, and favicons on the built Worker   |
 | `npm audit --audit-level=high` | Known high-severity dependency vulnerabilities                     |
-| `npm run build`                | Static pages, the Worker bundle, and the Pagefind search index     |
+| `npm run build`                | Static pages and the Worker bundle                                 |
 
 Recording tests require Python 3. The route tests require `npm run preview` at
 port 8787. For another port:
@@ -108,7 +67,7 @@ port 8787. For another port:
 ROUTING_TEST_ORIGIN=http://localhost:8790 npm run test:routes
 ```
 
-`npm run build` runs `astro build`, then `scripts/e/docs/index-docs.mjs`. It
+`npm run build` runs `astro build`. It
 needs no secrets; the Worker reads them at runtime.
 
 Run focused tests while editing, then format, run `./x check`, and run the separate
@@ -121,117 +80,154 @@ Inspect changed pages at a desktop width and around 390px. Check keyboard focus,
 reduced motion, wrapping, scroll position, and the last control on the page.
 Report what was actually inspected.
 
-| Area          | Verify                                                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aro layout    | Shared landing positions, home-only footer, link/entrance animation, prose underlines, legal pages                                                            |
-| e layout      | Mobile menu (Escape, scroll lock, focus), FAQ slide and click/drag behavior, page fade-in, legal links, the 404 page                                          |
-| Public e docs | Docs root renders Getting started, desktop sidebar, mobile menu, Home, logo, Previous/Next, top anchors, code copy and color, lists, tables, section tracking |
-| Docs search   | Click and shortcut entry, keyboard results, empty query, loading/error states, focus restoration                                                              |
-| Host routing  | Aro and e hosts, the `aro.computer/e` redirect, docs, policy pages, public assets, and unknown URLs                                                           |
-
-Pagefind assets are generated by a build, so
-rebuild after changing public docs content.
+Check the shared header, product VIEW/BACK navigation, text wrapping, and
+reduced motion. Routing checks cover the apex, all product redirects, retired
+paths, policy pages, public assets, and unknown URLs.
 
 ## Generated files and troubleshooting
 
 - `dist/` is the build (static assets and the Worker), `.astro/` Astro's
   generated types, and `.wrangler/` local Worker state. All are safe to delete;
   rebuild afterward.
-- `public/e/pagefind/` is the generated search index. Do not commit it.
 - Browser and iOS icons come from `scripts/aro/icons/generate.sh`, which needs Node.js
   and ImageMagick. The source artwork lives beside the script.
 
-## Product documentation and changelog
-
-e's scrollbars use transparent tracks. The desktop docs sidebar
-keeps wheel scrolling inside its own list and can receive keyboard focus for
-arrow-key or Page Down scrolling. Check the last topic at shorter desktop heights.
-The docs content scrolls below the full-width header instead of scrolling the
-window. Check the header divider reaches both viewport edges, section tracking
-follows the content area, direct heading links land below the header, and search
-and the mobile menu lock the content without shifting it. The content area can
-receive keyboard focus for Page Down scrolling.
-
-Public guides come from `docs/` in the e repository. Edit and review them there;
-this site imports their groups, routes, sidebar, sitemap, and `llms.txt` entries at
-build time. Set `E_DOCS_PATH` to a local e checkout while editing both repositories,
-or `E_DOCS_REF` to a branch or commit. The importer bounds and validates remote
-archives, accepts only the documented metadata shape, and renders Markdown without
-JavaScript. Link destinations are parsed as Markdown nodes, so inline links,
-images, full/collapsed/shortcut references, definitions, and URI/GFM autolinks all
-receive the same import validation and route rewriting. Resolved references become
-inline links so they work when sections render independently. Unsafe URL schemes fail
-the import. At the final HTML serialization boundary, the renderer independently
-removes unsafe URL attributes before article HTML reaches `set:html`; only HTTP,
-HTTPS, mailto, and relative URLs are allowed. Raw guide HTML is dropped. Code
-fences remain literal content. Run a build to regenerate the search index.
-
-The product changelog renders published stable release assets from e's GitHub
-releases. `scripts/release/notes.py` in e exports reviewed Markdown into
-`release.json`; `src/sites/e/data/releases.ts` validates the asset and uses GitHub's
-publication date. The page renders per request from a release list the Worker
-caches for five minutes, so new releases appear without a deployment.
-The page is unlisted until e's first public release: nothing links to it, the
-sitemap omits it, and it asks not to be indexed. Link it from `SiteFrame` and
-`site-menu` again when releases start.
-
-Keep New features, Improvements, and Fixes in that order. Drafts, prereleases,
-channel pointers, and Unreleased never appear. A failed refresh serves the last
-good list for up to a day, then the empty state.
-Inline code and bold render through escaped React nodes, without raw HTML.
-
-Article sections render as h2 headings. Add `subsections` only for content that
-belongs under that section; they render as h3 headings and indented links in both
-page indexes. Keep unrelated topics as sections. Check the square track steps and
-continuous active line when navigating into and out of a subsection. The line
-tracks headings visible in the viewport; its endpoints animate along a fixed
-square-step track, with animation disabled for reduced motion.
-
-The page-index dot leads in the scroll direction: lower endpoint going down,
-upper endpoint going up. Before the first scroll, the active line covers only the
-first heading and the dot sits at its lower end. After scrolling, the line connects
-at least two headings. Returning to the top highlights the first two headings with
-the dot at the upper end; it does not reset the initial state. Link padding is
-excluded from both ends. Check first load, returning to the top, both directions
-through a subsection, and the final heading.
-
-Every heading in the active page-index range uses the same bold weight. The link
-at the dot carries `aria-current`; a connected earlier heading must not prevent
-the final heading from being emphasized. Check this on each documentation page.
-
-Code blocks copy from the icon beside a single-line command, or from the header
-icon of a longer block; a longer block never copies from its text, so selecting it
-stays a selection. A fence with no language is an example: no caption, no icon.
-Copy takes the block's own text, so highlighting never changes what lands on the
-clipboard, and preserves the original whitespace, including trailing newlines.
-
 ## Aro writings and contact
 
-All Aro routes use the black reading design. Include individual policies,
-`/products`, `/robots`, `/unsubscribe`, and a missing URL when checking the shared
-layout. Verify that the robots transcript scrolls inside its column and that
-unsubscribe GET requests only display a confirmation or status.
+Aro's studio and utility pages use a light canvas; `/products` uses orange and `/privacy` retains its own
+Helvetica reading layout on cobalt blue, with a left wordmark and right-hand navigation. Include `/products`, `/writings`, an essay,
+`/robots`, `/unsubscribe`, and a missing URL when checking the shared layout.
+Verify that the robots transcript scrolls inside its column and that unsubscribe
+GET requests only display a confirmation or status.
 
-The homepage, Products and Writings indexes, and essays use the same small-mark,
-left-aligned content position. Only the homepage has a footer, 40px below its
-copy; Products and Writings have none. Check the shared logo and content
-positions at desktop and phone widths. Legal pages and missing URLs use the
-shared frame's larger centered mark and no footer.
-Links use the pointer cursor and reveal the spinning-square hover/focus
-animation. Logo and page content use the staggered entrance animation on
-navigation, disabled under reduced motion. The square on a writings row stays
-beside its title, and links inside paragraphs remain underlined. Products and
-Writings are compact indexes without visible headings; Products pairs each
-name with a short description, while Writings pairs each title with a reading
-time. Check their alignment at desktop and mobile widths. Other controls retain
-their focus indicators.
+All Aro pages, including product pages, share the fixed, overlaid capsule header.
+Check Home, Software, Writing, an essay, Privacy, and utility pages. The header
+stays 6px from the top and 12px from the sides while scrolling, with 24px pills
+and 4px navigation gaps. Contact remains anchored to the right edge.
+Only the homepage logo is non-interactive. Its custom wordmark font has a 9px visible letter height inside a
+60 × 24px capsule on every Aro page; check clean edges, centered placement, and
+no collision with navigation at 320px. Writing pages have no footer or introduction rail.
+After wordmark changes, check font loading in both Aro layouts and compare weights
+400, 500, 600, and 700 at large and pill sizes, on light and dark backgrounds
+and at 1×/2× pixel density. Width and spacing vary with weight; check balanced
+spacing, open counters, and no fallback font flash. The font intentionally covers only
+the wordmark letters; body text stays in Helvetica.
 
-`src/sites/aro/content/posts.ts` supplies the writing index, article pages,
-publication metadata, and sitemap entries. Update `public/aro/llms.txt` when adding
-or replacing a published essay. Retired public URLs should redirect to the index.
+The homepage is a long company introduction in 20px bold type over repeating
+artwork. Check that the centered paragraph column is at most 560px wide and fits the viewport.
+The paragraphs have black text directly over the painting, no padding or background,
+30px line height, and 16px gaps. Verify black selection with white text on Aro pages
+(reversed to pure white selection with black text on Privacy),
+that the header cannot be selected or dragged, and that its links remain usable.
+Check at 1536px, 390px, and 320px: readable paragraph wrapping, a large
+opening drop cap, first-line indents on later paragraphs, and no horizontal
+overflow. Scroll through the image/reflection joins (at multiples of 150vw) and
+the pair repeat (300vw). The artwork should remain continuous, with 40–96px of
+space between the final paragraph and the footer. Check that the copyright has
+a 2.5px left inset matching the font's bottom gap and the Privacy pill sits 12px
+from the right edge. The black copyright
+sits flush at the page bottom and scrolls away normally; the Privacy pill has
+6px below it. Check this at desktop and mobile widths,
+and that Privacy opens `/privacy`. Verify the header remains 6px from the top as
+text scrolls beneath it. Check header links, the non-interactive home logo, skip
+navigation, and visible keyboard focus. Native page transitions briefly blur and
+fade all content except the shared header pills, which stay sharp and stationary.
+Transitions opt out under reduced motion.
+Sample the crossfade between colored pages and home: the outgoing root snapshot
+must remain opaque while the incoming one fades in. Check a cold home wordmark
+click on a slow connection: preparation stays on the current page until the
+painting decodes, without fetching it on unrelated page loads.
 
-The Aro contact page is a standard form with no chat, modal, sound, or send
-animation. Verify name, email, optional subject, message, unchecked subscription
-consent, and the email alternative. Mock responses to exercise successful sends,
-rejections with a fresh timing token, timeouts, and duplicate submissions. Never
-send a real message as a review side effect.
+Check `/products` as a horizontal gallery: Diffuse first, e second, Wove third.
+Each item occupies one viewport, with high-resolution recreations of the original artwork displayed up to 340px.
+At 1536 × 1024, 1366 × 768, 390 × 844, and 320 × 568, verify the complete
+caption fits and the document never scrolls vertically. Check short landscape
+windows too; artwork scales with height rather than clipping the copy.
+
+Drag from both blank space and artwork: movement must not open a product link,
+while an ordinary click or Enter still must. Click blank space with one product
+off-center and with two partially visible: open the only visible product or the
+one nearest the click, respectively. Check a fresh click after dragging, taps,
+modified link clicks, and header navigation. Verify wheel and trackpad movement,
+touch swipes, Left/Right, Home/End, keyboard focus, first/last boundaries, and
+unchanged positions after releasing a drag or wheel gesture. The header stays fixed. Preserve Wove's development
+qualifier. The gallery uses native horizontal overflow without snapping or automatic centering, with
+local script enhancements in `Software.astro`; the rest of the site remains
+normally scrollable. Archived concepts live in `docs/design-explorations/products/`.
+
+Diffuse links to `/diffuse`, a charcoal page with a generated cover and integrated lockup,
+kept out of search while its content is being designed. The frame lives in
+`src/sites/aro/components/Diffuse.astro`. Verify the caption's VIEW pill, direct navigation,
+browser Back, and the Software header link. The shared `PageTransitions.astro` `pagereveal` handler
+selects the vertical cross-document transition for the gallery and `/diffuse`, `/e`, or `/wove`; its
+CSS lives in `page-transitions.css`. The header stays stationary. Check reduced
+motion and short mobile windows; the additional pill must not clip the caption.
+Test both cold and cached artwork, including direct product entry followed by BACK.
+The visible product should prepare before the click; dragging between products
+must update both the fragment and preparation target without adding history.
+Test immediate clicks too: VIEW must keep the gallery visible until the
+selected responsive banner decodes, then run the slide with its cover present.
+Check reduced motion, Data Saver, browser prerender support and the prefetch fallback.
+Check busy feedback, reused banner transfers, modified/external links, cancelling
+a pending choice (including same-document Back/Forward and fragment changes),
+failed images, and reduced motion. The ordinary-navigation
+fallback is for unavailable artwork, not normal first visits. Both layouts include the `aro-page-ready` marker
+used by the shared render-expectation link. The dev routing middleware must leave
+Astro's `/_image` endpoint untouched. Read [Quality](quality.md) for payload
+measurements and network constraints.
+
+e's product note lives in `EProduct.astro`. Its copy was checked against
+`arocomputer/e` at `d8b28dd`: the built-in tools, provider registry, session
+persistence and terminal session controls, extension and resource guides, CLI
+automation, and Rust SDK. Use those sources when updating claims. The page
+describes conversation branching separately from file edits, and does not
+advertise the archived browser experiment or paused package distribution.
+Verify editing, deletion, native undo without a retained selection, and reload
+restoring the authored note. The GITHUB pill and non-editable session diagram
+stay outside the text editing flow. Check the diagram's desktop and mobile
+compositions and keep its labels readable.
+
+Writings are authored as `.mdx` files in `src/sites/aro/content/writings/`.
+Astro's MDX integration and the `writings` content collection validate and render
+them natively. Add a file with a lowercase, hyphenated filename (the public slug)
+and this required frontmatter:
+
+```yaml
+---
+title: A descriptive title
+description: A short description for the index and page metadata.
+category: Engineering
+published: 2026-10-19
+---
+```
+
+Use the category that describes the work, such as Research, Engineering,
+Infrastructure, or Announcement. Write the body in Markdown starting at `##`;
+the layout renders the title and date. MDX can import Astro components for
+static figures, as the current article does with `SaveSequence` and
+`SaveInterruption`. Follow [Design](design.md) for composition and editorial
+constraints: no video, live stages, or instructional subtext. Keep diagrams
+server-rendered; supply SVG titles/descriptions and a mobile composition when
+the desktop geometry would make labels too small. Shared styles cover
+headings, lists, links, quotes, inline/fenced code, tables, images, and captions.
+Add `writing-wide` to a figure when it should span the wider article canvas.
+Dates are displayed in UTC so they do not shift by the reader's timezone.
+The collection automatically supplies the index, article routes, metadata, and
+sitemap. Update `public/aro/llms.txt` when adding or replacing a publication.
+Retired public URLs should redirect to the index.
+
+Check the article link and its All writings → return link. Both pages use the
+painting's yellow (`#faae11`), black Helvetica, and a centered 720px reading
+column. Articles have a wider centered title and optional full-width figures.
+Check excerpts, category, dates, keyboard focus, reduced motion, and wrapping
+at 1536px, 390px, and 320px. The index has one divider beneath Writings and no
+rules between entries. Retired articles are absent from the index and sitemap.
+
+Aro uses email contact links rather than contact forms. Verify the
+destination without sending a real message. When reviewing policies, check the
+Privacy navigation, the Aro Privacy Policy heading and canonical URL, named
+section anchors, update metadata, the progress marker, and the security inbox.
+Confirm old Aro policy routes preserve queries
+and land at the right section, including local preview. See [Privacy policy](legal.md) for policy boundaries and
+operator verification required before publication. Do not add summary callouts
+until their separate design is agreed.

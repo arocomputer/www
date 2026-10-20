@@ -1,0 +1,30 @@
+---
+/** Homepage artwork and linked captions, with optional full product descriptions. */
+import { products } from "@/sites/aro/content/products";
+
+interface Props {
+  descriptions?: boolean;
+}
+
+const { descriptions = false } = Astro.props;
+---
+
+<ul class="product-grid">
+  {products.map((product) => (
+    <li>
+      <a class="product-link" href={product.href}>
+        <img
+          src={product.artwork.src}
+          alt=""
+          width={product.artwork.width}
+          height={product.artwork.height}
+          loading="lazy"
+        />
+        <span class="product-caption">
+          {product.name} — {product.category}
+        </span>
+      </a>
+      {descriptions && <p class="product-summary">{product.summary}</p>}
+    </li>
+  ))}
+</ul>

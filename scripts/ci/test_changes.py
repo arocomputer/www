@@ -14,7 +14,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(needs_build(['README.md', 'docs/deployment.md', 'scripts/ci/report.py', '.github/workflows/maintenance-report.yml']))
 
     def test_runtime_and_unknown_paths_build(self):
-        for path in ('src/worker.ts', 'public/e/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/docs-deployment.py', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
+        for path in ('src/worker.ts', 'public/aro/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 

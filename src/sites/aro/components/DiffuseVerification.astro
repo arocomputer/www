@@ -1,0 +1,92 @@
+---
+/** An independent verification decision separates findings to publish from those to leave out. */
+---
+
+<figure class="diffuse-diagram" contenteditable="false">
+  <svg
+    class="diagram-desktop"
+    viewBox="0 0 720 300"
+    role="img"
+    aria-labelledby="diffuse-verification-title diffuse-verification-desc"
+  >
+    <title id="diffuse-verification-title">Checked before publication</title>
+    <desc id="diffuse-verification-desc">
+      The first engine proposes findings. The second investigates them
+      independently. Supported findings go to the GitHub review; rejected
+      findings are left out. Either Codex or Claude Code can take the first
+      pass.
+    </desc>
+    <text x="30" y="85">
+      Proposed findings
+    </text>
+    <text class="diagram-secondary" x="30" y="108">
+      First engine
+    </text>
+    <g class="context-code diagram-strand">
+      <path d="M30 150H270" />
+    </g>
+    <circle class="diagram-node" cx="30" cy="150" r="4" />
+    <path class="diagram-frame" d="M320 100L370 150L320 200L270 150Z" />
+    <text x="320" y="48" text-anchor="middle">
+      Independent check
+    </text>
+    <text class="diagram-secondary" x="320" y="71" text-anchor="middle">
+      Second engine
+    </text>
+    <g class="context-change diagram-strand">
+      <path d="M370 150H460V110H690" />
+    </g>
+    <circle class="diagram-node" cx="690" cy="110" r="4" />
+    <text x="540" y="80">
+      GitHub review
+    </text>
+    <g class="verification-omitted diagram-strand">
+      <path d="M320 200V250H500M500 241V259" />
+    </g>
+    <text class="diagram-rejected-label" x="520" y="255">
+      Left out
+    </text>
+  </svg>
+  <svg
+    class="diagram-mobile"
+    viewBox="0 0 320 380"
+    role="img"
+    aria-labelledby="diffuse-verification-mobile-title diffuse-verification-mobile-desc"
+  >
+    <title id="diffuse-verification-mobile-title">Checked before publication</title>
+    <desc id="diffuse-verification-mobile-desc">
+      A separate engine checks the proposed findings before they reach GitHub.
+      Rejected findings are left out.
+    </desc>
+    <circle class="diagram-node" cx="75" cy="45" r="4" />
+    <g class="context-code diagram-strand">
+      <path d="M75 45V140" />
+    </g>
+    <text x="110" y="48">
+      Proposed findings
+    </text>
+    <text class="diagram-secondary" x="110" y="72">
+      First engine
+    </text>
+    <path class="diagram-frame" d="M75 140L115 180L75 220L35 180Z" />
+    <text x="135" y="149">
+      Independent check
+    </text>
+    <text class="diagram-secondary" x="135" y="173">
+      Second engine
+    </text>
+    <g class="context-change diagram-strand">
+      <path d="M75 220V330" />
+    </g>
+    <circle class="diagram-node" cx="75" cy="330" r="4" />
+    <g class="verification-omitted diagram-strand">
+      <path d="M115 180H160V245H200M200 237V253" />
+    </g>
+    <text class="diagram-rejected-label" x="215" y="250">
+      Left out
+    </text>
+    <text x="110" y="335">
+      GitHub review
+    </text>
+  </svg>
+</figure>

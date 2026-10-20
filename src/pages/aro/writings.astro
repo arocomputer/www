@@ -1,30 +1,45 @@
 ---
-/** List published essays in publication order. */
+/** The MDX collection supplies the publication index, newest first. */
+import { getCollection } from "astro:content";
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
-import { posts } from "@/sites/aro/content/posts";
+import "@/sites/aro/styles/writing.css";
 
-/** Estimate reading time at 200 words per minute, with a one-minute minimum. */
-const readingTime = (body: string[]) =>
-  `${Math.max(1, Math.ceil(body.join(" ").trim().split(/\s+/).length / 200))} min read`;
+const posts = (await getCollection("writings")).sort(
+  (a, b) =>
+    b.data.published.getTime() - a.data.published.getTime() ||
+    a.id.localeCompare(b.id),
+);
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 ---
 
 <Aro
   title="Writings"
-  description="Notes on software, AI, and what we are building at Aro."
+  description="Engineering, research, and updates from Aro."
   canonical="https://aro.computer/writings"
+  surface="yellow"
 >
-  <LandingFrame>
-    <h1 class="sr-only">Writings</h1>
+  <main id="main" tabindex="-1" class="writing-main">
+    <h1 class="writing-heading">Writings</h1>
     <ul class="writing-index">
-      {posts.map((post) => (
+      {posts.map(({ id, data }) => (
         <li>
-          <a href={`/writings/${post.slug}`}>
-            <span>{post.title}</span>
-            <span class="writing-index-time">{readingTime(post.body)}</span>
+          <a class="writing-entry" href={`/writings/${id}`}>
+            <h2>{data.title}</h2>
+            <p class="writing-excerpt">{data.description}</p>
+            <div class="writing-meta">
+              <span>{data.category}</span>
+              <time datetime={data.published.toISOString()}>
+                {dateFormat.format(data.published)}
+              </time>
+            </div>
           </a>
         </li>
       ))}
     </ul>
-  </LandingFrame>
+  </main>
 </Aro>

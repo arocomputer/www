@@ -1,6 +1,6 @@
 # Working on Aro
 
-This repository serves Aro and e from one Astro project deployed as a
+This repository serves Aro and product subdomain redirects from one Astro project deployed as a
 Cloudflare Worker (`src/worker.ts`). Start with
 [README.md](README.md) and the [documentation index](docs/README.md). Read only
 the guides relevant to the task, then check the implementation.
@@ -8,11 +8,13 @@ the guides relevant to the task, then check the implementation.
 ## Working rules
 
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
+- Read [Design](docs/design.md) before visual or UI changes; preserve its page
+  identities and editorial rules.
 - Keep changes simple. Site code belongs in `src/sites`; shared email behavior
   belongs in `src/shared`. See [Architecture](docs/architecture.md).
 - Preserve public routes, legal qualifiers, and consent. See
   [Contact and email](docs/contact.md) before touching email or subscriptions.
-- Use existing Astro and React components and CSS. Add dependencies only for a concrete need.
+- Use existing Astro components and CSS. Add dependencies only for a concrete need.
 - Name source files after their purpose. Use lowercase kebab-case, PascalCase
   components, and Python snake_case. Keep framework filenames unchanged.
 - Comment components, modules, and helpers with their purpose and contract.
@@ -46,7 +48,7 @@ secrets are set with `wrangler secret put`, never committed or passed to the bui
 Run `npm run workflows` and `npm run test:infra` for workflow or repository
 maintenance changes. The required `Build and test` gate validates the selection
 contract; selected work must succeed and only explicitly unselected work may
-skip. Keep CI and deployment's exact-source documentation checks aligned.
+skip. Keep CI and deployment's site validation aligned.
 
 Privileged reporting runs trusted default-branch code only. Never check out a
 triggering PR/run revision or consume its artifacts with the reporter token.

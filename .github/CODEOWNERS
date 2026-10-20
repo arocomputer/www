@@ -5,9 +5,6 @@
 *                     @fschrhunt
 
 # The import from e's docs/ and the pages that render it.
-/scripts/e/           @fschrhunt
-/src/pages/e/         @fschrhunt
-/src/sites/e/    @fschrhunt
 
 # Deployment: a merge to main ships the Worker through .github/workflows/deploy.yml.
 /src/worker.ts        @fschrhunt

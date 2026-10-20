@@ -1,0 +1,229 @@
+# Aro design
+
+This is the canonical visual and editorial guide for contributors to
+`aro.computer`. Read it before changing a page, component, illustration, or
+article figure. Aro is a software company with an independent design studio's
+sensibility: clear language, deliberate typography, distinctive artwork, and
+carefully composed space.
+
+The page specifications below describe the implemented design. The editorial
+rules also record explicit user preferences for new work; an existing component
+is not a precedent when it conflicts with those rules.
+
+## Shared identity
+
+Use Helvetica, with the existing Helvetica Neue and Arial fallbacks, for body
+copy and headings. The custom Aro Wordmark font belongs only to the logo. Do not
+extend it to article text or navigation. Preserve its drawn proportions and
+spacing; see [Artwork](aro-artwork.md) for sources and maintenance.
+
+Every Aro page shares the small black capsule header: fixed 6px from the top,
+12px from either side, with 24px-high pills and 4px navigation gaps. The wordmark
+sits in a 60px-wide pill at the left; Software, Writing, and Contact sit at the
+right. Navigation is 9px bold uppercase Helvetica with deliberate tracking.
+The homepage mark is non-interactive; elsewhere it links home. Keep this geometry
+consistent across surfaces and while scrolling. Allow content and focus targets
+enough clearance beneath it.
+
+Weights and sizes establish a specific hierarchy. Bold homepage prose and compact
+product labels coexist with regular-weight writing titles. Do not make every
+heading huge or every surface typographically identical. Use alignment, spacing,
+thin rules, and changes in weight before adding containers or decoration.
+
+## Page compositions
+
+Page colors belong to their contexts. They connect through the painting's palette
+without making every page or diagram equally loud.
+
+| Surface                | Composition and typography                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home                   | Full-bleed painting behind black text. Centered prose up to 560px wide, 20px bold with 30px line height. A small capsule heading, opening drop cap, and subsequent paragraph indents supply the editorial character. Paragraph gaps are 16px. The painting follows the article's full height; the copyright and Privacy pill scroll with the page.                                                                             |
+| Privacy                | Cobalt `#0239d2`, white and pale text, a 600px prose column, and 16px bold body text with 24px line height. Section navigation sits alongside the article on desktop and above the prose on narrow screens. Preserve legal hierarchy, anchors, and qualifiers.                                                                                                                                                                 |
+| Software (`/products`) | Orange `#f74d10`, high-resolution recreations of the original artwork displayed up to 340px, and bold black Helvetica. A viewport-height horizontal gallery starts on Diffuse, followed by e and Wove. One product per viewport creates wide gaps. Mouse drag, wheel, touch, and keyboard browse the collection; no snapping, automatic centering, vertical scrolling, or instructional text. Keep the development qualifiers. |
+| Writing                | Golden `#faae11` with black Helvetica. Periodic-inspired publication spacing: 720px prose, 20px/32px on desktop and 18px/28.8px on mobile. Article titles can reach 940px wide and figures 1120px, constrained by the viewport. Titles and section headings use regular weight. The index and articles have no introduction rail or footer.                                                                                    |
+| Utility pages          | The existing light canvas and restrained reading column beneath the same header. Keep status, confirmation, and error content direct and readable.                                                                                                                                                                                                                                                                             |
+
+These are reading measures and compositional relationships, not permission to
+force desktop widths onto a phone. Preserve margins, readable text, and clear
+ordering as layouts narrow. Wider figures should earn their space by explaining
+something that benefits from it.
+
+The saved [products concepts](design-explorations/products/README.md) are archived
+explorations, not the current layout or approved replacement artwork.
+
+The gallery's empty space opens the nearest visible product when clicked or
+tapped. If only one product is visible, it owns the surrounding gallery space,
+even when off-center. When two are visible, their horizontal centers determine
+which is nearer. Direct product links and header links keep their own targets;
+dragging never opens a product. Keep free scrolling without snapping. The URL
+fragment follows the visible product nearest the gallery center using history
+replacement. It must not remain on the entry product after scrolling. After a
+brief pause on a product, prepare that product's page and artwork before VIEW.
+Load the small gallery illustrations eagerly, prepare the return trip after the
+current product cover finishes, and prepare header destinations on hover/focus.
+Respect data-saving preferences and keep external Wove navigation external.
+
+Diffuse's gallery caption ends with a centered black VIEW pill, 72px below the
+description, linking to
+`/diffuse`. The product page starts with a rounded citron illustrated cover on
+the `#191919` background sampled from the approved reference. The frame is a shallow cover banner
+60px from the top with 64px side margins, 24px corners, and the artwork's 3:1
+aspect ratio to preserve the full composition. A 180px minimum height
+keeps the cover legible on narrow screens. At widths of 520px or less, it starts at 90px to clear the
+second header row, with 48px side margins and 16px corners. The generated cover shows
+a citron field, warm cream parallel curves, and a small red disc with a subtle
+printed-paper texture. The cream Diffuse symbol and uppercase wordmark are
+integrated into the generated artwork, using the user-supplied official SVG
+as the reference. There is no separate text overlay, shadow, or profile image.
+The mobile crop anchors left and bottom to keep the lockup visible. Opening
+it slides the gallery upward as the grey page enters from below; returning to
+the gallery reverses that movement. This route pair replaces the usual blur
+with a 600ms vertical transition. Reduced motion and unsupported browsers use
+ordinary navigation. The same transition and delayed BACK pill apply to `/e`.
+If advance preparation is not finished, VIEW keeps the gallery visible while the
+chosen responsive cover loads and decodes, then navigates with the slide. Show its busy state immediately. Respect
+reduced motion; do not routinely skip cold-load animations or reveal an empty
+cover. Unavailable artwork retains a last-resort ordinary-navigation fallback. Short landscape windows place the
+gallery artwork beside its caption and reduce the VIEW gap so the pill stays visible.
+The e gallery item links to `/e` with a matching VIEW pill. Its product page
+uses the same charcoal canvas and cover geometry, with a textured cobalt banner,
+a cream lower-right sweep, and the approved cream block e mark on the left.
+The logo is baked into the artwork; narrow crops anchor left to preserve it.
+BACK returns to `/products#e`, restoring the e gallery
+position through a native fragment anchor. Wove's gallery link opens
+`https://wovetui.com` in a new tab, including clicks in nearby empty space.
+Its VIEW pill includes a custom northeast SVG arrow sized to the text's cap height,
+with a stroke matching the bold lettering and the same 0.07em tracking after W.
+The plain `#343434` grey placeholder at `/wove` remains available, with BACK
+returning to `/products#wove`. Product subdomains redirect to these Aro pages.
+
+e's cover leads into a 720px note beginning with “What is e?” It covers terminal
+work, model choice, saved conversations, project customization, and programmatic
+use. Match Diffuse's white text, heading sizes, paragraph spacing, temporary
+native editing, undo behavior, and centered GITHUB pill. Keep the copy concrete;
+do not promote archived experiments or imply package availability.
+Inline commands and filenames use warm cream monospace text on a solid
+dimmed `#101010` background without a border, with 4px corners and small internal padding.
+Disable spellcheck on these code elements; prose in the editable note keeps spellcheck enabled.
+Keep short commands together on one line.
+One static cream-and-blue conversation tree extends beyond the reading column.
+It shows an earlier message leading to two retained branches, with a separate
+vertical composition on phones. Branching a conversation does not roll back
+files; state that distinction in the prose.
+
+Below the Diffuse cover, a 720px note column begins with “What is Diffuse?”
+and a product note covering repository context, independent verification with
+Codex and Claude Code, project review settings, automatic and requested reviews,
+and self-hosting. Keep the copy grounded in the Diffuse repository's implemented
+behavior, with no invented metrics or roadmap promises. A single centered black GITHUB pill
+sits outside the editable surface so it navigates normally, matching the header
+pills in size and typography.
+Text matches the header pills (`#E9E9E9`) and uses a 32px bold heading
+and 20px/30px body (28px and 18px/27px on phones). The title and body share
+one native editable surface: visitors can type, delete, and undo with their
+usual shortcuts. After native undo, collapse the restored selection to its end
+so the caret remains without a highlighted passage. Edits stay in the current document only; refreshing restores
+the authored content. There is no save action, storage, editor toolbar, or
+instructional caption. The note has no editing outline; the text caret indicates
+the insertion point. Header links retain their keyboard focus outlines.
+On `/diffuse` and `/e`, text selection uses the browser's native highlight colors;
+the site's custom selection rule does not apply to those editable notes.
+
+Two static SVG figures break up the Diffuse note: a repository map places the
+changed code in context, then a decision diagram shows independent verification
+before publication. Thin cream/citron strokes and a muted red rejection path
+sit directly on the page canvas. Figures extend to 1040px, beyond the 720px text
+column; phones use 24px figure margins. Each figure has a separate mobile
+composition and accessible description. The drawings are schematic, not metrics.
+Figures are non-editable inside the editable note; surrounding text keeps its
+native editing behavior. No animation, controls, cards, or instructional captions.
+
+On `/diffuse`, a BACK pill is centered in the fixed header and links to
+`/products`. At widths of 520px or less it sits on a second centered row to
+avoid overlapping the main navigation. It shares the header's pill styling.
+During entry from the gallery, BACK fades in over the final 120ms of the slide,
+after VIEW passes the header. It appears immediately on direct loads and with
+reduced motion.
+On return, BACK stays visible for the first 180ms, then fades out over 120ms
+as VIEW moves back past the header; it does not disappear on click.
+
+## Writing and technical figures
+
+Keep articles concise. Introduce the subject, show the relationship, then explain
+what matters. Remove repeated explanations, rhetorical padding, and captions that
+retell the preceding paragraph. Write like a colleague describing their work.
+Do not add instructional subtext such as “Choose a stage. Interrupt the process.”
+A figure needs labels for its subject, not a tutorial for operating the figure.
+
+The approved constraint is **static diagrams, no video or live demonstrations**.
+Use native SVG and HTML, rendered by Astro at build time. Do not add playback,
+stage selectors, reset buttons, hydration, timers, or animated packets. Image
+generation remains useful for editorial artwork, not precise technical diagrams.
+
+The visual references are Periodic's
+[Building Labs that Learn](https://periodic.com/news/building-labs-that-learn)
+and [AI Infrastructure at Periodic](https://periodic.com/news/ai-infrastructure-at-periodic).
+Inspect actual figures in context before working from these references. The
+relevant qualities are fine linework, carefully spaced relationships, sparse
+labels, and a wider figure canvas around the narrower reading column. Their
+interactive behavior and company claims are not requirements for Aro.
+
+Draw a relationship specific to the subject. Repeated generic file icons,
+checkmarks, large blocks, and disconnected step cards do not explain a system.
+Use the page background directly. A faint grid can support alignment; it should
+recede behind the subject. Color identifies a file or state consistently. Use
+restrained darker blue and rust strokes on the golden surface so thin lines
+remain visible. Avoid decorative arrows, artificial grain, isometric diagram
+cards, excessive borders, and ornamental UI.
+
+Prefer short object/event labels. Omit a caption when the adjacent prose and
+accessible description already explain the figure. If a qualifier is necessary,
+keep it to one factual sentence. Do not shrink labels to fit a desktop drawing
+on a phone: recompose the geometry and keep a clear reading order.
+
+### Current save article
+
+`SaveSequence.astro` draws the original file's lifetime and the temporary file's
+replacement path. File synchronization, replacement, and directory synchronization
+remain separate boundaries. Its mobile drawing flows vertically. The parallel
+lines are schematic contents, not byte counts, timings, or measured throughput.
+
+`SaveInterruption.astro` compares a partial direct overwrite with an intact
+original when the writer uses a separate temporary file. Its outcome applies to
+process termination during the write, before replacement. It does not model a
+power failure. Both figures are static, with accessible descriptions; they have
+no client scripts, controls, or video dependencies.
+
+## Interaction and review
+
+The shared header remains fixed and sharp during page transitions. The content
+briefly blurs and fades; the outgoing snapshot stays opaque beneath the incoming
+page so the crossfade never exposes a pale intermediate canvas. Reduced motion
+disables that effect. A clicked home wordmark prepares the painting before
+navigating, keeping the current page visible while it loads. Preserve visible
+keyboard focus and the page-specific selection colors. Static article figures
+must communicate the same information without motion or pointer interaction.
+
+Inspect figures inside the actual article at desktop, 390px, and 320px widths.
+Check label collisions, line contrast, reading order, and horizontal overflow.
+Use meaningful accessible names; hide purely decorative geometry. Do not use
+color as the only way to distinguish outcomes.
+
+Keep technical claims honest. Retain source links and essential platform
+assumptions. Distinguish a design analysis from measured results or implemented
+product behavior. Do not invent benchmarks, measurements, or experiments to fill
+a page. Report the checks actually performed.
+
+## Where implementation guidance lives
+
+- [Development](development.md) is canonical for authoring mechanics, including
+  MDX, component and media integration, local commands, and browser checks.
+- [Architecture](architecture.md) maps routes, layouts, components, and ownership.
+- [Artwork](aro-artwork.md) records approved assets, provenance, crops, and wordmark
+  maintenance. Do not regenerate art merely to change layout spacing.
+- [Privacy policy](legal.md) governs policy claims; [Contact and email](contact.md)
+  governs subscriptions and consent.
+
+Keep this guide about visual intent and editorial contracts. Update it when an
+approved design decision changes; keep technical procedures in their existing
+guides rather than duplicating them here.

@@ -1,8 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
@@ -15,5 +13,5 @@
     "scripts/**/*",
     "worker-configuration.d.ts"
   ],
-  "exclude": [".e-docs-source", "dist", "node_modules"]
+  "exclude": ["dist", "node_modules"]
 }
