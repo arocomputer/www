@@ -1,18 +1,9 @@
 ---
-/**
- * Aro's homepage: a short statement inside the shared small-mark landing layout.
- */
+/** Aro's company story over a vertically repeating painting beneath the fixed header. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
-import LandingFrame from "@/sites/aro/components/LandingFrame.astro";
+import Home from "@/sites/aro/components/Home.astro";
 ---
 
-<Aro>
-  <LandingFrame home>
-    <h1 class="sr-only">Aro</h1>
-    <p>
-      We build software in the open, including coding agents and tools for
-      developers.
-    </p>
-    <p>We share what we are working on and what we learn along the way.</p>
-  </LandingFrame>
+<Aro canonical="https://aro.computer/">
+  <Home />
 </Aro>

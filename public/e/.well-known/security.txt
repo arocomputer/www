@@ -1,5 +1,0 @@
-Contact: mailto:security@aro.computer
-Expires: 2027-07-31T00:00:00.000Z
-Preferred-Languages: en
-Canonical: https://e.aro.computer/.well-known/security.txt
-Policy: https://github.com/arocomputer/e/security/policy

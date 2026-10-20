@@ -1,9 +1,7 @@
 # Contact and email
 
-Both sites take questions by email: Aro and e link `mailto:contact@aro.computer`.
-Neither has a contact form or a public contact endpoint. The e contact page is
-retired and `e.aro.computer/contact` redirects home. Marketing email and unsubscribe use
-Resend.
+Aro takes questions by email at `mailto:contact@aro.computer`. There is no
+contact form or public contact endpoint. Marketing email and unsubscribe use Resend.
 
 ## Configuration
 
@@ -30,7 +28,7 @@ out of Git.
 ## Subscriptions and campaigns
 
 `src/shared/email/` owns recipient-specific marketing messages, campaign
-iteration, and authenticated unsubscribe links. Nothing on the sites adds subscribers
+iteration, and authenticated unsubscribe links. Nothing on the site adds subscribers
 now; campaigns go to the existing list. The list key should have only
 the contact permissions it needs; do not give the public sending key broader
 permissions for convenience.

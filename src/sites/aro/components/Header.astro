@@ -1,0 +1,68 @@
+---
+/** One fixed capsule header for every Aro document; the homepage wordmark is not a link. */
+import "@/sites/aro/styles/header.css";
+import { homePainting } from "@/sites/aro/content/home-artwork";
+import { galleryImages } from "@/sites/aro/content/gallery-artwork";
+// Prerendered file routes include .html; normalize them like the dev URLs.
+const path =
+  Astro.url.pathname
+    .replace(/\.html$/, "")
+    .replace(/^\/aro(?=\/|$)/, "")
+    .replace(/\/$/, "") || "/";
+const productPage = ["/diffuse", "/e", "/wove"].includes(path);
+---
+
+<header class="aro-header">
+  {path === "/" ? (
+    <span class="aro-header-mark" role="img" aria-label="Aro">
+      <span class="aro-wordmark" aria-hidden="true">
+        aro
+      </span>
+    </span>
+  ) : (
+    <a
+      class="aro-header-mark"
+      href="/"
+      aria-label="Aro home"
+      draggable="false"
+      data-navigation-src={homePainting.src}
+    >
+      <span class="aro-wordmark" aria-hidden="true">
+        aro
+      </span>
+    </a>
+  )}
+  {productPage && (
+    <a
+      class="aro-header-back"
+      href={path === "/diffuse" ? "/products" : `/products#${path.slice(1)}`}
+      draggable="false"
+      data-navigation-images={JSON.stringify(galleryImages)}
+      data-prepare-on-load
+    >
+      Back
+    </a>
+  )}
+  <nav aria-label="Main">
+    <a
+      href="/products"
+      data-navigation-images={JSON.stringify(galleryImages)}
+      draggable="false"
+      aria-current={
+        path === "/products" ? "page" : productPage ? "location" : undefined
+      }
+    >
+      Software
+    </a>
+    <a
+      href="/writings"
+      draggable="false"
+      aria-current={path.startsWith("/writings") ? "page" : undefined}
+    >
+      Writing
+    </a>
+    <a href="mailto:contact@aro.computer" draggable="false">
+      Contact
+    </a>
+  </nav>
+</header>

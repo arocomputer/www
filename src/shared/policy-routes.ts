@@ -8,11 +8,3 @@ export const ARO_POLICY_ANCHORS: Record<string, string> = {
   "/subprocessors": "sharing",
   "/dpa": "",
 };
-
-export const E_POLICY_ANCHORS: Record<string, string> = {
-  "/privacy": "",
-  "/legal": "",
-  "/legal/privacy": "privacy-policy",
-  "/legal/terms": "",
-  "/legal/report-vulnerability": "security",
-};

@@ -1,19 +1,26 @@
 ---
 /**
- * The document every aro.computer route renders inside: typography, dark
- * browser chrome, the skip link, and the page's head. `og` replaces the
+ * The document for Aro's studio, software, and utility pages: typography,
+ * surface-matched browser chrome, the skip link, and metadata. Privacy owns its layout.
+ * `og` replaces the
  * default share card when a page has its own (writings); otherwise the site
  * card applies. `robots` is the robots meta content for pages kept out of
  * search (unsubscribe, the 404).
  */
-import iconUrl from "@/sites/aro/assets/icon.svg?url";
+import Favicon from "@/sites/aro/components/Favicon.astro";
+import wordmarkFont from "@/sites/aro/assets/fonts/aro-wordmark.woff2?url";
+import Header from "@/sites/aro/components/Header.astro";
 import "@/sites/aro/styles/site.css";
+import PageTransitions from "@/sites/aro/components/PageTransitions.astro";
 
 interface Props {
   title?: string;
   description?: string;
   canonical?: string;
   robots?: string;
+  nativeSelection?: boolean;
+  surface?: "paper" | "orange" | "yellow" | "charcoal";
+  favicon?: "orange" | "orange.black" | "yellow" | "yellow.black" | "blue";
   og?: {
     title: string;
     description: string;
@@ -24,28 +31,53 @@ interface Props {
 
 const SITE = "https://aro.computer";
 const SITE_DESCRIPTION =
-  "Aro is an applied research lab building tools in the open.";
+  "Aro is an independent software company building tools in the open.";
 const {
   title,
   description = SITE_DESCRIPTION,
   canonical,
   robots,
+  nativeSelection = false,
+  surface = "paper",
+  favicon = surface === "yellow" ? "yellow.black" : "orange",
   og,
 } = Astro.props;
 const fullTitle = title ? `${title} / Aro` : "Aro";
 const image = `${SITE}/opengraph-image.png`;
+const themeColor = {
+  paper: "#faf9f6",
+  orange: "#f74d10",
+  yellow: "#faae11",
+  charcoal: "#191919",
+}[surface];
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-surface={surface}
+  data-native-selection={nativeSelection ? "" : undefined}
+  style={`--page-surface: ${themeColor}; background-color: ${themeColor}`}
+>
   <head>
     <meta charset="utf-8" />
+    <PageTransitions />
+    <link
+      rel="preload"
+      href={wordmarkFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={themeColor} />
+    <meta
+      name="color-scheme"
+      content={surface === "charcoal" ? "dark" : "light"}
+    />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -84,11 +116,10 @@ const image = `${SITE}/opengraph-image.png`;
         <meta name="twitter:image:height" content="630" />
       </>
     )}
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href={iconUrl} type="image/svg+xml" sizes="any" />
-    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <Favicon color={favicon} />
   </head>
   <body>
+    <Header />
     <a href="#main" class="skip-link">
       {" "}
       Skip to content{" "}
@@ -96,5 +127,6 @@ const image = `${SITE}/opengraph-image.png`;
     <div class="site-shell">
       <slot />
     </div>
+    <span id="aro-page-ready" hidden></span>
   </body>
 </html>

@@ -1,0 +1,227 @@
+---
+/** Register native navigation before first paint; never hold a blank artwork snapshot. */
+import "@/sites/aro/styles/page-transitions.css";
+---
+
+<!-- Wait for the document's content, not extra network requests or an artificial delay. -->
+<link rel="expect" href="#aro-page-ready" blocking="render" />
+<script is:inline>
+  // Prepare one likely destination; keep image decoding as a fallback when prerender is unavailable.
+  const preparedArtwork = new Map();
+  const prefetchedPages = new Set();
+  let speculation;
+  let pendingNavigation;
+
+  /** Use the destination's exact responsive sources, sharing in-flight and decoded images. */
+  function artworkFor(link) {
+    const sources = link.dataset.navigationImages
+      ? JSON.parse(link.dataset.navigationImages)
+      : link.dataset.navigationSrc
+        ? [
+            {
+              src: link.dataset.navigationSrc,
+              srcset: link.dataset.navigationSrcset,
+              sizes: link.dataset.navigationSizes,
+            },
+          ]
+        : [];
+    const key = JSON.stringify([
+      sources,
+      innerWidth,
+      innerHeight,
+      devicePixelRatio,
+    ]);
+    if (preparedArtwork.has(key)) return preparedArtwork.get(key);
+    const images = sources.map((source) => {
+      const image = new Image();
+      image.fetchPriority = "high";
+      image.sizes = source.sizes || "";
+      image.srcset = source.srcset || "";
+      image.src = source.src;
+      return image;
+    });
+    const ready = Promise.all(images.map((image) => image.decode()));
+    const preparation = { images, ready };
+    preparedArtwork.set(key, preparation);
+    ready.catch(() => preparedArtwork.delete(key));
+    return preparation;
+  }
+
+  /** Speculate only same-origin pages, never external links or data-saving visitors. */
+  function prepareDestination(link) {
+    if (
+      !link ||
+      document.prerendering ||
+      navigator.connection?.saveData ||
+      ["slow-2g", "2g"].includes(navigator.connection?.effectiveType)
+    )
+      return;
+    const url = new URL(link.href, location.href);
+    if (
+      url.origin !== location.origin ||
+      !["http:", "https:"].includes(url.protocol) ||
+      link.target === "_blank"
+    ) {
+      speculation?.remove();
+      speculation = undefined;
+      return;
+    }
+    if (url.pathname === location.pathname) return;
+    artworkFor(link);
+    if (HTMLScriptElement.supports?.("speculationrules")) {
+      const destination = url.href;
+      if (speculation?.dataset.destination === destination) return;
+      speculation?.remove();
+      speculation = document.createElement("script");
+      speculation.type = "speculationrules";
+      speculation.dataset.destination = destination;
+      speculation.textContent = JSON.stringify({
+        prerender: [
+          { source: "list", urls: [destination], eagerness: "immediate" },
+        ],
+      });
+      document.head.append(speculation);
+    } else if (!prefetchedPages.has(url.href)) {
+      prefetchedPages.add(url.href);
+      const hint = document.createElement("link");
+      hint.rel = "prefetch";
+      hint.href = url.href;
+      document.head.append(hint);
+    }
+  }
+
+  // Gallery visibility and the product BACK link prepare the likely next page before a click.
+  document.addEventListener("aro:prepare-navigation", (event) =>
+    prepareDestination(event.detail),
+  );
+  /** Let the current cover finish before spending bandwidth on the return trip. */
+  const prepareReturn = async () => {
+    if (document.prerendering) return;
+    const link = document.querySelector("[data-prepare-on-load]");
+    if (!link) return;
+    await Promise.all(
+      [...document.querySelectorAll("img[data-transition-image]")].map(
+        (image) => image.decode().catch(() => {}),
+      ),
+    );
+    prepareDestination(link);
+  };
+  document.addEventListener("DOMContentLoaded", prepareReturn);
+  document.addEventListener("prerenderingchange", prepareReturn);
+  let hoverTimer;
+  document.addEventListener("pointerover", (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest(".aro-header a")
+        : null;
+    clearTimeout(hoverTimer);
+    if (link) hoverTimer = setTimeout(() => prepareDestination(link), 150);
+  });
+  document.addEventListener("pointerout", () => clearTimeout(hoverTimer));
+  document.addEventListener("focusin", (event) => {
+    if (event.target instanceof Element)
+      prepareDestination(event.target.closest(".aro-header a"));
+  });
+
+  /** Cancel a pending choice without discarding artwork already being prepared for later use. */
+  function cancelNavigationPreparation() {
+    clearTimeout(hoverTimer);
+    pendingNavigation?.link.removeAttribute("aria-busy");
+    pendingNavigation = undefined;
+  }
+  addEventListener("pagehide", cancelNavigationPreparation);
+  addEventListener("popstate", cancelNavigationPreparation);
+  addEventListener("hashchange", cancelNavigationPreparation);
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape") cancelNavigationPreparation();
+  });
+  document.addEventListener("click", async (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.target instanceof Element)
+    )
+      return;
+    const link = event.target.closest("a");
+    if (!link) return;
+    if (pendingNavigation?.link === link) {
+      event.preventDefault();
+      return;
+    }
+    cancelNavigationPreparation();
+    if (
+      (link.target && link.target !== "_self") ||
+      link.hasAttribute("download")
+    )
+      return;
+    if (!link.dataset.navigationSrc && !link.dataset.navigationImages) return;
+    event.preventDefault();
+    const preparation = { link };
+    pendingNavigation = preparation;
+    link.setAttribute("aria-busy", "true");
+    let timeout;
+    try {
+      await Promise.race([
+        artworkFor(link).ready,
+        new Promise((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error("Artwork unavailable")),
+            8000,
+          );
+        }),
+      ]);
+    } catch {
+      // A failed image must not trap the visitor on the current page.
+    } finally {
+      clearTimeout(timeout);
+      link.removeAttribute("aria-busy");
+      if (pendingNavigation === preparation) {
+        pendingNavigation = undefined;
+        location.assign(link.href);
+      }
+    }
+  });
+
+  addEventListener("pagereveal", (event) => {
+    const root = document.documentElement;
+    delete root.dataset.productTransition;
+    const transition = event.viewTransition;
+    const from = window.navigation?.activation?.from?.url || document.referrer;
+    if (!transition || !from) return;
+    const previous = new URL(from).pathname.replace(/\/$/, "");
+    const current = location.pathname.replace(/\/$/, "");
+    const productPages = ["/diffuse", "/e", "/wove"];
+    const direction =
+      previous === "/products" && productPages.includes(current)
+        ? "enter"
+        : productPages.includes(previous) && current === "/products"
+          ? "leave"
+          : undefined;
+    if (!direction) return;
+
+    // Last-resort fallback for an unavailable image; successful VIEW clicks prepare it before navigation.
+    const pendingArtwork = [
+      ...document.querySelectorAll("img[data-transition-image]"),
+    ].some((image) => {
+      const bounds = image.getBoundingClientRect();
+      return (
+        bounds.right > 0 &&
+        bounds.left < innerWidth &&
+        bounds.bottom > 0 &&
+        bounds.top < innerHeight &&
+        (!image.complete || image.naturalWidth === 0)
+      );
+    });
+    if (pendingArtwork) {
+      // Skipping deliberately rejects ready; consume that expected cancellation.
+      transition.ready.catch(() => {});
+      transition.skipTransition();
+      return;
+    }
+    root.dataset.productTransition = direction;
+  });
+</script>

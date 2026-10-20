@@ -6,14 +6,10 @@ It is a privacy notice only, ending at Contact. Do not add website terms, an AUP
 software-license text, security manuals, or a DPA as appendices. Content lives in
 `src/shared/privacy.ts`; do not maintain parallel policy pages or a directory.
 
-Navigation calls the page Privacy. `src/shared/policy-routes.ts` maps old routes
-on both hosts to the notice or a relevant privacy section. Product safety links
-lead to the maintained sandboxing guide, and the old license link leads to the
-license in e's repository. The Worker returns permanent redirects
-with the query before the fragment. Product-host policy URLs move to the Aro
-host, or `localhost` in preview. In Astro dev the Worker normalizes internal
-prefixes and redirects to `/privacy`, with `no-referrer` to prevent product-based
-referrer routing from sending the request back into e.
+Navigation calls the page Privacy. `src/shared/policy-routes.ts` maps old Aro
+routes to the notice or a relevant privacy section, preserving queries before
+fragments. Product subdomains are redirects to their Aro product pages only.
+Product licenses and documentation live in their respective repositories.
 
 ## Policy boundaries
 
@@ -31,17 +27,19 @@ referrer routing from sending the request back into e.
   a service that processes personal data on a customer's behalf, establish the
   processing roles and necessary agreement for that actual service separately.
 - Responsible-disclosure instructions and the existing safe-harbor commitment
-  live in `SECURITY.md`, outside the privacy policy. The public security.txt files
-  retain the security email; e's file also points to its repository policy.
-- Aro's dedicated `Privacy.astro` layout uses a sticky Aro header with a smooth
-  160px paper-tint fade below the navigation. There is no backdrop filter, opaque
-  panel, mask boundary, or drop-shadow edge. It uses regular-weight
-  locally served Archivo, a 600px prose column, and a Ghost-inspired “On this page”
+  live in `SECURITY.md`, outside the privacy policy. The public security.txt file
+  retains the security email.
+- Aro's dedicated `Privacy.astro` layout uses a cobalt blue surface with light
+  text. Its shared fixed Aro header places the lowercase Aro wordmark on the left and
+  Software/Writing/Contact links on the right, each in its own black pill with
+  white text that stays unchanged on hover and focus, with a light keyboard-focus outline. The capsules overlay the cobalt surface
+  without a header panel or fade. The policy uses regular-weight
+  system Helvetica with sans-serif fallbacks, a 600px prose column, and a Ghost-inspired “On this page”
   sidebar. Section names remain visible beside a continuous tick scale, with seven
   ticks per section link at a fixed 4.8px pitch, not stretched to fill the sidebar.
-  Hover and keyboard focus use bold dark text without a background, border, or
+  Hover and keyboard focus use bold white text without a background, border, or
   outline. Anchor-target headings do not get an outline either;
-  the current section uses dark text and `aria-current="location"`. The sidebar
+  the current section uses white text and `aria-current="location"`. The sidebar
   stays pinned at its original top-of-page height on desktop, rather than moving
   up to a smaller sticky offset, and flows above the prose on mobile. Its offset
   is measured from the prose's document position on load, font readiness, and resize.

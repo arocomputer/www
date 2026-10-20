@@ -1,7 +1,7 @@
 /** Shared prose role for policy and preference pages. */
 export const bodyText = "t-body";
 
-/** Inline prose link, underlined so it reads as a link inside a paragraph. */
+/** Inline prose link using the shared orange hover and keyboard-focus treatment. */
 export const inlineLink = "document-link";
 
 /** Bordered confirmation action with a touch-sized target. */

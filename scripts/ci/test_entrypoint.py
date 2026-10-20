@@ -24,7 +24,7 @@ class EntrypointTests(unittest.TestCase):
             stub.chmod(0o755)
         self.log = self.root / 'commands'
         self.env = dict(os.environ, PATH=f'{self.root}:/usr/bin:/bin',
-                        COMMAND_LOG=str(self.log), E_DOCS_PATH=str(self.root))
+                        COMMAND_LOG=str(self.log))
 
     def run_x(self, *args):
         """Run the copied executable with only the isolated tool environment."""
@@ -50,7 +50,6 @@ class EntrypointTests(unittest.TestCase):
     def test_default_and_explicit_check_preserve_coverage(self):
         expected = ['npm run format:check', 'npm run workflows', 'npm run test:infra',
                     'npm run lint', 'npm run typecheck', 'npm test',
-                    'node --experimental-strip-types --test tests/e/docs.test.mjs',
                     'npm run build', 'npm run test:worker']
         for args in ((), ('check',)):
             with self.subTest(args=args):

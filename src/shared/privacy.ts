@@ -32,11 +32,11 @@ export const privacySections = [
     body: [
       "e stores settings, provider credentials, conversations, and tool activity on your computer. It does not send product telemetry to Aro. Using your own provider connection does not, by itself, send us your coding sessions. We receive session content or diagnostics only if you choose to send that material to us, for example in a support request.",
       "Model requests can include prompts, source files, images, and tool results. They go to the endpoint you configure. Running e on your computer does not mean the model runs locally; a remote provider processes requests under its own terms and retention and training policies. Tools and extensions may also send information to services you connect.",
-      'You control local files, exports, and backups. Deleting one copy does not delete copies held by another device, a provider, or someone you shared it with. The <a href="https://e.aro.computer/docs">e documentation</a> explains storage locations, permissions, and managing local records.',
+      'You control local files, exports, and backups. Deleting one copy does not delete copies held by another device, a provider, or someone you shared it with. The <a href="https://github.com/arocomputer/e/tree/main/docs">e documentation</a> explains storage locations, permissions, and managing local records.',
     ],
   },
   {
-    id: "ai-training",
+    id: "ai",
     heading: "AI training",
     body: [
       "We do not currently use content you submit to Aro, including code and diagnostic material, to train or improve AI models. Before any such use begins, we will ask for your affirmative opt-in consent. Declining will not affect your access.",
@@ -79,7 +79,7 @@ export const privacySections = [
     ],
   },
   {
-    id: "international-processing",
+    id: "international",
     heading: "International processing",
     body: [
       "Our service providers may process information in the United States and other countries where they operate. Where applicable law restricts a transfer, we use the safeguards required by that law. Contact us for information about the countries and transfer safeguards applicable to your information and how to obtain a copy where available.",

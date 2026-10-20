@@ -1,150 +1,132 @@
 # Architecture
 
-One Astro project serves two independent websites and a shared set of server
-endpoints, deployed as one Cloudflare Worker. Pages prerender to static assets;
-the endpoints and the changelog render on request.
+One Astro project serves Aro and its product pages from one Cloudflare Worker.
+Pages prerender to static assets; shared email endpoints render on request.
 
 ```text
 src/
   worker.ts                   Worker entry: host routing, legacy redirects, security headers
   pages/                      thin route entries grouped by internal site prefix
     aro/                      aro.computer
-      writings/               essay pages
+      writings/               MDX publication pages
       privacy.astro           standalone Aro Privacy Policy
-    e/                        e.aro.computer
-      docs/                   imported guides
     api/                      the unsubscribe endpoint
   sites/
     aro/                      Aro assets, components, content, layout, and styles
-    e/                        e assets, components, release data, layouts, and styles
   shared/
     email/                    subscribers, marketing mail, campaigns, and unsubscribe
-    operator.ts               legal operator name shared by the sites
+    operator.ts               legal operator name
     privacy.ts                privacy notice text and stable section anchors
     policy-routes.ts          retired policy URLs and their destination anchors
-  generated/                  docs.json, imported from arocomputer/e (not committed)
 scripts/
   aro/                        favicon, iOS icon, and share-card generation
-  e/
-    docs/                     guide import and search indexing
-    social/                   share-card generation and its font
-  preview.mjs                 serve the built Worker locally on both hosts
+  preview.mjs                 serve the built Worker and test product redirects
 tests/
-  e/                          docs, install route, and release behavior
   email/                      campaign preview and message preparation
   routing/                    host mapping, redirects, public files, and missing pages
 public/
   aro/                        stable Aro assets mapped onto clean root URLs
-  e/                          favicon and Pagefind assets
 docs/                         contributor guides
 wrangler.jsonc                Worker name, compatibility, and custom domains
 ```
 
 `astro.config.mjs` gives Vite the same Aro prefix mapping during direct local
-development, including files under `public/aro`.
+development, including files under `public/aro`. `/e` and `/wove` are Aro
+product pages; former `/e/*` subpaths redirect to `/e`.
 
 ## Site ownership
 
 A site owns everything below its directory in `src/sites`. Components do not
 cross site boundaries. Route files in `src/pages` should stay thin and import
 their implementation through the `@/sites` alias. The email and contact modules
-in `src/shared` serve multiple sites and do not import site UI. `operator.ts`
-supplies the legal name used by the sites.
+in `src/shared` do not import site UI. `operator.ts` supplies Aro’s legal name.
 
-The two sites have separate root layouts and stylesheets. Most aro.computer
-routes render inside `SiteFrame`: the centered mark and the page's own `<main>`.
-These routes have no site-wide footer. These standard pages use a black canvas
-and Helvetica; the canonical Privacy document has its own light layout.
+Aro's visual specification
+lives in [Design](design.md); asset sources and regeneration live in
+[Artwork](aro-artwork.md).
 
-The homepage, Products and Writings indexes, and essays use `LandingFrame`: a
-small mark and a left-aligned 470px Helvetica column, with content starting at
-the same vertical position. Only the homepage has the link footer, 40px below
-its copy. Products is a compact linked list of product names and short
-descriptions; Writings is a compact title and reading-time list. Essays use
-article-specific prose styling. The robots transcript, unsubscribe states, and
-missing pages use the 680px
-`SiteFrame` column. `PageFrame` adds the document type scale for utility pages.
-The former policy routes now redirect to sections of Aro's canonical Privacy page.
+| Aro responsibility                                | Source                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Shared fixed header and custom font               | `components/Header.astro`, `styles/header.css`                                              |
+| Root layouts and named header transitions         | `layouts/Aro.astro`, `layouts/Privacy.astro`, `styles/page-transitions.css`                 |
+| Homepage prose, repeating painting, footer        | `components/Home.astro`                                                                     |
+| Horizontal Software gallery and status qualifiers | `components/Software.astro`, `content/products.ts`, `styles/software.css`                   |
+| Privacy reading layout and section tracking       | `components/PrivacyArticle.astro`, `styles/privacy.css`                                     |
+| Publication layout and typography                 | `src/pages/aro/writings.astro`, `src/pages/aro/writings/[slug].astro`, `styles/writing.css` |
+| Static article diagrams                           | `components/SaveSequence.astro`, `components/SaveInterruption.astro`                        |
+| Utility and missing pages                         | `components/SiteFrame.astro`                                                                |
 
-Links use the pointer cursor and reveal a spinning square on hover or focus.
-The logo and page content enter with a staggered fade, blur, and slight rise on
-each page load/navigation. Both effects are disabled for reduced-motion
-preferences. Links inside paragraphs keep a standing underline.
+Paths are relative to `src/sites/aro` unless specified otherwise. Both root
+layouts import the shared header and transition CSS. The header owns a separate
+view-transition snapshot so only page content blurs; reduced motion disables the
+effect. `components/PageTransitions.astro` registers the early native navigation
+handler in both layouts and waits for their end-of-content marker before the
+snapshot. It prepares the visible gallery destination, the product return link,
+and header hover/focus targets before a click. One same-origin destination is
+hinted for native prerendering at a time, with HTML prefetch as the unsupported-browser
+fallback. Data Saver and 2G connections skip speculative preparation. Click-time
+image decoding remains the safety net. `content/product-covers.ts`,
+`content/gallery-artwork.ts`, and `content/home-artwork.ts` share exact responsive
+sources with their destinations. Changing documents or gallery history cancels
+a pending click. No custom page fetcher or client router is involved. Unavailable artwork retains an ordinary-navigation fallback. Layouts supply their initial surface color for the
+document and transition backdrop. The home wordmark is non-interactive; elsewhere it links home.
 
-Published writing lives in `src/sites/aro/content/posts.ts`; the retired essay
-redirects to the index.
+The homepage's SVG pattern pairs the painting with its vertical reflection.
+Identical boundary pixels allow repetition without a hard seam. It scales with
+the viewport, and content sets its height without scroll or resize scripts.
+Astro generates compressed WebP derivatives at build time. Product covers and
+gallery artwork use responsive candidates; the three gallery illustrations load eagerly.
+Original artwork stays intact. See [Quality](quality.md) for measured payloads
+and navigation constraints.
+Privacy retains canonical section anchors and updates the URL hash during
+reading. Former policy routes redirect to the corresponding sections.
 
-e is light only. Normal pages outside the docs read in one 576px column in the
-left half of the page (`SiteFrame`), under a header holding the mark and the
-page links. The docs keep
-their own full-width bar above a scrolling content
-area containing the sidebar, article, and page index. The scrollbar starts
-below the bar, and its gutter stays stable between short and long guides. Type
-is IBM Plex Sans for prose and IBM Plex Mono for code and labels, declared in
-`E.astro` with `font-display: block` and preloaded so text never paints in a
-fallback and swaps. The product name renders as Euler's e through
-`Name.astro`, an inline SVG over a plain text "e". Semantic custom properties
-at the top of `src/sites/e/styles/site.css` define the colors, and page styles
-refer only to those properties; secondary text and rules derive from the ink
-with `color-mix()`. The blue accent marks the primary button, focus rings, and
-the favicon; text selection keeps the browser's own color. Most links keep the
-native arrow cursor; the docs logo uses a pointer. Navigation between e pages
-uses native cross-document view transitions: a brief fade through paper with
-a slight blur. Browsers without support navigate normally. FAQ answers slide
-open (`src/sites/e/scripts/faq.ts`); both effects stop under reduced motion.
-Missing paths render `NotFound.astro`, centered.
+Writings are native MDX files in `src/sites/aro/content/writings/`, loaded by the
+`writings` collection in `src/content.config.ts`. Required frontmatter supplies
+title, description, category, and publication date. The collection drives the
+index, article routes, metadata, and sitemap; there is no parallel TypeScript
+catalog. MDX imports Astro figures directly. The save article's static SVGs need
+no client JavaScript or media service. Retired writing URLs redirect to the index.
+See [Development](development.md) for the authoring contract and checks.
 
 `aro.computer/privacy` is the standalone Aro Privacy Policy. Its Aro-owned
-`Privacy.astro` layout and `privacy.css` use a light, regular-weight Archivo
-reading surface, Aro branding, a 600px prose column, and a small progress marker.
+`Privacy.astro` layout and `privacy.css` use a cobalt blue surface with light-colored, bold Helvetica
+text, a 600px prose column, and a small progress marker. The shared fixed header places
+the lowercase Aro wordmark on the left and Software/Writing/Contact links on the right,
+each in a black pill with white text that stays unchanged on hover and focus, with a light keyboard-focus outline.
 It has a sticky “On this page” section navigator beside the prose on desktop,
 flowing above it on mobile, with a continuous reading-progress tick scale.
+Manual scrolling updates the URL fragment to the active section using history
+replacement, without jumping or adding history entries. Explicit section links
+retain their destination until manual reading resumes.
 There are no legal appendices. The notice ends at Contact.
-Software licensing remains in e's repository and product safety in its docs.
-Old policy routes
-on both hosts redirect to the notice, relevant privacy sections, or the maintained
-software license and sandboxing guide. There is no legal directory. The shared
-privacy route map and product redirect map drive the Worker's public and normalized
-internal-prefix dev redirects. Product policy routes move to the Aro host (the
-local apex in preview); dev redirects omit referrers to avoid product routing
-loops. Sitemaps index only the canonical Aro page, not the old redirect routes.
-
-Code that is part of a feature but not a route lives under its `src/sites`
-owner.
-The generated documentation index supplies the topic order for the desktop
-sidebar, mobile menu, empty search results, sitemap, and `llms.txt`. It also
-routes e's `start/getting-started.md` to `/docs`, so the docs root is the
-repository's guide rather than a page written here.
+There is no footer on the privacy page.
+Software licensing and product documentation remain in each product's repository.
+Retired Aro policy URLs redirect to the notice or an appropriate section.
 
 ## Hosts and URLs
 
-`src/worker.ts` answers every request before Astro. `aro.computer` serves Aro
-and `e.aro.computer` serves e, each at clean paths. e's old home under
-`aro.computer/e` redirects to the same path on `e.aro.computer`, preserving the
-query. A trailing slash redirects to the bare path on either host. Legacy paths
-(Aro's `/blog`; e's retired guide slugs in `src/sites/e/data/docs-aliases.ts`,
-`/docs/safety`, and `/contact`) redirect to their current paths, and every
-response gets the browser security headers.
+`src/worker.ts` maps apex pages and public assets onto the internal `/aro`
+prefix. `/api` and `/_astro` are shared paths. Explicit `/aro` URLs redirect to
+clean URLs; missing paths use Aro's 404 page. All responses receive security headers.
 
-`www.aro.computer` redirects to the apex host before path routing and preserves
-the path and query string.
+`www.aro.computer` redirects to the apex, retaining its path and query.
+Product subdomains redirect every path directly to their product page, retaining
+queries: `diffuse.aro.computer` → `/diffuse`, `e.aro.computer` → `/e`, and
+`wove.aro.computer` → `/wove`. They have no pages, assets, or separate build.
+In Worker preview, the equivalent `*.localhost` aliases stay on the local port.
+The old apex `/e/*` paths redirect to `/e`. Trailing slashes on Aro routes are
+normalized. Aro's retired blog and policy routes retain their redirects.
 
-Both sites have internal prefixes. The Worker maps apex requests onto `/aro`
-and e's host onto `/e`, and redirects a request that names its own prefix to
-the clean path. Components link by public path (`/docs`, not `/e/docs`).
-Missing paths use the current site's 404 page.
+The product placeholder component supplies the cover frame for `/e` and
+`/wove`, with an optional body slot. `EProduct.astro` supplies e's approved banner,
+editable product note, static `ESessionBranches.astro` figure, and repository link.
+Wove retains the empty grey placeholder. Both routes remain noindex during
+product-page design. The shared header's
+BACK link restores the corresponding Software gallery position using its fragment.
 
-Public assets retain their clean URLs even though every site owns a named
-directory under `public`; the Worker applies the same prefix mapping it uses for
-pages. `dist/client/e/pagefind/` is generated by
-`scripts/e/docs/index-docs.mjs`, which indexes compiled articles after a build.
-Moving a route group or source component does not require moving a public asset.
-
-The lab's sitemap and `public/aro/llms.txt` describe its public routes. e owns its
-sitemap, robots, llms.txt, and social image under its route tree. Its
-favicon stays at `public/e/icon.svg` and is linked from e's pages.
-Update these indexes when a public route changes. The artwork does not change
-crawler directives.
+The Aro sitemap and `public/aro/llms.txt` describe the public pages. Update these
+indexes when public routes change; do not index redirects or placeholders.
 
 ## Naming and changes
 
@@ -160,7 +142,3 @@ actual shared consumer.
 Public URLs, API payloads, and legal text are behavior.
 A file move must preserve them. Follow the [development checks](development.md)
 after structural changes.
-
-`e.aro.computer/install.sh` serves the installer from the e repository, cached
-for five minutes. Upstream errors return 502 so `curl -f` fails before the shell
-runs anything. The website does not maintain a separate installer copy.

@@ -1,0 +1,118 @@
+/* Aro content blurs/fades by default; product details slide vertically beneath the fixed header. */
+@view-transition {
+  navigation: auto;
+}
+
+.aro-header {
+  view-transition-name: aro-header;
+}
+
+/* Separate the return pill from the stationary header snapshot so it can appear later. */
+.aro-header-back {
+  view-transition-name: aro-back;
+}
+
+::view-transition-group(aro-header),
+::view-transition-group(aro-back) {
+  animation: none;
+}
+
+::view-transition-old(aro-header),
+::view-transition-old(aro-back) {
+  display: none;
+}
+
+::view-transition-new(aro-header),
+::view-transition-new(aro-back) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes aro-page-out {
+  to {
+    filter: blur(3px);
+  }
+}
+
+@keyframes aro-page-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+::view-transition-group(root) {
+  animation-duration: 250ms;
+}
+
+::view-transition-image-pair(root) {
+  background: var(--page-surface);
+}
+
+::view-transition-old(root) {
+  /* Keep an opaque snapshot beneath the incoming page throughout the crossfade. */
+  animation: aro-page-out 250ms ease-in both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: aro-page-in 250ms ease-out both;
+  mix-blend-mode: normal;
+}
+
+@keyframes aro-product-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes aro-product-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+html[data-product-transition]::view-transition-group(root) {
+  animation-duration: 600ms;
+}
+html[data-product-transition]::view-transition-old(root) {
+  animation: aro-product-out 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html[data-product-transition]::view-transition-new(root) {
+  animation: aro-product-in 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html[data-product-transition="leave"]::view-transition-old(root) {
+  animation-name: aro-product-in;
+  animation-direction: reverse;
+}
+html[data-product-transition="leave"]::view-transition-new(root) {
+  animation-name: aro-product-out;
+  animation-direction: reverse;
+}
+
+/* The VIEW pill clears the header before BACK fades in during the slide's final 120ms. */
+@keyframes aro-back-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-product-transition="enter"]::view-transition-new(aro-back) {
+  animation: aro-back-in 120ms ease-out 480ms both;
+}
+
+/* Hold BACK through the initial return movement, then fade as VIEW crosses the header. */
+html[data-product-transition="leave"]::view-transition-old(aro-back) {
+  display: block;
+  mix-blend-mode: normal;
+  animation: aro-back-in 120ms ease-in 180ms reverse both;
+}
+
+/* Unsupported browsers keep normal navigation; reduced motion opts out. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

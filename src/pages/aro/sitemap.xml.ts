@@ -1,11 +1,11 @@
 /**
  * The aro.computer sitemap, prerendered at build time. Every indexable route is
  * listed; /unsubscribe is deliberately absent (noindex, reachable only through
- * a signed email link). Static entries carry the build time as lastmod; essays
+ * a signed email link). Static entries carry the build time as lastmod; writings
  * carry their publication date. The markup matches what Next emitted.
  */
 import type { APIRoute } from "astro";
-import { posts } from "@/sites/aro/content/posts";
+import { getCollection } from "astro:content";
 
 export const prerender = true;
 
@@ -31,12 +31,13 @@ const routes = [
   { path: "/privacy", priority: 0.5, changeFrequency: "monthly" },
 ];
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
+  const posts = await getCollection("writings");
   const now = new Date();
   const urls = [
     ...routes.map((r) => url(r.path, now, r.changeFrequency, r.priority)),
     ...posts.map((post) =>
-      url(`/writings/${post.slug}`, new Date(post.dateISO), "monthly", 0.7),
+      url(`/writings/${post.id}`, post.data.published, "monthly", 0.7),
     ),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;

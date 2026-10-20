@@ -1,10 +1,10 @@
-/* A quiet policy reading surface, isolated from Aro's dark product and writing pages. */
+/* A cobalt policy surface; the existing reading layout remains independent of the studio. */
 :root {
-  --paper: rgb(248 248 248);
-  --ink: rgb(16 19 28);
-  --muted: rgb(91 94 99);
-  --accent: rgb(84 106 172);
-  color-scheme: light;
+  --paper: #0239d2;
+  --ink: #fff;
+  --muted: #e1e8ff;
+  --accent: #fff;
+  color-scheme: dark;
   background: var(--paper);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -16,12 +16,18 @@
 }
 body {
   margin: 0;
+  background: var(--paper);
   color: var(--muted);
   font:
-    16px/1.5 "Archivo",
+    16px/1.5 Helvetica,
     "Helvetica Neue",
     Arial,
     sans-serif;
+}
+::selection {
+  background: #fff;
+  color: #000;
+  text-shadow: none;
 }
 h1,
 h2,
@@ -49,63 +55,14 @@ code {
   flex-direction: column;
   align-items: center;
   min-height: 100dvh;
-  padding-inline: 32px;
+  padding: 140px 32px 32px;
 }
 .privacy-shell > * {
   width: 100%;
   max-width: 1228px;
 }
-.privacy-header {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: none;
-  height: 64px;
-  margin-bottom: 76px;
-  font-size: 14px;
-}
-/* A smooth opacity falloff avoids the rectangular compositing edge of a backdrop filter. */
-.privacy-header::before {
-  content: "";
-  position: absolute;
-  inset: 0 -32px auto;
-  height: 160px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgb(248 248 248 / 98%) 0%,
-    rgb(248 248 248 / 80%) 20%,
-    rgb(248 248 248 / 50%) 35%,
-    rgb(248 248 248 / 22%) 50%,
-    rgb(248 248 248 / 7%) 65%,
-    rgb(248 248 248 / 1%) 82%,
-    rgb(248 248 248 / 0%) 100%
-  );
-}
-.privacy-header nav {
-  display: flex;
-  gap: 20px;
-}
-.privacy-header a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.privacy-mark {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--ink);
-}
-.privacy-mark svg {
-  width: 26px;
-  height: 22px;
-}
 .privacy-article {
+  font-weight: 700;
   display: grid;
   grid-template-columns: 280px minmax(0, 600px) minmax(0, 1fr);
   gap: 60px 56px;
@@ -118,7 +75,7 @@ code {
 h1 {
   color: var(--ink);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.04em;
 }
@@ -180,7 +137,11 @@ h1 {
   color: var(--ink);
   font-weight: 700;
 }
-.privacy-progress-step:focus-visible,
+.privacy-progress-step:focus-visible {
+  outline: 2px solid var(--ink);
+  /* Keep the focus ring inside the independently scrolling contents rail. */
+  outline-offset: -2px;
+}
 .privacy-prose h2:focus-visible {
   outline: none;
 }
@@ -198,7 +159,7 @@ h1 {
 }
 .privacy-prose h2 {
   color: var(--ink);
-  font-weight: 400;
+  font-weight: 700;
   scroll-margin-top: max(88px, 35dvh);
   font-size: 20px;
   line-height: 30px;
@@ -210,15 +171,6 @@ h1 {
 .privacy-prose a {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.privacy-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: auto;
-  padding: 112px 0 32px;
-  font-size: 13px;
 }
 .privacy-skip {
   position: absolute;
@@ -250,16 +202,6 @@ h1 {
 @media (max-width: 800px) {
   .privacy-shell {
     padding-inline: 24px;
-  }
-  .privacy-header {
-    height: 56px;
-    margin-bottom: 84px;
-  }
-  .privacy-header::before {
-    inset-inline: -24px;
-  }
-  .privacy-header nav {
-    gap: 12px;
   }
   .privacy-article {
     display: block;

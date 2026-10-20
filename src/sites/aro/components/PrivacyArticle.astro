@@ -76,7 +76,10 @@ const { title, lead, updated, sections } = Astro.props;
     let position: number | undefined;
     let previousTime = 0;
     let scheduled = false;
-    let selectedHeading: HTMLElement | undefined;
+    let selectedHeading = headings.find(
+      (heading) => `#${heading.id}` === window.location.hash,
+    );
+    let hasScrolled = false;
     const update = (time: number) => {
       const maxScroll = Math.max(
         0,
@@ -138,6 +141,14 @@ const { title, lead, updated, sections } = Astro.props;
         if (index === current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
+      // Replace the current fragment without scrolling or adding history entries.
+      // Explicit anchor navigation keeps its destination until manual reading resumes.
+      if (hasScrolled && !selectedHeading) {
+        const hash = links[current].hash;
+        if (window.location.hash !== hash) {
+          history.replaceState(history.state, "", hash);
+        }
+      }
       if (position === undefined || reducedMotion.matches) position = target;
       const elapsed = previousTime ? Math.min(64, time - previousTime) : 16;
       previousTime = time;
@@ -200,7 +211,20 @@ const { title, lead, updated, sections } = Astro.props;
       )
         resumeReading();
     });
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("hashchange", () => {
+      selectedHeading = headings.find(
+        (heading) => `#${heading.id}` === window.location.hash,
+      );
+      schedule();
+    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        hasScrolled = true;
+        schedule();
+      },
+      { passive: true },
+    );
     window.addEventListener("resize", pinToStart);
     reducedMotion.addEventListener("change", schedule);
     // Font metrics can change the reading range after the first layout.

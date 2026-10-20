@@ -1,16 +1,9 @@
 ---
 /**
- * Shared frame for Aro's utility pages: a centered mark and the
- * supplied page content. Only the homepage has site-wide footer navigation.
+ * Shared content frame for Aro's utility pages; the document layout owns the header.
  */
-import AroMark from "./AroMark.astro";
 ---
 
 <div class="page">
-  <div class="page-mark">
-    <a href="/" aria-label="Aro">
-      <AroMark />
-    </a>
-  </div>
   <slot />
 </div>

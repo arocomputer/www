@@ -1,0 +1,130 @@
+---
+/** A static conversation tree shows shared history and two retained branches, not file rollback. */
+---
+
+<figure class="e-branches" contenteditable="false">
+  <svg
+    class="branches-desktop"
+    viewBox="0 0 800 230"
+    role="img"
+    aria-labelledby="e-branches-title e-branches-desc"
+  >
+    <title id="e-branches-title">Two paths from the same conversation</title>
+    <desc id="e-branches-desc">
+      Earlier messages form a shared history. A new branch starts at one message
+      while the original branch remains available. Files are not rolled back.
+    </desc>
+    <path class="history" d="M60 108H740" />
+    <path class="alternative" d="M340 108C420 108 410 182 490 182H740" />
+    <g class="history-node">
+      <circle cx="60" cy="108" r="5" />
+      <circle cx="200" cy="108" r="5" />
+      <circle cx="340" cy="108" r="5" />
+      <circle cx="540" cy="108" r="5" />
+      <circle cx="740" cy="108" r="5" />
+    </g>
+    <g class="alternative-node">
+      <circle cx="540" cy="182" r="5" />
+      <circle cx="740" cy="182" r="5" />
+    </g>
+    <text x="60" y="70">
+      Earlier messages
+    </text>
+    <text x="740" y="70" text-anchor="end">
+      Original branch
+    </text>
+    <text x="740" y="220" text-anchor="end">
+      New branch
+    </text>
+  </svg>
+  <svg
+    class="branches-mobile"
+    viewBox="0 0 320 265"
+    role="img"
+    aria-labelledby="e-branches-mobile-title e-branches-mobile-desc"
+  >
+    <title id="e-branches-mobile-title">Two paths from the same conversation</title>
+    <desc id="e-branches-mobile-desc">
+      The conversation splits at an earlier message. Both branches are kept;
+      branching does not undo file edits.
+    </desc>
+    <path class="history" d="M40 28V232" />
+    <path class="alternative" d="M40 106C40 154 210 140 210 188V232" />
+    <g class="history-node">
+      <circle cx="40" cy="28" r="4" />
+      <circle cx="40" cy="67" r="4" />
+      <circle cx="40" cy="106" r="4" />
+      <circle cx="40" cy="184" r="4" />
+      <circle cx="40" cy="232" r="4" />
+    </g>
+    <g class="alternative-node">
+      <circle cx="210" cy="184" r="4" />
+      <circle cx="210" cy="232" r="4" />
+    </g>
+    <text x="64" y="49">
+      Earlier messages
+    </text>
+    <text x="8" y="262">
+      Original branch
+    </text>
+    <text x="178" y="262">
+      New branch
+    </text>
+  </svg>
+</figure>
+
+<style>
+  .e-branches {
+    position: relative;
+    left: 50%;
+    width: min(1040px, calc(100vw - 128px));
+    margin: 40px 0 56px;
+    transform: translateX(-50%);
+    user-select: none;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .history {
+    stroke: #f3ead6;
+  }
+  .alternative {
+    stroke: #779dff;
+  }
+  .history-node {
+    fill: #f3ead6;
+  }
+  .alternative-node {
+    fill: #779dff;
+  }
+  text {
+    fill: #e9e9e9;
+    font:
+      16px Helvetica,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+  }
+  .branches-mobile {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .e-branches {
+      width: calc(100vw - 48px);
+      margin-block: 32px 40px;
+    }
+    .branches-desktop {
+      display: none;
+    }
+    .branches-mobile {
+      display: block;
+    }
+  }
+</style>

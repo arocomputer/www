@@ -15,8 +15,6 @@ jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      E_DOCS_PATH: ${{ github.workspace }}/.e-docs-source
     timeout-minutes: 45
     permissions:
       contents: read
@@ -28,17 +26,8 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Checkout e documentation source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: arocomputer/e
-          ref: main
-          path: .e-docs-source
-          persist-credentials: false
       - name: Prepare workflow tools
         run: python3 scripts/ci/workflows.py --setup
-      - name: Pin documentation revision
-        run: echo "E_DOCS_REF=$(git -C .e-docs-source rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "22"
