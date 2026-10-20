@@ -1,0 +1,68 @@
+---
+/** Reveal artwork-led pages together after their visible images decode; no-JS remains readable. */
+interface Props {
+  background?: string;
+}
+const { background } = Astro.props;
+---
+
+{background && (
+  <link rel="preload" as="image" href={background} fetchpriority="high" />
+)}
+<style is:global>
+  html[data-artwork-pending] {
+    background-image: none !important;
+  }
+  html[data-artwork-pending] body {
+    visibility: hidden;
+  }
+</style>
+<script is:inline define:vars={{ background }}>
+  (() => {
+    const root = document.documentElement;
+    root.dataset.artworkPending = "";
+    let released = false;
+    /** A failed or stalled request must never make the document permanently inaccessible. */
+    function reveal() {
+      released = true;
+      delete root.dataset.artworkPending;
+      clearTimeout(deadline);
+    }
+    const deadline = setTimeout(reveal, 20000);
+    const backgroundImage = background ? new Image() : null;
+    if (backgroundImage) {
+      backgroundImage.fetchPriority = "high";
+      backgroundImage.src = background;
+    }
+    // Attach rejection handling immediately, even if the image fails before DOMContentLoaded.
+    const backgroundReady = backgroundImage
+      ? backgroundImage.decode().catch(() => {})
+      : Promise.resolve();
+    document.addEventListener(
+      "DOMContentLoaded",
+      async () => {
+        if (released) return;
+        const visibleImages = [
+          ...document.querySelectorAll("img[data-transition-image]"),
+        ].filter((image) => {
+          const rect = image.getBoundingClientRect();
+          return (
+            rect.right > 0 &&
+            rect.left < innerWidth &&
+            rect.bottom > 0 &&
+            rect.top < innerHeight
+          );
+        });
+        await Promise.allSettled([
+          backgroundReady,
+          ...visibleImages.map((image) => image.decode()),
+        ]);
+        reveal();
+      },
+      { once: true },
+    );
+    addEventListener("pageshow", (event) => {
+      if (event.persisted) reveal();
+    });
+  })();
+</script>

@@ -54,7 +54,7 @@ lives in [Design](design.md); asset sources and regeneration live in
 | Privacy reading layout and section tracking       | `components/PrivacyArticle.astro`, `styles/privacy.css`                                     |
 | Publication layout and typography                 | `src/pages/aro/writings.astro`, `src/pages/aro/writings/[slug].astro`, `styles/writing.css` |
 | Static article diagrams                           | `components/SaveSequence.astro`, `components/SaveInterruption.astro`                        |
-| Utility and missing pages                         | `components/SiteFrame.astro`                                                                |
+| Utility pages                                     | `components/SiteFrame.astro`                                                                |
 
 Paths are relative to `src/sites/aro` unless specified otherwise. Both root
 layouts import the shared header and transition CSS. The header owns a separate
@@ -108,7 +108,7 @@ Retired Aro policy URLs redirect to the notice or an appropriate section.
 
 `src/worker.ts` maps apex pages and public assets onto the internal `/aro`
 prefix. `/api` and `/_astro` are shared paths. Explicit `/aro` URLs redirect to
-clean URLs; missing paths use Aro's 404 page. All responses receive security headers.
+clean URLs; unknown page URLs redirect home with HTTP 302; missing assets retain HTTP 404. All responses receive security headers.
 
 `www.aro.computer` redirects to the apex, retaining its path and query.
 Product subdomains redirect every path directly to their product page, retaining

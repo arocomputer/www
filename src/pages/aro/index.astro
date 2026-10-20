@@ -2,8 +2,9 @@
 /** Aro's company story over a vertically repeating painting beneath the fixed header. */
 import Aro from "@/sites/aro/layouts/Aro.astro";
 import Home from "@/sites/aro/components/Home.astro";
+import { homePainting } from "@/sites/aro/content/home-artwork";
 ---
 
-<Aro canonical="https://aro.computer/">
+<Aro canonical="https://aro.computer/" painting={homePainting.src}>
   <Home />
 </Aro>

@@ -144,14 +144,17 @@ export default {
       url.pathname = internal;
       request = new Request(url.toString(), request);
     }
-    let response = await astro.fetch(request, env, ctx);
-    const site404 = under(internal, "/aro") ? "/aro/404" : undefined;
-    if (response.status === 404 && site404) {
-      const page = await env.ASSETS.fetch(new URL(site404, url).toString());
-      response = new Response(page.body, {
-        status: 404,
-        headers: page.headers,
-      });
+    const response = await astro.fetch(request, env, ctx);
+    // Recover missing pages without redirecting failed asset or API requests to HTML.
+    if (
+      response.status === 404 &&
+      under(internal, "/aro") &&
+      ["GET", "HEAD"].includes(request.method) &&
+      (request.headers.get("accept")?.includes("text/html") ||
+        !/\.[^/]+$/.test(internal))
+    ) {
+      url.search = "";
+      return redirect(url, "/", 302);
     }
     return withSecurityHeaders(response);
   },

@@ -1,9 +1,4 @@
-/** Share one optimized painting URL between the home canvas and navigation preparation. */
-import { getImage } from "astro:assets";
-import artwork from "@/sites/aro/assets/artwork/painted-repeat.webp";
+/** Share the mirrored, self-contained SVG tile between the root canvas and navigation preparation. */
+import artwork from "@/sites/aro/assets/artwork/painted-canvas.svg?url";
 
-export const homePainting = await getImage({
-  src: artwork,
-  format: "webp",
-  quality: 85,
-});
+export const homePainting = { src: artwork };

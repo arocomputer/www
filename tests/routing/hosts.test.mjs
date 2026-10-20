@@ -241,8 +241,16 @@ test("Aro serves its icon and security policy", async () => {
   assert.match(body, /https:\/\/aro.computer/);
 });
 
-test("unknown Aro paths use the missing page", async () => {
-  assert.equal((await request("/definitely-not-a-route")).statusCode, 404);
+test("unknown Aro pages temporarily redirect home without carrying their query", async () => {
+  const response = await request("/definitely-not-a-route?next=/news");
+  assert.equal(response.statusCode, 302);
+  assert.equal(response.headers.location, "/");
+});
+
+test("missing assets retain their error status instead of redirecting to HTML", async () => {
+  const response = await request("/missing-image.png");
+  assert.equal(response.statusCode, 404);
+  assert.equal(response.headers.location, undefined);
 });
 
 test("trailing slashes normalize on the Aro host", async () => {

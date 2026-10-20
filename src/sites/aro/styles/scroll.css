@@ -1,0 +1,12 @@
+/* Solid surfaces retain native overscroll; artwork pages suppress vertical edge bounce. */
+html {
+  overscroll-behavior: auto;
+}
+
+html[data-painting] {
+  overscroll-behavior-y: none;
+}
+
+html[data-painting] body {
+  background: transparent;
+}

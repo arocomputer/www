@@ -25,6 +25,16 @@ The homepage mark is non-interactive; elsewhere it links home. Keep this geometr
 consistent across surfaces and while scrolling. Allow content and focus targets
 enough clearance beneath it.
 
+At widths up to 640px, replace the right-hand link row with a 32 × 24px black pill
+containing a custom filled left chevron with a 7px visible height, matching capital
+letters. Its expanded hit area is 44px. Tapping reveals
+the same navigation links sliding and fading individually to its left over 220ms,
+with the toggle fixed in place. Each complete pill travels only 4px within its gap;
+never clip, crop, or stretch the pills during the reveal. Reduced motion removes
+the animation. Escape, outside
+clicks, and leaving the header close it; closed links are inert. Desktop navigation
+stays inline.
+
 Weights and sizes establish a specific hierarchy. Bold homepage prose and compact
 product labels coexist with regular-weight writing titles. Do not make every
 heading huge or every surface typographically identical. Use alignment, spacing,
@@ -37,11 +47,45 @@ without making every page or diagram equally loud.
 
 | Surface                | Composition and typography                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Home                   | Full-bleed painting behind black text. Centered prose up to 560px wide, 20px bold with 30px line height. A small capsule heading, opening drop cap, and subsequent paragraph indents supply the editorial character. Paragraph gaps are 16px. The painting follows the article's full height; the copyright and Privacy pill scroll with the page.                                                                             |
+| Home                   | Full-bleed painting behind black text. A centered capsule heading connects to a frosted grey essay panel. The headline uses 9px bold type; essay text is 11px bold black with 1.5 line height, paragraph indents, and 0.8em paragraph gaps. The painting follows the article's full height; the copyright and Privacy pill scroll with the page.                                                                               |
 | Privacy                | Cobalt `#0239d2`, white and pale text, a 600px prose column, and 16px bold body text with 24px line height. Section navigation sits alongside the article on desktop and above the prose on narrow screens. Preserve legal hierarchy, anchors, and qualifiers.                                                                                                                                                                 |
 | Software (`/products`) | Orange `#f74d10`, high-resolution recreations of the original artwork displayed up to 340px, and bold black Helvetica. A viewport-height horizontal gallery starts on Diffuse, followed by e and Wove. One product per viewport creates wide gaps. Mouse drag, wheel, touch, and keyboard browse the collection; no snapping, automatic centering, vertical scrolling, or instructional text. Keep the development qualifiers. |
 | Writing                | Golden `#faae11` with black Helvetica. Periodic-inspired publication spacing: 720px prose, 20px/32px on desktop and 18px/28.8px on mobile. Article titles can reach 940px wide and figures 1120px, constrained by the viewport. Titles and section headings use regular weight. The index and articles have no introduction rail or footer.                                                                                    |
 | Utility pages          | The existing light canvas and restrained reading column beneath the same header. Keep status, confirmation, and error content direct and readable.                                                                                                                                                                                                                                                                             |
+
+Unknown page URLs temporarily redirect to the homepage. There is no custom 404
+canvas or search interface. Missing assets and API requests retain error responses.
+
+Both document layouts share `styles/scroll.css`: solid-color pages retain native
+overscroll and refresh gestures on touch and trackpad devices. Home disables
+vertical overscroll on the root to prevent Safari exposing a plain area beyond
+the artwork; normal page scrolling and horizontal browser gestures remain native.
+Paint solid surfaces on the root
+canvas. Home uses a self-contained SVG tile on that canvas, with the original
+painting followed by its vertical reflection, repeating every 300vw. Keep its
+body transparent so there is no paper layer behind the artwork. Check both page
+edges on a real Safari device.
+The Software gallery retains its own horizontal scrolling behavior.
+
+Artwork-led pages reveal their body only after the home background or visible
+product artwork decodes. Home preloads the same tile used for its root background.
+Use `ArtworkReady.astro` for this first-load contract, alongside navigation
+preparation; do not wait for offscreen diagrams or unrelated assets. Image errors
+and a 20-second stalled-request deadline release the page. With JavaScript disabled,
+content remains visible. Check cold loads as well as prepared navigation.
+
+The homepage headline capsule extends equally from its unchanged centered label
+to align its left edge with the A in the opening “Aro.” Its mirrored inset is
+70.83px within the prose column; on narrow screens retain enough width for the label.
+A grey translucent panel shares that width, overlapping 12px beneath the capsule
+to form a connected dropdown-like shape. Its top corners are square and its bottom
+corners have a 12px radius, matching the 24px-high capsule's ends; backdrop blur
+softens the painting behind it. Use a light grey (230, 230, 230) tint at 75% opacity over a
+22.8px blur with 45% saturation. Preserve backdrop contrast so softened artwork
+remains visible rather than becoming a flat grey fill. The essay lives inside it in black
+11px bold Helvetica, with 1.5 line height and no drop
+cap. The panel grows with its text and uses 24px top padding and 16px side/bottom
+padding.
 
 These are reading measures and compositional relationships, not permission to
 force desktop widths onto a phone. Preserve margins, readable text, and clear

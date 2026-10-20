@@ -5,13 +5,15 @@
  * `og` replaces the
  * default share card when a page has its own (writings); otherwise the site
  * card applies. `robots` is the robots meta content for pages kept out of
- * search (unsubscribe, the 404).
+ * search (such as unsubscribe).
  */
 import Favicon from "@/sites/aro/components/Favicon.astro";
 import wordmarkFont from "@/sites/aro/assets/fonts/aro-wordmark.woff2?url";
 import Header from "@/sites/aro/components/Header.astro";
 import "@/sites/aro/styles/site.css";
+import "@/sites/aro/styles/scroll.css";
 import PageTransitions from "@/sites/aro/components/PageTransitions.astro";
+import ArtworkReady from "@/sites/aro/components/ArtworkReady.astro";
 
 interface Props {
   title?: string;
@@ -20,6 +22,7 @@ interface Props {
   robots?: string;
   nativeSelection?: boolean;
   surface?: "paper" | "orange" | "yellow" | "charcoal";
+  painting?: string;
   favicon?: "orange" | "orange.black" | "yellow" | "yellow.black" | "blue";
   og?: {
     title: string;
@@ -39,6 +42,7 @@ const {
   robots,
   nativeSelection = false,
   surface = "paper",
+  painting,
   favicon = surface === "yellow" ? "yellow.black" : "orange",
   og,
 } = Astro.props;
@@ -56,11 +60,15 @@ const themeColor = {
 <html
   lang="en"
   data-surface={surface}
+  data-painting={painting ? "" : undefined}
   data-native-selection={nativeSelection ? "" : undefined}
-  style={`--page-surface: ${themeColor}; background-color: ${themeColor}`}
+  style={`--page-surface: ${themeColor}; background-color: ${themeColor};${painting ? ` background-image: url("${painting}"); background-size: 100% 300vw; background-repeat: repeat-y;` : ""}`}
 >
   <head>
     <meta charset="utf-8" />
+    {(painting || surface === "orange" || surface === "charcoal") && (
+      <ArtworkReady background={painting} />
+    )}
     <PageTransitions />
     <link
       rel="preload"
