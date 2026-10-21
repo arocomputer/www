@@ -20,8 +20,10 @@ def browser(*args):
     """Run one CLI action without a shell, raising on command or browser errors."""
     result = subprocess.run(
         ["agent-browser", "--session", SESSION, "--json", *args],
-        capture_output=True, text=True, check=True, timeout=45,
+        capture_output=True, text=True, timeout=45,
     )
+    if result.returncode:
+        raise RuntimeError(result.stdout or result.stderr)
     reply = json.loads(result.stdout)
     if not reply.get("success"):
         raise RuntimeError(reply)
@@ -46,7 +48,10 @@ def main():
         script.write_text('''
 // Observe production readiness without changing its timing or behavior.
 window.__aroErrors = [];
-addEventListener("error", event => { if (event.error) window.__aroErrors.push(event.message); });
+addEventListener("error", event => {
+  if (event.error) window.__aroErrors.push(event.message);
+  else if (event.target instanceof HTMLScriptElement) window.__aroErrors.push(`Script failed: ${event.target.src}`);
+}, true);
 new MutationObserver(() => {
   if (document.querySelector("#aro-page-ready") && !document.documentElement.hasAttribute("data-artwork-pending")) {
     window.__aroReady ??= performance.now();

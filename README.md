@@ -36,7 +36,7 @@ tests/            Behavior, routing, and browser regression checks
 docs/             Design, asset maintenance, operations, and privacy ownership
 ```
 
-Routes mirror their public URLs; there is no internal site prefix or dev URL
+Routes mirror their public URLs; there is no internal site prefix or page URL
 rewriter. `/aro/*` remains a compatibility redirect. Keep public URLs stable when
 moving files. Asset source and generated-file ownership is in [Assets](docs/assets.md).
 
@@ -55,7 +55,9 @@ npm audit --audit-level=high
 `./x check` runs formatting, workflow validation, infrastructure tests, lint,
 Astro type checks, behavior tests, build, and built-Worker routing tests. `./x help`
 lists individual stages. Checks never format source or install dependencies.
-Build/sync dependency caches are separate from the live dev server's cache.
+Build/sync dependency caches are separate from the live dev server's cache. A small
+Astro/Vite compatibility hook normalizes absolute component-script URLs in dev;
+it does not route pages or serve public assets.
 
 For rendered UI regressions, install the `agent-browser` CLI and its Chromium
 browser separately, start `npm run preview`, then run:
