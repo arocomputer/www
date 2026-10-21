@@ -124,9 +124,11 @@ async function apiResponse(
   }
   if (url.pathname === "/unsubscribe") {
     url.pathname = "/api/unsubscribe";
-    const response = await astro.fetch(new Request(url, request), env, ctx);
+    const response = withSecurityHeaders(
+      await astro.fetch(new Request(url, request), env, ctx),
+    );
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return withSecurityHeaders(response);
+    return response;
   }
   const root = url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
   const response = Response.json(
