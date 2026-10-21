@@ -44,6 +44,18 @@ Writings live in `src/content/writings/*.mdx`. Required frontmatter is `title`,
 `description`, `category`, and `published`. The content collection drives article
 routes, the index, metadata, and sitemap. Import static figures directly into MDX.
 
+## Shared UI
+
+`BaseLayout` owns document metadata, browser surfaces, and loading. `ProductFrame`
+owns product cover geometry; its cover position and background preserve each
+product’s artwork. `EditableNote` owns native editing behavior and shared prose
+styles, with product-specific content and code styling left in the page component.
+`ProductResources` keeps repository links outside the editing surface.
+
+Reuse these components for the same behavior. Extract another component when
+existing pages repeat a meaningful contract; keep unique artwork and editorial
+content local. Naming conventions are in [AGENTS.md](AGENTS.md).
+
 ## Check changes
 
 ```sh
@@ -69,7 +81,7 @@ BROWSER_TEST_ORIGIN=http://localhost:8791 npm run test:browser
 ```
 
 The focused browser suite checks refresh readiness, mobile footer fit, menu
-collision handling, and gallery VIEW/BACK. It uses a temporary isolated session
+collision handling, product-note editing and undo, and gallery VIEW/BACK. It uses a temporary isolated session
 and closes it when done. Only sandbox-restricted hosts need
 `AGENT_BROWSER_ARGS=--no-sandbox`. Browser checks are separate from `./x check`;
 they require the installed browser. Inspect affected pages at desktop, 390px,

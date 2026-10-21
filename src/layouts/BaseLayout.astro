@@ -5,8 +5,9 @@
  * `og` supplies article metadata while retaining the shared image.
  * `robots` controls indexing for pages such as unsubscribe.
  */
+import type { ComponentProps } from "astro/types";
 import Favicon from "@/components/Favicon.astro";
-import wordmarkFont from "@/assets/fonts/aro-wordmark.woff2?url";
+import wordmarkFont from "@/assets/fonts/wordmark.woff2?url";
 import Header from "@/components/Header.astro";
 import siteStyles from "@/styles/site.css?url";
 import privacyStyles from "@/styles/privacy.css?url";
@@ -23,7 +24,7 @@ interface Props {
   nativeSelection?: boolean;
   surface?: "paper" | "orange" | "yellow" | "charcoal" | "blue";
   painting?: string;
-  favicon?: "orange" | "orange-black" | "yellow" | "yellow-black" | "blue";
+  favicon?: ComponentProps<typeof Favicon>["color"];
   og?: {
     title: string;
     description: string;
@@ -47,7 +48,9 @@ const {
   og,
 } = Astro.props;
 const fullTitle = title ?? "Aro";
-const image = `${SITE}/opengraph-image.png`;
+const socialTitle = og?.title ?? fullTitle;
+const socialDescription = og?.description ?? description;
+const image = `${SITE}/social.png`;
 const publicPath = Astro.url.pathname.replace(/\.html$/, "") || "/";
 const pageUrl = canonical ?? new URL(publicPath, SITE).href;
 // Safari can sample the solid canvas beneath the painting for its browser chrome.
@@ -98,8 +101,8 @@ const themeColor = painting
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:title" content={og?.title ?? fullTitle} />
-    <meta property="og:description" content={og?.description ?? description} />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={socialDescription} />
     <meta property="og:type" content={og?.type ?? "website"} />
     {og && (
       <meta property="article:published_time" content={og.publishedTime} />
@@ -113,8 +116,8 @@ const themeColor = painting
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Aro" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={og?.title ?? fullTitle} />
-    <meta name="twitter:description" content={og?.description ?? description} />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={socialDescription} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content="Aro" />
     <Favicon color={favicon} />

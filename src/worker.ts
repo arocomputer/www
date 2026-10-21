@@ -23,6 +23,8 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 /** Retired Aro paths, keyed by public path. */
 const ARO_REDIRECTS: Record<string, string> = {
+  "/apple-icon.png": "/touch.png",
+  "/opengraph-image.png": "/social.png",
   "/blog": "/writings",
   "/writings/what-it-means-for-software-to-reason": "/writings",
   "/writings/room-to-play": "/writings",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
-import { visibleProductIndex } from "../../src/lib/gallery-position.ts";
+import { visibleProductIndex } from "../../src/lib/galleryPosition.ts";
 
 // Exercise the parser-blocking script shipped by the shared document layout.
 const source = readFileSync(

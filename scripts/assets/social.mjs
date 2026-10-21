@@ -1,5 +1,5 @@
 /**
- * Render aro.computer's share card to public/opengraph-image.png (1200×630):
+ * Render aro.computer's share card to public/social.png (1200×630):
  * the current wordmark, rendered in white, centred on black.
  * The card has no text, so satori needs no font. Run `npm run social` after
  * changing src/assets/brand/wordmark.svg and commit the PNG.
@@ -45,4 +45,4 @@ const svg = await satori(
 const png = new Resvg(svg, { fitTo: { mode: "width", value: width } })
   .render()
   .asPng();
-writeFileSync("public/opengraph-image.png", png);
+writeFileSync("public/social.png", png);

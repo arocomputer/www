@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def ensure(name, *, install=True):
     """Locate a pinned tool; download only when installation is explicitly allowed."""
-    spec = json.loads((ROOT / '.github/infra-tools.json').read_text())[name]
+    spec = json.loads((ROOT / '.github/tools.json').read_text())[name]
     machine = {'x86_64': 'amd64', 'amd64': 'amd64', 'aarch64': 'arm64', 'arm64': 'arm64'}[platform.machine().lower()]
     key = f'{platform.system().lower()}-{machine}'
     asset = spec['platforms'][key]

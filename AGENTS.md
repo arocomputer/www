@@ -15,8 +15,10 @@ the guides relevant to the task, then check the implementation.
 - Preserve public routes, legal qualifiers, and consent. See
   [Operations](docs/operations.md) before touching email or subscriptions.
 - Use existing Astro components and CSS. Add dependencies only for a concrete need.
-- Name source files after their purpose. Use lowercase kebab-case, PascalCase
-  components, and Python snake_case. Keep framework filenames unchanged.
+- Name source files after their purpose. Use short lowercase names, camelCase
+  when several words are needed, and PascalCase Astro components. Keep meaningful
+  suffixes such as `.test.mjs` and `.license.txt`. Writing slugs may use hyphens;
+  retain required ecosystem names such as `package-lock.json` and `.well-known`.
 - Comment components, modules, and helpers with their purpose and contract.
   Remove obsolete history and update documentation when a path or behavior changes.
 - Run focused tests for behavior changes. Do not add tests for wording or framework

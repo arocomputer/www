@@ -1,7 +1,7 @@
 /* The three-letter wordmark has drawn regular/bold masters and intermediate weights. */
 @font-face {
   font-family: "Aro Wordmark";
-  src: url("../assets/fonts/aro-wordmark.woff2") format("woff2");
+  src: url("../assets/fonts/wordmark.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: block;

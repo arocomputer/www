@@ -3,9 +3,9 @@
 import { products } from "@/content/products";
 import eName from "@/assets/e/name.svg";
 import { Image, getImage } from "astro:assets";
-import { productCovers, coverOptions } from "@/lib/product-images";
+import { productCovers, coverOptions } from "@/lib/productImages";
 import "@/styles/software.css";
-import { galleryImageOptions } from "@/lib/gallery-images";
+import { galleryImageOptions } from "@/lib/galleryImages";
 
 const covers = new Map(
   await Promise.all(
@@ -118,7 +118,7 @@ const covers = new Map(
 </main>
 
 <script>
-  import { visibleProductIndex } from "@/lib/gallery-position";
+  import { visibleProductIndex } from "@/lib/galleryPosition";
   /** Enhance native scrolling and let empty-space clicks open the nearest visible product. */
   const gallery = document.querySelector<HTMLElement>(
     "[data-software-gallery]",

@@ -74,6 +74,29 @@ new MutationObserver(() => {
                 assert timing["ready"] <= timing["paint"], (path, timing)
             print("PASS: cached refresh presents the ready composition")
 
+            # Both consumers retain native undo and keep links outside the editor.
+            for path in ["/e", "/diffuse"]:
+                browser("open", ORIGIN + path)
+                composed()
+                original = evaluate("document.querySelector('[data-editable-note]').innerHTML")
+                assert evaluate("!document.querySelector('.product-resources a').isContentEditable")
+                evaluate('''(() => {
+                  const note = document.querySelector('[data-editable-note]');
+                  note.focus();
+                  const range = document.createRange();
+                  range.selectNodeContents(note.querySelector('p'));
+                  range.collapse(false);
+                  const selection = getSelection();
+                  selection.removeAllRanges();
+                  selection.addRange(range);
+                  document.execCommand('insertText', false, ' Temporary edit');
+                })()''')
+                assert evaluate("document.querySelector('[data-editable-note]').innerHTML") != original
+                browser("press", "Control+z")
+                assert evaluate("document.querySelector('[data-editable-note]').innerHTML") == original, path
+                assert evaluate("getSelection().isCollapsed"), "Undo left restored text selected"
+            print("PASS: shared product notes preserve native editing and undo")
+
             browser("set", "viewport", "402", "760")
             browser("open", ORIGIN + "/")
             composed()

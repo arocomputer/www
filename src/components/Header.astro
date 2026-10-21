@@ -1,8 +1,8 @@
 ---
 /** One fixed capsule header for every Aro document; the homepage wordmark is not a link. */
 import "@/styles/header.css";
-import { homePainting } from "@/lib/home-image";
-import { galleryImages } from "@/lib/gallery-images";
+import { homePainting } from "@/lib/homeImage";
+import { galleryImages } from "@/lib/galleryImages";
 // Prerendered file routes include .html; normalize them like the dev URLs.
 const path =
   Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";

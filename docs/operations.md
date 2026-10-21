@@ -40,7 +40,7 @@ ignore file, and full history. PR jobs receive no production secrets or persiste
 checkout credentials. Workflow tools are installed with checksum verification by
 `python3 scripts/ci/workflows.py --setup` and tested by `./x infra`.
 
-Check names and `.github/required-checks-ruleset.json` do not establish active
+Check names and `.github/ruleset.json` do not establish active
 GitHub protections. An administrator must verify the live rulesets, authenticated
 trusted workflows, code-owner review, approval requirements, and bypass policy.
 Do not represent repository configuration as proof of deployed protection.

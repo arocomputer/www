@@ -1,0 +1,83 @@
+---
+/** Native editing surface with shared prose styling; edits are temporary until reload. */
+interface Props {
+  label: string;
+  class?: string;
+}
+const { label, class: className } = Astro.props;
+---
+
+<section
+  class:list={["editable-note", className]}
+  data-editable-note
+  contenteditable="true"
+  role="textbox"
+  aria-label={label}
+  aria-multiline="true"
+  spellcheck="true"
+  tabindex="0"
+>
+  <slot />
+</section>
+
+<script>
+  /** Preserve native undo while leaving a caret rather than a selected restored passage. */
+  document
+    .querySelectorAll<HTMLElement>("[data-editable-note]")
+    .forEach((note) => {
+      note.addEventListener("input", (event) => {
+        if ((event as InputEvent).inputType !== "historyUndo") return;
+        const selection = window.getSelection();
+        if (
+          selection?.anchorNode &&
+          selection.focusNode &&
+          note.contains(selection.anchorNode) &&
+          note.contains(selection.focusNode)
+        )
+          selection.collapseToEnd();
+      });
+    });
+</script>
+
+<style>
+  .editable-note {
+    width: min(100%, 720px);
+    margin: 48px auto 0;
+    color: #e9e9e9;
+    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    caret-color: #e9e9e9;
+  }
+
+  .editable-note:focus {
+    outline: none;
+  }
+
+  .editable-note :global(h2) {
+    margin: 0 0 20px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .editable-note :global(p) {
+    margin: 0 0 20px;
+  }
+
+  .editable-note :global(p + h2) {
+    margin-top: 48px;
+  }
+
+  @media (max-width: 520px) {
+    .editable-note {
+      margin-top: 32px;
+      font-size: 18px;
+    }
+    .editable-note :global(h2) {
+      font-size: 28px;
+    }
+  }
+</style>

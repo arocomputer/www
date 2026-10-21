@@ -103,12 +103,12 @@ test("the Aro product directory lists current products, not archived Aero", asyn
 
 test("Aro public files keep their clean root URLs", async () => {
   for (const path of [
-    "/apple-icon.png",
+    "/touch.png",
     "/icon.svg",
     "/wordmark.svg",
     "/llms.txt",
     "/lockup.svg",
-    "/opengraph-image.png",
+    "/social.png",
     "/robots.txt",
   ]) {
     const response = await request(path);
@@ -264,5 +264,17 @@ test("unknown API and bundle requests never become homepage redirects", async ()
     const response = await request(path);
     assert.equal(response.statusCode, 404, path);
     assert.equal(response.headers.location, undefined, path);
+  }
+});
+
+test("renamed public images preserve previously published URLs", async () => {
+  for (const [oldPath, newPath] of [
+    ["/apple-icon.png", "/touch.png"],
+    ["/opengraph-image.png", "/social.png"],
+  ]) {
+    await assertRedirect(oldPath, undefined, newPath);
+    const response = await request(newPath);
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers["content-type"], /image\/png/);
   }
 });
