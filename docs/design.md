@@ -79,6 +79,7 @@ uppercase caption is centered at the top, with the number of independently mappe
 characters as a superscript exponent on 3. There is no typing hint or home link.
 Controls have square corners; the weight track has no visible thumb. Keep the
 specimen free of focus outlines while retaining keyboard focus on the controls.
+Its textured favicon uses the light canvas and ink colors in either theme.
 
 ## Loading and navigation
 
