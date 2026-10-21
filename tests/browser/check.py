@@ -1,4 +1,4 @@
-"""Check rendered loading, footer, menu, and VIEW/BACK contracts against a running preview.
+"""Check loading, navigation, layout, and editable wordmark behavior against a running preview.
 
 Requires agent-browser with Chromium installed. Uses a unique temporary session;
 set BROWSER_TEST_ORIGIN for another port and AGENT_BROWSER_ARGS only if needed.
@@ -145,6 +145,81 @@ new MutationObserver(() => {
             composed()
             assert evaluate("getComputedStyle(document.querySelector('.aro-header-back')).transitionDuration.split(',').every(value => parseFloat(value) === 0)"), "Reduced motion still animates Back"
             print("PASS: reduced-motion header")
+
+            browser("open", ORIGIN + "/font")
+            composed()
+            browser("wait", "--fn", "document.fonts.check('700 100px \"Aro Specimen\"', 'Hello')")
+            corner = evaluate("(() => {const r = document.querySelector('.font-stage').getBoundingClientRect(); return {x: r.left + 1, y: r.top + 1};})()")
+            browser("mouse", "move", str(corner["x"]), str(corner["y"]))
+            browser("mouse", "down")
+            browser("mouse", "up")
+            assert evaluate("document.activeElement.id") == "font-specimen", "Clicking the canvas did not focus the editor"
+            browser("press", "End")
+            browser("press", "x")
+            assert evaluate("document.querySelector('#font-specimen').value") == "x", "First typing appended to the default logo"
+            browser("press", "Control+z")
+            assert evaluate("document.querySelector('#font-specimen').value") == "aro", "Replacing the default broke undo"
+            text = "Hello, WORLD! 123 — café Ελληνικά 中文 🎉\nAnything you want."
+            browser("fill", "#font-specimen", text)
+            assert evaluate("document.querySelector('#font-specimen').value") == text, "The specimen changed the original text"
+            evaluate("document.querySelector('#font-specimen').setSelectionRange(2, 2)")
+            browser("press", "ArrowLeft")
+            assert evaluate("document.querySelector('#font-specimen').selectionStart") == 1, "Left arrow did not move the caret"
+            browser("press", "ArrowRight")
+            assert evaluate("document.querySelector('#font-specimen').selectionStart") == 2, "Right arrow did not move the caret"
+            browser("press", "Shift+ArrowRight")
+            assert evaluate("document.querySelector('#font-specimen').selectionEnd") == 3, "Shift-arrow did not extend selection"
+            browser("press", "a")
+            assert evaluate("document.querySelector('#font-specimen').value") == text[:2] + "a" + text[3:], "Typing did not replace the selected character"
+            browser("press", "Control+z")
+            assert evaluate("document.querySelector('#font-specimen').value") == text, "Native undo changed the original text"
+            browser("press", "Control+a")
+            browser("press", "Control+c")
+            browser("press", "Backspace")
+            browser("press", "Control+v")
+            assert evaluate("document.querySelector('#font-specimen').value") == text, "Copy/paste did not preserve the original text"
+            browser("fill", "#font-specimen", "first\nsecond")
+            browser("press", "End")
+            browser("press", "ArrowUp")
+            assert evaluate("document.querySelector('#font-specimen').selectionStart") <= 5, "Up arrow did not reach the first line"
+            browser("press", "ArrowDown")
+            assert evaluate("document.querySelector('#font-specimen').selectionStart") >= 6, "Down arrow did not reach the second line"
+            browser("fill", "#font-specimen", "x" * 100)
+            assert evaluate("document.querySelector('#font-specimen').value.length") == 100, "The editor still limits text to 64 characters"
+            browser("focus", "#font-weight")
+            browser("press", "Home")
+            assert evaluate("getComputedStyle(document.querySelector('#font-specimen')).fontWeight") == "400"
+            browser("press", "End")
+            assert evaluate("document.querySelector('#font-weight-value').value") == "700"
+            browser("click", ".font-theme")
+            assert evaluate("document.querySelector('.font-theme').getAttribute('aria-pressed')") == "true"
+            assert evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(25, 25, 25)"
+            browser("click", ".font-theme")
+            assert evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 249, 246)"
+            print("PASS: arbitrary specimen text, caret, undo, keyboard weights, and canvas themes")
+
+            for width, height in [(1440, 900), (390, 844), (320, 568), (844, 390)]:
+                browser("set", "viewport", str(width), str(height))
+                browser("fill", "#font-specimen", "aro" * 20 + "\nroar")
+                assert evaluate("document.documentElement.scrollWidth <= innerWidth"), "Specimen overflows horizontally"
+                assert evaluate("document.querySelector('.font-footer').getBoundingClientRect().bottom <= innerHeight"), "Specimen controls fall below the viewport"
+                assert evaluate("document.querySelector('#font-specimen').scrollWidth <= document.querySelector('#font-specimen').clientWidth + 1"), "Long specimen is clipped"
+                assert evaluate("document.querySelector('#font-specimen').scrollHeight <= document.querySelector('#font-specimen').clientHeight + 1"), "Multiline specimen is clipped"
+            browser("fill", "#font-specimen", "")
+            assert evaluate("document.querySelector('#font-specimen').value === '' && !document.querySelector('#font-specimen').hasAttribute('placeholder')"), "Clearing the specimen left ghost text"
+            browser("fill", "#font-specimen", "hello world " * 100)
+            assert evaluate("parseFloat(getComputedStyle(document.querySelector('#font-specimen')).fontSize) >= 48"), "Long text became unreadably small"
+            assert evaluate("document.querySelector('#font-specimen').scrollHeight > document.querySelector('#font-specimen').clientHeight"), "Long text has no scrolling area"
+            browser("press", "Control+End")
+            browser("press", "x")
+            assert evaluate("document.querySelector('#font-specimen').value.endsWith(' x') && document.querySelector('#font-specimen').scrollTop > 0"), "The last line or caret is unreachable"
+            browser("press", "Tab")
+            assert evaluate("document.activeElement.id") == "font-weight", "The editor traps keyboard focus"
+            download = Path(directory) / "AroSpecimen.woff2"
+            browser("download", ".font-download", str(download))
+            assert download.read_bytes().startswith(b"wOF2"), "Download is not a WOFF2 font"
+            assert evaluate("window.__aroErrors") == [], "Font page reported a JavaScript exception"
+            print("PASS: responsive specimen fitting and the actual WOFF2 download")
         finally:
             browser("close")
 

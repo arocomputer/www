@@ -4,17 +4,18 @@ Current artwork is in `src/assets`, grouped by purpose. Retired concepts and old
 logo variants are recoverable from Git history; they do not belong beside current
 assets. Do not regenerate artwork to change layout spacing.
 
-| Directory                                                     | Source and purpose                                             |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `brand/wordmark.svg`                                          | Generated bold vector of the current Aro wordmark              |
-| `fonts/wordmark.woff2`                                        | Generated variable font used only by the header wordmark       |
-| `home/painting.webp`                                          | Lossless 1024 × 1536 painting master                           |
-| `home/background.svg`                                         | Generated quality-95 painting plus its vertical reflection     |
-| `diffuse/banner.webp`, `e/banner.webp`                        | Approved lossless 2172 × 724 product covers                    |
-| `diffuse/gallery.webp`, `e/gallery.webp`, `wove/gallery.webp` | Approved lossless 1254px gallery masters                       |
-| `diffuse/lockup.svg`                                          | Official exact vector reference for the illustrated cover      |
-| `e/name.svg`                                                  | STIX-derived mathematical e outline; retain `stix.license.txt` |
-| `favicon/`                                                    | Approved painted PNG masters, named by color and background    |
+| Directory                                                     | Source and purpose                                              |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| `brand/wordmark.svg`                                          | Generated bold vector of the current Aro wordmark               |
+| `fonts/wordmark.woff2`                                        | Three-letter variable font for the header                       |
+| `fonts/specimen.woff2`, `fonts/specimen.json`                 | Unicode substitution font and its combination count for `/font` |
+| `home/painting.webp`                                          | Lossless 1024 × 1536 painting master                            |
+| `home/background.svg`                                         | Generated quality-95 painting plus its vertical reflection      |
+| `diffuse/banner.webp`, `e/banner.webp`                        | Approved lossless 2172 × 724 product covers                     |
+| `diffuse/gallery.webp`, `e/gallery.webp`, `wove/gallery.webp` | Approved lossless 1254px gallery masters                        |
+| `diffuse/lockup.svg`                                          | Official exact vector reference for the illustrated cover       |
+| `e/name.svg`                                                  | STIX-derived mathematical e outline; retain `stix.license.txt`  |
+| `favicon/`                                                    | Approved painted PNG masters, named by color and background     |
 
 `public` contains stable URLs. `/wordmark.svg` and `/lockup.svg` are generated
 copies of the current vector; `/icon.svg`, `/favicon.ico`, and `/touch.png`
@@ -45,6 +46,14 @@ font and bold vector, and synchronizes both public vector URLs. Run `npm run soc
 after regenerating it. The font contains only a, r, o, and space, with weights
 400–700. Use real font weight, not synthetic bold, stretching, or added tracking.
 Body text remains Helvetica. Drawing dimensions are maintained in the source JSON.
+The same generator also builds `specimen.woff2` for the `/font` editor and download.
+Its printable Unicode characters map deterministically to the existing a, r, o
+shapes; uppercase logo letters keep their lowercase shape, and spaces remain spaces.
+The original input text is preserved. Unassigned characters use the o shape.
+`specimen.json` records the Unicode version and number of independently substituted
+characters, after lowercasing and excluding whitespace and the three fixed logo
+letters. The caption displays 3 raised to that count, rather than a flat number.
+The specimen font retains the wordmark's original 400–700 weight axis.
 
 Current gallery and Diffuse generation prompts live in `scripts/assets/prompts`.
 The approved rasters, not chat attachment filenames, are the editable reference.

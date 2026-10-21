@@ -1,8 +1,11 @@
-"""Build Aro's three-letter variable wordmark font from compatible drawn masters."""
+"""Build Aro's variable wordmark and its Unicode substitution specimen from drawn masters."""
 
+from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import unicodedata
 
 from fontTools.designspaceLib import (
     AxisDescriptor,
@@ -18,6 +21,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables._f_v_a_r import NamedInstance
+from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 from fontTools.varLib import build
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -134,8 +138,50 @@ def export_svg(master):
         (ROOT / "public" / name).write_text(svg)
 
 
+def export_specimen(wordmark):
+    """Alias printable Unicode to stable logo shapes; count independent substitution choices."""
+    font = deepcopy(wordmark)
+    characters = [
+        chr(code) for code in range(0x110000)
+        if chr(code).isprintable() or chr(code).isspace()
+    ]
+    keys = {char.lower() for char in characters if not char.isspace()} - set("aro")
+    mapping = {}
+    for char in characters:
+        key = char.lower()
+        if char.isspace():
+            mapping[ord(char)] = "space"
+        elif key in ("a", "r", "o"):
+            mapping[ord(char)] = key
+        else:
+            mapping[ord(char)] = "aro"[sha256(key.encode()).digest()[0] % 3]
+    # Format 12 supports the full Unicode repertoire without the BMP table's size limit.
+    table = CmapSubtable.newSubtable(12)
+    table.platformID, table.platEncID, table.language = 3, 10, 0
+    table.cmap = mapping
+    font["cmap"].tables = [table]
+    # Unassigned/newer characters still produce a logo shape instead of a missing box.
+    font["glyf"][".notdef"] = deepcopy(font["glyf"]["o"])
+    font["hmtx"].metrics[".notdef"] = font["hmtx"].metrics["o"]
+    font["gvar"].variations[".notdef"] = deepcopy(font["gvar"].variations["o"])
+    for record in font["name"].names:
+        if record.nameID in (1, 3, 4, 6, 16):
+            record.string = (
+                record.toUnicode().replace("Aro Wordmark", "Aro Specimen")
+                .replace("AroWordmark", "AroSpecimen")
+            )
+    font.save(ASSETS / "fonts/specimen.woff2")
+    (ASSETS / "fonts/specimen.json").write_text(
+        json.dumps({
+            "base": 3,
+            "exponent": len(keys),
+            "unicodeVersion": unicodedata.unidata_version,
+        }, indent=2) + "\n"
+    )
+
+
 def main():
-    """Emit a self-contained WOFF2 with a continuous 400–700 weight axis."""
+    """Emit wordmark/specimen WOFF2s, specimen count, and synchronized bold vectors."""
     design = DesignSpaceDocument()
     axis = AxisDescriptor()
     axis.name, axis.tag = "Weight", "wght"
@@ -179,6 +225,7 @@ def main():
         destination = ASSETS / "fonts/wordmark.woff2"
         destination.parent.mkdir(exist_ok=True)
         font.save(destination)
+        export_specimen(font)
         print(destination.relative_to(ROOT))
     export_svg(SOURCE["masters"][-1])
 
