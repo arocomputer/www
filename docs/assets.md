@@ -35,6 +35,7 @@ python3 scripts/assets/home.py
 bash scripts/assets/icons.sh
 # New page-specific colorways reuse the approved contour and texture (requires ImageMagick).
 python3 scripts/assets/favicon.py --foreground '#242420' --background '#faf9f6' --output src/assets/favicon/white.png
+python3 scripts/assets/favicon.py --foreground '#faf9f6' --background '#242420' --output src/assets/favicon/black.png
 # Requires Node dependencies.
 npm run social
 # Use an isolated Python environment with fontTools and Brotli.
@@ -63,6 +64,8 @@ the chosen colors, and preserves the original alpha contour. Colors accept #RGB
 or #RRGGBB, including black and white; texture remains visible at either extreme.
 Use `--foreground` for the letter and `--background` for the disc. The `/font`
 colorway matches its light canvas (`#faf9f6`) and ink (`#242420`) in both themes.
+`black.png` is the inverse: light lettering on the same dark ink color. Both are
+available as `Favicon` color variants; `/font` continues to use `white`.
 Astro derives the 48px browser and 180px touch icons from the generated master.
 The generator leaves existing colorways and public fallback icons intact.
 Run its palette, texture, alpha, and CLI checks with

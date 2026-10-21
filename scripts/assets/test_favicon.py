@@ -48,15 +48,20 @@ class FaviconTest(unittest.TestCase):
         """The real CLI preserves every alpha pixel and produces a deterministic PNG master."""
         script = Path(__file__).with_name("favicon.py")
         original = SOURCE.read_bytes()
-        command = [sys.executable, str(script), "--foreground", "#242420", "--background", "#faf9f6", "--output"]
+        command = [sys.executable, str(script)]
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "white.png"
-            subprocess.run([*command, str(output)], check=True, capture_output=True)
-            self.assertEqual(output.read_bytes(), SOURCE.with_name("white.png").read_bytes())
-            source_alpha = subprocess.check_output(["magick", str(SOURCE), "-alpha", "extract", "-depth", "8", "gray:-"])
-            output_alpha = subprocess.check_output(["magick", str(output), "-alpha", "extract", "-depth", "8", "gray:-"])
-            self.assertEqual(source_alpha, output_alpha)
-        rejected = subprocess.run([*command, str(SOURCE)], capture_output=True)
+            for name, foreground, background in [
+                ("white.png", "#242420", "#faf9f6"),
+                ("black.png", "#faf9f6", "#242420"),
+            ]:
+                with self.subTest(name=name):
+                    output = Path(directory) / name
+                    subprocess.run([*command, "--foreground", foreground, "--background", background, "--output", str(output)], check=True, capture_output=True)
+                    self.assertEqual(output.read_bytes(), SOURCE.with_name(name).read_bytes())
+                    source_alpha = subprocess.check_output(["magick", str(SOURCE), "-alpha", "extract", "-depth", "8", "gray:-"])
+                    output_alpha = subprocess.check_output(["magick", str(output), "-alpha", "extract", "-depth", "8", "gray:-"])
+                    self.assertEqual(source_alpha, output_alpha)
+        rejected = subprocess.run([*command, "--foreground", "#000", "--background", "#fff", "--output", str(SOURCE)], capture_output=True)
         self.assertEqual(rejected.returncode, 2)
         self.assertEqual(SOURCE.read_bytes(), original)
 

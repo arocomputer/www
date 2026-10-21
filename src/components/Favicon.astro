@@ -7,10 +7,17 @@ import yellow from "@/assets/favicon/yellow.png";
 import yellowBlack from "@/assets/favicon/yellowBlack.png";
 import blue from "@/assets/favicon/blue.png";
 import white from "@/assets/favicon/white.png";
+import black from "@/assets/favicon/black.png";
 
 interface Props {
   color?:
-    "orange" | "orange-black" | "yellow" | "yellow-black" | "blue" | "white";
+    | "orange"
+    | "orange-black"
+    | "yellow"
+    | "yellow-black"
+    | "blue"
+    | "white"
+    | "black";
 }
 
 const { color = "orange" } = Astro.props;
@@ -21,6 +28,7 @@ const favicon = {
   "yellow-black": yellowBlack,
   blue,
   white,
+  black,
 }[color];
 
 const icon = await getImage({ src: favicon, width: 48, format: "png" });
