@@ -131,10 +131,8 @@ jobs:
           PY
           python3 - "${changed_files[@]}" "$RUNNER_TEMP/dependency-summary.md" <<'PY'
           import json
-          import re
           import subprocess
           import sys
-          import tomllib
           from pathlib import Path
 
           rows = set()
@@ -150,40 +148,6 @@ jobs:
                   if before != after:
                       rows.add((name, ', '.join(before) or '—', ', '.join(after) or '—'))
 
-          def cargo_versions(text):
-              data = tomllib.loads(text)
-              packages = {}
-              for package in data.get('package', []):
-                  key = package['name']
-                  packages.setdefault(key, set()).add(package['version'])
-              return {name: sorted(versions) for name, versions in packages.items()}
-
-          def go_versions(text):
-              packages, in_require = {}, False
-              for line in text.splitlines():
-                  line = line.split('//', 1)[0].strip()
-                  if not line:
-                      continue
-                  if line == ')':
-                      in_require = False
-                      continue
-                  if line.startswith('require '):
-                      line = line[len('require '):].strip()
-                      if line == '(':
-                          in_require = True
-                          continue
-                  elif not in_require:
-                      continue
-                  fields = line.split()
-                  if len(fields) >= 2 and fields[1].startswith('v'):
-                      packages[fields[0]] = [fields[1]]
-              return packages
-
-          def pip_versions(text):
-              return {m.group(1).lower().replace('_', '-'): [m.group(2)]
-                      for line in text.splitlines()
-                      if (m := re.match(r'^([A-Za-z0-9_.-]+)==([^\s;]+)', line))}
-
           for path in sys.argv[1:-1]:
               try:
                   before, after = read_blob(f'HEAD:{path}'), read_blob(f':{path}')
@@ -193,12 +157,6 @@ jobs:
                   old, new = json.loads(before), json.loads(after)
                   for group in ('dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'):
                       add_changes(old.get(group, {}), new.get(group, {}))
-              elif path.endswith('Cargo.lock'):
-                  add_changes(cargo_versions(before), cargo_versions(after))
-              elif path.endswith('go.mod'):
-                  add_changes(go_versions(before), go_versions(after))
-              elif path.endswith('requirements.lock'):
-                  add_changes(pip_versions(before), pip_versions(after))
 
           ordered = sorted(rows)
           lines = ['### Updated packages']

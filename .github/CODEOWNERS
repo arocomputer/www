@@ -1,10 +1,6 @@
-# Every change needs the maintainer's eyes; these paths are the surface a
-# visitor reads, and the guides in them are rendered from arocomputer/e, so a
-# change here decides what the documentation site publishes.
+# All site, asset, documentation, and operational changes belong to the maintainer.
 
 *                     @fschrhunt
-
-# The import from e's docs/ and the pages that render it.
 
 # Deployment: a merge to main ships the Worker through .github/workflows/deploy.yml.
 /src/worker.ts        @fschrhunt

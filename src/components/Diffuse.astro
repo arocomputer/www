@@ -1,0 +1,223 @@
+---
+/** Diffuse's cover and editable note; browser edits are temporary and reset on reload. */
+import banner from "@/assets/diffuse/banner.webp";
+import { Image } from "astro:assets";
+import { coverOptions } from "@/lib/product-images";
+import DiffuseContext from "./diagrams/DiffuseContext.astro";
+import DiffuseVerification from "./diagrams/DiffuseVerification.astro";
+import "@/styles/diffuse-diagrams.css";
+---
+
+<main id="main" tabindex="-1" aria-label="Diffuse" class="diffuse-page">
+  <h1 class="diffuse-hero">
+    <Image
+      class="diffuse-banner"
+      src={banner}
+      {...coverOptions}
+      alt="Diffuse"
+      priority
+      data-transition-image
+    />
+  </h1>
+  <!-- One native editing surface keeps typing, deletion, and undo in the browser. -->
+  <section
+    class="diffuse-note"
+    contenteditable="true"
+    role="textbox"
+    aria-label="About Diffuse, editable note"
+    aria-multiline="true"
+    spellcheck="true"
+    tabindex="0"
+  >
+    <h2>What is Diffuse?</h2>
+    <p>
+      Diffuse is a code reviewer for your pull requests. It reads the change
+      alongside the rest of your codebase, investigates what might break, and
+      checks its findings before posting a review. The feedback arrives on
+      GitHub, where you can read it alongside the code and decide what to do
+      next.
+    </p>
+
+    <h2>The code around the change</h2>
+    <p>
+      A few changed lines can affect something several files away. Diffuse uses
+      the surrounding repository to investigate a pull request, including the
+      project guidance you’ve already written. It looks for problems in how the
+      change behaves, with review passes for correctness, security, and tests.
+    </p>
+    <p>
+      Each review belongs to a particular version of the code. That gives you a
+      clear reference when you’re reading a finding or coming back after another
+      round of changes.
+    </p>
+
+    <DiffuseContext />
+
+    <h2>A second look</h2>
+    <p>
+      Diffuse uses Codex and Claude Code together. One investigates the change;
+      the other checks the proposed findings in a separate review. You choose
+      which takes the first pass. Findings are checked against the code and
+      filtered for duplicates before they reach the pull request.
+    </p>
+    <p>
+      We want a review to give you something worth looking at: where a problem
+      is, what could go wrong, and the evidence behind it.
+    </p>
+
+    <DiffuseVerification />
+
+    <h2>Your project, your rules</h2>
+    <p>
+      Choose which repositories Diffuse reviews, which files it skips, and how
+      serious an issue needs to be before it gets reported. You can include
+      draft pull requests or leave them alone until they’re ready. Review
+      settings live with the project, so the team can read and change them
+      together.
+    </p>
+    <p>
+      Use automatic reviews, or ask for one when you need it by commenting{" "}
+      <code>@diffuse review</code> on a pull request. Diffuse brings the
+      findings back to GitHub. The decision about what to change and when to
+      merge stays with you.
+    </p>
+
+    <h2>Run it yourself</h2>
+    <p>
+      Diffuse runs on your own infrastructure with Docker Compose. Connect
+      GitHub, sign in to both Codex and Claude Code, and choose the repositories
+      you want reviewed. The source and setup instructions are available in the
+      repository, so you can inspect how it works and configure it for your
+      team.
+    </p>
+  </section>
+  <nav class="diffuse-resources" aria-label="Diffuse resources">
+    <a href="https://github.com/arocomputer/diffuse">GITHUB</a>
+  </nav>
+</main>
+
+<script>
+  // Keep native undo history, but leave a caret instead of selecting restored text.
+  const note = document.querySelector<HTMLElement>(".diffuse-note");
+  note?.addEventListener("input", (event) => {
+    if ((event as InputEvent).inputType !== "historyUndo") return;
+    const selection = window.getSelection();
+    if (
+      selection?.anchorNode &&
+      selection.focusNode &&
+      note.contains(selection.anchorNode) &&
+      note.contains(selection.focusNode)
+    ) {
+      selection.collapseToEnd();
+    }
+  });
+</script>
+
+<style>
+  .diffuse-page {
+    min-height: 100dvh;
+    padding: 60px 64px 64px;
+  }
+
+  /* Preserve the full panorama, with a legible cover height on phones. */
+  .diffuse-hero {
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    min-height: 180px;
+    border-radius: 24px;
+    background: #0c0c11;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .diffuse-banner {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left bottom;
+  }
+
+  /* Plain document styling also applies to paragraphs added while editing. */
+  .diffuse-note {
+    width: min(100%, 720px);
+    margin: 48px auto 0;
+    color: #e9e9e9;
+    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    caret-color: #e9e9e9;
+  }
+
+  .diffuse-note:focus {
+    outline: none;
+  }
+
+  .diffuse-note :global(h2) {
+    margin: 0 0 20px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .diffuse-note :global(p) {
+    margin: 0 0 20px;
+  }
+
+  .diffuse-note :global(p + h2) {
+    margin-top: 48px;
+  }
+
+  .diffuse-note :global(code) {
+    font-size: 0.85em;
+  }
+
+  /* The repository pill stays navigable outside the temporary editing surface. */
+  .diffuse-resources {
+    display: flex;
+    justify-content: center;
+    width: min(100%, 720px);
+    margin: 28px auto 0;
+  }
+
+  .diffuse-resources a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: #000;
+    color: #e9e9e9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  @media (max-width: 520px) {
+    .diffuse-page {
+      padding-top: 90px;
+      padding-inline: 48px;
+    }
+
+    .diffuse-hero {
+      border-radius: 16px;
+    }
+
+    .diffuse-note {
+      margin-top: 32px;
+      font-size: 18px;
+    }
+
+    .diffuse-note :global(h2) {
+      font-size: 28px;
+    }
+  }
+</style>

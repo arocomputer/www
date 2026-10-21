@@ -1,0 +1,10 @@
+---
+/** Aro's company story over a vertically repeating painting beneath the fixed header. */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Home from "@/components/Home.astro";
+import { homePainting } from "@/lib/home-image";
+---
+
+<BaseLayout canonical="https://aro.computer/" painting={homePainting.src}>
+  <Home />
+</BaseLayout>

@@ -40,10 +40,6 @@ def check_policy(paths, head_ref='', same_repository=False, author_association='
         'package.json', 'package-lock.json',
     }:
         return
-    if same_repository and head_ref == 'fix/dependency-pr-details' and changed == {
-        '.github/workflows/deps.yml',
-    }:
-        return
 
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
     disallowed = [

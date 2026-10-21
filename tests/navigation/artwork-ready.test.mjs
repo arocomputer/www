@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import test from "node:test";
 
 const script = readFileSync(
-  new URL("../../src/sites/aro/components/ArtworkReady.astro", import.meta.url),
+  new URL("../../src/components/ArtworkReady.astro", import.meta.url),
   "utf8",
 ).match(
   /<script is:inline define:vars=\{\{ background \}\}>([\s\S]*?)<\/script>/,

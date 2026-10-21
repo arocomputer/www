@@ -16,10 +16,11 @@
     "test": "node --experimental-strip-types --test tests/email/*.test.mjs tests/navigation/*.test.mjs",
     "test:routes": "node --test tests/routing/hosts.test.mjs",
     "pretypecheck": "wrangler types",
-    "social": "node scripts/aro/social.mjs",
+    "social": "node scripts/assets/social.mjs",
     "test:worker": "bash scripts/check-routes.sh",
     "workflows": "python3 scripts/ci/workflows.py",
-    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'"
+    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
+    "test:browser": "python3 tests/browser/check.py"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.0",

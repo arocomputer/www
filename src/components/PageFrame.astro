@@ -1,0 +1,15 @@
+---
+/** Reading column and outer spacing for utility routes. */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<div class="page">
+  <main id="main" tabindex="-1" class={`page-main document-page ${className}`}>
+    <slot />
+  </main>
+</div>

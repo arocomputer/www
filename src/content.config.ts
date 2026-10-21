@@ -4,7 +4,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const writings = defineCollection({
-  loader: glob({ pattern: "*.mdx", base: "./src/sites/aro/content/writings" }),
+  loader: glob({ pattern: "*.mdx", base: "./src/content/writings" }),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1),

@@ -1,0 +1,180 @@
+---
+/** e's product note describes implemented features; visitors' edits last only until reload. */
+import ProductFrame from "./ProductFrame.astro";
+import ESessionBranches from "./diagrams/ESessionBranches.astro";
+import banner from "@/assets/e/banner.webp";
+---
+
+<ProductFrame name="e" banner={banner}>
+  <section
+    class="e-note"
+    contenteditable="true"
+    role="textbox"
+    aria-label="About e, editable note"
+    aria-multiline="true"
+    spellcheck="true"
+    tabindex="0"
+  >
+    <h2>What is e?</h2>
+    <p>
+      e is a coding agent that works in your terminal. Open it in a project and
+      ask it to trace a bug, change some code, or explain a part you haven’t
+      worked on before. It can read and search files, make edits, and run
+      commands, including the tests you already use.
+    </p>
+    <p>
+      The conversation shows the work as it happens. You can read the tool
+      output, stop a turn, and give it another direction.
+    </p>
+
+    <h2>Pick your model</h2>
+    <p>
+      Connect a provider and choose a model with{" "}
+      <code spellcheck="false">/models</code>. e also works with local models
+      through Ollama and LM Studio, or a compatible server you configure
+      yourself. You can switch models during a conversation and keep working
+      from the same history.
+    </p>
+
+    <h2>Come back to it</h2>
+    <p>
+      Sessions are saved locally. Resume one when you return to a project, or go
+      back to an earlier message and try a different approach. The branch you
+      left is still there. You can also fork a conversation into a separate
+      session, or export it as an HTML page.
+    </p>
+    <p>
+      Branching changes the conversation, not your files. Changes to the code
+      stay in the working directory.
+    </p>
+
+    <ESessionBranches />
+
+    <h2>Make it fit</h2>
+    <p>
+      Put project instructions in <code spellcheck="false">AGENTS.md</code> so
+      you don’t have to explain the same conventions each time. Save a repeated
+      request as a prompt template, or write a skill for a longer procedure.
+      These are files you can read, edit, and keep with your project.
+    </p>
+    <p>
+      Extensions can add tools, commands, and hooks. They run as separate
+      programs, so you can write them in the language you know. Themes and
+      keybindings are configurable too.
+    </p>
+
+    <h2>Use it from your own tools</h2>
+    <p>
+      e can run from a script, with a prompt on standard input and a reply on
+      standard output. For an application that needs an ongoing conversation,{" "}
+      <code spellcheck="false">e rpc</code> lets your program create sessions,
+      send messages, and receive events. The Rust SDK gives you the same agent
+      as a library.
+    </p>
+    <p>
+      e is written in Rust and available under the MIT license. The source,
+      build instructions, and extension examples are in the repository.
+    </p>
+  </section>
+  <nav class="e-resources" aria-label="e resources">
+    <a href="https://github.com/arocomputer/e">GITHUB</a>
+  </nav>
+</ProductFrame>
+
+<script>
+  /** Preserve native undo while leaving a caret rather than a selected restored passage. */
+  const note = document.querySelector<HTMLElement>(".e-note");
+  note?.addEventListener("input", (event) => {
+    if ((event as InputEvent).inputType !== "historyUndo") return;
+    const selection = window.getSelection();
+    if (
+      selection?.anchorNode &&
+      selection.focusNode &&
+      note.contains(selection.anchorNode) &&
+      note.contains(selection.focusNode)
+    )
+      selection.collapseToEnd();
+  });
+</script>
+
+<style>
+  /* Match the Diffuse note, including paragraphs added during native editing. */
+  .e-note {
+    width: min(100%, 720px);
+    margin: 48px auto 0;
+    color: #e9e9e9;
+    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    caret-color: #e9e9e9;
+  }
+
+  .e-note:focus {
+    outline: none;
+  }
+
+  .e-note :global(h2) {
+    margin: 0 0 20px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .e-note :global(p) {
+    margin: 0 0 20px;
+  }
+
+  .e-note :global(p + h2) {
+    margin-top: 48px;
+  }
+
+  .e-note :global(code) {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #101010;
+    color: #f3ead6;
+    font-family:
+      ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+      monospace;
+    font-size: 0.9em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* The repository link remains outside the temporary editing surface. */
+  .e-resources {
+    display: flex;
+    justify-content: center;
+    width: min(100%, 720px);
+    margin: 28px auto 0;
+  }
+
+  .e-resources a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: #000;
+    color: #e9e9e9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  @media (max-width: 520px) {
+    .e-note {
+      margin-top: 32px;
+      font-size: 18px;
+    }
+
+    .e-note :global(h2) {
+      font-size: 28px;
+    }
+  }
+</style>

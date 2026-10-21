@@ -2,7 +2,7 @@
 
 This repository serves Aro and product subdomain redirects from one Astro project deployed as a
 Cloudflare Worker (`src/worker.ts`). Start with
-[README.md](README.md) and the [documentation index](docs/README.md). Read only
+[README.md](README.md). Read only
 the guides relevant to the task, then check the implementation.
 
 ## Working rules
@@ -10,10 +10,10 @@ the guides relevant to the task, then check the implementation.
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
 - Read [Design](docs/design.md) before visual or UI changes; preserve its page
   identities and editorial rules.
-- Keep changes simple. Site code belongs in `src/sites`; shared email behavior
-  belongs in `src/shared`. See [Architecture](docs/architecture.md).
+- Keep changes simple. Use the single-site structure in README; server email behavior
+  belongs in `src/server/email`.
 - Preserve public routes, legal qualifiers, and consent. See
-  [Contact and email](docs/contact.md) before touching email or subscriptions.
+  [Operations](docs/operations.md) before touching email or subscriptions.
 - Use existing Astro components and CSS. Add dependencies only for a concrete need.
 - Name source files after their purpose. Use lowercase kebab-case, PascalCase
   components, and Python snake_case. Keep framework filenames unchanged.
@@ -22,7 +22,7 @@ the guides relevant to the task, then check the implementation.
 - Run focused tests for behavior changes. Do not add tests for wording or framework
   behavior. Do not weaken assertions to make a regression pass.
 - Format touched code. Run lint, typecheck, tests, and build before a release.
-  See [Development](docs/development.md) for commands and browser checks.
+  See [README](README.md) for commands and browser checks.
 - Inspect interface changes at desktop and mobile widths, including keyboard and
   reduced motion. Report actual checks and limitations.
 
@@ -36,7 +36,7 @@ the guides relevant to the task, then check the implementation.
 
 ## Releases
 
-Follow [Deployment](docs/deployment.md). Do not merge, publish, send mail, or
+Follow [Operations](docs/operations.md). Do not merge, publish, send mail, or
 deploy without authorization. A merge to `main` deploys production through
 `.github/workflows/deploy.yml`; `npm run deploy` does the same from a machine.
 

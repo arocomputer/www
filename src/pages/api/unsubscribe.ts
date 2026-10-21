@@ -3,7 +3,7 @@ import {
   verifyUnsubToken,
   unsubscribeEmail,
   unsubscribeConfigured,
-} from "@/shared/email/unsubscribe";
+} from "@/server/email/unsubscribe";
 
 export const prerender = false;
 

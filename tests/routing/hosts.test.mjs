@@ -71,11 +71,11 @@ test("the www host redirects to the canonical Aro host", async () => {
 test("the apex serves the e product page at its canonical route", async () => {
   const { response, body } = await page("/e?from=gallery", "aro.computer");
   assert.equal(response.statusCode, 200);
-  assert.match(body, /class="product-placeholder-hero"/);
+  assert.match(body, /class="product-frame-hero"/);
   assert.match(body, /href="\/products#e"/);
 });
 
-test("the apex host serves Aro at clean paths and hides its internal prefix", async () => {
+test("the apex serves direct routes and redirects the retired site prefix", async () => {
   for (const path of ["/", "/products", "/writings", "/privacy"]) {
     const response = await request(path);
     assert.equal(response.statusCode, 200, path);
@@ -104,6 +104,8 @@ test("the Aro product directory lists current products, not archived Aero", asyn
 test("Aro public files keep their clean root URLs", async () => {
   for (const path of [
     "/apple-icon.png",
+    "/icon.svg",
+    "/wordmark.svg",
     "/llms.txt",
     "/lockup.svg",
     "/opengraph-image.png",
@@ -226,7 +228,7 @@ test("former apex e subpaths redirect to the product page", async () => {
 test("Wove is an unindexed placeholder with a return to its gallery position", async () => {
   const { response, body } = await page("/wove");
   assert.equal(response.statusCode, 200);
-  assert.match(body, /class="product-placeholder-hero"/);
+  assert.match(body, /class="product-frame-hero"/);
   assert.match(body, /href="\/products#wove"/);
   assert.match(body, /name="robots" content="noindex"/);
   assert.match(body, /rel="canonical" href="https:\/\/aro.computer\/wove"/);
@@ -255,4 +257,12 @@ test("missing assets retain their error status instead of redirecting to HTML", 
 
 test("trailing slashes normalize on the Aro host", async () => {
   await assertRedirect("/writings/?page=2", undefined, "/writings", "?page=2");
+});
+
+test("unknown API and bundle requests never become homepage redirects", async () => {
+  for (const path of ["/api/missing", "/_astro/missing.js"]) {
+    const response = await request(path);
+    assert.equal(response.statusCode, 404, path);
+    assert.equal(response.headers.location, undefined, path);
+  }
 });

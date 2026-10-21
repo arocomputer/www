@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify the built Worker on both public hosts before publication.
+# Verify the built Worker on the apex and product redirect hosts before publication.
 set -euo pipefail
 route_log=$(mktemp)
 set -m
