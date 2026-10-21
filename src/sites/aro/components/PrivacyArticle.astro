@@ -18,9 +18,13 @@ interface Props {
 const { title, lead, updated, sections } = Astro.props;
 ---
 
-<article class="privacy-article">
+<article
+  class="privacy-article"
+  itemscope
+  itemtype="https://schema.org/Article"
+>
   <header>
-    <h1>{title}</h1>
+    <h1 itemprop="headline">{title}</h1>
     {updated && (
       <p id="updated" class="privacy-updated">
         Last updated: {updated}
@@ -46,7 +50,7 @@ const { title, lead, updated, sections } = Astro.props;
       </a>
     ))}
   </nav>
-  <div class="privacy-prose" id="privacy-policy">
+  <div class="privacy-prose" id="privacy-policy" itemprop="articleBody">
     <p class="privacy-lead">{lead}</p>
     {sections.map((section) => (
       <section aria-labelledby={section.id}>
