@@ -7,8 +7,8 @@ these decisions when reorganizing code. Asset sources are described in [Assets](
 ## Typography and header
 
 Body text uses Helvetica, Helvetica Neue, and Arial fallbacks. The custom Aro
-Wordmark font belongs only to the logo; preserve its proportions and use real
-weights. Do not apply it to navigation or article text.
+Wordmark font belongs to the logo and its `/font` specimen; preserve its proportions
+and use real weights. Do not apply it to navigation or article text.
 
 The black capsule header is fixed 6px from the top and 12px from each side, plus
 device safe areas. Pills are 24px high with 4px gaps; the wordmark pill is 60px wide.
@@ -66,6 +66,19 @@ mobile. Preserve section anchors, the continuous reading ticks, explicit-link
 selection, and manual-scroll hash replacement without adding history entries.
 There are no legal appendices or footer. Policy ownership is in [Privacy](privacy.md).
 Utility pages use a restrained paper reading column beneath the shared header.
+
+Font is a standalone paper or charcoal canvas without the capsule header. Its
+editor preserves arbitrary text, displaying characters as stable substitutions
+of the a, r, o shapes. The downloaded font uses the same mapping. It fits the available
+space using the font's real advances; long text wraps at a readable minimum size
+and scrolls within the editor. Canvas clicks focus the editor, initial typing at
+the end replaces the default logo, and editing retains native navigation,
+selection, clipboard, composition, and undo. Keep the light/dark toggle, 400–700 weight
+slider, and direct WOFF2 download accessible on phones and by keyboard. A small
+uppercase caption is centered at the top, with the number of independently mapped
+characters as a superscript exponent on 3. There is no typing hint or home link.
+Controls have square corners; the weight track has no visible thumb. Keep the
+specimen free of focus outlines while retaining keyboard focus on the controls.
 
 ## Loading and navigation
 

@@ -1,0 +1,187 @@
+---
+/** Preserve arbitrary input while rendering and downloading Aro's three-shape substitution font. */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import fontUrl from "@/assets/fonts/specimen.woff2?url";
+import combinations from "@/assets/fonts/specimen.json";
+import "@/styles/font.css";
+
+const exponent = combinations.exponent.toLocaleString("en-US");
+---
+
+<BaseLayout
+  title="Aro Wordmark / Font"
+  canonical="https://aro.computer/font"
+  description="Preview and download Aro's variable wordmark font."
+  header={false}
+  nativeSelection
+>
+  <style
+    is:inline
+    set:html={`@font-face{font-family:"Aro Specimen";src:url("${fontUrl}") format("woff2");font-weight:400 700;font-style:normal;font-display:block;}`}
+  />
+  <main id="main" class="font-page">
+    <header class="font-toolbar">
+      <button
+        class="font-theme"
+        type="button"
+        aria-label="Switch to dark canvas"
+        aria-pressed="false"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" />
+          <path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" />
+        </svg>
+      </button>
+      <h1 class="font-caption">
+        A typeface with{" "}
+        <span
+          role="math"
+          aria-label={`${combinations.base} to the power of ${exponent}`}
+        >
+          {combinations.base}
+          <sup>{exponent}</sup>
+        </span>{" "}
+        possible combinations
+      </h1>
+      <a class="font-download" href={fontUrl} download="AroSpecimen.woff2">
+        Download font
+      </a>
+    </header>
+
+    <section class="font-stage" aria-label="Wordmark typewriter">
+      <textarea
+        id="font-specimen"
+        class="font-specimen"
+        aria-label="Try the Aro wordmark"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        rows="1"
+        wrap="soft"
+      >aro</textarea>
+    </section>
+
+    <footer class="font-footer">
+      <div class="font-weight">
+        <label for="font-weight">Weight</label>
+        <input
+          id="font-weight"
+          type="range"
+          min="400"
+          max="700"
+          value="700"
+          step="1"
+        />
+        <output for="font-weight" id="font-weight-value">
+          700
+        </output>
+      </div>
+    </footer>
+  </main>
+</BaseLayout>
+
+<script>
+  const specimen =
+    document.querySelector<HTMLTextAreaElement>("#font-specimen")!;
+  const stage = document.querySelector<HTMLElement>(".font-stage")!;
+  const weight = document.querySelector<HTMLInputElement>("#font-weight")!;
+  const output =
+    document.querySelector<HTMLOutputElement>("#font-weight-value")!;
+  const theme = document.querySelector<HTMLButtonElement>(".font-theme")!;
+  const context = document.createElement("canvas").getContext("2d")!;
+
+  let untouched = true;
+
+  /** Fit short specimens; wrap and scroll longer text rather than making it unreadable. */
+  function fitSpecimen() {
+    const lines = (specimen.value || "aro").split("\n");
+    context.font = `${weight.value} 1000px "Aro Specimen"`;
+    const width = Math.max(
+      ...lines.map((line) => context.measureText(line || " ").width),
+    );
+    const size = Math.max(
+      48,
+      Math.min(
+        640,
+        ((stage.clientWidth - 16) / width) * 1000,
+        (stage.clientHeight - 24) / (lines.length * 0.8),
+      ),
+    );
+    specimen.style.fontSize = `${size}px`;
+    const padding = parseFloat(getComputedStyle(stage).paddingBottom);
+    const available = Math.max(48, stage.clientHeight - padding);
+    const scrollTop = specimen.scrollTop;
+    specimen.style.height = "auto";
+    specimen.style.height = `${Math.min(available, specimen.scrollHeight)}px`;
+    specimen.scrollTop = scrollTop;
+  }
+
+  /** Replace the initial logo on first typing at its end, while retaining native undo. */
+  function replaceDefault() {
+    if (
+      untouched &&
+      specimen.value === "aro" &&
+      specimen.selectionStart === 3 &&
+      specimen.selectionEnd === 3
+    )
+      specimen.select();
+  }
+
+  specimen.addEventListener("beforeinput", (event) => {
+    if (event instanceof InputEvent && event.inputType.startsWith("insert"))
+      replaceDefault();
+  });
+  specimen.addEventListener("compositionstart", replaceDefault);
+  specimen.addEventListener("input", (event) => {
+    untouched = false;
+    if (!(event instanceof InputEvent) || !event.isComposing) fitSpecimen();
+  });
+  specimen.addEventListener("compositionend", fitSpecimen);
+  // Keep editing navigation local without canceling the browser's caret/selection behavior.
+  specimen.addEventListener("keydown", (event) => {
+    if (
+      [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+      ].includes(event.key)
+    )
+      event.stopPropagation();
+  });
+  stage.addEventListener("click", (event) => {
+    if (event.target !== stage) return;
+    specimen.focus({ preventScroll: true });
+    specimen.setSelectionRange(specimen.value.length, specimen.value.length);
+  });
+  weight.addEventListener("input", () => {
+    output.value = weight.value;
+    weight.style.setProperty(
+      "--weight-progress",
+      `${((Number(weight.value) - 400) / 300) * 100}%`,
+    );
+    specimen.style.fontWeight = weight.value;
+    fitSpecimen();
+  });
+  theme.addEventListener("click", () => {
+    const dark = theme.getAttribute("aria-pressed") !== "true";
+    document.documentElement.dataset.fontTheme = dark ? "dark" : "light";
+    theme.setAttribute("aria-pressed", String(dark));
+    theme.setAttribute(
+      "aria-label",
+      `Switch to ${dark ? "light" : "dark"} canvas`,
+    );
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#191919" : "#faf9f6");
+  });
+  new ResizeObserver(fitSpecimen).observe(stage);
+  document.fonts
+    .load('700 1000px "Aro Specimen"', "aro")
+    .then(fitSpecimen, fitSpecimen);
+  fitSpecimen();
+</script>

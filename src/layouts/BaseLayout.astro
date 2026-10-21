@@ -4,6 +4,7 @@
  * surface-matched browser chrome, the skip link, and metadata for every page.
  * `og` supplies article metadata while retaining the shared image.
  * `robots` controls indexing for pages such as unsubscribe.
+ * `header` can be disabled for the standalone font specimen.
  */
 import type { ComponentProps } from "astro/types";
 import Favicon from "@/components/Favicon.astro";
@@ -22,6 +23,7 @@ interface Props {
   canonical?: string;
   robots?: string;
   nativeSelection?: boolean;
+  header?: boolean;
   surface?: "paper" | "orange" | "yellow" | "charcoal" | "blue";
   painting?: string;
   favicon?: ComponentProps<typeof Favicon>["color"];
@@ -42,6 +44,7 @@ const {
   canonical,
   robots,
   nativeSelection = false,
+  header = true,
   surface = "paper",
   painting,
   favicon = surface === "yellow" ? "yellow-black" : "orange",
@@ -123,7 +126,7 @@ const themeColor = painting
     <Favicon color={favicon} />
   </head>
   <body>
-    <Header />
+    {header && <Header />}
     <a href="#main" class={surface === "blue" ? "privacy-skip" : "skip-link"}>
       {" "}
       Skip to content{" "}

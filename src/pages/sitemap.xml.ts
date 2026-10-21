@@ -27,6 +27,7 @@ const routes = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/writings", priority: 0.8, changeFrequency: "weekly" },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/font", priority: 0.5, changeFrequency: "monthly" },
   { path: "/robots", priority: 0.3, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.5, changeFrequency: "monthly" },
 ];
