@@ -38,9 +38,12 @@ the guides relevant to the task, then check the implementation.
 
 ## Releases
 
-Follow [Operations](docs/operations.md). Do not merge, publish, send mail, or
-deploy without authorization. A merge to `main` deploys production through
-`.github/workflows/deploy.yml`; `npm run deploy` does the same from a machine.
+Follow [Operations](docs/operations.md). Never deploy directly to Cloudflare from
+an agent, local machine, or ad hoc release directory. Do not run `wrangler deploy`,
+`npm run deploy`, or another direct publishing command. Production deployment
+belongs exclusively to GitHub Actions in `.github/workflows/deploy.yml` after
+an authorized PR merge to `main`. Run checks and merge through the PR workflow;
+let Actions publish the merged commit. Do not merge or send mail without authorization.
 
 Keep the required check names `Build and test` and `Scan for secrets`. Worker
 secrets are set with `wrangler secret put`, never committed or passed to the build.

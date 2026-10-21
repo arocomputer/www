@@ -7,7 +7,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "npm run build && node scripts/preview.mjs",
-    "deploy": "npm run build && wrangler deploy",
     "lint": "eslint",
     "typecheck": "astro check",
     "cf-typegen": "wrangler types",

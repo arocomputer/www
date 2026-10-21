@@ -14,9 +14,9 @@
   --color-link-hover: #fb4b14;
   --color-rule: #a8a7a2;
   --color-rule-strong: #171717;
-  --font-display: Helvetica, "Helvetica Neue", Arial, sans-serif;
-  --font-sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--aro-text-font);
+  --font-sans: var(--aro-text-font);
+  --font-serif: var(--aro-text-font);
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --radius: 0px;
 }
@@ -206,7 +206,7 @@ body {
 /* Slightly larger essay text sits inside the connected frosted panel. */
 .home-description {
   color: #000;
-  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--aro-text-font);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.5;

@@ -59,7 +59,12 @@ test("real sending uses the prepared body and signed unsubscribe headers", async
   });
   assert.deepEqual(result, { ok: true, id: "test-message" });
   assert.deepEqual(sent.to, ["reader@example.invalid"]);
-  assert.match(sent.text, /unsubscribe\?token=/);
+  assert.match(sent.text, /https:\/\/aro\.computer\/unsubscribe\?token=/);
+  assert.match(
+    sent.headers["List-Unsubscribe"],
+    /^<https:\/\/api\.aro\.computer\/unsubscribe\?token=v1\./,
+  );
+  assert.doesNotMatch(sent.headers["List-Unsubscribe"], /\/api\//);
   assert.match(sent.text, /Example sender address/);
   assert.equal(
     sent.headers["List-Unsubscribe-Post"],

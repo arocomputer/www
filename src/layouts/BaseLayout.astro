@@ -3,7 +3,9 @@
  * The document for Aro's studio, software, and utility pages: typography,
  * surface-matched browser chrome, the skip link, and metadata for every page.
  * `og` supplies article metadata while retaining the shared image.
+ * Indexable pages expose linked JSON-LD; all pages advertise the writings feed.
  * `robots` controls indexing for pages such as unsubscribe.
+ * `locale` sets language and direction; `homeAlternates` advertises published home translations.
  * `header` can be disabled for the standalone font specimen.
  */
 import type { ComponentProps } from "astro/types";
@@ -13,11 +15,20 @@ import Header from "@/components/Header.astro";
 import siteStyles from "@/styles/site.css?url";
 import privacyStyles from "@/styles/privacy.css?url";
 import "@/styles/scroll.css";
+import "@/styles/languages.css";
 import "@/styles/print.css";
 import PageTransitions from "@/components/PageTransitions.astro";
 import ArtworkReady from "@/components/ArtworkReady.astro";
+import {
+  siteUrl as SITE,
+  siteDescription as SITE_DESCRIPTION,
+} from "@/lib/site";
+
+import { languages, locales, homePath, type Locale } from "@/content/languages";
 
 interface Props {
+  locale?: Locale;
+  homeAlternates?: boolean;
   title?: string;
   description?: string;
   canonical?: string;
@@ -32,13 +43,14 @@ interface Props {
     description: string;
     type: "article";
     publishedTime: string;
+    modifiedTime?: string;
+    category?: string;
   };
 }
 
-const SITE = "https://aro.computer";
-const SITE_DESCRIPTION =
-  "Aro is an independent software company building tools in the open.";
 const {
+  locale = "en",
+  homeAlternates = false,
   title,
   description = SITE_DESCRIPTION,
   canonical,
@@ -50,12 +62,52 @@ const {
   favicon = surface === "yellow" ? "yellow-black" : "orange",
   og,
 } = Astro.props;
+const copy = languages[locale];
 const fullTitle = title ?? "Aro";
 const socialTitle = og?.title ?? fullTitle;
 const socialDescription = og?.description ?? description;
 const image = `${SITE}/social.png`;
 const publicPath = Astro.url.pathname.replace(/\.html$/, "") || "/";
 const pageUrl = canonical ?? new URL(publicPath, SITE).href;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: "Aro",
+      url: `${SITE}/`,
+      logo: `${SITE}/touch.png`,
+      sameAs: ["https://github.com/arocomputer"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      name: "Aro",
+      url: `${SITE}/`,
+      publisher: { "@id": `${SITE}/#organization` },
+    },
+    {
+      "@type": og ? "Article" : "WebPage",
+      "@id": `${pageUrl}#${og ? "article" : "webpage"}`,
+      url: pageUrl,
+      name: socialTitle,
+      description: socialDescription,
+      inLanguage: locale,
+      isPartOf: { "@id": `${SITE}/#website` },
+      ...(og
+        ? {
+            headline: og.title,
+            datePublished: og.publishedTime,
+            dateModified: og.modifiedTime ?? og.publishedTime,
+            articleSection: og.category,
+            publisher: { "@id": `${SITE}/#organization` },
+            mainEntityOfPage: pageUrl,
+          }
+        : {}),
+    },
+  ],
+};
 // Safari can sample the solid canvas beneath the painting for its browser chrome.
 const themeColor = painting
   ? "#0239d2"
@@ -70,7 +122,8 @@ const themeColor = painting
 
 <!doctype html>
 <html
-  lang="en"
+  lang={locale}
+  dir={copy.direction}
   data-surface={surface}
   data-painting={painting ? "" : undefined}
   data-native-selection={nativeSelection ? "" : undefined}
@@ -103,16 +156,43 @@ const themeColor = painting
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="canonical" href={pageUrl} />
+    {homeAlternates && (
+      <>
+        {locales.map((language) => (
+          <link
+            rel="alternate"
+            hreflang={language}
+            href={`${SITE}${homePath(language)}`}
+          />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={`${SITE}/`} />
+      </>
+    )}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Aro writings"
+      href={`${SITE}/rss.xml`}
+    />
+    {!robots?.includes("noindex") && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+      />
+    )}
     <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={socialDescription} />
     <meta property="og:type" content={og?.type ?? "website"} />
     {og && (
       <meta property="article:published_time" content={og.publishedTime} />
     )}
+    {og?.modifiedTime && (
+      <meta property="article:modified_time" content={og.modifiedTime} />
+    )}
     <meta property="og:url" content={pageUrl} />
     <meta property="og:site_name" content="Aro" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={copy.og} />
     <meta property="og:image" content={image} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -126,10 +206,9 @@ const themeColor = painting
     <Favicon color={favicon} />
   </head>
   <body>
-    {header && <Header />}
+    {header && <Header locale={locale} />}
     <a href="#main" class={surface === "blue" ? "privacy-skip" : "skip-link"}>
-      {" "}
-      Skip to content{" "}
+      {copy.skip}
     </a>
     <div class={surface === "blue" ? "privacy-shell" : "site-shell"}>
       <slot />

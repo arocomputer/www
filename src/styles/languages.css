@@ -1,0 +1,59 @@
+/* Retain Helvetica for Latin text; let each script use the platform's native sans family. */
+:root {
+  --aro-text-font: Helvetica, "Helvetica Neue", Arial, sans-serif;
+}
+:root:lang(ja) {
+  --aro-text-font:
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo,
+    "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+}
+:root:lang(ar) {
+  --aro-text-font: "Geeza Pro", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+}
+
+/* Script shaping needs natural spacing and enough height for marks and wrapped headings. */
+html:not(:lang(en)) .home-headline {
+  height: auto;
+  min-height: 24px;
+  padding-block: 6px;
+  line-height: 1.5;
+}
+:root:is(:lang(ja), :lang(ar))
+  :is(.home-description, .home-headline, .aro-header nav a, .home-footer a) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+:root:is(:lang(ja), :lang(ar)) .home-description {
+  line-height: 1.8;
+  overflow-wrap: normal;
+}
+:root:lang(ar) .home-description {
+  font-size: 13px;
+}
+
+/* Keep the mark and menu at their established positions; Arabic link text reads RTL. */
+.aro-header {
+  direction: ltr;
+}
+:root[dir="rtl"] .aro-menu-links {
+  direction: rtl;
+}
+:root[dir="rtl"] .home-description {
+  text-align: start;
+}
+
+@media (max-width: 640px) {
+  html:not(:lang(en)) .aro-menu-links {
+    max-width: calc(100vw - 60px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Identify English destinations without crowding the compact navigation pills. */
+.aro-header sup,
+.home-footer sup {
+  margin-inline-start: 3px;
+  font-size: 6px;
+  letter-spacing: 0;
+}

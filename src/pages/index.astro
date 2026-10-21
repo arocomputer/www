@@ -5,6 +5,10 @@ import Home from "@/components/Home.astro";
 import { homePainting } from "@/lib/homeImage";
 ---
 
-<BaseLayout canonical="https://aro.computer/" painting={homePainting.src}>
+<BaseLayout
+  homeAlternates
+  canonical="https://aro.computer/"
+  painting={homePainting.src}
+>
   <Home />
 </BaseLayout>

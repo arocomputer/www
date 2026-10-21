@@ -6,7 +6,9 @@ these decisions when reorganizing code. Asset sources are described in [Assets](
 
 ## Typography and header
 
-Body text uses Helvetica, Helvetica Neue, and Arial fallbacks. The custom Aro
+Body text uses Helvetica, Helvetica Neue, and Arial fallbacks for Latin text.
+Japanese and Arabic homepages use native system sans fonts, natural letter spacing,
+and script-appropriate line height; Arabic prose reads right to left. The custom Aro
 Wordmark font belongs to the logo and its `/font` specimen; preserve its proportions
 and use real weights. Do not apply it to navigation or article text.
 
@@ -38,7 +40,8 @@ Paint the root canvas and keep the body transparent. The solid fallback is cobal
 `viewport-fit=cover`, safe-area spacing, and no vertical overscroll bounce on Home.
 Desktop uses at least 100dvh. Mobile uses 100svh with 44px plus safe-area top spacing;
 Privacy and copyright share a flow row, with a 16px minimum gap and 12px plus
-safe-area bottom spacing. Preserve natural scrolling for short screens or enlarged
+safe-area bottom spacing. The homepage detects browser language on entry, with no language control in the footer. Translated headlines and navigation may wrap; never clip translated text
+to preserve a fixed height. Preserve natural scrolling for short screens or enlarged
 text. Safari browser chrome must be checked on a real device.
 
 Software is an orange `#f74d10` horizontal gallery ordered Diffuse, e, Wove. Each

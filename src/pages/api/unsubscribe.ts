@@ -3,6 +3,7 @@ import {
   verifyUnsubToken,
   unsubscribeEmail,
   unsubscribeConfigured,
+  unsubscribeConfirmationUrl,
 } from "@/server/email/unsubscribe";
 
 export const prerender = false;
@@ -35,15 +36,13 @@ export async function POST({ url }: APIContext) {
   return new Response(null, { status: 200, headers });
 }
 
-// A person opening the header URL in a browser lands here — send them to the
-// branded page (which confirms before acting, so a link scanner's GET is safe).
+/** A GET on either URL opens the website confirmation; link scanners cannot change consent. */
 export function GET({ url }: APIContext) {
   const token = url.searchParams.get("token") ?? "";
   return new Response(null, {
     status: 307,
     headers: {
-      Location: new URL(`/unsubscribe?token=${encodeURIComponent(token)}`, url)
-        .href,
+      Location: unsubscribeConfirmationUrl(token),
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
     },
@@ -51,4 +50,12 @@ export function GET({ url }: APIContext) {
 }
 
 /** Reject unsupported methods without disclosing token or recipient data. */
-export const ALL = () => new Response(null, { status: 405 });
+export const ALL = () =>
+  new Response(null, {
+    status: 405,
+    headers: {
+      Allow: "GET, POST",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+    },
+  });

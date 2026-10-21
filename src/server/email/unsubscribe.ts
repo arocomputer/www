@@ -12,6 +12,10 @@ const SITE_URL = (process.env.SITE_URL || "https://aro.computer").replace(
   /\/+$/,
   "",
 );
+const API_URL = (process.env.API_URL || "https://api.aro.computer").replace(
+  /\/+$/,
+  "",
+);
 const SECRET = process.env.UNSUBSCRIBE_SECRET;
 const PREVIOUS_SECRETS = (process.env.UNSUBSCRIBE_PREVIOUS_SECRETS || "")
   .split(",")
@@ -157,9 +161,14 @@ export async function unsubscribeEmail(email: string): Promise<UnsubResult> {
   return { ok: true };
 }
 
+/** The confirmation page always belongs to the website, never to the API hostname. */
+export function unsubscribeConfirmationUrl(token: string): string {
+  return `${SITE_URL}/unsubscribe?token=${encodeURIComponent(token)}`;
+}
+
 /** Link from an email body to the branded unsubscribe page. */
 export function unsubscribeUrl(email: string): string {
-  return `${SITE_URL}/unsubscribe?token=${encodeURIComponent(signUnsubToken(email))}`;
+  return unsubscribeConfirmationUrl(signUnsubToken(email));
 }
 
 /** RFC 8058 one-click headers to attach when sending bulk/marketing email, so
@@ -167,7 +176,7 @@ export function unsubscribeUrl(email: string): string {
 export function unsubscribeHeaders(email: string): Record<string, string> {
   const token = encodeURIComponent(signUnsubToken(email));
   return {
-    "List-Unsubscribe": `<${SITE_URL}/api/unsubscribe?token=${token}>`,
+    "List-Unsubscribe": `<${API_URL}/unsubscribe?token=${token}>`,
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
   };
 }
