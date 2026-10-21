@@ -14,7 +14,8 @@ Software details live on their own page; Privacy keeps its reading layout.
 
 The original studio mockup was created with the built-in image generator on
 October 19, 2026. Its archived crops and the current Software illustrations are
-encoded as lossless WebP. Keep the shapes, fine lines, paper texture, and proportions intact.
+stored as lossless WebP masters. The homepage uses a separately encoded delivery
+copy as described below. Keep the shapes, fine lines, paper texture, and proportions intact.
 
 ## Wordmark
 
@@ -101,8 +102,13 @@ of the cobalt branches, vermilion curves, golden shapes, and cream gouache textu
 without text, UI, or borders. Source output:
 `exec-923b4c23-8df9-4e95-8a18-38bf82feaeb5.png` in the design chat.
 
-`Home.astro` uses an SVG pattern containing the painting followed by its vertical
-reflection. Each 1024 × 3072 pair scales to the viewport width (300vw tall).
+The root canvas uses `painted-canvas.svg`, containing the painting followed by
+its vertical reflection. Rebuild it with `python3 scripts/aro/home-artwork.py`
+(requires `cwebp`). The generator encodes the unchanged lossless master at WebP
+quality 95 with sharp chroma conversion, then embeds that delivery copy once.
+This reduces the image transfer while retaining its original dimensions and
+composition. Keep the lossless master; visually review texture before changing
+encoding settings. Each 1024 × 3072 pair scales to the viewport width (300vw tall).
 Both joins share the same edge pixels, so the artwork can repeat through any
 article length without a hard seam. The source is fetched once; the SVG stays
 decorative and hidden from assistive technology. The article sets the page height,

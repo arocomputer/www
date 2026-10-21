@@ -57,30 +57,32 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
       fill="none"
       aria-hidden="true"
     >
-      <path d="m7.3 2.5.9.9L5.6 6l2.6 2.6-.9.9L3.8 6Z" fill="currentColor" />
+      <path d="M7 2.5 8.3 3.8 6.1 6 8.3 8.2 7 9.5 3.5 6Z" fill="currentColor" />
     </svg>
   </button>
   <nav id="aro-main-navigation" aria-label="Main">
-    <a
-      href="/products"
-      data-navigation-images={JSON.stringify(galleryImages)}
-      draggable="false"
-      aria-current={
-        path === "/products" ? "page" : productPage ? "location" : undefined
-      }
-    >
-      Software
-    </a>
-    <a
-      href="/writings"
-      draggable="false"
-      aria-current={path.startsWith("/writings") ? "page" : undefined}
-    >
-      Writing
-    </a>
-    <a href="mailto:contact@aro.computer" draggable="false">
-      Contact
-    </a>
+    <div class="aro-menu-links">
+      <a
+        href="/products"
+        data-navigation-images={JSON.stringify(galleryImages)}
+        draggable="false"
+        aria-current={
+          path === "/products" ? "page" : productPage ? "location" : undefined
+        }
+      >
+        Software
+      </a>
+      <a
+        href="/writings"
+        draggable="false"
+        aria-current={path.startsWith("/writings") ? "page" : undefined}
+      >
+        Writing
+      </a>
+      <a href="mailto:contact@aro.computer" draggable="false">
+        Contact
+      </a>
+    </div>
   </nav>
 </header>
 
@@ -88,12 +90,35 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
   const header = document.querySelector<HTMLElement>(".aro-header")!;
   const toggle = header.querySelector<HTMLButtonElement>(".aro-menu-toggle")!;
   const navigation = header.querySelector<HTMLElement>("#aro-main-navigation")!;
+  const mark = header.querySelector<HTMLElement>(".aro-header-mark")!;
+  const back = header.querySelector<HTMLElement>(".aro-header-back");
   const mobile = matchMedia("(max-width: 640px)");
+
+  /** Move Back beside the open menu; move the mark away only when that row would overlap it. */
+  function positionControls() {
+    const open = mobile.matches && header.classList.contains("is-menu-open");
+    const backLeft = back
+      ? Math.min(
+          header.clientWidth / 2 - back.offsetWidth / 2,
+          navigation.offsetLeft - 4 - back.offsetWidth,
+        )
+      : navigation.offsetLeft;
+    if (back) {
+      const shift = open
+        ? header.clientWidth / 2 - back.offsetWidth / 2 - backLeft
+        : 0;
+      back.style.setProperty("--back-shift", `${shift}px`);
+    }
+    const hideMark = open && backLeft < mark.offsetWidth + 4;
+    header.classList.toggle("is-mark-hidden", hideMark);
+    mark.inert = hideMark;
+  }
 
   /** The mobile disclosure uses the same links as desktop and restores focus on Escape. */
   function setOpen(open: boolean) {
     header.classList.toggle("is-menu-open", open);
     navigation.inert = mobile.matches && !open;
+    positionControls();
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute(
       "aria-label",
@@ -124,6 +149,7 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
       setOpen(false);
   });
   mobile.addEventListener("change", () => setOpen(false));
+  addEventListener("resize", positionControls);
   addEventListener("pageshow", () => setOpen(false));
   setOpen(false);
 </script>

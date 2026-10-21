@@ -5,6 +5,8 @@ import Favicon from "@/sites/aro/components/Favicon.astro";
 import wordmarkFont from "@/sites/aro/assets/fonts/aro-wordmark.woff2?url";
 import "@/sites/aro/styles/privacy.css";
 import "@/sites/aro/styles/scroll.css";
+import "@/sites/aro/styles/print.css";
+import ArtworkReady from "@/sites/aro/components/ArtworkReady.astro";
 import PageTransitions from "@/sites/aro/components/PageTransitions.astro";
 
 const title = "Aro Privacy Policy";
@@ -17,6 +19,7 @@ const canonical = "https://aro.computer/privacy";
 <html lang="en" style="--page-surface: #0239d2; background-color: #0239d2">
   <head>
     <meta charset="utf-8" />
+    <ArtworkReady />
     <PageTransitions />
     <link
       rel="preload"
@@ -59,6 +62,10 @@ const canonical = "https://aro.computer/privacy";
         <slot />
       </main>
     </div>
+    <script is:inline>
+      // Release cached compositions before the parser's render barrier opens.
+      document.dispatchEvent(new Event("aro:content-ready"));
+    </script>
     <span id="aro-page-ready" hidden></span>
   </body>
 </html>

@@ -4,9 +4,10 @@ import { products } from "./products";
 import eName from "@/sites/aro/assets/e-name.svg";
 
 export const galleryImageOptions = {
-  widths: [340, 680, 1020],
+  widths: [340, 680, 900, 1020],
+  // Match software.css, whose short-height :has() rule wins over the mobile width rule.
   sizes:
-    "(max-height: 450px) and (min-width: 520px) 140px, (max-height: 700px) 24vh, (max-width: 600px) min(300px, 38vh), min(340px, 42vh)",
+    "(max-height: 450px) and (min-width: 520px) 140px, (max-height: 700px) 24vh, (max-width: 600px) min(300px, 38vh, calc(100vw - 48px)), min(340px, 42vh)",
   format: "webp" as const,
   quality: 85,
 };

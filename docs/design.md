@@ -26,11 +26,13 @@ consistent across surfaces and while scrolling. Allow content and focus targets
 enough clearance beneath it.
 
 At widths up to 640px, replace the right-hand link row with a 32 × 24px black pill
-containing a custom filled left chevron with a 7px visible height, matching capital
-letters. Its expanded hit area is 44px. Tapping reveals
-the same navigation links sliding and fading individually to its left over 220ms,
-with the toggle fixed in place. Each complete pill travels only 4px within its gap;
-never clip, crop, or stretch the pills during the reveal. Reduced motion removes
+containing a custom filled left chevron with a 7px visible height and heavier
+arms that visually match the Aro wordmark. Its expanded hit area is 44px. Tapping reveals
+the navigation as one intact row sliding left from the toggle over 220ms,
+matching Back’s easing, with no opacity animation. The row retracts into that
+same edge on close while the toggle stays fixed. A clipped viewport makes the
+pills emerge from that edge without stretching their shapes. Keyboard focus
+rings sit inside the end pills to remain visible. Reduced motion removes
 the animation. Escape, outside
 clicks, and leaving the header close it; closed links are inert. Desktop navigation
 stays inline.
@@ -60,6 +62,10 @@ Both document layouts share `styles/scroll.css`: solid-color pages retain native
 overscroll and refresh gestures on touch and trackpad devices. Home disables
 vertical overscroll on the root to prevent Safari exposing a plain area beyond
 the artwork; normal page scrolling and horizontal browser gestures remain native.
+The painted homepage opts into `viewport-fit=cover` so its root artwork can fill
+Safari's edge areas. Header, article, and footer spacing includes the device's
+safe-area insets. Keep `min-height: 100dvh` and natural overflow: short screens,
+landscape, and enlarged text must still be able to reach the full essay and footer.
 Paint solid surfaces on the root
 canvas. Home uses a self-contained SVG tile on that canvas, with the original
 painting followed by its vertical reflection, repeating every 300vw. Keep its
@@ -67,11 +73,16 @@ body transparent so there is no paper layer behind the artwork. Check both page
 edges on a real Safari device.
 The Software gallery retains its own horizontal scrolling behavior.
 
-Artwork-led pages reveal their body only after the home background or visible
-product artwork decodes. Home preloads the same tile used for its root background.
+Pages reveal their composition only after the wordmark font and, where present,
+the home background or visible product artwork decode. A temporary opaque cover
+keeps the same coordinated visual reveal without marking article text hidden
+from browser reading tools. Home preloads the same tile used for its root background.
+At the end of the body, cached images and a ready font release the cover synchronously
+before the document render barrier opens; cold resources still wait for decoding.
+Do not postpone this check until DOMContentLoaded or unrelated deferred scripts.
 Use `ArtworkReady.astro` for this first-load contract, alongside navigation
-preparation; do not wait for offscreen diagrams or unrelated assets. Image errors
-and a 20-second stalled-request deadline release the page. With JavaScript disabled,
+preparation; do not wait for offscreen diagrams or unrelated assets. Font/image
+errors and a 20-second stalled-request deadline release the page. With JavaScript disabled,
 content remains visible. Check cold loads as well as prepared navigation.
 
 The homepage headline capsule extends equally from its unchanged centered label
@@ -103,7 +114,10 @@ dragging never opens a product. Keep free scrolling without snapping. The URL
 fragment follows the visible product nearest the gallery center using history
 replacement. It must not remain on the entry product after scrolling. After a
 brief pause on a product, prepare that product's page and artwork before VIEW.
-Load the small gallery illustrations eagerly, prepare the return trip after the
+Load the gallery illustrations eagerly, giving the visible product high fetch
+priority and offscreen products low priority (Diffuse is the initial default).
+Use responsive candidates sized for the displayed artwork and device density;
+keep the same encoding quality. Prepare the return trip after the
 current product cover finishes, and prepare header destinations on hover/focus.
 Respect data-saving preferences and keep external Wove navigation external.
 
@@ -113,8 +127,7 @@ description, linking to
 the `#191919` background sampled from the approved reference. The frame is a shallow cover banner
 60px from the top with 64px side margins, 24px corners, and the artwork's 3:1
 aspect ratio to preserve the full composition. A 180px minimum height
-keeps the cover legible on narrow screens. At widths of 520px or less, it starts at 90px to clear the
-second header row, with 48px side margins and 16px corners. The generated cover shows
+keeps the cover legible on narrow screens. At widths of 520px or less, it retains a 90px top inset, with 48px side margins and 16px corners. The generated cover shows
 a citron field, warm cream parallel curves, and a small red disc with a subtle
 printed-paper texture. The cream Diffuse symbol and uppercase wordmark are
 integrated into the generated artwork, using the user-supplied official SVG
@@ -183,8 +196,15 @@ Figures are non-editable inside the editable note; surrounding text keeps its
 native editing behavior. No animation, controls, cards, or instructional captions.
 
 On `/diffuse`, a BACK pill is centered in the fixed header and links to
-`/products`. At widths of 520px or less it sits on a second centered row to
-avoid overlapping the main navigation. It shares the header's pill styling.
+`/products`. On mobile it stays on the top row, sliding left only as far as needed to clear
+expanded navigation by 4px, then returning to center when the menu closes.
+The movement shares the menu's 220ms easing and is immediate with reduced motion.
+When the expanded controls would crowd the wordmark, its full-size pill slides
+left out of view and fades away, returning when the menu closes. The hidden mark
+is inert. Measure the available room on resize; keep normal pill padding and
+retain the mark wherever the controls fit. This also applies to narrow pages
+without a Back link.
+It shares the header's pill styling.
 During entry from the gallery, BACK fades in over the final 120ms of the slide,
 after VIEW passes the header. It appears immediately on direct loads and with
 reduced motion.

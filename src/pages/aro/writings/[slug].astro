@@ -35,15 +35,21 @@ const date = published.toLocaleDateString("en-US", {
   }}
 >
   <main id="main" tabindex="-1" class="writing-article-main">
-    <article class="writing-article">
+    <article
+      class="writing-article"
+      itemscope
+      itemtype="https://schema.org/Article"
+    >
       <header>
-        <h1>{title}</h1>
+        <h1 itemprop="headline">{title}</h1>
         <div class="writing-meta">
           <span>{category}</span>
-          <time datetime={published.toISOString()}>{date}</time>
+          <time itemprop="datePublished" datetime={published.toISOString()}>
+            {date}
+          </time>
         </div>
       </header>
-      <div class="writing-body">
+      <div class="writing-body" itemprop="articleBody">
         <Content />
       </div>
     </article>

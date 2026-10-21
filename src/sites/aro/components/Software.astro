@@ -54,6 +54,7 @@ const covers = new Map(
             <Image
               src={product.catalogArtwork}
               {...galleryImageOptions}
+              fetchpriority={product.name === "Diffuse" ? "high" : "low"}
               loading="eager"
               decoding="sync"
               data-transition-image
@@ -151,7 +152,7 @@ const covers = new Map(
       active = link;
       for (const candidate of links) {
         const image = candidate.querySelector("img");
-        if (image) image.fetchPriority = candidate === link ? "high" : "auto";
+        if (image) image.fetchPriority = candidate === link ? "high" : "low";
       }
       clearTimeout(preparationTimer);
       preparationTimer = setTimeout(() => {
