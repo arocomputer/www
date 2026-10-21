@@ -51,12 +51,15 @@ const publicPath =
   Astro.url.pathname.replace(/^\/aro(?=\/|$)/, "").replace(/\.html$/, "") ||
   "/";
 const pageUrl = canonical ?? new URL(publicPath, SITE).href;
-const themeColor = {
-  paper: "#faf9f6",
-  orange: "#f74d10",
-  yellow: "#faae11",
-  charcoal: "#191919",
-}[surface];
+// Safari can sample the solid canvas beneath the painting for its browser chrome.
+const themeColor = painting
+  ? "#0239d2"
+  : {
+      paper: "#faf9f6",
+      orange: "#f74d10",
+      yellow: "#faae11",
+      charcoal: "#191919",
+    }[surface];
 ---
 
 <!doctype html>

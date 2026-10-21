@@ -64,12 +64,18 @@ vertical overscroll on the root to prevent Safari exposing a plain area beyond
 the artwork; normal page scrolling and horizontal browser gestures remain native.
 The painted homepage opts into `viewport-fit=cover` so its root artwork can fill
 Safari's edge areas. Header, article, and footer spacing includes the device's
-safe-area insets. Keep `min-height: 100dvh` and natural overflow: short screens,
+safe-area insets. Keep `min-height: 100dvh` on desktop and natural overflow: short screens,
 landscape, and enlarged text must still be able to reach the full essay and footer.
+On mobile, use `100svh` for the homepage so expanding browser controls do not
+push its footer down. Start the essay 44px below the top safe area and keep
+copyright and Privacy in one flow row, with a 16px gap after the essay and a
+12px bottom safe-area inset. Taller text and shorter screens retain scrolling.
 Paint solid surfaces on the root
 canvas. Home uses a self-contained SVG tile on that canvas, with the original
 painting followed by its vertical reflection, repeating every 300vw. Keep its
-body transparent so there is no paper layer behind the artwork. Check both page
+body transparent so there is no paper layer behind the artwork. Use the painting's
+cobalt `#0239d2` as its solid root fallback and theme color, so browser chrome
+sampling the canvas does not produce a paper-colored top band. Check both page
 edges on a real Safari device.
 The Software gallery retains its own horizontal scrolling behavior.
 
