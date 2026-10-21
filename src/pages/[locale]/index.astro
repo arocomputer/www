@@ -1,0 +1,25 @@
+---
+/** Prerender the published translations of the company homepage. */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Home from "@/components/Home.astro";
+import { homePainting } from "@/lib/homeImage";
+import { languages, locales, type Locale } from "@/content/languages";
+export function getStaticPaths() {
+  return locales
+    .filter((locale) => locale !== "en")
+    .map((locale) => ({ params: { locale }, props: { locale } }));
+}
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<BaseLayout
+  locale={locale}
+  homeAlternates
+  description={languages[locale].description}
+  painting={homePainting.src}
+>
+  <Home locale={locale} />
+</BaseLayout>

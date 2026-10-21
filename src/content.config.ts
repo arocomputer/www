@@ -10,6 +10,8 @@ const writings = defineCollection({
     description: z.string().min(1),
     category: z.string().min(1),
     published: z.coerce.date(),
+    /** Set when an existing article receives a substantive revision. */
+    updated: z.coerce.date().optional(),
   }),
 });
 

@@ -3,6 +3,12 @@
 import "@/styles/header.css";
 import { homePainting } from "@/lib/homeImage";
 import { galleryImages } from "@/lib/galleryImages";
+import { languages, homePath, type Locale } from "@/content/languages";
+interface Props {
+  locale?: Locale;
+}
+const { locale = "en" } = Astro.props;
+const copy = languages[locale];
 // Prerendered file routes include .html; normalize them like the dev URLs.
 const path =
   Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
@@ -10,7 +16,7 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
 ---
 
 <header class="aro-header">
-  {path === "/" ? (
+  {path === homePath(locale) ? (
     <span class="aro-header-mark" role="img" aria-label="Aro">
       <span class="aro-wordmark" aria-hidden="true">
         aro
@@ -19,8 +25,8 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
   ) : (
     <a
       class="aro-header-mark"
-      href="/"
-      aria-label="Aro home"
+      href={homePath(locale)}
+      aria-label={copy.home}
       draggable="false"
       data-navigation-src={homePainting.src}
     >
@@ -43,7 +49,9 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
   <button
     class="aro-menu-toggle"
     type="button"
-    aria-label="Open navigation"
+    aria-label={copy.open}
+    data-label-open={copy.open}
+    data-label-close={copy.close}
     aria-expanded="false"
     aria-controls="aro-main-navigation"
   >
@@ -57,27 +65,45 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
       <path d="M7 2.5 8.3 3.8 6.1 6 8.3 8.2 7 9.5 3.5 6Z" fill="currentColor" />
     </svg>
   </button>
-  <nav id="aro-main-navigation" aria-label="Main">
+  <nav id="aro-main-navigation" aria-label={copy.main}>
     <div class="aro-menu-links">
       <a
         href="/products"
+        hreflang="en"
+        aria-label={
+          locale === "en" ? undefined : `${copy.software} (${copy.english})`
+        }
         data-navigation-images={JSON.stringify(galleryImages)}
         draggable="false"
         aria-current={
           path === "/products" ? "page" : productPage ? "location" : undefined
         }
       >
-        Software
+        {copy.software}
+        {locale !== "en" && (
+          <sup lang="en" title={copy.english}>
+            EN
+          </sup>
+        )}
       </a>
       <a
         href="/writings"
+        hreflang="en"
+        aria-label={
+          locale === "en" ? undefined : `${copy.writing} (${copy.english})`
+        }
         draggable="false"
         aria-current={path.startsWith("/writings") ? "page" : undefined}
       >
-        Writing
+        {copy.writing}
+        {locale !== "en" && (
+          <sup lang="en" title={copy.english}>
+            EN
+          </sup>
+        )}
       </a>
       <a href="mailto:contact@aro.computer" draggable="false">
-        Contact
+        {copy.contact}
       </a>
     </div>
   </nav>
@@ -119,7 +145,7 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute(
       "aria-label",
-      open ? "Close navigation" : "Open navigation",
+      (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen)!,
     );
   }
   toggle.addEventListener("click", () =>

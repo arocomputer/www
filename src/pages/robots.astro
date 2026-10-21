@@ -12,7 +12,7 @@ const lines = robots.trimEnd().split("\n");
 
 <BaseLayout
   title="Robots / Aro"
-  description="Aro's crawl rules, in full. We welcome AI crawlers, search indexers and user-triggered assistants by name — this page is the file at /robots.txt, rendered for people."
+  description="Aro's crawl rules, in full. Public pages are open to search engines and AI assistants — this page is the file at /robots.txt, rendered for people."
 >
   <PageFrame>
     <h1 class="t-page">Robots</h1>
@@ -21,12 +21,11 @@ const lines = robots.trimEnd().split("\n");
     </p>
 
     <p class={`t-body mt-5`}>
-      Most sites treat <code class="font-mono text-[0.875em]">robots.txt</code>{" "}
-      as a locked door. Ours is closer to a note left on an unlocked one. We
-      build systems that make software legible to the machines that write it,
-      and hiding this site from those machines would be a strange way to start —
-      so the crawlers, indexers and assistants we welcome are listed by name
-      rather than left to a wildcard.
+      Public pages and assets are open to search engines and AI assistants. One
+      wildcard group applies the same rules to every crawler. The API has its
+      own crawl policy at <code>api.aro.computer/robots.txt</code>. Pages marked{" "}
+      <code>noindex</code> remain crawlable so search engines can read that
+      instruction. Crawl permission is a request, not access control.
     </p>
     <p class={`t-body mt-4`}>
       Below is the file exactly as it is served, comments and all. If you are an

@@ -18,7 +18,7 @@
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--aro-text-font);
   -webkit-user-select: none;
   user-select: none;
 }

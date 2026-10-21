@@ -1,5 +1,7 @@
-/** Serve Aro pages and redirect product subdomains to their canonical product pages. */
+/** Serve Aro, its API hostname, and redirects from product subdomains. */
 import astro from "@astrojs/cloudflare/entrypoints/server";
+import { preferredLanguage } from "./lib/language";
+import { homePath } from "./content/languages";
 import { ARO_POLICY_ANCHORS } from "./lib/redirects";
 
 /** Product hosts are redirects only, including all paths on the former e site. */
@@ -11,6 +13,7 @@ const PRODUCT_REDIRECTS = new Map([
   ["e.localhost", "/e"],
   ["wove.localhost", "/wove"],
 ]);
+const API_HOSTS = new Set(["api.aro.computer", "api.localhost"]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
@@ -94,10 +97,57 @@ function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/** Serve API requests without exposing site pages, assets, or HTML fallback redirects. */
+async function apiResponse(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const url = new URL(request.url);
+  const headers = {
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+  };
+  if (
+    url.pathname === "/robots.txt" &&
+    ["GET", "HEAD"].includes(request.method)
+  ) {
+    return withSecurityHeaders(
+      new Response(
+        request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n",
+        {
+          headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
+        },
+      ),
+    );
+  }
+  if (url.pathname === "/unsubscribe") {
+    url.pathname = "/api/unsubscribe";
+    const response = withSecurityHeaders(
+      await astro.fetch(new Request(url, request), env, ctx),
+    );
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+  const root = url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
+  const response = Response.json(
+    root ? { name: "Aro API" } : { error: "Not found" },
+    {
+      status: root ? 200 : 404,
+      headers,
+    },
+  );
+  return withSecurityHeaders(
+    request.method === "HEAD" ? new Response(null, response) : response,
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const host = request.headers.get("host")?.split(":")[0].toLowerCase();
+    if (host && API_HOSTS.has(host)) return apiResponse(request, env, ctx);
     const canonicalHost = host && HOST_REDIRECTS.get(host);
     if (canonicalHost) return redirectHost(url, canonicalHost);
     const productPath = host && PRODUCT_REDIRECTS.get(host);
@@ -121,7 +171,30 @@ export default {
     if (url.pathname.startsWith("/blog/"))
       return redirect(url, `/writings/${url.pathname.slice(6)}`);
 
-    const response = await astro.fetch(request, env, ctx);
+    // Negotiate only the entry URL; explicit translations and API requests keep their identity.
+    const homepage =
+      url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
+    if (homepage && url.searchParams.get("lang") !== "en") {
+      const locale = preferredLanguage(request.headers.get("Accept-Language"));
+      if (locale !== "en") {
+        return withSecurityHeaders(
+          new Response(null, {
+            status: 302,
+            headers: {
+              Location: homePath(locale) + url.search,
+              "Cache-Control": "private, no-store",
+              Vary: "Accept-Language",
+            },
+          }),
+        );
+      }
+    }
+    const response = withSecurityHeaders(await astro.fetch(request, env, ctx));
+    // English entry responses also vary: never reuse one visitor's decision for another.
+    if (homepage) {
+      response.headers.set("Cache-Control", "private, no-store");
+      response.headers.append("Vary", "Accept-Language");
+    }
     // Recover missing pages without redirecting failed asset or API requests to HTML.
     if (
       response.status === 404 &&
@@ -135,6 +208,6 @@ export default {
       url.search = "";
       return redirect(url, "/", 302);
     }
-    return withSecurityHeaders(response);
+    return response;
   },
 } satisfies ExportedHandler<Env>;

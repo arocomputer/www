@@ -36,6 +36,8 @@ bash scripts/assets/icons.sh
 # New page-specific colorways reuse the approved contour and texture (requires ImageMagick).
 python3 scripts/assets/favicon.py --foreground '#242420' --background '#faf9f6' --output src/assets/favicon/white.png
 python3 scripts/assets/favicon.py --foreground '#faf9f6' --background '#242420' --output src/assets/favicon/black.png
+# Refresh the commented ASCII logo in robots.txt from the same painted icon.
+python3 scripts/assets/robots.py
 # Requires Node dependencies.
 npm run social
 # Use an isolated Python environment with fontTools and Brotli.
@@ -43,6 +45,21 @@ python3 -m venv /tmp/aro-font
 /tmp/aro-font/bin/pip install -r scripts/assets/requirements.txt
 /tmp/aro-font/bin/python scripts/assets/wordmark.py
 ```
+
+The robots artwork generator replaces the commented footer after the final
+sitemap directive, without a caption or marker in the served file. The blob and
+lowercase a come from `src/assets/favicon/orange.png`. The source alpha channel
+supplies the uneven outer contour; no circle or ellipse is fitted. Only that
+outer edge uses the printable ASCII ramp ` .-:/+osydmNM`. Inside the blob, paint
+is `M` and the letter is literal whitespace, preventing punctuation streaks in
+the counter, crossbar, and stem. The 90-column, 45-row sampling preserves more
+of the source's asymmetric contour while fitting the desktop transcript column.
+The layout assumes the common 1:2 monospace cell proportions. There are no
+Unicode blocks, Braille, ANSI escapes, or artwork captions; every artwork line
+is a robots comment. Exact proportions still depend on the viewer's font.
+
+The sampling and font-ratio choices follow
+[Chafa's character-rendering guidance](https://hpjansson.org/chafa/man/).
 
 The wordmark generator reads `scripts/assets/wordmark.json`, writes the
 font and bold vector, and synchronizes both public vector URLs. Run `npm run social`

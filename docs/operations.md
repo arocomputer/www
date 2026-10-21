@@ -2,7 +2,10 @@
 
 ## Deployment and redirects
 
-One Cloudflare Worker, `aro`, serves `aro.computer`. `www` redirects to the apex;
+One Cloudflare Worker, `aro`, serves `aro.computer` and `api.aro.computer`.
+The API host exposes `/unsubscribe` and a JSON identity at `/`, excludes crawlers
+with its own robots policy, and returns JSON errors for unknown routes. It never
+serves website pages or static assets. `www` redirects to the apex;
 Diffuse, e, and Wove subdomains redirect to their product pages. These bindings
 are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
 `/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
@@ -12,13 +15,20 @@ Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate t
 site, and check that the source commit is still current before uploading. This
 last check is not atomic across GitHub and Cloudflare. The `Production` environment
 requires `CLOUDFLARE_API_TOKEN` (Worker edit access) and `CLOUDFLARE_ACCOUNT_ID`.
-Local `npm run deploy` also builds and publishes; use only with authorization.
+Never deploy directly from a workstation, agent, or temporary release directory.
+Production publishing runs exclusively in GitHub Actions after an authorized PR
+merge to `main`. Do not run `wrangler deploy`, `npm run deploy`, or equivalent
+publishing commands locally. Use local builds and previews for verification;
+let the Deploy workflow publish the reviewed commit.
 
 Before release run `./x check`, `npm audit --audit-level=high`, and the browser
 checks described in the root README. No build needs runtime email credentials.
 `npm run preview` builds and serves the actual Worker; its helper removes custom
 routes from a generated preview configuration so explicit Host headers remain
-available to routing tests. Product `*.localhost` aliases stay on the local port.
+available to routing tests. Product `*.localhost` aliases stay on the local port. `api.localhost` serves
+the API on that same preview port. The API custom domain in `wrangler.jsonc`
+provisions its DNS binding and certificate when deployed. Keep the existing
+Worker secrets; the API uses the same runtime and unsubscribe keyring.
 
 ## Repository protections
 
@@ -59,7 +69,8 @@ and the audit/build pass. Review other overrides against their actual consumers.
 
 Branch from `origin/main`, describe final behavior and validation, and retain
 accurate attribution. Open PRs only when requested. Do not push to main,
-force-push, bypass checks, merge, deploy, or send campaigns without authorization.
+force-push, bypass checks, merge, or send campaigns without authorization.
+Direct Cloudflare deployment is prohibited; deployment belongs to GitHub Actions.
 Runtime secrets are set with `wrangler secret put`, never committed or included
 in screenshots or logs. Preserve the historical Durable Object migration entries
 in `wrangler.jsonc`; they retire the old rate limiter in deployed environments.
@@ -109,8 +120,12 @@ Review the recipient list and template before a real campaign. The campaign
 preview must validate without sending a message. Sending requires explicit
 user authorization.
 
-`/unsubscribe` is the branded confirmation flow. `/api/unsubscribe` supports
-one-click unsubscribe. Success screens require a receipt tied to the token;
+`aro.computer/unsubscribe` is the branded confirmation flow.
+`api.aro.computer/unsubscribe` supports one-click unsubscribe. New email headers
+use that API URL; `API_URL` can override its origin in isolated test environments.
+Previously delivered `aro.computer/api/unsubscribe` links still invoke the same
+handler directly, because mail providers must not need to follow a POST redirect.
+A safe GET on either endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
 changing a query string alone must not imply a successful unsubscribe.
 
 A one-click POST needs only its authenticated URL, with no session, redirect, or

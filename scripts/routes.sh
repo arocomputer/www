@@ -29,4 +29,7 @@ if [[ "$ready" != true ]]; then
   exit 1
 fi
 
-npm run test:routes
+if ! npm run test:routes; then
+  cat "$route_log"
+  exit 1
+fi
