@@ -15,7 +15,7 @@ assets. Do not regenerate artwork to change layout spacing.
 | `diffuse/gallery.webp`, `e/gallery.webp`, `wove/gallery.webp` | Approved lossless 1254px gallery masters                        |
 | `diffuse/lockup.svg`                                          | Official exact vector reference for the illustrated cover       |
 | `e/name.svg`                                                  | STIX-derived mathematical e outline; retain `stix.license.txt`  |
-| `favicon/`                                                    | Approved painted PNG masters, named by color and background     |
+| `favicon/`                                                    | Painted PNG masters; `white.png` is generated for `/font`       |
 
 `public` contains stable URLs. `/wordmark.svg` and `/lockup.svg` are generated
 copies of the current vector; `/icon.svg`, `/favicon.ico`, and `/touch.png`
@@ -33,6 +33,8 @@ Run from the repository root and commit generated outputs alongside source chang
 python3 scripts/assets/home.py
 # Requires ImageMagick and Python 3.
 bash scripts/assets/icons.sh
+# New page-specific colorways reuse the approved contour and texture (requires ImageMagick).
+python3 scripts/assets/favicon.py --foreground '#242420' --background '#faf9f6' --output src/assets/favicon/white.png
 # Requires Node dependencies.
 npm run social
 # Use an isolated Python environment with fontTools and Brotli.
@@ -54,6 +56,17 @@ The original input text is preserved. Unassigned characters use the o shape.
 characters, after lowercasing and excluding whitespace and the three fixed logo
 letters. The caption displays 3 raised to that count, rather than a flat number.
 The specimen font retains the wordmark's original 400–700 weight axis.
+
+`favicon.py` creates any RGB colorway from the approved orange/cream master.
+It separates the letter from the painted disc, transfers their luminance grain to
+the chosen colors, and preserves the original alpha contour. Colors accept #RGB
+or #RRGGBB, including black and white; texture remains visible at either extreme.
+Use `--foreground` for the letter and `--background` for the disc. The `/font`
+colorway matches its light canvas (`#faf9f6`) and ink (`#242420`) in both themes.
+Astro derives the 48px browser and 180px touch icons from the generated master.
+The generator leaves existing colorways and public fallback icons intact.
+Run its palette, texture, alpha, and CLI checks with
+`python3 -m unittest discover -s scripts/assets -p 'test_favicon.py'`.
 
 Current gallery and Diffuse generation prompts live in `scripts/assets/prompts`.
 The approved rasters, not chat attachment filenames, are the editable reference.
