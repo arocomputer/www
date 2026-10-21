@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 
-POLICY_WORKFLOWS = {'security.yml', 'maintenance-report.yml'}
+POLICY_WORKFLOWS = {'security.yml', 'report.yml'}
 
 
 def needs_build(paths):
@@ -14,7 +14,7 @@ def needs_build(paths):
             continue
         if path.startswith('scripts/ci/'):
             continue  # Quality always runs these tools and their regression tests.
-        if path in {'.github/CODEOWNERS', '.github/workflows/deps.yml', '.github/infra-tools.json', '.github/pull_request_template.md'}:
+        if path in {'.github/CODEOWNERS', '.github/workflows/deps.yml', '.github/tools.json', '.github/pull_request_template.md'}:
             continue
         if path.startswith('.github/workflows/') and Path(path).name in POLICY_WORKFLOWS:
             continue
@@ -38,10 +38,6 @@ def check_policy(paths, head_ref='', same_repository=False, author_association='
     changed = set(paths)
     if same_repository and head_ref == 'chore/dependency-updates' and changed and changed <= {
         'package.json', 'package-lock.json',
-    }:
-        return
-    if same_repository and head_ref == 'fix/dependency-pr-details' and changed == {
-        '.github/workflows/deps.yml',
     }:
         return
 

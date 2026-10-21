@@ -1,6 +1,6 @@
 // The Worker behind aro.computer and the product subdomain redirects. `astro build` writes the
 // deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
-// through .wrangler/deploy/config.json. Secrets (docs/contact.md) live on the
+// through .wrangler/deploy/config.json. Secrets (docs/operations.md) live on the
 // Worker: `wrangler secret put NAME`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -23,7 +23,7 @@
     { "pattern": "diffuse.aro.computer", "custom_domain": true },
     { "pattern": "wove.aro.computer", "custom_domain": true },
   ],
-  // Addresses only; API and unsubscribe keys are Worker secrets (docs/contact.md).
+  // Addresses only; API and unsubscribe keys are Worker secrets (docs/operations.md).
   "vars": {
     "CONTACT_FROM": "Aro <noreply@aro.computer>",
     "MARKETING_REPLY_TO": "contact@aro.computer",

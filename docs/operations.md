@@ -1,0 +1,155 @@
+# Operations
+
+## Deployment and redirects
+
+One Cloudflare Worker, `aro`, serves `aro.computer`. `www` redirects to the apex;
+Diffuse, e, and Wove subdomains redirect to their product pages. These bindings
+are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
+`/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
+Unknown page URLs redirect home; failed asset and API requests retain errors.
+
+Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the
+site, and check that the source commit is still current before uploading. This
+last check is not atomic across GitHub and Cloudflare. The `Production` environment
+requires `CLOUDFLARE_API_TOKEN` (Worker edit access) and `CLOUDFLARE_ACCOUNT_ID`.
+Local `npm run deploy` also builds and publishes; use only with authorization.
+
+Before release run `./x check`, `npm audit --audit-level=high`, and the browser
+checks described in the root README. No build needs runtime email credentials.
+`npm run preview` builds and serves the actual Worker; its helper removes custom
+routes from a generated preview configuration so explicit Host headers remain
+available to routing tests. Product `*.localhost` aliases stay on the local port.
+
+## Repository protections
+
+Keep the required check names `Build and test` and `Scan for secrets`. CI selects
+checks and evaluates their results using trusted base-commit helpers, separate
+from the runner executing candidate code. Selection reads both sides of renames
+from the exact event commits. Failures, cancellations, and unexpected skips fail
+the final gate. Repository quality always runs; prose-only changes can skip the
+site build. Manual and scheduled health runs select all checks.
+
+Policy changes from forks and outside contributors fail closed. Same-repository
+PRs from owners, members, and collaborators may change policy for review. The
+only automation exception is `chore/dependency-updates`, restricted to the root
+npm manifest and lockfile. The updater validates in a read-only job and publishes
+only the checked npm patch from a separate runner. Its summary covers npm only.
+
+The secret scanner uses checksum-pinned Gitleaks with trusted rules, no candidate
+ignore file, and full history. PR jobs receive no production secrets or persistent
+checkout credentials. Workflow tools are installed with checksum verification by
+`python3 scripts/ci/workflows.py --setup` and tested by `./x infra`.
+
+Check names and `.github/ruleset.json` do not establish active
+GitHub protections. An administrator must verify the live rulesets, authenticated
+trusted workflows, code-owner review, approval requirements, and bypass policy.
+Do not represent repository configuration as proof of deployed protection.
+
+`Infrastructure report` runs trusted main tooling after CI health/deploy runs.
+It does not execute PR artifacts. A bot-owned issue per workflow opens on failure
+and closes on recovery; healthy runs stay quiet. Forks, PR runs, cancelled runs,
+and superseded revisions/attempts do not change incidents. GitHub Issues must be
+available. Preserve this boundary when changing automation.
+
+The `fflate` override retains Satori's compatible 0.7.5 security fix
+(GHSA-px8p-9vwx-vf98); remove it only after upstream resolves a patched dependency
+and the audit/build pass. Review other overrides against their actual consumers.
+
+## Changes and release authority
+
+Branch from `origin/main`, describe final behavior and validation, and retain
+accurate attribution. Open PRs only when requested. Do not push to main,
+force-push, bypass checks, merge, deploy, or send campaigns without authorization.
+Runtime secrets are set with `wrangler secret put`, never committed or included
+in screenshots or logs. Preserve the historical Durable Object migration entries
+in `wrangler.jsonc`; they retire the old rate limiter in deployed environments.
+
+## Contact and email
+
+Aro takes questions by email at `mailto:contact@aro.computer`. There is no
+contact form or public contact endpoint. Marketing email and unsubscribe use Resend.
+
+### Configuration
+
+The email code reads these from the Worker's environment (the unsubscribe
+endpoint) or the shell (campaign scripts); the build never sees them. The
+sender and reply addresses are plain `vars` in `wrangler.jsonc`;
+everything else is a secret. Locally, copy the values you need from `.env.example` into `.dev.vars`
+(git-ignored) before `npm run preview`, which copies it beside the built Worker.
+In production, set each with `npx wrangler secret put NAME`. Keep real values
+out of Git.
+
+| Variable                       | Purpose                                                             |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `RESEND_API_KEY`               | Sending key, scoped to the verified sender domain                   |
+| `CONTACT_FROM`                 | Verified sender; the marketing sender's fallback                    |
+| `RESEND_CONTACTS_API_KEY`      | Contact-list access; falls back to the sending key                  |
+| `UNSUBSCRIBE_SECRET`           | Encrypts new unsubscribe links; signs success receipts              |
+| `UNSUBSCRIBE_PREVIOUS_SECRETS` | Comma-separated retained verification keys for old links/receipts   |
+| `SITE_URL`                     | Origin for outgoing email links; defaults to `https://aro.computer` |
+| `MARKETING_FROM`               | Marketing sender; falls back to `CONTACT_FROM`                      |
+| `MARKETING_REPLY_TO`           | Optional monitored address for replies                              |
+| `MARKETING_POSTAL_ADDRESS`     | Required address inserted into marketing messages                   |
+
+### Subscriptions and campaigns
+
+`src/server/email/` owns recipient-specific marketing messages, campaign
+iteration, and authenticated unsubscribe links. Nothing on the site adds subscribers
+now; campaigns go to the existing list. The list key should have only
+the contact permissions it needs; do not give the public sending key broader
+permissions for convenience.
+
+Campaigns include only contacts whose `unsubscribed` field is explicitly false.
+Each recipient gets an individual message with encrypted unsubscribe tokens in its headers.
+Every provided HTML or text body must include `{{unsubscribe_url}}` and
+`{{postal_address}}`. Missing required configuration or placeholders prevents
+sending. Campaign requests are spaced by 600ms.
+
+Review the recipient list and template before a real campaign. The campaign
+preview must validate without sending a message. Sending requires explicit
+user authorization.
+
+`/unsubscribe` is the branded confirmation flow. `/api/unsubscribe` supports
+one-click unsubscribe. Success screens require a receipt tied to the token;
+changing a query string alone must not imply a successful unsubscribe.
+
+A one-click POST needs only its authenticated URL, with no session, redirect, or
+extra confirmation. It returns an empty HTTP 200 only after Resend accepts the
+idempotent opt-out update. Missing configuration, provider errors, timeouts, and
+network failures return an empty 503 with `Retry-After: 60`; invalid/missing tokens
+return an empty 400 when configured. A 503 never claims consent changed. Providers
+may retry the same URL; actual retry schedules depend on the provider. Failures
+log only a generic reason or HTTP status, never tokens, addresses, credentials,
+or provider response bodies. Monitor these Worker errors and investigate repeated
+failures; no durable retry queue is maintained. The branded error page keeps the
+valid token and offers another POST, with email support as a fallback. GET never
+changes consent. The branded page sends `Referrer-Policy: no-referrer` and disables
+caching so navigation does not disclose its bearer token.
+
+New links use randomized, versioned AES-256-GCM tokens (`v1`), with a dedicated key
+derived from `UNSUBSCRIBE_SECRET` and an authenticated version context. Decoding
+the URL reveals ciphertext rather than an address. Tokens and receipts have no
+expiry so old messages remain usable. Keep `UNSUBSCRIBE_SECRET` unchanged for the
+initial rollout: verification still accepts already-issued base64url/HMAC tokens
+and their receipts, but no new readable tokens are minted. Previously delivered
+legacy links still expose their original address; encryption cannot retract
+copies in mailboxes, logs, or browser history. All unsubscribe URLs remain bearer
+capabilities and should be excluded from request/analytics logs.
+
+Generate high-entropy keys with `openssl rand -base64 32`. Before rotating the
+current secret, add its exact value to the comma-separated Worker secret
+`UNSUBSCRIBE_PREVIOUS_SECRETS`, retaining any older keys, and configure the same
+keyring for campaign tools. Then set the new `UNSUBSCRIBE_SECRET` on both the
+Worker and campaign environment. Old keys are verification-only; new tokens and
+receipts always use the current key. Since links do not expire, removing any
+retained key invalidates links/receipts that depend on it. Keep all unrevoked keys
+for as long as their messages must work. A compromised key must be removed even
+though its links will stop working; provide the email support fallback and new
+links where appropriate. Never mint more links with a compromised key.
+
+### Operator
+
+`src/content/operator.ts` identifies the current operator as Fischer Hunt, doing
+business as Aro Computer Co. Keep legal-party names and outgoing postal
+details accurate. Do not add a corporate suffix based on branding or an
+assumption about incorporation.

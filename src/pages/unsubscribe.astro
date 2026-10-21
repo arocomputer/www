@@ -1,0 +1,142 @@
+---
+/**
+ * Confirm authenticated unsubscribe requests. GET only renders state from the query;
+ * the unsubscribe happens on the form's POST, because email scanners and link
+ * prefetchers fire GETs and acting on them would unsubscribe people who never
+ * clicked. POST redirects (303) back here with the outcome and, on success, a
+ * signed receipt so the "done" state cannot be forged by URL.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageFrame from "@/components/PageFrame.astro";
+import {
+  maskEmail,
+  signUnsubReceipt,
+  unsubscribeEmail,
+  verifyUnsubReceipt,
+  verifyUnsubToken,
+} from "@/server/email/unsubscribe";
+
+export const prerender = false;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const token = String(form.get("token") || "");
+  const email = verifyUnsubToken(token);
+  if (!email) return Astro.redirect("/unsubscribe?state=invalid", 303);
+  const result = await unsubscribeEmail(email);
+  const q = `token=${encodeURIComponent(token)}`;
+  const receipt = result.ok ? encodeURIComponent(signUnsubReceipt(token)) : "";
+  return Astro.redirect(
+    result.ok
+      ? `/unsubscribe?${q}&state=done&receipt=${receipt}`
+      : `/unsubscribe?${q}&state=error`,
+    303,
+  );
+}
+
+Astro.response.headers.set("referrer-policy", "no-referrer");
+Astro.response.headers.set("content-type", "text/html; charset=utf-8");
+Astro.response.headers.set(
+  "cache-control",
+  "private, no-cache, no-store, max-age=0, must-revalidate",
+);
+
+const params = Astro.url.searchParams;
+const token = params.get("token");
+const state = params.get("state");
+const email = verifyUnsubToken(token);
+const who = email ? maskEmail(email) : "your address";
+const view = !email
+  ? "invalid"
+  : state === "done" && verifyUnsubReceipt(token, params.get("receipt"))
+    ? "done"
+    : state === "error"
+      ? "error"
+      : "confirm";
+
+const mutedText = "t-body text-ink-muted";
+const monoAddr = "font-mono text-ink";
+---
+
+<BaseLayout
+  title="Unsubscribe / Aro"
+  description="Manage your email preferences for Aro."
+  robots="noindex, nofollow"
+>
+  <PageFrame>
+    {view === "invalid" && (
+      <>
+        <h1 class="t-page">This link isn’t valid</h1>
+        <p class={`t-body mt-8`}>
+          This unsubscribe link is missing or no longer valid. Please use the
+          link in a recent email, or email{" "}
+          <a href="mailto:contact@aro.computer" class="document-link">
+            contact@aro.computer
+          </a>{" "}
+          and we’ll take care of it.
+        </p>
+      </>
+    )}
+    {view === "done" && (
+      <>
+        <h1 class="t-page">You’re unsubscribed</h1>
+        <p class={`t-body mt-8`}>
+          <span class={monoAddr}>{who}</span> won’t receive further marketing
+          email from Aro. Changes can take up to 48 hours to take full effect.
+        </p>
+        <p class={`${mutedText} mt-4`}>
+          Essential messages tied to your account or security may still be sent.
+          Changed your mind?{" "}
+          <a href="mailto:contact@aro.computer" class="document-link">
+            Get in touch
+          </a>
+          .
+        </p>
+      </>
+    )}
+    {view === "error" && (
+      <>
+        <h1 class="t-page">Something went wrong</h1>
+        <p class={`t-body mt-8`}>
+          We couldn’t update your preferences just now. Try again below, or
+          email{" "}
+          <a href="mailto:contact@aro.computer" class="document-link">
+            contact@aro.computer
+          </a>{" "}
+          and we’ll remove you right away.
+        </p>
+        <form method="post" class="mt-10">
+          <input type="hidden" name="token" value={token} />
+          <button
+            type="submit"
+            class="document-action min-h-11 disabled:opacity-50"
+          >
+            Try unsubscribe again
+          </button>
+        </form>
+      </>
+    )}
+    {view === "confirm" && (
+      <>
+        <h1 class="t-page">Unsubscribe</h1>
+        <p class={`t-body mt-8`}>
+          Stop sending marketing email to <span class={monoAddr}>{who}</span>?
+          You can resubscribe anytime by reaching out.
+        </p>
+        <form method="post" class="mt-10">
+          <input type="hidden" name="token" value={token} />
+          <button
+            type="submit"
+            class="document-action min-h-11 disabled:opacity-50"
+          >
+            Confirm unsubscribe
+          </button>
+        </form>
+        <p class={`${mutedText} mt-6`}>
+          Not you, or didn’t mean to open this? You can safely close this page —
+          nothing changes until you confirm.
+        </p>
+      </>
+    )}
+  </PageFrame>
+</BaseLayout>

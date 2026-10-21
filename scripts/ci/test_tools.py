@@ -29,7 +29,7 @@ class ToolTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / '.github').mkdir()
-            (root / '.github/infra-tools.json').write_text(json.dumps({'tool': {
+            (root / '.github/tools.json').write_text(json.dumps({'tool': {
                 'version': '1', 'platforms': {'linux-amd64': {
                     'url': 'https://github.com/owner/tool/releases/download/v1/tool.tar.gz',
                     'sha256': expected_digest or hashlib.sha256(data).hexdigest()}}}}))
@@ -62,7 +62,7 @@ class WindowsTools(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / '.github').mkdir()
-            (root / '.github/infra-tools.json').write_text(json.dumps({'tool': {
+            (root / '.github/tools.json').write_text(json.dumps({'tool': {
                 'version': '1', 'platforms': {'windows-amd64': {
                     'url': 'https://github.com/owner/tool/releases/download/v1/tool.zip',
                     'sha256': hashlib.sha256(data).hexdigest()}}}}))

@@ -39,6 +39,6 @@ and security, and verify affected source. Full builds audit the locked npm tree;
 weekly health runs audit and build even when no code changes. Review dependency
 advisories and retain the compatible fflate patch until upstream resolves it.
 
-See [Deployment](docs/deployment.md) for permissions, environments, failure
+See [Deployment](docs/operations.md) for permissions, environments, failure
 reporting, and activation. Passing checks cannot guarantee the absence of every
 vulnerability; maintainers must review changes and restrict production access.

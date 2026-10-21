@@ -1,0 +1,71 @@
+# Assets
+
+Current artwork is in `src/assets`, grouped by purpose. Retired concepts and old
+logo variants are recoverable from Git history; they do not belong beside current
+assets. Do not regenerate artwork to change layout spacing.
+
+| Directory                                                     | Source and purpose                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| `brand/wordmark.svg`                                          | Generated bold vector of the current Aro wordmark              |
+| `fonts/wordmark.woff2`                                        | Generated variable font used only by the header wordmark       |
+| `home/painting.webp`                                          | Lossless 1024 × 1536 painting master                           |
+| `home/background.svg`                                         | Generated quality-95 painting plus its vertical reflection     |
+| `diffuse/banner.webp`, `e/banner.webp`                        | Approved lossless 2172 × 724 product covers                    |
+| `diffuse/gallery.webp`, `e/gallery.webp`, `wove/gallery.webp` | Approved lossless 1254px gallery masters                       |
+| `diffuse/lockup.svg`                                          | Official exact vector reference for the illustrated cover      |
+| `e/name.svg`                                                  | STIX-derived mathematical e outline; retain `stix.license.txt` |
+| `favicon/`                                                    | Approved painted PNG masters, named by color and background    |
+
+`public` contains stable URLs. `/wordmark.svg` and `/lockup.svg` are generated
+copies of the current vector; `/icon.svg`, `/favicon.ico`, and `/touch.png`
+come from the painted orange icon. Keep those URLs working for external users.
+`/social.png` is generated from the current wordmark, not a retired logo.
+The former `/apple-icon.png` and `/opengraph-image.png` URLs redirect to
+`/touch.png` and `/social.png`. Do not edit generated files independently of their sources.
+
+## Regeneration
+
+Run from the repository root and commit generated outputs alongside source changes:
+
+```sh
+# Requires cwebp; preserves the lossless master and its geometry.
+python3 scripts/assets/home.py
+# Requires ImageMagick and Python 3.
+bash scripts/assets/icons.sh
+# Requires Node dependencies.
+npm run social
+# Use an isolated Python environment with fontTools and Brotli.
+python3 -m venv /tmp/aro-font
+/tmp/aro-font/bin/pip install -r scripts/assets/requirements.txt
+/tmp/aro-font/bin/python scripts/assets/wordmark.py
+```
+
+The wordmark generator reads `scripts/assets/wordmark.json`, writes the
+font and bold vector, and synchronizes both public vector URLs. Run `npm run social`
+after regenerating it. The font contains only a, r, o, and space, with weights
+400–700. Use real font weight, not synthetic bold, stretching, or added tracking.
+Body text remains Helvetica. Drawing dimensions are maintained in the source JSON.
+
+Current gallery and Diffuse generation prompts live in `scripts/assets/prompts`.
+The approved rasters, not chat attachment filenames, are the editable reference.
+The e cover incorporates the supplied block-e mark into cobalt paper texture.
+The Diffuse cover incorporates its cream lockup into the citron illustration.
+Preserve the approved shapes, paper texture, proportions, and mobile crop.
+
+The mathematical e outline derives from STIX Two Math's U+1D486 glyph, exported
+with fontTools SVGPathPen and flipped into SVG coordinates. The font is not
+loaded at runtime. Its license remains in `src/assets/stix.license.txt`.
+
+## Delivery
+
+Astro generates responsive WebP derivatives at build time. `src/lib/productImages.ts`
+and `src/lib/galleryImages.ts` share exact source options between rendering and navigation
+preparation. Keep dimensions, `sizes`, and CSS crop rules in agreement, including
+high-density phones and short landscape screens. The homepage uses the same SVG
+URL for preload, decode, and root background. It repeats every 300vw with a mirrored
+boundary. Original source masters remain lossless; the delivery tile uses quality 95.
+Product and gallery derivatives retain quality 85.
+
+Article figures are maintained as native SVG/HTML in `src/components/diagrams`,
+with mobile geometry and accessible descriptions. They are conceptual diagrams,
+not measured metrics. Do not replace them with generated artwork or interactive demos.

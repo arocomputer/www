@@ -2,14 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
-import { visibleProductIndex } from "../../src/sites/aro/content/gallery-position.ts";
+import { visibleProductIndex } from "../../src/lib/galleryPosition.ts";
 
-// Exercise the parser-blocking script actually shipped in both layouts.
+// Exercise the parser-blocking script shipped by the shared document layout.
 const source = readFileSync(
-  new URL(
-    "../../src/sites/aro/components/PageTransitions.astro",
-    import.meta.url,
-  ),
+  new URL("../../src/components/PageTransitions.astro", import.meta.url),
   "utf8",
 ).match(/<script is:inline>([\s\S]*?)<\/script>/)[1];
 
