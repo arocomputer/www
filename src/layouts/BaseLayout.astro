@@ -7,6 +7,7 @@
  * `robots` controls indexing for pages such as unsubscribe.
  * `locale` sets language and direction; `homeAlternates` advertises published home translations.
  * `header` can be disabled for the standalone font specimen.
+ * `title` is an unbranded page name; the layout appends " - Aro", or uses "Aro" for Home.
  */
 import type { ComponentProps } from "astro/types";
 import Favicon from "@/components/Favicon.astro";
@@ -63,7 +64,7 @@ const {
   og,
 } = Astro.props;
 const copy = languages[locale];
-const fullTitle = title ?? "Aro";
+const fullTitle = title ? `${title} - Aro` : "Aro";
 const socialTitle = og?.title ?? fullTitle;
 const socialDescription = og?.description ?? description;
 const image = `${SITE}/social.png`;

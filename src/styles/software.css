@@ -71,39 +71,18 @@ html[data-surface="orange"] {
 }
 .software-product h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 30px;
-}
-
-/* Mathematical bold italic e, optically sized to the neighboring Helvetica product names. */
-.software-e-name {
-  display: inline-block;
-  width: 17px;
-  height: 18px;
-  vertical-align: -1px;
-}
-.software-category {
-  margin-top: 2px;
-  font-size: 14px;
   line-height: 22px;
 }
-.software-description {
-  min-height: 46px;
-  margin-top: 12px;
-  font-size: 16px;
-  line-height: 23px;
-}
 
-/* Match the bold mathematical outline to the prose's lowercase height and baseline. */
-.software-e-inline {
-  display: inline-block;
-  width: auto;
-  height: 1.04ex;
-  vertical-align: -0.04ex;
+.software-product-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
-
-/* Centered product destinations share a capsule; external links get a cap-height arrow. */
+/* Product destinations share a capsule; external links get a cap-height arrow. */
 .software-product-view {
   display: flex;
   align-items: center;
@@ -118,7 +97,7 @@ html[data-surface="orange"] {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.07em;
-  margin: 72px auto 0;
+  margin: 0;
   cursor: pointer;
 }
 
@@ -154,12 +133,6 @@ html[data-surface="orange"] {
     width: min(340px, 28dvh, 100%);
     margin-bottom: 12px;
   }
-  .software-description {
-    margin-top: 6px;
-  }
-  .software-product-view {
-    margin-top: clamp(12px, 4vh, 24px);
-  }
 }
 
 /* Short landscape windows put artwork beside the caption so VIEW stays reachable. */
@@ -179,5 +152,25 @@ html[data-surface="orange"] {
   }
   .software-product > :not(img) {
     grid-column: 2;
+  }
+}
+
+/* Minimal gallery preview keeps the artwork hidden and the product row raised slightly. */
+.software-product > img {
+  display: none;
+}
+.software-product {
+  transform: translateY(-12px);
+}
+@media (max-height: 700px) {
+  .software-product {
+    transform: translateY(-6px);
+  }
+}
+@media (max-height: 450px) and (min-width: 520px) {
+  .software-product {
+    display: block;
+    width: min(340px, 100%);
+    transform: none;
   }
 }

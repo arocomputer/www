@@ -1,0 +1,122 @@
+---
+/** Aft's approved cover and editable introduction; browser edits reset on reload. */
+import EditableNote from "./EditableNote.astro";
+import ProductResources from "./ProductResources.astro";
+import ProductFrame from "./ProductFrame.astro";
+import banner from "@/assets/aft/banner.webp";
+---
+
+<ProductFrame
+  name="Aft"
+  banner={banner}
+  coverPosition="left bottom"
+  coverBackground="#c65d43"
+>
+  <EditableNote class="aft-note" label="About Aft, editable note">
+    <h2>What is Aft?</h2>
+    <p>
+      Aft connects local tools to development projects on your own remote
+      machines. Your code stays on the remote machine; you open terminal
+      sessions, run commands, and forward development ports through SSH.
+      Projects have local names, so you can return to your work without typing a
+      host and directory each time.
+    </p>
+    <p>
+      It uses your existing OpenSSH configuration and remote tmux. There is no
+      hosted account, repository upload, or credential synchronization. You
+      choose the machines and directories where your work lives.
+    </p>
+
+    <h2>Give your remote projects a name</h2>
+    <p>
+      Start with a working SSH connection and an existing directory on the
+      remote machine. Register that directory as a workspace, then add projects
+      beneath it. Setup checks access before saving the workspace; it does not
+      install remote tools or change your SSH settings.
+    </p>
+    <pre><code>{`aft setup
+aft add myapp
+aft open myapp`}</code></pre>
+    <p>
+      During setup, choose your SSH alias and remote root. In this example,{" "}
+      <code>myapp</code> is an existing directory inside that root. Adding it
+      records the project without copying its files. You can register several
+      workspaces and choose which one to use by default.
+    </p>
+
+    <h2>Return to a session</h2>
+    <p>
+      Opening a project attaches to its tmux session, creating one if needed.
+      Detach when you leave and reattach later while the session is still
+      running. Sessions live on the remote machine; they end when their command
+      exits and do not survive a server reboot.
+    </p>
+    <p>
+      Use <code>aft exec</code> to run a command in the project and return its
+      exit status. Use <code>aft run</code> to start a command in a detached
+      session. A separate session name lets a build run alongside an existing
+      interactive session.
+    </p>
+    <pre><code>{`aft exec myapp -- go test ./...
+aft run --session myapp-build myapp -- go build ./...`}</code></pre>
+    <p>
+      A detached run reports whether the session launched, rather than the
+      command's eventual result. Aft refuses to replace an existing session with
+      the same name.
+    </p>
+
+    <h2>Open a remote service locally</h2>
+    <p>
+      Forward a project's development server to your computer, then open it in
+      your browser. Choose a different local port when the remote port is
+      already in use on your machine.
+    </p>
+    <pre><code>{`aft ports --project myapp --local 8080 3000`}</code></pre>
+    <p>
+      This forwards remote port 3000 to <code>http://127.0.0.1:8080</code> while
+      the command runs. Press Ctrl+C to close the tunnel. Forwarded ports bind
+      to local loopback; an occupied local port is never silently replaced.
+    </p>
+    <p>
+      On a Linux remote with <code>ss</code> installed, Aft can also list
+      listening ports or watch a chosen range and forward available ports.{" "}
+      <code>aft doctor</code> checks prerequisites, and <code>aft status</code>{" "}
+      reports connectivity, sessions, and listeners.
+    </p>
+
+    <h2>Build from source</h2>
+    <p>
+      Aft currently targets Linux and macOS clients. There is no public binary
+      release or installer yet. From a source checkout, build with Go 1.24 or
+      newer, then copy the binary to a directory on your PATH if you want to use
+      it as <code>aft</code>.
+    </p>
+    <pre><code>{`./x build
+./bin/aft help`}</code></pre>
+    <p>
+      Your remote machine needs a POSIX shell and tmux for sessions. Configure
+      SSH authentication and trust the host before running setup; Aft expects a
+      connection that works without interactive authentication prompts. The
+      repository covers installation, workspaces, sessions, and port forwarding
+      in detail.
+    </p>
+  </EditableNote>
+  <ProductResources name="Aft" repository="https://github.com/fschrhunt/aft" />
+</ProductFrame>
+
+<style>
+  :global(.aft-note code) {
+    font-size: 0.85em;
+  }
+
+  :global(.aft-note pre) {
+    margin: 0 0 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  :global(.aft-note pre + h2) {
+    margin-top: 48px;
+  }
+</style>

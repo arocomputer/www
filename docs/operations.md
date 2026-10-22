@@ -6,7 +6,9 @@ One Cloudflare Worker, `aro`, serves `aro.computer` and `api.aro.computer`.
 The API host exposes `/unsubscribe` and a JSON identity at `/`, excludes crawlers
 with its own robots policy, and returns JSON errors for unknown routes. It never
 serves website pages or static assets. `www` redirects to the apex;
-Diffuse, e, and Wove subdomains redirect to their product pages. These bindings
+Diffuse and Wove subdomains redirect to their product pages. The retired e page,
+its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
+binding for compatibility, not as an active product. These bindings
 are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
 `/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
 Unknown page URLs redirect home; failed asset and API requests retain errors.
@@ -21,14 +23,71 @@ merge to `main`. Do not run `wrangler deploy`, `npm run deploy`, or equivalent
 publishing commands locally. Use local builds and previews for verification;
 let the Deploy workflow publish the reviewed commit.
 
-Before release run `./x check`, `npm audit --audit-level=high`, and the browser
-checks described in the root README. No build needs runtime email credentials.
-`npm run preview` builds and serves the actual Worker; its helper removes custom
-routes from a generated preview configuration so explicit Host headers remain
-available to routing tests. Product `*.localhost` aliases stay on the local port. `api.localhost` serves
-the API on that same preview port. The API custom domain in `wrangler.jsonc`
-provisions its DNS binding and certificate when deployed. Keep the existing
-Worker secrets; the API uses the same runtime and unsubscribe keyring.
+Before release, run the [complete contributor checks](contributing.md#check-changes).
+Builds need no runtime email credentials. The API custom domain in `wrangler.jsonc`
+provisions its DNS binding and certificate when deployed; it uses the same Worker
+runtime and unsubscribe keyring as the website.
+
+## Local preview and route checks
+
+Use `npm run dev` for editing pages. Host redirects, API separation, and response
+headers must also be checked through the built Worker. The preview helper removes
+configured routes from a generated configuration so explicit Host headers remain
+available for these checks. From the repository root:
+
+```sh
+npm run build
+# In one terminal; extra arguments pass through to Wrangler.
+node scripts/preview.mjs --port 8791
+# In another terminal:
+ROUTING_TEST_ORIGIN=http://localhost:8791 npm run test:routes
+BROWSER_TEST_ORIGIN=http://localhost:8791 npm run test:browser
+```
+
+The port override is useful when another checkout already has a preview running.
+`npm run test:worker` instead starts and stops its own preview on port 8787; keep
+that port free when running it or `./x check`. Browser tests need the separately
+installed browser described in the [contributor guide](contributing.md#check-changes). Run the
+routing suite with the default public email origins and without provider credentials;
+its assertions expect that configuration. Use a separate preview for manual
+email tests with local-origin overrides or test-service credentials.
+
+For manual host checks, send the Host header explicitly, for example
+`curl -I -H 'Host: diffuse.localhost:8791' http://localhost:8791/`.
+Expect a 308 to the local `/diffuse` route, retaining the preview port. An API-host
+request must return the API response or JSON error, never website HTML. Verify
+status and headers as well as the destination. Include the port in a manual Host
+header; omitting it also removes it from the redirect. Rebuild after source changes;
+preview serves the built output, not the live Astro source. Do not edit generated
+`dist/server/wrangler.preview.json`; the helper recreates it on startup.
+
+## Crawler access
+
+`public/robots.txt` owns the website's crawl policy; `/robots` presents it for
+people. The API host has a separate exclusion policy and sends
+`X-Robots-Tag: noindex, nofollow`. These declarations do not establish deployed
+crawler access.
+
+When a crawler cannot reach a public page, inspect Cloudflare Security Events for
+the request and check WAF rules, bot challenges, AI crawler blocking, and managed
+robots settings. Verify the crawler's actual identity rather than trusting its
+user-agent. Keep static content and indexing directives readable without
+JavaScript. For source metadata changes, use the [contributor guide](contributing.md#maintain-discovery-and-metadata).
+
+## Release verification and recovery
+
+After an authorized merge, follow the Deploy workflow for that exact main commit.
+Check that the upload step ran: a superseded commit can finish successfully while
+skipping publication. Confirm the current deploy in Cloudflare, then check the
+affected public route, its artwork, and any changed redirect or API response.
+A green local build alone does not confirm publication.
+
+If deployment fails, inspect the failed step before retrying. A validation or
+credential failure needs its cause resolved; a superseded revision should give
+way to the newer main deployment. If published application code needs reverting,
+prepare a focused revert through the same review and authorized-merge workflow
+and let Actions publish the new main commit. Re-running an old workflow does not
+bypass the current-source guard. Do not use a local deploy as a recovery shortcut.
 
 ## Repository protections
 
@@ -83,24 +142,33 @@ contact form or public contact endpoint. Marketing email and unsubscribe use Res
 ### Configuration
 
 The email code reads these from the Worker's environment (the unsubscribe
-endpoint) or the shell (campaign scripts); the build never sees them. The
-sender and reply addresses are plain `vars` in `wrangler.jsonc`;
-everything else is a secret. Locally, copy the values you need from `.env.example` into `.dev.vars`
-(git-ignored) before `npm run preview`, which copies it beside the built Worker.
-In production, set each with `npx wrangler secret put NAME`. Keep real values
-out of Git.
+endpoint) or the shell (campaign scripts). Builds require none of these credentials.
+API keys and unsubscribe keys are secrets; addresses and origins are configuration.
+The sender and reply addresses have defaults in `wrangler.jsonc`.
 
-| Variable                       | Purpose                                                             |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `RESEND_API_KEY`               | Sending key, scoped to the verified sender domain                   |
-| `CONTACT_FROM`                 | Verified sender; the marketing sender's fallback                    |
-| `RESEND_CONTACTS_API_KEY`      | Contact-list access; falls back to the sending key                  |
-| `UNSUBSCRIBE_SECRET`           | Encrypts new unsubscribe links; signs success receipts              |
-| `UNSUBSCRIBE_PREVIOUS_SECRETS` | Comma-separated retained verification keys for old links/receipts   |
-| `SITE_URL`                     | Origin for outgoing email links; defaults to `https://aro.computer` |
-| `MARKETING_FROM`               | Marketing sender; falls back to `CONTACT_FROM`                      |
-| `MARKETING_REPLY_TO`           | Optional monitored address for replies                              |
-| `MARKETING_POSTAL_ADDRESS`     | Required address inserted into marketing messages                   |
+For an isolated built-Worker test, build first, then copy only the needed example
+values into a git-ignored `.env.preview` and run
+`node scripts/preview.mjs --port 8791 --env-file .env.preview`.
+Use test-service credentials and set `SITE_URL=http://localhost:8791` and
+`API_URL=http://api.localhost:8791` so test links stay local. The preview helper
+does not copy environment files. Restart it after changing configuration.
+Astro/Wrangler can load root `.env` or `.dev.vars` during development/build setup;
+do not assume those files isolate secrets from the build process. Keep real
+credentials out of Git and build environments. In production, provision secret
+values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
+
+| Variable                       | Purpose                                                              |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `RESEND_API_KEY`               | Sending key, scoped to the verified sender domain                    |
+| `CONTACT_FROM`                 | Verified sender; the marketing sender's fallback                     |
+| `RESEND_CONTACTS_API_KEY`      | Contact-list access; falls back to the sending key                   |
+| `UNSUBSCRIBE_SECRET`           | Encrypts new unsubscribe links; signs success receipts               |
+| `UNSUBSCRIBE_PREVIOUS_SECRETS` | Comma-separated retained verification keys for old links/receipts    |
+| `SITE_URL`                     | Origin for outgoing email links; defaults to `https://aro.computer`  |
+| `API_URL`                      | One-click unsubscribe origin; defaults to `https://api.aro.computer` |
+| `MARKETING_FROM`               | Marketing sender; falls back to `CONTACT_FROM`                       |
+| `MARKETING_REPLY_TO`           | Optional monitored address for replies                               |
+| `MARKETING_POSTAL_ADDRESS`     | Required address inserted into marketing messages                    |
 
 ### Subscriptions and campaigns
 

@@ -8,18 +8,20 @@ software-license text, security manuals, or a DPA as appendices. Content lives i
 
 Navigation calls the page Privacy. `src/lib/redirects.ts` maps old Aro
 routes to the notice or a relevant privacy section, preserving queries before
-fragments. Product subdomains are redirects to their Aro product pages only.
-Product licenses and documentation live in their respective repositories.
+fragments. Product subdomains redirect to maintained pages; retired e links lead
+to the current product catalog. Product licenses and documentation live in their
+respective repositories.
 
 ## Policy boundaries
 
-- e's software remains governed by its repository license, not this privacy
-  notice. Independent model providers are not Aro subprocessors
+- The retired e project's software remains governed by its repository license,
+  not this privacy notice. Independent model providers are not Aro subprocessors
   merely because e can connect to them.
 - Separate local files, provider/tool requests, and information actually received
   by Aro. Stable e builds use `~/.e/`, source builds `~/.e-dev/`, and `E_HOME` can
   select another directory. Verify this against e's current documentation when
-  updating the safety or privacy pages.
+  maintaining privacy information for existing installations.
+  Retirement removes product promotion, not the privacy commitments to those users.
 - Website HTTPS is not a promise that local session or credential files are
   encrypted. Describe actual controls, not assumed certifications or operating
   processes. Keep public product descriptions consistent with these limits.

@@ -66,7 +66,7 @@ function image(complete, left = 0, naturalWidth = complete ? 768 : 0) {
 
 test("unloaded or failed visible artwork never gets held in a product slide", () => {
   for (const artwork of [image(false), image(true, 0, 0)]) {
-    assert.deepEqual(reveal("/products", "/e", [artwork]), {
+    assert.deepEqual(reveal("/products", "/diffuse", [artwork]), {
       direction: undefined,
       skipped: true,
     });
@@ -74,21 +74,26 @@ test("unloaded or failed visible artwork never gets held in a product slide", ()
 });
 
 test("ready artwork slides in both directions without waiting for offscreen products", () => {
-  assert.deepEqual(reveal("/products", "/diffuse", [image(true)]), {
-    direction: "enter",
-    skipped: false,
-  });
-  assert.deepEqual(
-    reveal("/e", "/products#e", [image(true), image(false, 1100)]),
-    {
-      direction: "leave",
+  for (const product of ["ask", "diffuse", "search", "tap", "aft"]) {
+    assert.deepEqual(reveal("/products", `/${product}`, [image(true)]), {
+      direction: "enter",
       skipped: false,
-    },
-  );
+    });
+    assert.deepEqual(
+      reveal(`/${product}`, `/products#${product}`, [
+        image(true),
+        image(false, 1100),
+      ]),
+      {
+        direction: "leave",
+        skipped: false,
+      },
+    );
+  }
 });
 
 test("unrelated navigation clears a previous product direction after history restoration", () => {
-  assert.deepEqual(reveal("/e", "/writings"), {
+  assert.deepEqual(reveal("/diffuse", "/writings"), {
     direction: undefined,
     skipped: false,
   });
@@ -108,11 +113,11 @@ function prepareProduct() {
     rejectDecode = reject;
   });
   const link = {
-    href: "https://aro.computer/e",
+    href: "https://aro.computer/diffuse",
     target: "",
     dataset: {
-      navigationSrc: "/e.webp",
-      navigationSrcset: "/e-small.webp 768w",
+      navigationSrc: "/diffuse.webp",
+      navigationSrcset: "/diffuse-small.webp 768w",
       navigationSizes: "540px",
     },
     hasAttribute: () => false,
@@ -185,12 +190,12 @@ test("VIEW keeps the current page until the chosen responsive banner is decoded"
   const completion = state.handlers.get("click")(state.event);
   assert.equal(state.event.defaultPrevented, true);
   assert.equal(state.attributes.get("aria-busy"), "true");
-  assert.equal(state.image().srcset, "/e-small.webp 768w");
+  assert.equal(state.image().srcset, "/diffuse-small.webp 768w");
   assert.equal(state.image().sizes, "540px");
   assert.deepEqual(state.visits, []);
   state.resolveDecode();
   await completion;
-  assert.deepEqual(state.visits, ["https://aro.computer/e"]);
+  assert.deepEqual(state.visits, ["https://aro.computer/diffuse"]);
   assert.equal(state.attributes.has("aria-busy"), false);
 });
 
@@ -224,7 +229,7 @@ test("a failed banner still lets the visitor reach the product", async () => {
   const completion = state.handlers.get("click")(state.event);
   state.rejectDecode(new Error("Offline"));
   await completion;
-  assert.deepEqual(state.visits, ["https://aro.computer/e"]);
+  assert.deepEqual(state.visits, ["https://aro.computer/diffuse"]);
 });
 
 test("modified clicks and new-tab destinations retain native navigation", async () => {
@@ -247,7 +252,7 @@ test("visible-product preparation is reused by VIEW instead of starting another 
   state.resolveDecode();
   await state.handlers.get("click")(state.event);
   assert.equal(state.image(), prepared);
-  assert.deepEqual(state.visits, ["https://aro.computer/e"]);
+  assert.deepEqual(state.visits, ["https://aro.computer/diffuse"]);
 });
 
 test("data saver prevents speculation but still allows an explicit VIEW", async () => {
@@ -259,7 +264,7 @@ test("data saver prevents speculation but still allows an explicit VIEW", async 
   assert.ok(state.image());
   state.resolveDecode();
   await completion;
-  assert.deepEqual(state.visits, ["https://aro.computer/e"]);
+  assert.deepEqual(state.visits, ["https://aro.computer/diffuse"]);
 });
 
 test("gallery selection follows visible cards rather than a stale entry fragment", () => {

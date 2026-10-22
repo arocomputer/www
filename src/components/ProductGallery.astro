@@ -1,7 +1,6 @@
 ---
-/** A viewport-height gallery of the recreated artwork, ordered by the product catalog. */
+/** A viewport-height product gallery with destinations and order from the catalog. */
 import { products } from "@/content/products";
-import eName from "@/assets/e/name.svg";
 import { Image, getImage } from "astro:assets";
 import { productCovers, coverOptions } from "@/lib/productImages";
 import "@/styles/software.css";
@@ -55,61 +54,31 @@ const covers = new Map(
               alt=""
               draggable="false"
             />
-            <h2>
-              {product.id === "e" ? (
-                <>
-                  <span class="sr-only">e</span>
-                  <img
-                    class="software-e-name"
-                    src={eName.src}
-                    width="17"
-                    height="18"
-                    alt=""
-                    draggable="false"
-                  />
-                </>
-              ) : (
-                product.name
-              )}
-            </h2>
-            <p class="software-category">{product.category}</p>
-            <p class="software-description">
-              {product.id === "e" ? (
-                <>
-                  <img
-                    class="software-e-inline"
-                    src={eName.src}
-                    alt="e"
-                    draggable="false"
-                  />
-                  {product.description.slice(1)}
-                </>
-              ) : (
-                product.description
-              )}
-            </p>
-            <span class="software-product-view">
-              VIEW
-              {product.href.startsWith("https://") && (
-                <>
-                  <svg
-                    class="software-view-external"
-                    viewBox="0 0 8 8"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M1 7 7 1M1 1h6v6"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                      stroke-linecap="square"
-                      stroke-linejoin="miter"
-                    />
-                  </svg>
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </>
-              )}
-            </span>
+            <div class="software-product-heading">
+              <h2>{product.name}</h2>
+              <span class="software-product-view">
+                VIEW
+                {product.href.startsWith("https://") && (
+                  <>
+                    <svg
+                      class="software-view-external"
+                      viewBox="0 0 8 8"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M1 7 7 1M1 1h6v6"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="square"
+                        stroke-linejoin="miter"
+                      />
+                    </svg>
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </>
+                )}
+              </span>
+            </div>
           </a>
         </li>
       ))}

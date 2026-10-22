@@ -1,0 +1,17 @@
+---
+/** Aft's product introduction stays unindexed until indexing is approved. */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Aft from "@/components/Aft.astro";
+---
+
+<BaseLayout
+  title="Aft"
+  description="Connect to projects on your own remote machines, return to terminal sessions, and bring development ports to your local browser."
+  canonical="https://aro.computer/aft"
+  surface="charcoal"
+  favicon="orange-black"
+  robots="noindex"
+  nativeSelection
+>
+  <Aft />
+</BaseLayout>

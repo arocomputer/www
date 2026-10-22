@@ -1,0 +1,112 @@
+---
+/** Tap's cover and editable introduction; browser edits are temporary. */
+import EditableNote from "./EditableNote.astro";
+import ProductResources from "./ProductResources.astro";
+import ProductFrame from "./ProductFrame.astro";
+import banner from "@/assets/tap/banner.webp";
+---
+
+<ProductFrame
+  name="Tap"
+  banner={banner}
+  coverPosition="left bottom"
+  coverBackground="#bfdce5"
+>
+  <EditableNote class="tap-note" label="About Tap, editable note">
+    <h2>What is Tap?</h2>
+    <p>
+      Tap gives your coding agents a shared place to find and use MCP tools.
+      Configure your integrations once, then use them across harnesses. Run Tap
+      locally, or host your integrations on one machine and connect your other
+      devices to it.
+    </p>
+    <p>
+      Each agent starts with two tools: <code>plugin_search</code> and{" "}
+      <code>plugin_call</code>. The rest are discovered when needed, keeping
+      every integration's full tool definitions out of the initial conversation.
+      Your tools stay available without all of them occupying context at once.
+    </p>
+
+    <h2>Find a tool, then use it</h2>
+    <p>
+      When you ask an agent to work with an integration, it searches Tap for a
+      relevant capability, inspects its inputs, and calls it. You can also
+      browse integrations and search their tools from your terminal. Tap uses
+      lexical search; it does not need a language model or embedding service of
+      its own.
+    </p>
+    <p>
+      Saved tool catalogs remain searchable across sessions. By default,
+      searches use those catalogs and a call starts only its target server. A
+      server that Tap has never listed may start once to discover its tools. Tap
+      checks call arguments against the tool's input schema and never
+      automatically retries a call that could already have taken effect.
+    </p>
+
+    <h2>Share one host across devices</h2>
+    <p>
+      Run <code>tap remote serve</code> on the machine that holds your
+      integrations. Pair each client with that host, then keep using Tap through
+      your usual harness. Connector processes, upstream credentials, and tool
+      catalogs stay on the host; clients forward discovery and calls to it.
+    </p>
+    <pre><code>{`# On the host, after configuring integrations:
+tap remote serve
+
+# On a client; replace HOST with your host's address:
+tap remote pair home https://HOST:8443
+tap remote status --check`}</code></pre>
+    <p>
+      Pairing asks you to compare the host's certificate fingerprint and enter
+      its one-time code. The host must be reachable and running. New
+      integrations become discoverable through the same shared registry, without
+      copying each harness's server configuration between machines.
+    </p>
+    <p>
+      Remote Tap is a single-owner service: connected agents share upstream
+      identities and connector sessions. It is intended for your own trusted
+      devices and agents. Commands, filesystem paths, and environment variables
+      resolve on the host.
+    </p>
+
+    <h2>Connect your agents</h2>
+    <p>
+      Tap is a single binary for macOS and Linux. Install it using Homebrew or
+      the release instructions in the repository, then preview and import your
+      existing MCP servers. Tap itself needs no Node runtime, though individual
+      servers may need their own.
+    </p>
+    <pre><code>{`tap import --dry-run
+tap import
+tap connect
+tap list`}</code></pre>
+    <p>
+      Import copies server definitions without changing the original agent
+      configurations. After checking the imported servers, remove their original
+      entries from those configurations, leaving Tap, and start a new agent
+      session. The repository covers supported harnesses, sign-in, remote
+      pairing, and access policies.
+    </p>
+  </EditableNote>
+  <ProductResources
+    name="Tap"
+    repository="https://github.com/arocomputer/tap"
+  />
+</ProductFrame>
+
+<style>
+  :global(.tap-note code) {
+    font-size: 0.85em;
+  }
+
+  :global(.tap-note pre) {
+    margin: 0 0 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  :global(.tap-note pre + h2) {
+    margin-top: 48px;
+  }
+</style>

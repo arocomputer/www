@@ -119,6 +119,11 @@ html:has(.font-page) body {
   scrollbar-width: thin;
 }
 
+/* Controls remain available while the initial custom-font measurements settle. */
+html[data-font-pending] .font-specimen {
+  visibility: hidden;
+}
+
 .font-page :focus-visible:not(.font-specimen) {
   outline: 1px solid var(--font-ink);
   outline-offset: 5px;

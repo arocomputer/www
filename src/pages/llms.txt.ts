@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
 
 > ${siteDescription}
 
-Aro has one website at ${siteUrl}. Product subdomains, including e.aro.computer, redirect to product pages on this site. There is no separate e documentation site here; use the repository linked from /e for its documentation.
+Aro has one website at ${siteUrl}. Active product subdomains redirect to product pages on this site. Retired product links lead to the current software catalog. Product documentation lives in each product's repository.
 
 ## Company
 
@@ -32,7 +32,7 @@ Product pages, writings, and the privacy policy are currently in English.
 
 ${products.map((product) => `- [${product.name}](${new URL(product.href, siteUrl).href}): ${product.description}`).join("\n")}
 
-Product pages are readable but currently request no search indexing. Wove's gallery link goes to its external site; ${siteUrl}/wove is a placeholder.
+Local product pages are readable but currently request no search indexing. Ask, Diffuse, Search, Tap, and Aft have local product pages with repository links. Wove's gallery link goes to its external site; ${siteUrl}/wove is a placeholder.
 
 ## Writings
 

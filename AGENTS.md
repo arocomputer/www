@@ -1,61 +1,42 @@
 # Working on Aro
 
-This repository serves Aro and product subdomain redirects from one Astro project deployed as a
-Cloudflare Worker (`src/worker.ts`). Start with
-[README.md](README.md). Read only
-the guides relevant to the task, then check the implementation.
+Start with [README](README.md) for setup and the code map. Read only the guides
+needed for the task, then check their claims against the implementation.
+
+## Task guides
+
+- Content, pages, or translations: [Contributing](docs/contributing.md).
+- Visuals or UI copy: [Design](docs/design.md), especially [content restraint](docs/design.md#content-and-interface-restraint).
+- Artwork or image delivery: [Assets](docs/assets.md).
+- Hosts, email, releases, or CI: [Operations](docs/operations.md).
+- Privacy wording or data-practice claims: [Privacy](docs/privacy.md).
 
 ## Working rules
 
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
-- Read [Design](docs/design.md) before visual or UI changes; preserve its page
-  identities and editorial rules.
-- Keep changes simple. Use the single-site structure in README; server email behavior
-  belongs in `src/server/email`.
-- Preserve public routes, legal qualifiers, and consent. See
-  [Operations](docs/operations.md) before touching email or subscriptions.
-- Use existing Astro components and CSS. Add dependencies only for a concrete need.
-- Name source files after their purpose. Use short lowercase names, camelCase
-  when several words are needed, and PascalCase Astro components. Keep meaningful
-  suffixes such as `.test.mjs` and `.license.txt`. Writing slugs may use hyphens;
-  retain required ecosystem names such as `package-lock.json` and `.well-known`.
-- Comment components, modules, and helpers with their purpose and contract.
-  Remove obsolete history and update documentation when a path or behavior changes.
-- Run focused tests for behavior changes. Do not add tests for wording or framework
-  behavior. Do not weaken assertions to make a regression pass.
-- Format touched code. Run lint, typecheck, tests, and build before a release.
-  See [README](README.md) for commands and browser checks.
-- Inspect interface changes at desktop and mobile widths, including keyboard and
-  reduced motion. Report actual checks and limitations.
+- Keep changes simple. Reuse existing Astro components and CSS; add dependencies
+  only for a concrete need. Preserve public routes, legal qualifiers, and consent.
+- Apply Design's content rules before adding subtitles, hints, badges, or extra UI.
+  Review the result; a generic instruction to "avoid slop" is not a quality check.
+- Name files for their purpose: lowercase for simple names, camelCase for several
+  words, and PascalCase for Astro components. Keep meaningful suffixes and required
+  ecosystem filenames; writing slugs may use hyphens.
+- Comment components, modules, and helpers with their purpose and contract, without
+  narrating their implementation. Update affected comments and docs with the change.
+- Give each fact or procedure one owning guide and link to it elsewhere. Procedures
+  need steps, expected results, and verification; reference describes contracts,
+  and design explanations give the reasoning. Do not make every document a checklist.
+- Run [checks appropriate to the change](docs/contributing.md#check-changes).
+  Add focused tests for meaningful behavior, not wording or framework behavior.
+  Never weaken an assertion to make a regression pass. Report actual checks and limits.
 
-## Branches and pull requests
+## Delivery
 
-- Before the first push, name the branch `<type>/<slug>`. Use the PR title's
-  conventional type or scope plus two or three lowercase words, for example
-  `bench/real-launches` or `fix/tool-tree-compaction`. Never push `main`, a bare
-  SHA, or a vague generated name.
-- Never open a PR unless the developer explicitly asks you to.
-
-## Releases
-
-Follow [Operations](docs/operations.md). Never deploy directly to Cloudflare from
-an agent, local machine, or ad hoc release directory. Do not run `wrangler deploy`,
-`npm run deploy`, or another direct publishing command. Production deployment
-belongs exclusively to GitHub Actions in `.github/workflows/deploy.yml` after
-an authorized PR merge to `main`. Run checks and merge through the PR workflow;
-let Actions publish the merged commit. Do not merge or send mail without authorization.
-
-Keep the required check names `Build and test` and `Scan for secrets`. Worker
-secrets are set with `wrangler secret put`, never committed or passed to the build.
-
-## Infrastructure changes
-
-Run `npm run workflows` and `npm run test:infra` for workflow or repository
-maintenance changes. The required `Build and test` gate validates the selection
-contract; selected work must succeed and only explicitly unselected work may
-skip. Keep CI and deployment's site validation aligned.
-
-Privileged reporting runs trusted default-branch code only. Never check out a
-triggering PR/run revision or consume its artifacts with the reporter token.
-Preserve accurate authorship, service identities, signatures, and agent attribution.
-A named contributor remains responsible for reviewing and maintaining the result.
+- Before the first push, name the branch `<type>/<slug>`, using a conventional type
+  and two or three descriptive lowercase words, such as `feat/product-catalog`.
+  Never push `main`, a bare SHA, or a vague generated branch.
+- Open PRs only when requested. Do not merge or send mail without authorization.
+- Never deploy directly to Cloudflare. Publishing belongs to GitHub Actions after
+  an authorized PR merge to `main`; follow [release authority](docs/operations.md#changes-and-release-authority).
+- For infrastructure work, preserve the [required checks and trusted-code boundaries](docs/operations.md#repository-protections)
+  and run `./x workflows` and `./x infra`.

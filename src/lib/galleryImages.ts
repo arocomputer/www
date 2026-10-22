@@ -1,7 +1,6 @@
 /** One responsive source contract for gallery rendering and return-navigation preparation. */
 import { getImage } from "astro:assets";
 import { products } from "../content/products";
-import eName from "@/assets/e/name.svg";
 
 export const galleryImageOptions = {
   widths: [340, 680, 900, 1020],
@@ -12,19 +11,16 @@ export const galleryImageOptions = {
   quality: 85,
 };
 
-export const galleryImages = [
-  ...(await Promise.all(
-    products.map(async (product) => {
-      const image = await getImage({
-        src: product.artwork,
-        ...galleryImageOptions,
-      });
-      return {
-        src: image.src,
-        srcset: image.srcSet.attribute,
-        sizes: galleryImageOptions.sizes,
-      };
-    }),
-  )),
-  { src: eName.src },
-];
+export const galleryImages = await Promise.all(
+  products.map(async (product) => {
+    const image = await getImage({
+      src: product.artwork,
+      ...galleryImageOptions,
+    });
+    return {
+      src: image.src,
+      srcset: image.srcSet.attribute,
+      sizes: galleryImageOptions.sizes,
+    };
+  }),
+);
