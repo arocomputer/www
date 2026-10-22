@@ -1,4 +1,4 @@
-"""Build Aro's variable wordmark and its Unicode substitution specimen from drawn masters."""
+"""Build Aro's web fonts, installable wordmark, and vectors from drawn masters."""
 
 from copy import deepcopy
 from hashlib import sha256
@@ -138,6 +138,21 @@ def export_svg(master):
         (ROOT / "public" / name).write_text(svg)
 
 
+def export_download(wordmark):
+    """Export Aro Font as an installable variable TTF with three logo letters and space."""
+    font = deepcopy(wordmark)
+    font.flavor = None
+    for record in font["name"].names:
+        record.string = (
+            record.toUnicode().replace("Aro Wordmark", "Aro Font")
+            .replace("AroWordmark", "AroFont")
+        )
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update({65: "a", 82: "r", 79: "o"})
+    font.save(ASSETS / "fonts/wordmark.ttf")
+
+
 def export_specimen(wordmark):
     """Alias printable Unicode to stable logo shapes; count independent substitution choices."""
     font = deepcopy(wordmark)
@@ -181,7 +196,7 @@ def export_specimen(wordmark):
 
 
 def main():
-    """Emit wordmark/specimen WOFF2s, specimen count, and synchronized bold vectors."""
+    """Emit web fonts, an installable TTF, specimen count, and synchronized vectors."""
     design = DesignSpaceDocument()
     axis = AxisDescriptor()
     axis.name, axis.tag = "Weight", "wght"
@@ -225,6 +240,7 @@ def main():
         destination = ASSETS / "fonts/wordmark.woff2"
         destination.parent.mkdir(exist_ok=True)
         font.save(destination)
+        export_download(font)
         export_specimen(font)
         print(destination.relative_to(ROOT))
     export_svg(SOURCE["masters"][-1])

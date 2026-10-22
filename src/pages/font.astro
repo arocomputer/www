@@ -1,7 +1,8 @@
 ---
-/** Preserve arbitrary input while rendering and downloading Aro's three-shape substitution font. */
+/** Preview arbitrary input as logo shapes; download the installable three-letter variable font. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import fontUrl from "@/assets/fonts/specimen.woff2?url";
+import downloadUrl from "@/assets/fonts/wordmark.ttf?no-inline";
 import combinations from "@/assets/fonts/specimen.json";
 import "@/styles/font.css";
 
@@ -9,7 +10,7 @@ const exponent = combinations.exponent.toLocaleString("en-US");
 ---
 
 <BaseLayout
-  title="Aro Font"
+  title="Font"
   canonical="https://aro.computer/font"
   description="Preview and download Aro's variable wordmark font."
   header={false}
@@ -20,6 +21,11 @@ const exponent = combinations.exponent.toLocaleString("en-US");
     is:inline
     set:html={`@font-face{font-family:"Aro Specimen";src:url("${fontUrl}") format("woff2");font-weight:400 700;font-style:normal;font-display:block;}`}
   />
+  <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    // Keep the initial specimen out of view until its font metrics and fitted size agree.
+    document.documentElement.dataset.fontPending = "";
+  </script>
   <main id="main" class="font-page">
     <header class="font-toolbar">
       <button
@@ -44,7 +50,7 @@ const exponent = combinations.exponent.toLocaleString("en-US");
         </span>{" "}
         possible combinations
       </h1>
-      <a class="font-download" href={fontUrl} download="AroSpecimen.woff2">
+      <a class="font-download" href={downloadUrl} download="Aro.ttf">
         Download font
       </a>
     </header>
@@ -92,9 +98,11 @@ const exponent = combinations.exponent.toLocaleString("en-US");
   const context = document.createElement("canvas").getContext("2d")!;
 
   let untouched = true;
+  let specimenReady = false;
 
   /** Fit short specimens; wrap and scroll longer text rather than making it unreadable. */
   function fitSpecimen() {
+    if (!specimenReady) return;
     const lines = (specimen.value || "aro").split("\n");
     context.font = `${weight.value} 1000px "Aro Specimen"`;
     const width = Math.max(
@@ -181,8 +189,16 @@ const exponent = combinations.exponent.toLocaleString("en-US");
       ?.setAttribute("content", dark ? "#191919" : "#faf9f6");
   });
   new ResizeObserver(fitSpecimen).observe(stage);
+
+  /** Reveal only the fitted specimen; a stalled or failed font still leaves an editable page. */
+  function revealSpecimen() {
+    specimenReady = true;
+    fitSpecimen();
+    delete document.documentElement.dataset.fontPending;
+    clearTimeout(fontDeadline);
+  }
+  const fontDeadline = setTimeout(revealSpecimen, 3000);
   document.fonts
     .load('700 1000px "Aro Specimen"', "aro")
-    .then(fitSpecimen, fitSpecimen);
-  fitSpecimen();
+    .then(revealSpecimen, revealSpecimen);
 </script>

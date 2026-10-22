@@ -1,122 +1,165 @@
 # Design
 
-This is the current visual and interaction contract for aro.computer. Source code
-owns implementation details; PR descriptions own historical audit results. Preserve
-these decisions when reorganizing code. Asset sources are described in [Assets](assets.md).
+This guide owns Aro's visual and editorial decisions and the behavior they protect.
+Exact dimensions, breakpoints, and animation timings live in the owning components
+and stylesheets. Preserve the established appearance; moving a value out of prose
+does not authorize changing it. Editing steps are in [Contributing](contributing.md#change-an-interface),
+and image preparation is in [Assets](assets.md).
+
+## Content and interface restraint
+
+Add supporting text only when it contributes information the reader needs. Prefer
+improving a label or interaction before explaining it underneath. Do not add
+subtitles, hints, badges, introductory paragraphs, or reassurance merely to complete
+a familiar layout. Extra cards, panels, icons, and controls also need a purpose.
+
+Write concrete product capabilities and outcomes. Keep availability limits and
+development qualifiers. Avoid unsupported promises, generic praise, and exposing
+implementation details that do not help someone understand or use the product.
+
+| Proposed content                                                    | Decision                                                  |
+| ------------------------------------------------------------------- | --------------------------------------------------------- |
+| "Search products" followed by "Find the product you're looking for" | Omit the second sentence; it repeats the label.           |
+| "Available to build from source"                                    | Keep when accurate; it changes installation expectations. |
+| "Powerful tools for a seamless experience"                          | Replace with a specific capability, or omit.              |
+| An error explaining what failed and how to retry                    | Keep; the reader needs a way forward.                     |
+
+Supporting text is optional, not forbidden. Preserve accessible names, instructions
+that prevent mistakes, meaningful state and error messages, legal information, and
+useful product descriptions. Deliberate artwork and editorial expression are part
+of Aro's identity; restraint does not require making every page plain or identical.
+Judge additions in context rather than enforcing a word blacklist or a fixed
+number of elements. Review new copy and UI against these rules before handing it off.
 
 ## Typography and header
 
-Body text uses Helvetica, Helvetica Neue, and Arial fallbacks for Latin text.
-Japanese and Arabic homepages use native system sans fonts, natural letter spacing,
-and script-appropriate line height; Arabic prose reads right to left. The custom Aro
-Wordmark font belongs to the logo and its `/font` specimen; preserve its proportions
-and use real weights. Do not apply it to navigation or article text.
+Helvetica with system sans fallbacks is the reading face. Japanese and Arabic use
+native system fonts and natural shaping; Arabic prose reads right to left. The Aro
+Wordmark font belongs only to the logo and `/font`, preserving its proportions and
+real weights. This separates the identity from text people need to read.
 
-The black capsule header is fixed 6px from the top and 12px from each side, plus
-device safe areas. Pills are 24px high with 4px gaps; the wordmark pill is 60px wide.
-Navigation uses 9px bold uppercase Helvetica. The home wordmark is non-interactive;
-elsewhere it links home. Preserve visible keyboard focus and the expanded touch targets.
-
-At widths up to 640px, the right toggle is a 32 × 24px pill with a heavy filled
-left chevron matching the wordmark. Navigation slides as one row from that edge
-in 220ms, without fading individual links. Closing reverses the motion. Back stays
-centered on the top row, shifting left only enough to clear the open menu. Hide
-and make the wordmark inert only when measured space requires it; restore it on
-close. Never squeeze link padding or shrink the mark. Escape, outside clicks, and
-focus leaving the header close the menu; closed links are inert. Reduced motion
-removes these animations.
+The fixed black capsule header stays compact, with visible keyboard focus and
+expanded touch targets. The home wordmark is non-interactive; elsewhere it links
+home. On phones, navigation moves as one row from the edge. Keep Back accessible
+without squeezing navigation or shrinking the mark; hide and make the wordmark
+inert only when measured space requires it. Closed navigation is inert. Escape,
+outside clicks, and focus leaving the header close it. Reduced motion removes movement.
 
 ## Pages
 
-Home uses the repeating painting, a centered black heading capsule, and a frosted
-grey essay panel. The heading is 9px bold; prose is 11px bold with 1.5 line height,
-paragraph indents, and 0.8em gaps. Panel tint is 75% grey over a 22.8px blur with
-45% saturation; its lower corners have 12px radii. The heading/panel width and
-70.83px mirrored inset align with the opening A. Keep their overlap and centered
-alignment. Do not restore the old drop cap, large prose, or sidebar.
+Home uses a repeating painting, centered black heading capsule, and frosted grey
+essay panel. Keep the compact bold text, paragraph indents, overlap, and alignment
+with the opening A. Do not restore a drop cap, large prose, or sidebar. The painted
+root canvas, transparent body, and cobalt fallback keep browser chrome from sampling
+a pale band. Preserve safe areas, the stable mobile viewport, and no overscroll
+bounce on Home; translated or enlarged text
+must wrap and scroll naturally. Privacy and copyright stay in the footer flow,
+without a language picker. Browser language detection owns entry to translations.
 
-Paint the root canvas and keep the body transparent. The solid fallback is cobalt
-`#0239d2`, so browser chrome does not sample a paper-colored band. Use
-`viewport-fit=cover`, safe-area spacing, and no vertical overscroll bounce on Home.
-Desktop uses at least 100dvh. Mobile uses 100svh with 44px plus safe-area top spacing;
-Privacy and copyright share a flow row, with a 16px minimum gap and 12px plus
-safe-area bottom spacing. The homepage detects browser language on entry, with no language control in the footer. Translated headlines and navigation may wrap; never clip translated text
-to preserve a fixed height. Preserve natural scrolling for short screens or enlarged
-text. Safari browser chrome must be checked on a real device.
+Software uses an orange `#f74d10` horizontal gallery, one product per viewport,
+with generous space around black-ink artwork and bold captions.
+The current minimal layout preview hides artwork and omits categories and
+descriptions. Each product shows its bold name on the left and the VIEW pill on
+the right of one row. Retain the artwork assets and catalog content for comparison.
+Order the catalog
+from agent workflows to development foundations; `src/content/products.ts` owns
+the current sequence. Preserve free scrolling rather than snapping or automatic centering. Wheel,
+drag, touch, and keyboard browse it; dragging must not activate a link. Empty-space
+clicks open the nearest visible product. The URL fragment follows actual visibility
+without adding history entries. Product Back links return to `/products#<id>` so
+the corresponding product is visible, including after opening a product directly.
+Short landscape screens place art beside readable
+captions so VIEW remains reachable. External destinations use native links.
 
-Software is an orange `#f74d10` horizontal gallery ordered Diffuse, e, Wove. Each
-product occupies one viewport, with artwork up to 340px, bold captions, and wide
-space. Preserve free scrolling: no snapping, automatic centering, or vertical
-scrolling. Wheel, drag, touch, and keyboard browse it. Clicking empty gallery space
-opens the nearest product; dragging must not activate links. The fragment follows
-the actual visible product via history replacement. Wove opens its external site.
-Keep development qualifiers and the short-landscape artwork/caption arrangement.
+Ask, Diffuse, Search, Tap, and Aft use charcoal `#191919`, illustrated covers, editable notes, and
+repository links. Ask explains delegation, access, parallel tasks, saved runs,
+and setup with short command examples; Diffuse uses static review diagrams.
+Search explains live retrieval, source reading, bounded evidence, site exploration,
+and local or agent use, retaining its early-software qualifier.
+Tap explains shared MCP access, discovery through two tools, paired remote hosting,
+and installation, including the single-owner boundary.
+Aft explains remote workspaces, tmux sessions, command execution, and port forwarding,
+retaining its source-build availability and SSH prerequisites.
+The 3:1 covers retain their minimum-height crop on narrow screens, anchored at
+the bottom left to preserve their lockups. Editing a note is temporary; resource
+links remain outside it.
+Wove's local route is an unindexed placeholder while its gallery links externally.
+Product pages stay noindex until explicitly approved.
 
-Diffuse and e use charcoal `#191919`, their illustrated covers, editable product
-notes, static diagrams, and repository links. Browser edits are temporary. Covers
-retain their 3:1 aspect ratio and minimum-height crop on narrow screens. Wove's
-local route remains an unindexed placeholder; product subdomains still redirect
-to their local product routes. Product pages stay noindex until explicitly approved.
+Writing uses golden `#faae11`, regular-weight titles, readable prose, and figures
+wider than the text column where needed. Preserve the hierarchy on phones instead
+of shrinking the desktop composition. There is no introductory sidebar or footer.
 
-Writing uses golden `#faae11`, regular-weight titles, 720px prose, and wider figures.
-Body text is 20px/32px desktop and 18px/28.8px mobile. Titles may extend to 940px,
-figures to 1120px. No introductory sidebar or footer. Native MDX frontmatter drives
-the index, article metadata, and sitemap; there is no parallel article catalog.
+Privacy uses cobalt, light bold type, a restrained reading column, and a contents
+navigator beside the text on desktop and above it on mobile. Preserve section
+anchors, reading ticks, link selection, and manual-scroll hash replacement without
+adding browser history. It ends at Contact without legal appendices or a footer;
+its content boundaries are in [Privacy](privacy.md). Utility pages use a paper
+reading column beneath the shared header.
 
-Privacy uses cobalt, light bold Helvetica, 16px/24px prose, and a 600px reading
-column. A sticky contents navigator sits beside it on desktop and above it on
-mobile. Preserve section anchors, the continuous reading ticks, explicit-link
-selection, and manual-scroll hash replacement without adding history entries.
-There are no legal appendices or footer. Policy ownership is in [Privacy](privacy.md).
-Utility pages use a restrained paper reading column beneath the shared header.
-
-Font is a standalone paper or charcoal canvas without the capsule header. Its
-editor preserves arbitrary text, displaying characters as stable substitutions
-of the a, r, o shapes. The downloaded font uses the same mapping. It fits the available
-space using the font's real advances; long text wraps at a readable minimum size
-and scrolls within the editor. Canvas clicks focus the editor, initial typing at
-the end replaces the default logo, and editing retains native navigation,
-selection, clipboard, composition, and undo. Keep the light/dark toggle, 400–700 weight
-slider, and direct WOFF2 download accessible on phones and by keyboard. A small
-uppercase caption is centered at the top, with the number of independently mapped
-characters as a superscript exponent on 3. There is no typing hint or home link.
-Controls have square corners; the weight track has no visible thumb. Keep the
-specimen free of focus outlines while retaining keyboard focus on the controls.
-Its textured favicon uses the light canvas and ink colors in either theme.
+Font is a standalone paper or charcoal canvas without the capsule header or a home
+link. The editor preserves original text while displaying stable substitutions of
+the a, r, o shapes. The installable TTF download contains only A/R/O, their lowercase
+aliases, and space, with real weights from 400–700. Long text wraps at
+a readable minimum size and scrolls inside the editor. Canvas clicks focus it;
+initial typing at the end replaces the default logo. Preserve native selection,
+clipboard, composition, and undo. Keep the theme toggle, real weight range, direct
+download, and combination-count caption. Controls are square, the weight track has
+no visible thumb, and there is no typing hint. Keep keyboard focus visible on
+controls without adding outlines to the specimen canvas.
+On refresh, preload the specimen WOFF2 and fit the text with its loaded metrics
+before revealing it. Resize callbacks must not fit against fallback metrics while
+the font is pending. Keep controls visible, leave the no-JavaScript text readable,
+and release the specimen after a font failure or a bounded loading deadline.
 
 ## Loading and navigation
 
-Reveal a complete composition when its wordmark and visible artwork are ready.
-At the end of parsing, cached resources release synchronously before the render
-barrier opens; cold resources wait for decoding. Keep the early inline gate and
-its inline CSS, the end-of-content signal, failed-resource recovery, and the
-20-second deadline. Do not add artificial delays or wait for offscreen figures.
-Article markup stays inspectable by reading tools; JavaScript-disabled pages remain visible.
+Reveal a complete composition once its wordmark and visible artwork are ready.
+Cached resources release before the render barrier opens; cold resources wait for
+decoding. Preserve failed-resource recovery and a deadline so unavailable artwork
+cannot hide the page permanently. Do not wait for offscreen figures or add delays.
+Article markup remains inspectable, and pages stay visible without JavaScript.
 
-Gallery artwork is eager, with high fetch priority on the selected product and
-low priority elsewhere. A settled selection prepares its destination after 200ms;
-header hover/focus and product Back also prepare likely navigation. One same-origin
-prerender hint is active at a time, with HTML prefetch fallback. Data Saver/2G skip
-speculation. Explicit clicks still decode the required artwork, with an eight-second
-escape for unavailable resources. Escape, another choice, departure, and history
-changes cancel pending navigation. Keep native document navigation, not a client router.
+The gallery loads artwork eagerly and prioritizes the selected product. Settled
+selection, header hover/focus, and Back prepare likely destinations using the same
+responsive sources the page will render. Keep one same-origin prerender hint with
+prefetch fallback. Data Saver/2G skip speculation. Explicit clicks prepare required
+artwork with a bounded wait; Escape, another choice, departure, and history changes
+cancel pending navigation. Preserve native document navigation rather than adding
+a client router.
 
-During ordinary crossfades, the outgoing snapshot stays opaque beneath the incoming
-page, avoiding a pale flash. Header snapshots stay fixed. Product VIEW/BACK retains
-its vertical slide and delayed Back appearance; cold visits should not routinely
-skip the animation. Reduced motion disables movement while preserving readiness.
+Crossfades keep the outgoing page opaque beneath the incoming page to avoid pale
+flashes. Header snapshots stay fixed. Product VIEW/BACK retain their vertical slide
+and delayed Back appearance; cold visits should not routinely skip the animation.
+Reduced motion removes movement while preserving readiness and usable navigation.
 
 ## Figures and browser support
 
-Use static SVG/HTML diagrams, not videos, playback controls, or live demonstrations.
-Figures explain specific relationships with fine lines, restrained color, concise
-labels, and mobile compositions rather than shrunken desktop text. Do not invent
-metrics, product capabilities, or generic repeated decorative diagrams. Keep
-accessible names and descriptions; meaning must not depend only on color.
+Use static SVG/HTML figures for explanations. Show a specific relationship with
+restrained color, concise labels, and a mobile composition, rather than adding
+videos, playback controls, live demos, or repeated decorative diagrams. Do not
+invent metrics or capabilities. Preserve accessible names and descriptions; meaning
+must not depend only on color.
 
-Home, essays, and Privacy expose article semantics. Reader availability remains
-a Safari decision; do not distort the composition to satisfy heuristics. Print
-styles produce readable continuous documents without fixed controls or clipped
-galleries. Test keyboard, reduced motion, image failures, phone/landscape layouts,
-and Back/Forward for affected interactions. Keep historical measurements in PRs,
-not appended to this contract.
+Home, essays, and Privacy retain article semantics; print produces continuous,
+readable documents without fixed controls or clipped galleries. Safari decides
+Reader availability; do not distort the composition to trigger it. Verify browser
+chrome and Reader on a real device when affected. The [contributor checks](contributing.md#check-changes)
+cover responsive layouts, keyboard, reduced motion, image failures, and history.
+Keep screenshots and one-off measurements in reviews rather than this guide.
+
+Desktop inputs (`hover: hover` and `pointer: fine`) suppress vertical overscroll
+with `overscroll-behavior-y: none` on the document and body. This prevents edge
+bounce and requests suppression of pull-to-refresh where the browser supports it;
+it does not intercept wheel events or disable horizontal history gestures. Touch
+devices retain their existing native behavior, including the painted Home exception.
+Verify with a trackpad at both ends of a long page and with touch on a phone;
+viewport width alone does not identify the input device. Safari gesture handling
+still needs verification in Safari, not just an emulated mobile viewport.
+
+Safari owns its toolbar appearance. Recent versions can sample the rendered page
+instead of using `theme-color`; the site's surface colors are not a reliable
+toolbar opt-out. Do not add invisible strips or change the page canvas to influence
+browser chrome. To disable tinting locally on desktop, use Safari > Settings >
+Tabs and turn off “Show color in tab bar.” See [Apple's setting](https://support.apple.com/guide/safari/customize-the-safari-window-ibrw1012/mac)
+and [WebKit's description of tint sampling](https://bugs.webkit.org/show_bug.cgi?id=301756).

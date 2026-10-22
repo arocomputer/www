@@ -4,13 +4,13 @@ import { preferredLanguage } from "./lib/language";
 import { homePath } from "./content/languages";
 import { ARO_POLICY_ANCHORS } from "./lib/redirects";
 
-/** Product hosts are redirects only, including all paths on the former e site. */
+/** Product hosts are redirects only; retired e links lead to the current catalog. */
 const PRODUCT_REDIRECTS = new Map([
   ["diffuse.aro.computer", "/diffuse"],
-  ["e.aro.computer", "/e"],
+  ["e.aro.computer", "/products"],
   ["wove.aro.computer", "/wove"],
   ["diffuse.localhost", "/diffuse"],
-  ["e.localhost", "/e"],
+  ["e.localhost", "/products"],
   ["wove.localhost", "/wove"],
 ]);
 const API_HOSTS = new Set(["api.aro.computer", "api.localhost"]);
@@ -156,13 +156,14 @@ export default {
       const local = host!.endsWith(".localhost");
       return redirectHost(url, local ? "localhost" : "aro.computer", local);
     }
+    if (under(url.pathname, "/e") || under(url.pathname, "/aro/e"))
+      return redirect(url, "/products");
     if (url.pathname.length > 1 && url.pathname.endsWith("/"))
       return redirect(url, url.pathname.replace(/\/+$/, ""));
 
     // Preserve bookmarks from the old internal site prefix, without rewriting live requests.
     if (under(url.pathname, "/aro"))
       return redirect(url, url.pathname.slice(4) || "/");
-    if (url.pathname.startsWith("/e/")) return redirect(url, "/e");
     const anchor = ARO_POLICY_ANCHORS[url.pathname];
     if (anchor !== undefined)
       return redirect(url, `/privacy${anchor ? `#${anchor}` : ""}`);

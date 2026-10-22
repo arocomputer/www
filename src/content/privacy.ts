@@ -30,7 +30,7 @@ export const privacySections = [
     id: "software",
     heading: "Our software and model providers",
     body: [
-      "e stores settings, provider credentials, conversations, and tool activity on your computer. It does not send product telemetry to Aro. Using your own provider connection does not, by itself, send us your coding sessions. We receive session content or diagnostics only if you choose to send that material to us, for example in a support request.",
+      "The retired e project stores settings, provider credentials, conversations, and tool activity on your computer. It does not send product telemetry to Aro. Using your own provider connection does not, by itself, send us your coding sessions. We receive session content or diagnostics only if you choose to send that material to us, for example in a support request.",
       "Model requests can include prompts, source files, images, and tool results. They go to the endpoint you configure. Running e on your computer does not mean the model runs locally; a remote provider processes requests under its own terms and retention and training policies. Tools and extensions may also send information to services you connect.",
       'You control local files, exports, and backups. Deleting one copy does not delete copies held by another device, a provider, or someone you shared it with. The <a href="https://github.com/arocomputer/e/tree/main/docs">e documentation</a> explains storage locations, permissions, and managing local records.',
     ],

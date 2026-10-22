@@ -1,0 +1,118 @@
+---
+/** Search's approved cover and editable introduction; browser edits reset on reload. */
+import EditableNote from "./EditableNote.astro";
+import ProductResources from "./ProductResources.astro";
+import ProductFrame from "./ProductFrame.astro";
+import banner from "@/assets/search/banner.webp";
+---
+
+<ProductFrame
+  name="Search"
+  banner={banner}
+  coverPosition="left bottom"
+  coverBackground="#563bc8"
+>
+  <EditableNote class="search-note" label="About Search, editable note">
+    <h2>What is Search?</h2>
+    <p>
+      Search finds live web sources and brings back the material you need to
+      investigate them: links, clean page text, and relevant passages. Use it
+      from your terminal or give an agent the same tools to search, read, and
+      gather evidence. You can follow each passage back to its source.
+    </p>
+    <p>
+      It searches the web engines you configure rather than maintaining its own
+      index. Mwmbl is ready to use without an API key. You can connect a SearXNG
+      instance or add other services through custom engines.
+    </p>
+
+    <h2>Find a source, then read it</h2>
+    <p>
+      A search returns titles, links, and snippets from the selected engines.
+      When several engines are enabled, Search runs them in parallel and merges
+      their results. Engine failures are reported, so an empty result is not
+      confused with a service that did not respond.
+    </p>
+    <p>
+      Open a result with <code>search fetch</code>. The reader extracts useful
+      text from HTML, plain text, and PDFs with text layers. Ask for passages
+      related to a question, read a limited window, or explicitly request the
+      full clean page. A continued window includes an offset you can use to
+      carry on reading.
+    </p>
+    <pre><code>{`search "rust async runtime"
+search fetch https://www.rust-lang.org -query "async"`}</code></pre>
+
+    <h2>Gather evidence within a limit</h2>
+    <p>
+      Use <code>search research</code> when you want sources and passages
+      together. It searches for your question, reads distinct sources, and
+      assembles a cited packet. Each source retains its URL and available date
+      information. The packet also reports what was read, what failed, and what
+      was skipped.
+    </p>
+    <p>
+      You choose how many sources and how much text to bring back. That keeps
+      the material manageable for you or an agent, with the limits visible in
+      the result. Finding sources and assembling this evidence do not require a
+      language model; they return source material for you to assess.
+    </p>
+    <pre><code>{`search research "Rust ownership" -sources 3 -total-chars 9000`}</code></pre>
+
+    <h2>Explore a site</h2>
+    <p>
+      Sometimes you need to look through a documentation site rather than search
+      for one page. <code>search crawl</code> reads a collection on the same
+      site; <code>search map</code> lists discovered URLs without returning page
+      bodies. Both follow robots rules and respect the page, depth, byte, and
+      time limits you set.
+    </p>
+    <p>
+      You can also narrow searches by domain, date, language, and other filters.
+      Support varies by engine. Search reports unsupported filters instead of
+      implying that every service honored them.
+    </p>
+
+    <h2>Use it locally or with an agent</h2>
+    <p>
+      Search is available for macOS, Linux, and Windows. The local command-line
+      tools run without a background server. Install the binary, make sure it is
+      on your PATH, and use <code>search help</code> to see the commands.
+      Installation instructions and release downloads are in the repository.
+    </p>
+    <p>
+      For an agent, register <code>search</code> as an MCP server with no
+      arguments. It provides tools for search, reading, research, crawling, and
+      mapping over standard input and output. The agent can request evidence
+      through the same retrieval engine you use in the terminal.
+    </p>
+    <p>
+      If you want several devices to use one host, <code>search serve</code>{" "}
+      provides an optional HTTPS API and MCP endpoint. Pair each client with
+      that host before using it remotely. Search is still early software; the
+      repository documents setup, supported engines, limits, and security
+      considerations for hosting it yourself.
+    </p>
+  </EditableNote>
+  <ProductResources
+    name="Search"
+    repository="https://github.com/arocomputer/search"
+  />
+</ProductFrame>
+
+<style>
+  :global(.search-note code) {
+    font-size: 0.85em;
+  }
+
+  :global(.search-note pre) {
+    margin: 0 0 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  :global(.search-note pre + h2) {
+    margin-top: 48px;
+  }
+</style>

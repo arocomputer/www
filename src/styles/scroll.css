@@ -1,4 +1,4 @@
-/* Solid surfaces retain native overscroll; artwork pages suppress vertical edge bounce. */
+/* Touch devices retain native overscroll, except the painted home canvas. */
 html {
   overscroll-behavior: auto;
 }
@@ -9,4 +9,12 @@ html[data-painting] {
 
 html[data-painting] body {
   background: transparent;
+}
+
+/* Desktop pointers suppress vertical edge bounce without blocking horizontal navigation. */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }

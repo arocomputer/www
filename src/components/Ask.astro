@@ -1,0 +1,113 @@
+---
+/** Ask's approved cover and editable introduction; browser edits reset on reload. */
+import EditableNote from "./EditableNote.astro";
+import ProductResources from "./ProductResources.astro";
+import ProductFrame from "./ProductFrame.astro";
+import banner from "@/assets/ask/banner.webp";
+---
+
+<ProductFrame
+  name="Ask"
+  banner={banner}
+  coverPosition="left bottom"
+  coverBackground="#2948c7"
+>
+  <EditableNote class="ask-note" label="About Ask, editable note">
+    <h2>What is Ask?</h2>
+    <p>
+      Ask hands tasks to your coding agents. Choose a model, describe what you
+      need, and get the answer back in your terminal. You can ask a question
+      about a codebase, send a change for review, or have an agent make a fix.
+      Another agent can use Ask to delegate work too.
+    </p>
+    <p>
+      It works through the coding tools you already use, including Claude Code,
+      Codex, and OpenCode. Each keeps its own login and available models. Ask
+      gives you one way to send them work and return to the results.
+    </p>
+
+    <h2>Start with a question</h2>
+    <p>
+      Tasks are read-only by default. Ask passes that access choice to the
+      agent, which enforces it through its own tools. When you want a change,
+      add <code>--write</code>. That lets the agent edit files and run commands,
+      including tests and builds.
+    </p>
+    <p>
+      For work you want to keep separate, combine <code>--write</code> with{" "}
+      <code>--worktree</code>. Ask creates a Git worktree and branch for the
+      task, leaving the changes there for you to review. The worktree starts
+      from the current commit; uncommitted edits in your checkout are not copied
+      into it.
+    </p>
+
+    <h2>Give several tasks their own space</h2>
+    <p>
+      Use <code>ask batch</code> to run tasks in parallel. One agent could
+      investigate a failing test while another reviews a different part of the
+      project. Give each task a model, or use the same model for the whole
+      batch. Separate worktrees let write tasks work without sharing a checkout.
+    </p>
+    <p>
+      Ask brings the answers back together in task order as JSON. You can
+      inspect each result, follow up on one task, or resume a batch to retry
+      only the tasks that did not finish successfully.
+    </p>
+
+    <h2>Come back to the conversation</h2>
+    <p>
+      Each run gets a name and a saved record. Use <code>ask runs</code> to find
+      it and <code>ask show RUN</code> to read its answer again. Replace{" "}
+      <code>RUN</code> with the name or ID printed by Ask.
+    </p>
+    <p>
+      With <code>ask --continue RUN</code>, you can ask a follow-up in the same
+      agent conversation, where it remembers the earlier work. Continuation
+      depends on the agent supporting saved sessions. Ask also records elapsed
+      time, changes, and usage when reported. Token and cost reporting vary by
+      agent; a cost limit is not a guaranteed spending cap.
+    </p>
+
+    <h2>Set it up</h2>
+    <p>
+      Ask is available for macOS and Linux. Install and authenticate the coding
+      agent CLIs you want to use first. The official Ask agents also need
+      Node.js 18 or newer. Then install Ask and connect your tools:
+    </p>
+    <pre><code>{`curl -fsSL https://fschrhunt.com/ask/install.sh | sh
+ask setup
+ask models`}</code></pre>
+    <p>
+      Setup finds supported tools and installs the Ask agents you select. It
+      shows proposed defaults and app integrations before saving them. It does
+      not install the coding CLIs or sign you in. Choose an available model as
+      your default in <code>ask settings</code>, then try a question from your
+      project directory:
+    </p>
+    <pre><code>{`ask "Where is the retry logic, and what are its limits?"`}</code></pre>
+    <p>
+      Setup can also install the Ask skill for supported apps, so their agents
+      know how to hand off tasks. Use <code>ask help</code> for commands and{" "}
+      <code>ask docs</code> for the documentation bundled with your installed
+      version. The repository has the source, installation alternatives, and
+      examples for batches and custom workflows.
+    </p>
+  </EditableNote>
+  <ProductResources
+    name="Ask"
+    repository="https://github.com/arocomputer/ask"
+  />
+</ProductFrame>
+
+<style>
+  :global(.ask-note code) {
+    font-size: 0.85em;
+  }
+
+  :global(.ask-note pre) {
+    margin: 0 0 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+</style>

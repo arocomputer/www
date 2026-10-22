@@ -12,7 +12,14 @@ const copy = languages[locale];
 // Prerendered file routes include .html; normalize them like the dev URLs.
 const path =
   Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
-const productPage = ["/diffuse", "/e", "/wove"].includes(path);
+const productPage = [
+  "/ask",
+  "/diffuse",
+  "/search",
+  "/tap",
+  "/aft",
+  "/wove",
+].includes(path);
 ---
 
 <header class="aro-header">
@@ -38,7 +45,7 @@ const productPage = ["/diffuse", "/e", "/wove"].includes(path);
   {productPage && (
     <a
       class="aro-header-back"
-      href={path === "/diffuse" ? "/products" : `/products#${path.slice(1)}`}
+      href={`/products#${path.slice(1)}`}
       draggable="false"
       data-navigation-images={JSON.stringify(galleryImages)}
       data-prepare-on-load

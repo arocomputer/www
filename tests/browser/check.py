@@ -48,6 +48,17 @@ def main():
         script.write_text('''
 // Observe production readiness without changing its timing or behavior.
 window.__aroErrors = [];
+// Hold only the specimen's load promise in the controlled refresh regression.
+if (new URL(location.href).searchParams.has('hold-specimen-font')) {
+  const load = document.fonts.load.bind(document.fonts);
+  document.fonts.load = (font, text) => {
+    const ready = load(font, text);
+    if (!font.includes('Aro Specimen')) return ready;
+    return ready.then(fonts => new Promise(resolve => {
+      window.__releaseSpecimenFont = () => resolve(fonts);
+    }));
+  };
+}
 addEventListener("error", event => {
   if (event.error) window.__aroErrors.push(event.message);
   else if (event.target instanceof HTMLScriptElement) window.__aroErrors.push(`Script failed: ${event.target.src}`);
@@ -64,7 +75,7 @@ new MutationObserver(() => {
         try:
             browser(*launch)
             # The shared gate must release before first paint on a cached refresh.
-            for path in ["/", "/products", "/diffuse", "/privacy", "/writings"]:
+            for path in ["/", "/products", "/ask", "/diffuse", "/search", "/tap", "/aft", "/privacy", "/writings"]:
                 browser("open", ORIGIN + path)
                 composed()
                 browser("reload")
@@ -74,28 +85,27 @@ new MutationObserver(() => {
                 assert timing["ready"] <= timing["paint"], (path, timing)
             print("PASS: cached refresh presents the ready composition")
 
-            # Both consumers retain native undo and keep links outside the editor.
-            for path in ["/e", "/diffuse"]:
-                browser("open", ORIGIN + path)
-                composed()
-                original = evaluate("document.querySelector('[data-editable-note]').innerHTML")
-                assert evaluate("!document.querySelector('.product-resources a').isContentEditable")
-                evaluate('''(() => {
-                  const note = document.querySelector('[data-editable-note]');
-                  note.focus();
-                  const range = document.createRange();
-                  range.selectNodeContents(note.querySelector('p'));
-                  range.collapse(false);
-                  const selection = getSelection();
-                  selection.removeAllRanges();
-                  selection.addRange(range);
-                  document.execCommand('insertText', false, ' Temporary edit');
-                })()''')
-                assert evaluate("document.querySelector('[data-editable-note]').innerHTML") != original
-                browser("press", "Control+z")
-                assert evaluate("document.querySelector('[data-editable-note]').innerHTML") == original, path
-                assert evaluate("getSelection().isCollapsed"), "Undo left restored text selected"
-            print("PASS: shared product notes preserve native editing and undo")
+            # The product note retains native undo and keeps links outside the editor.
+            browser("open", ORIGIN + "/diffuse")
+            composed()
+            original = evaluate("document.querySelector('[data-editable-note]').innerHTML")
+            assert evaluate("!document.querySelector('.product-resources a').isContentEditable")
+            evaluate('''(() => {
+              const note = document.querySelector('[data-editable-note]');
+              note.focus();
+              const range = document.createRange();
+              range.selectNodeContents(note.querySelector('p'));
+              range.collapse(false);
+              const selection = getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              document.execCommand('insertText', false, ' Temporary edit');
+            })()''')
+            assert evaluate("document.querySelector('[data-editable-note]').innerHTML") != original
+            browser("press", "Control+z")
+            assert evaluate("document.querySelector('[data-editable-note]').innerHTML") == original
+            assert evaluate("getSelection().isCollapsed"), "Undo left restored text selected"
+            print("PASS: product note preserves native editing and undo")
 
             browser("set", "viewport", "402", "760")
             browser("open", ORIGIN + "/")
@@ -138,6 +148,10 @@ new MutationObserver(() => {
             composed()
             browser("wait", "700")
             assert evaluate("document.documentElement.dataset.productTransition === 'leave'"), "BACK lost its reverse slide"
+            assert evaluate('''(() => {
+              const product = document.querySelector('#diffuse .software-product').getBoundingClientRect();
+              return location.hash === '#diffuse' && product.left >= 0 && product.right <= innerWidth;
+            })()'''), "BACK did not return to Diffuse's gallery position"
             print("PASS: VIEW/BACK and narrow-screen keyboard navigation")
 
             browser("set", "media", "light", "reduced-motion")
@@ -146,8 +160,29 @@ new MutationObserver(() => {
             assert evaluate("getComputedStyle(document.querySelector('.aro-header-back')).transitionDuration.split(',').every(value => parseFloat(value) === 0)"), "Reduced motion still animates Back"
             print("PASS: reduced-motion header")
 
+            browser("open", ORIGIN + "/font?hold-specimen-font")
+            for refresh in [False, True]:
+                if refresh:
+                    browser("reload")
+                composed()
+                browser("wait", "--fn", "typeof window.__releaseSpecimenFont === 'function'")
+                assert evaluate("getComputedStyle(document.querySelector('#font-specimen')).visibility === 'hidden'"), "Specimen appeared before its font metrics were ready"
+                evaluate("window.__releaseSpecimenFont()")
+                browser("wait", "--fn", "!document.documentElement.hasAttribute('data-font-pending')")
+                assert evaluate('''new Promise(resolve => {
+                  const specimen = document.querySelector('#font-specimen');
+                  const first = specimen.getBoundingClientRect().height + ':' + getComputedStyle(specimen).fontSize;
+                  requestAnimationFrame(() => requestAnimationFrame(() => resolve(
+                    getComputedStyle(specimen).visibility === 'visible' &&
+                    specimen.scrollWidth <= specimen.clientWidth + 1 &&
+                    first === specimen.getBoundingClientRect().height + ':' + getComputedStyle(specimen).fontSize
+                  )));
+                })'''), "Specimen changed size after becoming visible"
+            print("PASS: initial load and refresh reveal the specimen after fitting its font")
+
             browser("open", ORIGIN + "/font")
             composed()
+            browser("wait", "--fn", "!document.documentElement.hasAttribute('data-font-pending')")
             browser("wait", "--fn", "document.fonts.check('700 100px \"Aro Specimen\"', 'Hello')")
             corner = evaluate("(() => {const r = document.querySelector('.font-stage').getBoundingClientRect(); return {x: r.left + 1, y: r.top + 1};})()")
             browser("mouse", "move", str(corner["x"]), str(corner["y"]))
@@ -215,11 +250,12 @@ new MutationObserver(() => {
             assert evaluate("document.querySelector('#font-specimen').value.endsWith(' x') && document.querySelector('#font-specimen').scrollTop > 0"), "The last line or caret is unreachable"
             browser("press", "Tab")
             assert evaluate("document.activeElement.id") == "font-weight", "The editor traps keyboard focus"
-            download = Path(directory) / "AroSpecimen.woff2"
+            assert evaluate("document.querySelector('.font-download').download") == "Aro.ttf", "Font download has the wrong filename"
+            download = Path(directory) / "Aro.ttf"
             browser("download", ".font-download", str(download))
-            assert download.read_bytes().startswith(b"wOF2"), "Download is not a WOFF2 font"
+            assert download.read_bytes().startswith(b"\x00\x01\x00\x00"), "Download is not a TrueType font"
             assert evaluate("window.__aroErrors") == [], "Font page reported a JavaScript exception"
-            print("PASS: responsive specimen fitting and the actual WOFF2 download")
+            print("PASS: responsive specimen fitting and the installable TTF download")
         finally:
             browser("close")
 
