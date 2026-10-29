@@ -74,7 +74,7 @@ test("unloaded or failed visible artwork never gets held in a product slide", ()
 });
 
 test("ready artwork slides in both directions without waiting for offscreen products", () => {
-  for (const product of ["ask", "diffuse", "search", "tap", "aft"]) {
+  for (const product of ["ask", "diffuse"]) {
     assert.deepEqual(reveal("/products", `/${product}`, [image(true)]), {
       direction: "enter",
       skipped: false,

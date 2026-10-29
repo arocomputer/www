@@ -11,6 +11,9 @@ its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
 binding for compatibility, not as an active product. These bindings
 are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
 `/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
+Retired `/search`, `/tap`, and `/aft` pages redirect to their respective source
+repositories, retaining query parameters. Their catalog entries and gallery
+artwork remain.
 Unknown page URLs redirect home; failed asset and API requests retain errors.
 
 Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the

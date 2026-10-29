@@ -32,7 +32,7 @@ Product pages, writings, and the privacy policy are currently in English.
 
 ${products.map((product) => `- [${product.name}](${new URL(product.href, siteUrl).href}): ${product.description}`).join("\n")}
 
-Local product pages are readable but currently request no search indexing. Ask, Diffuse, Search, Tap, and Aft have local product pages with repository links. Wove's gallery link goes to its external site; ${siteUrl}/wove is a placeholder.
+Local product pages are readable but currently request no search indexing. Ask and Diffuse have local product pages with repository links. Search, Tap, and Aft link directly to their repositories. Wove's gallery link goes to its external site; ${siteUrl}/wove is a placeholder.
 
 ## Writings
 

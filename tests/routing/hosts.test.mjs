@@ -109,9 +109,9 @@ test("the product directory lists active products without retired entries", asyn
   assert.equal(response.statusCode, 200);
   assert.match(body, /href="\/ask"/);
   assert.match(body, /href="\/diffuse"/);
-  assert.match(body, /href="\/search"/);
-  assert.match(body, /href="\/tap"/);
-  assert.match(body, /href="\/aft"/);
+  assert.ok(body.includes('href="https://github.com/arocomputer/search"'));
+  assert.ok(body.includes('href="https://github.com/arocomputer/tap"'));
+  assert.ok(body.includes('href="https://github.com/fschrhunt/aft"'));
   assert.match(
     body,
     /href="https:\/\/wovetui\.com" target="_blank" rel="noopener noreferrer"/,
@@ -119,8 +119,30 @@ test("the product directory lists active products without retired entries", asyn
   assert.doesNotMatch(body, /href="\/e"|id="e"|\bAero\b|aerobrowser\.app/i);
 });
 
+test("retired product pages redirect to their repositories with queries intact", async () => {
+  for (const [product, owner] of [
+    ["search", "arocomputer"],
+    ["tap", "arocomputer"],
+    ["aft", "fschrhunt"],
+  ]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await request(
+        `/${product}?from=legacy`,
+        undefined,
+        method,
+      );
+      assert.equal(response.statusCode, 308);
+      assert.equal(
+        response.headers.location,
+        `https://github.com/${owner}/${product}?from=legacy`,
+      );
+      assert.equal(response.headers["x-content-type-options"], "nosniff");
+    }
+  }
+});
+
 test("local product pages have working covers and return to their gallery positions", async () => {
-  for (const product of ["ask", "diffuse", "search", "tap", "aft"]) {
+  for (const product of ["ask", "diffuse"]) {
     const { response, body } = await page(`/${product}`);
     assert.equal(response.statusCode, 200);
     assert.match(body, /name="robots" content="noindex"/);
@@ -129,9 +151,7 @@ test("local product pages have working covers and return to their gallery positi
     );
     assert.ok(body.includes(`href="/products#${product}"`));
     assert.ok(
-      body.includes(
-        `href="https://github.com/${product === "aft" ? "fschrhunt" : "arocomputer"}/${product}"`,
-      ),
+      body.includes(`href="https://github.com/arocomputer/${product}"`),
     );
     const cover = body.match(/<img[^>]+src="([^"]+)"/);
     assert.ok(cover, `${product} must render its product cover`);
@@ -351,9 +371,6 @@ test("document titles share the page-name convention while home stays Aro", asyn
     ["/products", "Software"],
     ["/writings", "Writings"],
     ["/ask", "Ask"],
-    ["/search", "Search"],
-    ["/tap", "Tap"],
-    ["/aft", "Aft"],
     ["/diffuse", "Diffuse"],
     ["/wove", "Wove"],
     ["/font", "Font"],
@@ -448,7 +465,10 @@ test("the assistant index describes the single site using current products and w
   assert.match(response.headers["content-type"], /text\/plain/);
   assert.match(body, /\[Diffuse\]\(https:\/\/aro\.computer\/diffuse\)/);
   assert.match(body, /\[Ask\]\(https:\/\/aro\.computer\/ask\)/);
-  assert.match(body, /\[Search\]\(https:\/\/aro\.computer\/search\)/);
+  assert.match(
+    body,
+    /\[Search\]\(https:\/\/github\.com\/arocomputer\/search\)/,
+  );
   assert.match(body, /\[Wove\]\(https:\/\/wovetui\.com\/?\)/);
   assert.match(
     body,
