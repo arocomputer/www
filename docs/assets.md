@@ -31,8 +31,10 @@ The former `/apple-icon.png` and `/opengraph-image.png` URLs redirect to
 The approved Aft cover is `aft/banner.webp`, a lossless 2171 × 724 master with
 warm clay, pale peach, and burgundy paired arches. Its bottom-left lockup uses
 the official paired-space symbol and wordmark from the Aft repository's
-`assets/lockup/white.svg`, saved locally as `aft/lockup.svg`. The local `/aft` page uses this cover. Keep fine grain consistent
-across the artwork and lettering, without broad bands through the lockup.
+`assets/lockup/white.svg`, saved locally as `aft/lockup.svg`. The Search, Tap, and
+Aft covers are retained as approved masters; their local product pages are retired.
+Keep fine grain consistent across the artwork and lettering, without broad bands
+through the lockup.
 
 ## Format and loading choices
 

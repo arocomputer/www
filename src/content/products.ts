@@ -29,7 +29,7 @@ export const products = [
     id: "search",
     name: "Search",
     category: "Web retrieval",
-    href: "/search",
+    href: "https://github.com/arocomputer/search",
     artwork: softwareSearch,
     description:
       "Search finds live web results, reads pages, and gathers cited passages for people and agents. Run it from your terminal or host it yourself, with explicit limits on how much it reads. Still in early development.",
@@ -38,7 +38,7 @@ export const products = [
     id: "tap",
     name: "Tap",
     category: "Tool discovery",
-    href: "/tap",
+    href: "https://github.com/arocomputer/tap",
     artwork: softwareTap,
     description:
       "Tap shares MCP integrations across your coding agents and devices. Agents start with two tools and discover capabilities as needed, while an optional remote host keeps connectors and upstream credentials in one place.",
@@ -47,7 +47,7 @@ export const products = [
     id: "aft",
     name: "Aft",
     category: "Remote development",
-    href: "/aft",
+    href: "https://github.com/fschrhunt/aft",
     artwork: softwareAft,
     description:
       "Aft connects local tools to projects on your own remote machines through SSH and tmux. Your code stays where it is, with projects, sessions, and forwarded ports close at hand. Available to build from source.",

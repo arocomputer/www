@@ -194,14 +194,7 @@ import "@/styles/transitions.css";
     if (!transition || !from) return;
     const previous = new URL(from).pathname.replace(/\/$/, "");
     const current = location.pathname.replace(/\/$/, "");
-    const productPages = [
-      "/ask",
-      "/diffuse",
-      "/search",
-      "/tap",
-      "/aft",
-      "/wove",
-    ];
+    const productPages = ["/ask", "/diffuse", "/wove"];
     const direction =
       previous === "/products" && productPages.includes(current)
         ? "enter"

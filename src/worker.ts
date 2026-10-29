@@ -26,6 +26,9 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 /** Retired Aro paths, keyed by public path. */
 const ARO_REDIRECTS: Record<string, string> = {
+  "/aft": "https://github.com/fschrhunt/aft",
+  "/tap": "https://github.com/arocomputer/tap",
+  "/search": "https://github.com/arocomputer/search",
   "/apple-icon.png": "/touch.png",
   "/opengraph-image.png": "/social.png",
   "/blog": "/writings",

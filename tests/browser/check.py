@@ -75,7 +75,7 @@ new MutationObserver(() => {
         try:
             browser(*launch)
             # The shared gate must release before first paint on a cached refresh.
-            for path in ["/", "/products", "/ask", "/diffuse", "/search", "/tap", "/aft", "/privacy", "/writings"]:
+            for path in ["/", "/products", "/ask", "/diffuse", "/privacy", "/writings"]:
                 browser("open", ORIGIN + path)
                 composed()
                 browser("reload")
