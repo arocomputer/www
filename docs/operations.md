@@ -5,7 +5,10 @@
 One Cloudflare Worker, `aro`, serves `aro.computer` and `api.aro.computer`.
 The API host exposes `/unsubscribe` and a JSON identity at `/`, excludes crawlers
 with its own robots policy, and returns JSON errors for unknown routes. It never
-serves website pages or static assets. `www` redirects to the apex;
+serves website pages or static assets. The same API is reachable on the apex at
+`aro.computer/api`: `/api` answers with the JSON identity, `/api/unsubscribe` is the
+endpoint behind `/unsubscribe`, and any other `/api/...` path returns the JSON error
+instead of the website's page. `www` redirects to the apex;
 Diffuse and Wove subdomains redirect to their product pages. The retired e page,
 its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
 binding for compatibility, not as an active product. These bindings
@@ -153,7 +156,7 @@ For an isolated built-Worker test, build first, then copy only the needed exampl
 values into a git-ignored `.env.preview` and run
 `node scripts/preview.mjs --port 8791 --env-file .env.preview`.
 Use test-service credentials and set `SITE_URL=http://localhost:8791` and
-`API_URL=http://api.localhost:8791` so test links stay local. The preview helper
+`API_URL=http://localhost:8791/api` so test links stay local. The preview helper
 does not copy environment files. Restart it after changing configuration.
 Astro/Wrangler can load root `.env` or `.dev.vars` during development/build setup;
 do not assume those files isolate secrets from the build process. Keep real
@@ -168,7 +171,7 @@ values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
 | `UNSUBSCRIBE_SECRET`           | Encrypts new unsubscribe links; signs success receipts               |
 | `UNSUBSCRIBE_PREVIOUS_SECRETS` | Comma-separated retained verification keys for old links/receipts    |
 | `SITE_URL`                     | Origin for outgoing email links; defaults to `https://aro.computer`  |
-| `API_URL`                      | One-click unsubscribe origin; defaults to `https://api.aro.computer` |
+| `API_URL`                      | One-click unsubscribe origin; defaults to `https://aro.computer/api` |
 | `MARKETING_FROM`               | Marketing sender; falls back to `CONTACT_FROM`                       |
 | `MARKETING_REPLY_TO`           | Optional monitored address for replies                               |
 | `MARKETING_POSTAL_ADDRESS`     | Required address inserted into marketing messages                    |
@@ -192,10 +195,12 @@ preview must validate without sending a message. Sending requires explicit
 user authorization.
 
 `aro.computer/unsubscribe` is the branded confirmation flow.
-`api.aro.computer/unsubscribe` supports one-click unsubscribe. New email headers
-use that API URL; `API_URL` can override its origin in isolated test environments.
-Previously delivered `aro.computer/api/unsubscribe` links still invoke the same
-handler directly, because mail providers must not need to follow a POST redirect.
+`aro.computer/api/unsubscribe` supports one-click unsubscribe. New email headers
+use that URL; `API_URL` can override its origin in isolated test environments.
+Previously delivered `api.aro.computer/unsubscribe` links keep working through the
+API host, which hands them to the same handler directly, because mail providers must
+not need to follow a POST redirect. Keep that host serving them until those emails
+are old enough to ignore.
 A safe GET on either endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
 changing a query string alone must not imply a successful unsubscribe.
 
