@@ -2,7 +2,8 @@
 
 One Astro site and Cloudflare Worker for [aro.computer](https://aro.computer).
 Product subdomains redirect into the site. The same Worker serves the API at
-`api.aro.computer`, separately from website pages and assets.
+`aro.computer/api`, separately from website pages and assets. `api.aro.computer` is a
+separate Worker.
 
 ## Develop
 

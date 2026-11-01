@@ -18,7 +18,9 @@
   },
   "routes": [
     { "pattern": "aro.computer", "custom_domain": true },
-    { "pattern": "api.aro.computer", "custom_domain": true },
+    // api.aro.computer is deliberately absent: it belongs to the separate `api` Worker,
+    // which forwards /unsubscribe here through a service binding named SITE. Declaring it
+    // here would let a deploy of this Worker take the hostname back.
     { "pattern": "www.aro.computer", "custom_domain": true },
     // Retired product hostname: retain the binding only to redirect old links.
     { "pattern": "e.aro.computer", "custom_domain": true },
