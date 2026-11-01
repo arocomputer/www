@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { page, request } from "./preview.mjs";
+
+// api.aro.computer's contract, served by the same Worker as the site on the api.localhost preview host.
+const API = "api.localhost";
+
+/** Headers measured on the live host; HSTS is the Worker's own value. */
+const BASELINE_HEADERS = {
+  "cache-control": "no-store",
+  "referrer-policy": "no-referrer",
+  "x-robots-tag": "noindex, nofollow",
+  "permissions-policy":
+    "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "strict-transport-security": "max-age=63072000",
+};
+
+function assertBaselineHeaders(response, label) {
+  for (const [name, value] of Object.entries(BASELINE_HEADERS))
+    assert.equal(response.headers[name], value, `${label}: ${name}`);
+}
+
+test("GET / answers the JSON identity with the live host's headers; HEAD drops the body", async () => {
+  const { response, body } = await page("/", API);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["content-type"], "application/json");
+  assert.equal(body, '{"name":"Aro API"}');
+  assertBaselineHeaders(response, "GET /");
+  const head = await page("/", API, "HEAD");
+  assert.equal(head.response.statusCode, 200);
+  assert.equal(head.response.headers["content-type"], "application/json");
+  assert.equal(head.body, "");
+  assertBaselineHeaders(head.response, "HEAD /");
+});
+
+test("robots.txt excludes every crawler, as text, on GET and HEAD", async () => {
+  const { response, body } = await page("/robots.txt", API);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["content-type"], "text/plain; charset=utf-8");
+  assert.equal(body, "User-agent: *\nDisallow: /\n");
+  assertBaselineHeaders(response, "GET /robots.txt");
+  const head = await page("/robots.txt", API, "HEAD");
+  assert.equal(head.response.statusCode, 200);
+  assert.equal(head.body, "");
+});
+
+test("anything else is a JSON 404 for every method, never a page, asset, or redirect", async () => {
+  const paths = [
+    "/privacy",
+    "/products",
+    "/social.png",
+    "/_astro/missing.js",
+    "/api/unsubscribe",
+    "/unsubscribe/",
+    "/diffusex",
+    "/missing",
+  ];
+  for (const path of paths) {
+    const { response, body } = await page(path, API);
+    assert.equal(response.statusCode, 404, path);
+    assert.equal(response.headers.location, undefined, path);
+    assert.deepEqual(JSON.parse(body), { error: "Not found" });
+    assertBaselineHeaders(response, `GET ${path}`);
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const response = await request(path, API, method);
+      assert.equal(response.statusCode, 404, `${method} ${path}`);
+      assert.equal(response.headers["content-type"], "application/json");
+    }
+    const head = await page(path, API, "HEAD");
+    assert.equal(head.response.statusCode, 404, `HEAD ${path}`);
+    assert.equal(head.body, "");
+  }
+  // Only GET and HEAD read the identity and robots policy.
+  assert.equal((await request("/", API, "POST")).statusCode, 404);
+  assert.equal((await request("/robots.txt", API, "POST")).statusCode, 404);
+});
+
+test("unsubscribe GET links open the website confirmation", async () => {
+  for (const host of ["api.aro.computer", API]) {
+    const response = await request("/unsubscribe?token=test-only", host);
+    assert.equal(response.statusCode, 307, host);
+    assert.equal(
+      response.headers.location,
+      "https://aro.computer/unsubscribe?token=test-only",
+    );
+    assertBaselineHeaders(response, `${host} GET /unsubscribe`);
+  }
+});
+
+test("one-click POSTs reach the unsubscribe endpoint directly", async () => {
+  // An invalid test token can never change consent, with or without local credentials.
+  const response = await request(
+    "/unsubscribe?token=test-only",
+    API,
+    "POST",
+    "List-Unsubscribe=One-Click",
+  );
+  assert.ok([400, 503].includes(response.statusCode));
+  assert.equal(response.headers.location, undefined);
+  assertBaselineHeaders(response, "POST /unsubscribe");
+  const unsupported = await request("/unsubscribe", API, "DELETE");
+  assert.equal(unsupported.statusCode, 405);
+  assert.equal(unsupported.headers.allow, "GET, POST");
+});
+
+test("the Diffuse hub is mounted under /diffuse with the shared headers", async () => {
+  const { response, body } = await page("/diffuse/health", API);
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(JSON.parse(body), { status: "ok" });
+  assertBaselineHeaders(response, "GET /diffuse/health");
+
+  // The preview has no webhook secret (503); a configured one rejects this unsigned POST (401).
+  const webhook = await request(
+    "/diffuse/github/webhook",
+    API,
+    "POST",
+    '{"zen":"Keep it logically awesome."}',
+    { "X-GitHub-Event": "ping" },
+  );
+  assert.ok([401, 503].includes(webhook.statusCode));
+  assertBaselineHeaders(webhook, "POST /diffuse/github/webhook");
+
+  const setup = await request("/diffuse/github/setup?code=oauth-code", API);
+  assert.equal(setup.statusCode, 302);
+  assert.equal(setup.headers.location, "https://diffuse.aro.computer/");
+  assertBaselineHeaders(setup, "GET /diffuse/github/setup");
+});
+
+test("the website has no /api namespace: those paths fall through like any unknown page", async () => {
+  for (const path of ["/api", "/api/unsubscribe", "/api/diffuse/health"]) {
+    const response = await request(`${path}?token=test-only`);
+    assert.equal(response.statusCode, 302, path);
+    assert.equal(response.headers.location, "/", path);
+    assert.notEqual(response.headers["content-type"], "application/json");
+  }
+  const post = await request(
+    "/api/unsubscribe?token=test-only",
+    undefined,
+    "POST",
+    "List-Unsubscribe=One-Click",
+  );
+  assert.equal(post.statusCode, 404);
+  assert.equal(post.headers.location, undefined);
+  assert.equal(post.headers["content-type"], undefined);
+});

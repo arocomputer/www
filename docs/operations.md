@@ -2,27 +2,24 @@
 
 ## Deployment and redirects
 
-One Cloudflare Worker, `aro`, serves `aro.computer` and its subdomains. The API is
-reachable on the apex at `aro.computer/api`: `/api` answers with the JSON identity,
-`/api/unsubscribe` is the one-click endpoint, and any other `/api/...` path returns
-the JSON error instead of the website's page.
-
-`api.aro.computer` is a different Worker, `api` (repository `arocomputer/api`), not
-this one. It answers the identity, its own robots policy and Aro's API routes, and
-forwards `/unsubscribe` to this Worker's `/api/unsubscribe` through a service binding
-named `SITE`. This Worker must therefore keep its name `aro` and keep serving
-`/api/unsubscribe`. Never list `api.aro.computer` in this repository's `wrangler.jsonc`:
-a deploy would take the hostname back. The host's behavior in this repository
-(`apiResponse`) exists for local development on `api.localhost`. `www` redirects to the apex;
-Diffuse and Wove subdomains redirect to their product pages. The retired e page,
-its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
-binding for compatibility, not as an active product. These bindings
+One Cloudflare Worker, `aro`, serves `aro.computer`, its subdomains, and Aro's API at
+`api.aro.computer`. The API host answers a JSON identity at `/`, excludes crawlers with
+its own robots policy, serves one-click unsubscribe at `/unsubscribe` and the
+[Diffuse hub](#diffuse-hub) under `/diffuse`, and returns a JSON error for every other
+path. It never serves website pages, static assets, or the website's redirects. The
+website has no public `/api` namespace: `aro.computer/api/...` falls through like any
+unknown page. The unsubscribe endpoint is an Astro route in `src/pages/api`, reached
+only through the API host's internal rewrite of `/unsubscribe`. The host's behavior
+(`apiResponse` in `src/worker.ts`) is checked locally on `api.localhost`.
+`www` redirects to the apex; Diffuse and Wove subdomains redirect to their product
+pages. The retired e page, its subpaths, and `e.aro.computer` redirect to `/products`;
+retain its hostname binding for compatibility, not as an active product. These bindings
 are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
 `/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
 Retired `/search`, `/tap`, and `/aft` pages redirect to their respective source
 repositories, retaining query parameters. Their catalog entries and gallery
 artwork remain.
-Unknown page URLs redirect home; failed asset and API requests retain errors.
+Unknown page URLs redirect home; failed asset requests retain errors.
 
 Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the
 site, and check that the source commit is still current before uploading. This
@@ -37,11 +34,36 @@ let the Deploy workflow publish the reviewed commit.
 Before release, run the [complete contributor checks](contributing.md#check-changes).
 Builds need no runtime email credentials. The API custom domain in `wrangler.jsonc`
 provisions its DNS binding and certificate when deployed; it uses the same Worker
-runtime and unsubscribe keyring as the website.
+runtime, secrets, and unsubscribe keyring as the website.
+
+### Diffuse hub
+
+`src/server/diffuse.ts` serves Diffuse's hosted GitHub App surface under `/diffuse`
+on the API host. Only what works without storage or App credentials exists. Answers
+are JSON with the API headers, except the two redirects:
+
+| Route                                    | Behavior                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /diffuse`, `/diffuse/health`        | `200 {"status":"ok"}`; HEAD also works                                                                                       |
+| `POST /diffuse/github/webhook`           | Verifies `X-Hub-Signature-256` over the raw body (1 MiB cap, else 413) with `DIFFUSE_WEBHOOK_SECRET`; `ping` 200, others 202 |
+| `GET /diffuse/github/setup`, `/callback` | `302` to `https://diffuse.aro.computer/`, dropping the query so an OAuth `code` is never forwarded or logged                 |
+| anything else                            | `404 {"error":"Not found"}`; other methods on known routes get `405` with `Allow`                                            |
+
+Without `DIFFUSE_WEBHOOK_SECRET` the webhook answers `503 {"error":"not configured"}`
+and verifies nothing. Verified events are acknowledged and discarded: there is no
+storage, so processing and deduplication on `X-GitHub-Delivery` are not built. The
+setup and callback URLs are placeholders. Handlers never log bodies, signatures, or
+secrets.
+
+The GitHub App is not registered yet. To go live, the owner generates the secret
+(`openssl rand -base64 32`), enters it in the App's webhook settings, and sets the
+same value on Worker `aro` with `npx wrangler secret put DIFFUSE_WEBHOOK_SECRET`.
+Verify with a `ping` delivery from the App's settings: expect `200` in GitHub's
+delivery log. Until then the webhook answers 503.
 
 ## Local preview and route checks
 
-Use `npm run dev` for editing pages. Host redirects, API separation, and response
+Use `npm run dev` for editing pages. Host redirects, the API host, and response
 headers must also be checked through the built Worker. The preview helper removes
 configured routes from a generated configuration so explicit Host headers remain
 available for these checks. From the repository root:
@@ -75,8 +97,7 @@ preview serves the built output, not the live Astro source. Do not edit generate
 ## Crawler access
 
 `public/robots.txt` owns the website's crawl policy; `/robots` presents it for
-people. API responses, on the apex `/api` and on the separate API host, send
-`X-Robots-Tag: noindex, nofollow`. These declarations do not establish deployed
+people. API host responses send `X-Robots-Tag: noindex, nofollow`. These declarations do not establish deployed
 crawler access.
 
 When a crawler cannot reach a public page, inspect Cloudflare Security Events for
@@ -161,7 +182,7 @@ For an isolated built-Worker test, build first, then copy only the needed exampl
 values into a git-ignored `.env.preview` and run
 `node scripts/preview.mjs --port 8791 --env-file .env.preview`.
 Use test-service credentials and set `SITE_URL=http://localhost:8791` and
-`API_URL=http://localhost:8791/api` so test links stay local. The preview helper
+`API_URL=http://api.localhost:8791` so test links stay local. The preview helper
 does not copy environment files. Restart it after changing configuration.
 Astro/Wrangler can load root `.env` or `.dev.vars` during development/build setup;
 do not assume those files isolate secrets from the build process. Keep real
@@ -176,10 +197,11 @@ values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
 | `UNSUBSCRIBE_SECRET`           | Encrypts new unsubscribe links; signs success receipts               |
 | `UNSUBSCRIBE_PREVIOUS_SECRETS` | Comma-separated retained verification keys for old links/receipts    |
 | `SITE_URL`                     | Origin for outgoing email links; defaults to `https://aro.computer`  |
-| `API_URL`                      | One-click unsubscribe origin; defaults to `https://aro.computer/api` |
+| `API_URL`                      | One-click unsubscribe origin; defaults to `https://api.aro.computer` |
 | `MARKETING_FROM`               | Marketing sender; falls back to `CONTACT_FROM`                       |
 | `MARKETING_REPLY_TO`           | Optional monitored address for replies                               |
 | `MARKETING_POSTAL_ADDRESS`     | Required address inserted into marketing messages                    |
+| `DIFFUSE_WEBHOOK_SECRET`       | GitHub App webhook secret for the [Diffuse hub](#diffuse-hub)        |
 
 ### Subscriptions and campaigns
 
@@ -200,13 +222,13 @@ preview must validate without sending a message. Sending requires explicit
 user authorization.
 
 `aro.computer/unsubscribe` is the branded confirmation flow.
-`aro.computer/api/unsubscribe` supports one-click unsubscribe. New email headers
+`api.aro.computer/unsubscribe` supports one-click unsubscribe. New email headers
 use that URL; `API_URL` can override its origin in isolated test environments.
-Previously delivered `api.aro.computer/unsubscribe` links keep working: the `api`
-Worker hands them to this Worker's handler through its service binding, because mail
-providers must not need to follow a POST redirect. Keep that host serving them until those emails
-are old enough to ignore.
-A safe GET on either endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
+Previously delivered `aro.computer/api/unsubscribe` links no longer reach the
+handler: the website has no `/api` namespace, so a GET redirects home and a POST
+is a 404. Mail providers must not need to follow a POST redirect, so keep the API
+host serving `/unsubscribe` for as long as delivered emails must work.
+A safe GET on the API endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
 changing a query string alone must not imply a successful unsubscribe.
 
 A one-click POST needs only its authenticated URL, with no session, redirect, or

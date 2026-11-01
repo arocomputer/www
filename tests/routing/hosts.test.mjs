@@ -1,49 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { get, request as httpRequest } from "node:http";
 import { escapeXml } from "../../src/lib/site.ts";
-
-// Run against the built Worker: `npm run build && node scripts/preview.mjs`.
-const origin = process.env.ROUTING_TEST_ORIGIN || "http://localhost:8787";
-
-/** Send explicit Host headers without fetch normalizing them to the connection URL. */
-function request(path, host, method = "GET", body) {
-  return new Promise((resolve, reject) => {
-    const req = httpRequest(
-      new URL(path, origin),
-      { method, headers: host ? { host } : {} },
-      (response) => {
-        response.resume();
-        resolve(response);
-      },
-    );
-    req.end(body);
-    req.on("error", reject);
-    req.setTimeout(10000, () =>
-      req.destroy(new Error("Preview server did not respond")),
-    );
-  });
-}
-
-/** Read one rendered page while preserving the same explicit host behavior. */
-function page(path, host) {
-  return new Promise((resolve, reject) => {
-    const req = get(
-      new URL(path, origin),
-      { headers: host ? { host } : {} },
-      (response) => {
-        let body = "";
-        response.setEncoding("utf8");
-        response.on("data", (chunk) => (body += chunk));
-        response.on("end", () => resolve({ response, body }));
-      },
-    );
-    req.on("error", reject);
-    req.setTimeout(10000, () =>
-      req.destroy(new Error("Preview server did not respond")),
-    );
-  });
-}
+import { origin, page, request } from "./preview.mjs";
 
 /** Assert a 308 whose Location resolves to the given path, query, and section. */
 async function assertRedirect(path, host, pathname, search = "", hash = "") {
@@ -332,12 +290,10 @@ test("trailing slashes normalize on the Aro host", async () => {
   await assertRedirect("/writings/?page=2", undefined, "/writings", "?page=2");
 });
 
-test("unknown API and bundle requests never become homepage redirects", async () => {
-  for (const path of ["/api/missing", "/_astro/missing.js"]) {
-    const response = await request(path);
-    assert.equal(response.statusCode, 404, path);
-    assert.equal(response.headers.location, undefined, path);
-  }
+test("missing bundle requests never become homepage redirects", async () => {
+  const response = await request("/_astro/missing.js");
+  assert.equal(response.statusCode, 404);
+  assert.equal(response.headers.location, undefined);
 });
 
 test("renamed public images preserve previously published URLs", async () => {
@@ -510,96 +466,6 @@ test("XML serialization preserves special characters as text and attribute value
     escapeXml(`A & B < C > D "quoted" 'single'`),
     "A &amp; B &lt; C &gt; D &quot;quoted&quot; &apos;single&apos;",
   );
-});
-
-test("the API hostname serves JSON and never exposes website pages or static assets", async () => {
-  const { response, body } = await page("/", "api.localhost");
-  assert.equal(response.statusCode, 200);
-  assert.match(response.headers["content-type"], /application\/json/);
-  assert.equal(response.headers["x-robots-tag"], "noindex, nofollow");
-  assert.deepEqual(JSON.parse(body), { name: "Aro API" });
-  for (const path of [
-    "/privacy",
-    "/products",
-    "/social.png",
-    "/_astro/missing.js",
-    "/api/unsubscribe",
-    "/missing",
-  ]) {
-    const { response: missing, body: error } = await page(
-      path,
-      "api.localhost",
-    );
-    assert.equal(missing.statusCode, 404, path);
-    assert.equal(missing.headers.location, undefined, path);
-    assert.deepEqual(JSON.parse(error), { error: "Not found" });
-  }
-});
-
-test("the API has a host-specific crawl policy", async () => {
-  const { response, body } = await page("/robots.txt", "api.localhost");
-  assert.equal(response.statusCode, 200);
-  assert.equal(body, "User-agent: *\nDisallow: /\n");
-  assert.equal(response.headers["x-robots-tag"], "noindex, nofollow");
-});
-
-test("aro.computer/api answers as the API and unknown API routes are JSON, not the site's page", async () => {
-  const { response, body } = await page("/api");
-  assert.equal(response.statusCode, 200);
-  assert.match(response.headers["content-type"], /application\/json/);
-  assert.equal(response.headers["x-robots-tag"], "noindex, nofollow");
-  assert.equal(response.headers["cache-control"], "no-store");
-  assert.deepEqual(JSON.parse(body), { name: "Aro API" });
-  assert.equal((await request("/api", undefined, "HEAD")).statusCode, 200);
-  const { response: missing, body: error } = await page("/api/nope");
-  assert.equal(missing.statusCode, 404);
-  assert.match(missing.headers["content-type"], /application\/json/);
-  assert.equal(missing.headers.location, undefined);
-  assert.deepEqual(JSON.parse(error), { error: "Not found" });
-  // The route that already existed is unchanged.
-  assert.equal(
-    (await request("/api/unsubscribe?token=test-only")).statusCode,
-    307,
-  );
-});
-
-test("API and previously delivered unsubscribe GET links open the website confirmation", async () => {
-  for (const [host, path] of [
-    ["api.aro.computer", "/unsubscribe"],
-    ["api.localhost", "/unsubscribe"],
-    [undefined, "/api/unsubscribe"],
-  ]) {
-    const response = await request(`${path}?token=test-only`, host);
-    assert.equal(response.statusCode, 307);
-    assert.equal(
-      response.headers.location,
-      "https://aro.computer/unsubscribe?token=test-only",
-    );
-    assert.equal(response.headers["referrer-policy"], "no-referrer");
-    assert.equal(response.headers["cache-control"], "no-store");
-  }
-});
-
-test("one-click POSTs reach the endpoint directly on the API and legacy hosts", async () => {
-  for (const [host, path] of [
-    ["api.localhost", "/unsubscribe"],
-    [undefined, "/api/unsubscribe"],
-  ]) {
-    // An invalid test token can never change consent, with or without local credentials.
-    const response = await request(
-      `${path}?token=test-only`,
-      host,
-      "POST",
-      "List-Unsubscribe=One-Click",
-    );
-    assert.ok([400, 503].includes(response.statusCode));
-    assert.equal(response.headers.location, undefined);
-    assert.equal(response.headers["cache-control"], "no-store");
-    assert.equal(response.headers["referrer-policy"], "no-referrer");
-    const unsupported = await request(path, host, "DELETE");
-    assert.equal(unsupported.statusCode, 405);
-    assert.equal(unsupported.headers.allow, "GET, POST");
-  }
 });
 
 // Language alternatives must lead to real translations, never relabeled English pages.

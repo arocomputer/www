@@ -62,9 +62,9 @@ test("real sending uses the prepared body and signed unsubscribe headers", async
   assert.match(sent.text, /https:\/\/aro\.computer\/unsubscribe\?token=/);
   assert.match(
     sent.headers["List-Unsubscribe"],
-    /^<https:\/\/aro\.computer\/api\/unsubscribe\?token=v1\./,
+    /^<https:\/\/api\.aro\.computer\/unsubscribe\?token=v1\./,
   );
-  assert.doesNotMatch(sent.headers["List-Unsubscribe"], /api\.aro\.computer/);
+  assert.doesNotMatch(sent.headers["List-Unsubscribe"], /aro\.computer\/api/);
   assert.match(sent.text, /Example sender address/);
   assert.equal(
     sent.headers["List-Unsubscribe-Post"],
