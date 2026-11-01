@@ -12,7 +12,9 @@ const SITE_URL = (process.env.SITE_URL || "https://aro.computer").replace(
   /\/+$/,
   "",
 );
-const API_URL = (process.env.API_URL || "https://api.aro.computer").replace(
+// The one-click endpoint lives on the apex at /api; api.aro.computer stays reserved for
+// Aro's separate API, so new emails never depend on it.
+const API_URL = (process.env.API_URL || "https://aro.computer/api").replace(
   /\/+$/,
   "",
 );
