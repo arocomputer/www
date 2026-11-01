@@ -1,7 +1,8 @@
-// The Worker behind aro.computer, api.aro.computer, and product subdomain redirects. `astro build` writes the
-// deployable copy to dist/server/wrangler.json; `wrangler deploy` reads that
-// through .wrangler/deploy/config.json. Secrets (docs/operations.md) live on the
-// Worker: `wrangler secret put NAME`.
+// The one Worker behind aro.computer, Aro's API at api.aro.computer, and the
+// product subdomain redirects. `astro build` writes the deployable copy to
+// dist/server/wrangler.json; `wrangler deploy` reads that through
+// .wrangler/deploy/config.json. Secrets (docs/operations.md), including the
+// Diffuse webhook secret, live on the Worker: `wrangler secret put NAME`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aro",
@@ -18,16 +19,15 @@
   },
   "routes": [
     { "pattern": "aro.computer", "custom_domain": true },
-    // api.aro.computer is deliberately absent: it belongs to the separate `api` Worker,
-    // which forwards /unsubscribe here through a service binding named SITE. Declaring it
-    // here would let a deploy of this Worker take the hostname back.
+    // The API host is served by this Worker's API branch (src/worker.ts), never by the site.
+    { "pattern": "api.aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
     // Retired product hostname: retain the binding only to redirect old links.
     { "pattern": "e.aro.computer", "custom_domain": true },
     { "pattern": "diffuse.aro.computer", "custom_domain": true },
     { "pattern": "wove.aro.computer", "custom_domain": true },
   ],
-  // Addresses only; API and unsubscribe keys are Worker secrets (docs/operations.md).
+  // Addresses only; email, unsubscribe, and Diffuse webhook keys are Worker secrets (docs/operations.md).
   "vars": {
     "CONTACT_FROM": "Aro <noreply@aro.computer>",
     "MARKETING_REPLY_TO": "contact@aro.computer",

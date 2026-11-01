@@ -1,9 +1,8 @@
 # Aro website
 
 One Astro site and Cloudflare Worker for [aro.computer](https://aro.computer).
-Product subdomains redirect into the site. The same Worker serves the API at
-`aro.computer/api`, separately from website pages and assets. `api.aro.computer` is a
-separate Worker.
+Product subdomains redirect into the site. The same Worker serves Aro's API at
+`api.aro.computer`, separately from website pages and assets.
 
 ## Develop
 
@@ -38,7 +37,7 @@ for commands and checks appropriate to each change.
 | `src/layouts`, `src/components`, `src/styles` | Document shell, reusable interfaces, and appearance                       |
 | `src/assets`, `public`, `scripts/assets`      | Imported artwork, stable public assets, and generators                    |
 | `src/lib`                                     | Shared image preparation, metadata, gallery geometry, and routing helpers |
-| `src/worker.ts`, `src/server/email`           | Host routing, API separation, and authenticated email operations          |
+| `src/worker.ts`, `src/server`                 | Host routing, the API host with its Diffuse hub, and email operations     |
 | `tests`, `scripts/ci`, `.github/workflows`    | Regression checks, trusted validation tooling, and deployment             |
 
 Routes mirror public URLs. The Worker preserves retired paths as redirects;

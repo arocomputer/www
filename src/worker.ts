@@ -1,5 +1,6 @@
 /** Serve Aro, its API hostname, and redirects from product subdomains. */
 import astro from "@astrojs/cloudflare/entrypoints/server";
+import { diffuseResponse } from "./server/diffuse";
 import { preferredLanguage } from "./lib/language";
 import { homePath } from "./content/languages";
 import { ARO_POLICY_ANCHORS } from "./lib/redirects";
@@ -100,6 +101,9 @@ function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/** The Astro endpoint behind the API host's `/unsubscribe`; it has no public path of its own. */
+const UNSUBSCRIBE_ENDPOINT = "/api/unsubscribe";
+
 /** Headers every API-composed response carries. */
 const API_HEADERS = {
   "Cache-Control": "no-store",
@@ -108,20 +112,10 @@ const API_HEADERS = {
 };
 
 /**
- * The API's identity (`root`) or its JSON "not found". The API host and `/api` on the
- * apex both answer with it, so the two never drift apart.
+ * Serve API requests without exposing site pages, assets, or HTML fallback redirects:
+ * the JSON identity, the host's robots policy, the Diffuse hub, one-click unsubscribe
+ * through its Astro endpoint, and a JSON 404 for everything else.
  */
-function apiIdentity(request: Request, root: boolean): Response {
-  const response = Response.json(
-    root ? { name: "Aro API" } : { error: "Not found" },
-    { status: root ? 200 : 404, headers: API_HEADERS },
-  );
-  return withSecurityHeaders(
-    request.method === "HEAD" ? new Response(null, response) : response,
-  );
-}
-
-/** Serve API requests without exposing site pages, assets, or HTML fallback redirects. */
 async function apiResponse(
   request: Request,
   env: Env,
@@ -129,10 +123,8 @@ async function apiResponse(
 ): Promise<Response> {
   const url = new URL(request.url);
   const headers = API_HEADERS;
-  if (
-    url.pathname === "/robots.txt" &&
-    ["GET", "HEAD"].includes(request.method)
-  ) {
+  const read = ["GET", "HEAD"].includes(request.method);
+  if (url.pathname === "/robots.txt" && read) {
     return withSecurityHeaders(
       new Response(
         request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n",
@@ -142,17 +134,25 @@ async function apiResponse(
       ),
     );
   }
+  if (under(url.pathname, "/diffuse"))
+    return withSecurityHeaders(
+      await diffuseResponse(request, env.DIFFUSE_WEBHOOK_SECRET, headers),
+    );
   if (url.pathname === "/unsubscribe") {
-    url.pathname = "/api/unsubscribe";
+    url.pathname = UNSUBSCRIBE_ENDPOINT;
     const response = withSecurityHeaders(
       await astro.fetch(new Request(url, request), env, ctx),
     );
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
-  return apiIdentity(
-    request,
-    url.pathname === "/" && ["GET", "HEAD"].includes(request.method),
+  const root = url.pathname === "/" && read;
+  const response = Response.json(
+    root ? { name: "Aro API" } : { error: "Not found" },
+    { status: root ? 200 : 404, headers },
+  );
+  return withSecurityHeaders(
+    request.method === "HEAD" ? new Response(null, response) : response,
   );
 }
 
@@ -185,11 +185,7 @@ export default {
     if (url.pathname.startsWith("/blog/"))
       return redirect(url, `/writings/${url.pathname.slice(6)}`);
 
-    // The API also lives at aro.computer/api; its routes are Astro endpoints under /api.
-    if (url.pathname === "/api")
-      return apiIdentity(request, ["GET", "HEAD"].includes(request.method));
-
-    // Negotiate only the entry URL; explicit translations and API requests keep their identity.
+    // Negotiate only the entry URL; explicit translations keep their identity.
     const homepage =
       url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
     if (homepage && url.searchParams.get("lang") !== "en") {
@@ -207,19 +203,20 @@ export default {
         );
       }
     }
-    const response = withSecurityHeaders(await astro.fetch(request, env, ctx));
+    // The site has no /api namespace: its one Astro endpoint there belongs to the API host.
+    const response = withSecurityHeaders(
+      under(url.pathname, "/api")
+        ? new Response(null, { status: 404 })
+        : await astro.fetch(request, env, ctx),
+    );
     // English entry responses also vary: never reuse one visitor's decision for another.
     if (homepage) {
       response.headers.set("Cache-Control", "private, no-store");
       response.headers.append("Vary", "Accept-Language");
     }
-    // An unknown API route is a JSON 404, never the site's HTML page.
-    if (response.status === 404 && under(url.pathname, "/api"))
-      return apiIdentity(request, false);
-    // Recover missing pages without redirecting failed asset or API requests to HTML.
+    // Recover missing pages without redirecting failed asset requests to HTML.
     if (
       response.status === 404 &&
-      !under(url.pathname, "/api") &&
       !under(url.pathname, "/_astro") &&
       url.pathname !== "/_image" &&
       ["GET", "HEAD"].includes(request.method) &&
