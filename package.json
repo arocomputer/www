@@ -9,7 +9,6 @@
     "preview": "npm run build && node scripts/preview.mjs",
     "lint": "eslint",
     "typecheck": "astro check",
-    "cf-typegen": "wrangler types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --experimental-strip-types --test tests/api/*.test.mjs tests/email/*.test.mjs tests/navigation/*.test.mjs",

@@ -22,9 +22,7 @@ export async function listSubscribedContacts(): Promise<Contact[]> {
     cache: "no-store",
   });
   if (!res.ok) {
-    throw new Error(
-      `Resend contacts list failed: ${res.status} ${await res.text().catch(() => "")}`,
-    );
+    throw new Error(`Resend contacts list failed: ${res.status}`);
   }
 
   const body = (await res.json()) as {

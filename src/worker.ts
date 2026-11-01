@@ -44,9 +44,13 @@ const ARO_REDIRECTS: Record<string, string> = {
   "/writings/leaving-something-out": "/writings",
 };
 
-/** Redirect to a maintained path or external resource, retaining the query before any anchor. */
+/**
+ * Redirect to a maintained path or external resource, retaining the query before any anchor.
+ * Leading slashes and backslashes collapse to one, so a request path such as `//evil.com`
+ * stays on this origin instead of resolving as a protocol-relative URL.
+ */
 function redirect(url: URL, pathname: string, status = 308): Response {
-  const target = new URL(pathname, url);
+  const target = new URL(pathname.replace(/^[/\\]+/, "/"), url);
   target.search = url.search;
   const location =
     target.origin === url.origin
@@ -104,7 +108,7 @@ function under(pathname: string, prefix: string): boolean {
 /** The Astro endpoint behind the API host's `/unsubscribe`; it has no public path of its own. */
 const UNSUBSCRIBE_ENDPOINT = "/api/unsubscribe";
 
-/** Headers every API-composed response carries. */
+/** Headers every API response carries, applied once by `apiResponse`. */
 const API_HEADERS = {
   "Cache-Control": "no-store",
   "Referrer-Policy": "no-referrer",
@@ -114,46 +118,49 @@ const API_HEADERS = {
 /**
  * Serve API requests without exposing site pages, assets, or HTML fallback redirects:
  * the JSON identity, the host's robots policy, the Diffuse hub, one-click unsubscribe
- * through its Astro endpoint, and a JSON 404 for everything else.
+ * through its Astro endpoint, and a JSON 404 for everything else. Every answer gets
+ * the API and security headers, and HEAD answers drop their body.
  */
 async function apiResponse(
   request: Request,
   env: Env,
   ctx: ExecutionContext,
 ): Promise<Response> {
+  const response = await apiRoute(request, env, ctx);
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(API_HEADERS))
+    headers.set(name, value);
+  return withSecurityHeaders(
+    new Response(request.method === "HEAD" ? null : response.body, {
+      status: response.status,
+      headers,
+    }),
+  );
+}
+
+/** Route one API request to its handler; `apiResponse` finishes the headers. */
+async function apiRoute(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const url = new URL(request.url);
-  const headers = API_HEADERS;
   const read = ["GET", "HEAD"].includes(request.method);
   if (url.pathname === "/robots.txt" && read) {
-    return withSecurityHeaders(
-      new Response(
-        request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n",
-        {
-          headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
-        },
-      ),
-    );
+    return new Response("User-agent: *\nDisallow: /\n", {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   }
   if (under(url.pathname, "/diffuse"))
-    return withSecurityHeaders(
-      await diffuseResponse(request, env.DIFFUSE_WEBHOOK_SECRET, headers),
-    );
+    return diffuseResponse(request, env.DIFFUSE_WEBHOOK_SECRET);
   if (url.pathname === "/unsubscribe") {
     url.pathname = UNSUBSCRIBE_ENDPOINT;
-    const response = withSecurityHeaders(
-      await astro.fetch(new Request(url, request), env, ctx),
-    );
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return response;
+    return astro.fetch(new Request(url, request), env, ctx);
   }
   const root = url.pathname === "/" && read;
-  const response = Response.json(
-    root ? { name: "Aro API" } : { error: "Not found" },
-    { status: root ? 200 : 404, headers },
-  );
-  return withSecurityHeaders(
-    request.method === "HEAD" ? new Response(null, response) : response,
-  );
+  return Response.json(root ? { name: "Aro API" } : { error: "Not found" }, {
+    status: root ? 200 : 404,
+  });
 }
 
 export default {

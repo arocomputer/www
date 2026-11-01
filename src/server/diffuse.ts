@@ -65,13 +65,12 @@ async function readBody(
 
 /**
  * Answer a `/diffuse` request on an API host. `secret` is the Worker secret
- * `DIFFUSE_WEBHOOK_SECRET`; `headers` are the API's shared response headers.
- * The caller adds the site-wide security headers.
+ * `DIFFUSE_WEBHOOK_SECRET`. The caller adds the API and security headers and
+ * drops the body of HEAD answers.
  */
 export async function diffuseResponse(
   request: Request,
   secret: string | undefined,
-  headers: Record<string, string>,
 ): Promise<Response> {
   const { pathname } = new URL(request.url);
   const { method } = request;
@@ -79,15 +78,13 @@ export async function diffuseResponse(
     status: number,
     body: unknown,
     extra?: Record<string, string>,
-  ) => Response.json(body, { status, headers: { ...headers, ...extra } });
+  ) => Response.json(body, { status, headers: extra });
   const read = ["GET", "HEAD"].includes(method);
-  const strip = (response: Response) =>
-    method === "HEAD" ? new Response(null, response) : response;
 
   if (pathname === "/diffuse" || pathname === "/diffuse/health") {
     if (!read)
       return json(405, { error: "Method not allowed" }, { Allow: "GET, HEAD" });
-    return strip(json(200, { status: "ok" }));
+    return json(200, { status: "ok" });
   }
 
   if (pathname === "/diffuse/github/webhook") {
@@ -121,9 +118,9 @@ export async function diffuseResponse(
       return json(405, { error: "Method not allowed" }, { Allow: "GET, HEAD" });
     return new Response(null, {
       status: 302,
-      headers: { ...headers, Location: HOME },
+      headers: { Location: HOME },
     });
   }
 
-  return strip(json(404, { error: "Not found" }));
+  return json(404, { error: "Not found" });
 }

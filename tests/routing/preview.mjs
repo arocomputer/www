@@ -7,15 +7,23 @@ import { request as httpRequest } from "node:http";
 export const origin =
   process.env.ROUTING_TEST_ORIGIN || "http://localhost:8787";
 
-/** Send explicit Host headers without fetch normalizing them to the connection URL. */
+/**
+ * Send explicit Host headers and the path exactly as given, without fetch or URL
+ * normalizing either. Resolves the response once its body is read; the text is
+ * on `response.body`.
+ */
 export function request(path, host, method = "GET", body, headers = {}) {
   return new Promise((resolve, reject) => {
     const req = httpRequest(
-      new URL(path, origin),
-      { method, headers: host ? { host, ...headers } : headers },
+      origin,
+      { path, method, headers: host ? { host, ...headers } : headers },
       (response) => {
-        response.resume();
-        resolve(response);
+        let text = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => (text += chunk));
+        response.on("end", () =>
+          resolve(Object.assign(response, { body: text })),
+        );
       },
     );
     req.end(body);
@@ -26,23 +34,8 @@ export function request(path, host, method = "GET", body, headers = {}) {
   });
 }
 
-/** Read one response's body while preserving the same explicit host behavior. */
-export function page(path, host, method = "GET") {
-  return new Promise((resolve, reject) => {
-    const req = httpRequest(
-      new URL(path, origin),
-      { method, headers: host ? { host } : {} },
-      (response) => {
-        let body = "";
-        response.setEncoding("utf8");
-        response.on("data", (chunk) => (body += chunk));
-        response.on("end", () => resolve({ response, body }));
-      },
-    );
-    req.end();
-    req.on("error", reject);
-    req.setTimeout(10000, () =>
-      req.destroy(new Error("Preview server did not respond")),
-    );
-  });
+/** `request` shaped as `{ response, body }` for tests that read the body. */
+export async function page(path, host, method = "GET") {
+  const response = await request(path, host, method);
+  return { response, body: response.body };
 }

@@ -64,10 +64,28 @@ test("real sending uses the prepared body and signed unsubscribe headers", async
     sent.headers["List-Unsubscribe"],
     /^<https:\/\/api\.aro\.computer\/unsubscribe\?token=v1\./,
   );
-  assert.doesNotMatch(sent.headers["List-Unsubscribe"], /aro\.computer\/api/);
   assert.match(sent.text, /Example sender address/);
   assert.equal(
     sent.headers["List-Unsubscribe-Post"],
     "List-Unsubscribe=One-Click",
   );
+});
+
+test("a provider rejection logs its status but never the provider's body", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      { message: "reader@example.invalid rejected" },
+      { status: 422 },
+    ),
+  );
+  const log = t.mock.method(console, "error", () => {});
+  const result = await sendMarketingEmail({
+    to: "reader@example.invalid",
+    subject: "Update",
+    text,
+  });
+  assert.deepEqual(result, { ok: false, reason: "failed" });
+  const logged = log.mock.calls.flatMap((call) => call.arguments).join(" ");
+  assert.match(logged, /422/);
+  assert.doesNotMatch(logged, /reader@example\.invalid/);
 });

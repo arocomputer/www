@@ -1,4 +1,4 @@
-# www.aro.computer robots.txt -- for all your crawling.
+# aro.computer robots.txt -- for all your crawling.
 
 User-agent: *
 Allow: /

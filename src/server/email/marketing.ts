@@ -139,9 +139,9 @@ export async function sendMarketingEmail(
   });
 
   if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    console.error("Resend marketing send error:", res.status, detail);
-    return { ok: false, reason: "failed", detail };
+    // The provider's body can echo recipient data; log the status only.
+    console.error("Resend marketing send error:", res.status);
+    return { ok: false, reason: "failed" };
   }
 
   const body = (await res.json().catch(() => null)) as { id?: string } | null;

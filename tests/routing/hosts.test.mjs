@@ -62,7 +62,7 @@ test("the apex serves direct routes and redirects the retired site prefix", asyn
   );
 });
 
-test("the product directory lists active products without retired entries", async () => {
+test("the product directory links local pages and external repositories", async () => {
   const { response, body } = await page("/products");
   assert.equal(response.statusCode, 200);
   assert.match(body, /href="\/ask"/);
@@ -74,7 +74,6 @@ test("the product directory lists active products without retired entries", asyn
     body,
     /href="https:\/\/wovetui\.com" target="_blank" rel="noopener noreferrer"/,
   );
-  assert.doesNotMatch(body, /href="\/e"|id="e"|\bAero\b|aerobrowser\.app/i);
 });
 
 test("retired product pages redirect to their repositories with queries intact", async () => {
@@ -274,6 +273,24 @@ test("Aro serves its icon and security policy", async () => {
   assert.match(body, /https:\/\/aro.computer/);
 });
 
+test("the unsubscribe form rejects oversized bodies and treats a non-form body as invalid", async () => {
+  const large = await request(
+    "/unsubscribe",
+    undefined,
+    "POST",
+    "x".repeat(9000),
+    {
+      "content-type": "application/x-www-form-urlencoded",
+    },
+  );
+  assert.equal(large.statusCode, 413);
+  const json = await request("/unsubscribe", undefined, "POST", "{}", {
+    "content-type": "application/json",
+  });
+  assert.equal(json.statusCode, 303);
+  assert.equal(json.headers.location, "/unsubscribe?state=invalid");
+});
+
 test("unknown Aro pages temporarily redirect home without carrying their query", async () => {
   const response = await request("/definitely-not-a-route?next=/news");
   assert.equal(response.statusCode, 302);
@@ -288,6 +305,19 @@ test("missing assets retain their error status instead of redirecting to HTML", 
 
 test("trailing slashes normalize on the Aro host", async () => {
   await assertRedirect("/writings/?page=2", undefined, "/writings", "?page=2");
+});
+
+// A doubled leading slash must not turn a path redirect into a protocol-relative one.
+test("path redirects stay on this origin when the path starts with extra slashes", async () => {
+  for (const path of ["//evil.com/", "/aro//evil.com", "/aro/\\evil.com"]) {
+    const response = await request(path);
+    assert.equal(response.statusCode, 308, path);
+    assert.equal(
+      new URL(response.headers.location, origin).origin,
+      origin,
+      path,
+    );
+  }
 });
 
 test("missing bundle requests never become homepage redirects", async () => {
@@ -394,7 +424,7 @@ test("sitemap dates reflect maintained article metadata rather than build time",
   }
   assert.doesNotMatch(
     body,
-    /<priority>|<changefreq>|<loc>https:\/\/aro\.computer\/(?:e|diffuse|wove|unsubscribe)<\/loc>/,
+    /<priority>|<changefreq>|<loc>https:\/\/aro\.computer\/(?:diffuse|wove|unsubscribe)<\/loc>/,
   );
 });
 
@@ -429,10 +459,6 @@ test("the assistant index describes the single site using current products and w
   assert.match(
     body,
     /\[When a save is really saved\]\(https:\/\/aro\.computer\/writings\/when-a-save-is-really-saved\)/,
-  );
-  assert.doesNotMatch(
-    body,
-    /\[e\]\(|https:\/\/aro\.computer\/e\b|e\.aro\.computer|\bAero\b/,
   );
 });
 

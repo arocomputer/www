@@ -13,7 +13,6 @@ const DOCUMENTED =
 const sign = (secret, body) =>
   `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
 const bytes = (text) => new TextEncoder().encode(text);
-const headers = { "Cache-Control": "no-store" };
 
 /** POST the webhook with the given body and headers under this secret. */
 function webhook(secret, body, extra = {}) {
@@ -24,7 +23,6 @@ function webhook(secret, body, extra = {}) {
       headers: { "X-GitHub-Event": "push", ...extra },
     }),
     secret,
-    headers,
   );
 }
 
@@ -57,7 +55,6 @@ test("the webhook acknowledges signed deliveries: ping is 200 and other events 2
   });
   assert.equal(ping.status, 200);
   assert.deepEqual(await ping.json(), { ok: true });
-  assert.equal(ping.headers.get("cache-control"), "no-store");
   const push = await webhook(SECRET, BODY, {
     "X-Hub-Signature-256": DOCUMENTED,
   });
@@ -104,7 +101,6 @@ test("non-POST webhook requests get 405 with Allow: POST", async () => {
   const response = await diffuseResponse(
     new Request("https://api.aro.computer/diffuse/github/webhook"),
     SECRET,
-    headers,
   );
   assert.equal(response.status, 405);
   assert.equal(response.headers.get("allow"), "POST");
@@ -117,14 +113,12 @@ test("setup and callback redirect to the Diffuse home without their query", asyn
         `https://api.aro.computer${path}?code=oauth-code&installation_id=1`,
       ),
       undefined,
-      headers,
     );
     assert.equal(response.status, 302, path);
     assert.equal(
       response.headers.get("location"),
       "https://diffuse.aro.computer/",
     );
-    assert.equal(response.headers.get("cache-control"), "no-store");
   }
 });
 
@@ -133,22 +127,18 @@ test("health answers GET and HEAD; unknown Diffuse paths are JSON 404s", async (
     const response = await diffuseResponse(
       new Request(`https://api.aro.computer${path}`),
       undefined,
-      headers,
     );
     assert.equal(response.status, 200, path);
     assert.deepEqual(await response.json(), { status: "ok" });
     const head = await diffuseResponse(
       new Request(`https://api.aro.computer${path}`, { method: "HEAD" }),
       undefined,
-      headers,
     );
     assert.equal(head.status, 200);
-    assert.equal(await head.text(), "");
   }
   const missing = await diffuseResponse(
     new Request("https://api.aro.computer/diffuse/github"),
     undefined,
-    headers,
   );
   assert.equal(missing.status, 404);
   assert.deepEqual(await missing.json(), { error: "Not found" });

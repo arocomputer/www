@@ -10,8 +10,8 @@ issue. Do not send real email or change production data while reproducing a bug.
 We will not pursue or support legal action against researchers who act in good
 faith, follow this policy, avoid privacy violations and service disruption, and
 give us reasonable time to respond before disclosing publicly. This authorizes
-bounded research on Aro-operated websites, Aro-maintained software including e
-and Diffuse, and systems Aro operates; it cannot authorize testing a third party's
+bounded research on Aro-operated websites, Aro-maintained software including
+Diffuse, and systems Aro operates; it cannot authorize testing a third party's
 systems or bind another party to this safe harbor.
 
 Use accounts and data you control and test software locally where possible. Do
