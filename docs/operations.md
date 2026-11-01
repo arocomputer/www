@@ -2,13 +2,18 @@
 
 ## Deployment and redirects
 
-One Cloudflare Worker, `aro`, serves `aro.computer` and `api.aro.computer`.
-The API host exposes `/unsubscribe` and a JSON identity at `/`, excludes crawlers
-with its own robots policy, and returns JSON errors for unknown routes. It never
-serves website pages or static assets. The same API is reachable on the apex at
-`aro.computer/api`: `/api` answers with the JSON identity, `/api/unsubscribe` is the
-endpoint behind `/unsubscribe`, and any other `/api/...` path returns the JSON error
-instead of the website's page. `www` redirects to the apex;
+One Cloudflare Worker, `aro`, serves `aro.computer` and its subdomains. The API is
+reachable on the apex at `aro.computer/api`: `/api` answers with the JSON identity,
+`/api/unsubscribe` is the one-click endpoint, and any other `/api/...` path returns
+the JSON error instead of the website's page.
+
+`api.aro.computer` is a different Worker, `api` (repository `arocomputer/api`), not
+this one. It answers the identity, its own robots policy and Aro's API routes, and
+forwards `/unsubscribe` to this Worker's `/api/unsubscribe` through a service binding
+named `SITE`. This Worker must therefore keep its name `aro` and keep serving
+`/api/unsubscribe`. Never list `api.aro.computer` in this repository's `wrangler.jsonc`:
+a deploy would take the hostname back. The host's behavior in this repository
+(`apiResponse`) exists for local development on `api.localhost`. `www` redirects to the apex;
 Diffuse and Wove subdomains redirect to their product pages. The retired e page,
 its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
 binding for compatibility, not as an active product. These bindings
@@ -70,7 +75,7 @@ preview serves the built output, not the live Astro source. Do not edit generate
 ## Crawler access
 
 `public/robots.txt` owns the website's crawl policy; `/robots` presents it for
-people. The API host has a separate exclusion policy and sends
+people. API responses, on the apex `/api` and on the separate API host, send
 `X-Robots-Tag: noindex, nofollow`. These declarations do not establish deployed
 crawler access.
 
@@ -197,9 +202,9 @@ user authorization.
 `aro.computer/unsubscribe` is the branded confirmation flow.
 `aro.computer/api/unsubscribe` supports one-click unsubscribe. New email headers
 use that URL; `API_URL` can override its origin in isolated test environments.
-Previously delivered `api.aro.computer/unsubscribe` links keep working through the
-API host, which hands them to the same handler directly, because mail providers must
-not need to follow a POST redirect. Keep that host serving them until those emails
+Previously delivered `api.aro.computer/unsubscribe` links keep working: the `api`
+Worker hands them to this Worker's handler through its service binding, because mail
+providers must not need to follow a POST redirect. Keep that host serving them until those emails
 are old enough to ignore.
 A safe GET on either endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
 changing a query string alone must not imply a successful unsubscribe.
