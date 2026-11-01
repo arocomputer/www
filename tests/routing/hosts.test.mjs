@@ -543,6 +543,26 @@ test("the API has a host-specific crawl policy", async () => {
   assert.equal(response.headers["x-robots-tag"], "noindex, nofollow");
 });
 
+test("aro.computer/api answers as the API and unknown API routes are JSON, not the site's page", async () => {
+  const { response, body } = await page("/api");
+  assert.equal(response.statusCode, 200);
+  assert.match(response.headers["content-type"], /application\/json/);
+  assert.equal(response.headers["x-robots-tag"], "noindex, nofollow");
+  assert.equal(response.headers["cache-control"], "no-store");
+  assert.deepEqual(JSON.parse(body), { name: "Aro API" });
+  assert.equal((await request("/api", undefined, "HEAD")).statusCode, 200);
+  const { response: missing, body: error } = await page("/api/nope");
+  assert.equal(missing.statusCode, 404);
+  assert.match(missing.headers["content-type"], /application\/json/);
+  assert.equal(missing.headers.location, undefined);
+  assert.deepEqual(JSON.parse(error), { error: "Not found" });
+  // The route that already existed is unchanged.
+  assert.equal(
+    (await request("/api/unsubscribe?token=test-only")).statusCode,
+    307,
+  );
+});
+
 test("API and previously delivered unsubscribe GET links open the website confirmation", async () => {
   for (const [host, path] of [
     ["api.aro.computer", "/unsubscribe"],

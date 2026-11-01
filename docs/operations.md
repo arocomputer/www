@@ -5,7 +5,10 @@
 One Cloudflare Worker, `aro`, serves `aro.computer` and `api.aro.computer`.
 The API host exposes `/unsubscribe` and a JSON identity at `/`, excludes crawlers
 with its own robots policy, and returns JSON errors for unknown routes. It never
-serves website pages or static assets. `www` redirects to the apex;
+serves website pages or static assets. The same API is reachable on the apex at
+`aro.computer/api`: `/api` answers with the JSON identity, `/api/unsubscribe` is the
+endpoint behind `/unsubscribe`, and any other `/api/...` path returns the JSON error
+instead of the website's page. `www` redirects to the apex;
 Diffuse and Wove subdomains redirect to their product pages. The retired e page,
 its subpaths, and `e.aro.computer` redirect to `/products`; retain its hostname
 binding for compatibility, not as an active product. These bindings

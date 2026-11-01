@@ -100,6 +100,27 @@ function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/** Headers every API-composed response carries. */
+const API_HEADERS = {
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Robots-Tag": "noindex, nofollow",
+};
+
+/**
+ * The API's identity (`root`) or its JSON "not found". The API host and `/api` on the
+ * apex both answer with it, so the two never drift apart.
+ */
+function apiIdentity(request: Request, root: boolean): Response {
+  const response = Response.json(
+    root ? { name: "Aro API" } : { error: "Not found" },
+    { status: root ? 200 : 404, headers: API_HEADERS },
+  );
+  return withSecurityHeaders(
+    request.method === "HEAD" ? new Response(null, response) : response,
+  );
+}
+
 /** Serve API requests without exposing site pages, assets, or HTML fallback redirects. */
 async function apiResponse(
   request: Request,
@@ -107,11 +128,7 @@ async function apiResponse(
   ctx: ExecutionContext,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const headers = {
-    "Cache-Control": "no-store",
-    "Referrer-Policy": "no-referrer",
-    "X-Robots-Tag": "noindex, nofollow",
-  };
+  const headers = API_HEADERS;
   if (
     url.pathname === "/robots.txt" &&
     ["GET", "HEAD"].includes(request.method)
@@ -133,16 +150,9 @@ async function apiResponse(
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
-  const root = url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
-  const response = Response.json(
-    root ? { name: "Aro API" } : { error: "Not found" },
-    {
-      status: root ? 200 : 404,
-      headers,
-    },
-  );
-  return withSecurityHeaders(
-    request.method === "HEAD" ? new Response(null, response) : response,
+  return apiIdentity(
+    request,
+    url.pathname === "/" && ["GET", "HEAD"].includes(request.method),
   );
 }
 
@@ -175,6 +185,10 @@ export default {
     if (url.pathname.startsWith("/blog/"))
       return redirect(url, `/writings/${url.pathname.slice(6)}`);
 
+    // The API also lives at aro.computer/api; its routes are Astro endpoints under /api.
+    if (url.pathname === "/api")
+      return apiIdentity(request, ["GET", "HEAD"].includes(request.method));
+
     // Negotiate only the entry URL; explicit translations and API requests keep their identity.
     const homepage =
       url.pathname === "/" && ["GET", "HEAD"].includes(request.method);
@@ -199,6 +213,9 @@ export default {
       response.headers.set("Cache-Control", "private, no-store");
       response.headers.append("Vary", "Accept-Language");
     }
+    // An unknown API route is a JSON 404, never the site's HTML page.
+    if (response.status === 404 && under(url.pathname, "/api"))
+      return apiIdentity(request, false);
     // Recover missing pages without redirecting failed asset or API requests to HTML.
     if (
       response.status === 404 &&
