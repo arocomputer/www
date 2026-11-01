@@ -71,15 +71,9 @@ the corresponding product is visible, including after opening a product directly
 Short landscape screens place art beside readable
 captions so VIEW remains reachable. External destinations use native links.
 
-Ask, Diffuse, Search, Tap, and Aft use charcoal `#191919`, illustrated covers, editable notes, and
+Ask and Diffuse use charcoal `#191919`, illustrated covers, editable notes, and
 repository links. Ask explains delegation, access, parallel tasks, saved runs,
 and setup with short command examples; Diffuse uses static review diagrams.
-Search explains live retrieval, source reading, bounded evidence, site exploration,
-and local or agent use, retaining its early-software qualifier.
-Tap explains shared MCP access, discovery through two tools, paired remote hosting,
-and installation, including the single-owner boundary.
-Aft explains remote workspaces, tmux sessions, command execution, and port forwarding,
-retaining its source-build availability and SSH prerequisites.
 The 3:1 covers retain their minimum-height crop on narrow screens, anchored at
 the bottom left to preserve their lockups. Editing a note is temporary; resource
 links remain outside it.

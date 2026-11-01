@@ -87,6 +87,13 @@ test("unsubscribe GET links open the website confirmation", async () => {
     );
     assertBaselineHeaders(response, `${host} GET /unsubscribe`);
   }
+  const head = await page("/unsubscribe?token=test-only", API, "HEAD");
+  assert.equal(head.response.statusCode, 307);
+  assert.equal(
+    head.response.headers.location,
+    "https://aro.computer/unsubscribe?token=test-only",
+  );
+  assert.equal(head.body, "");
 });
 
 test("one-click POSTs reach the unsubscribe endpoint directly", async () => {
@@ -102,7 +109,7 @@ test("one-click POSTs reach the unsubscribe endpoint directly", async () => {
   assertBaselineHeaders(response, "POST /unsubscribe");
   const unsupported = await request("/unsubscribe", API, "DELETE");
   assert.equal(unsupported.statusCode, 405);
-  assert.equal(unsupported.headers.allow, "GET, POST");
+  assert.equal(unsupported.headers.allow, "GET, HEAD, POST");
 });
 
 test("the Diffuse hub is mounted under /diffuse with the shared headers", async () => {
@@ -110,6 +117,9 @@ test("the Diffuse hub is mounted under /diffuse with the shared headers", async 
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(body), { status: "ok" });
   assertBaselineHeaders(response, "GET /diffuse/health");
+  const head = await page("/diffuse/health", API, "HEAD");
+  assert.equal(head.response.statusCode, 200);
+  assert.equal(head.body, "");
 
   // The preview has no webhook secret (503); a configured one rejects this unsigned POST (401).
   const webhook = await request(
