@@ -159,6 +159,10 @@ and the audit/build pass. Review other overrides against their actual consumers.
 
 Dependabot opens one weekly pull request for dependency and GitHub Actions updates. Review changes and required checks before merging.
 
+TypeScript stays on `~6.0.3` while typescript-eslint requires `>=4.8.4 <6.1.0`.
+Dependabot ignores TypeScript `>=6.1.0` until that peer requirement supports newer
+versions; review the ignore rule when upgrading typescript-eslint.
+
 ## Changes and release authority
 
 Branch from `origin/main`, describe final behavior and validation, and retain
