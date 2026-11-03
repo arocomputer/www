@@ -1,6 +1,7 @@
 version: 2
 multi-ecosystem-groups:
   dependencies:
+    open-pull-requests-limit: 1
     schedule:
       interval: weekly
 updates:
@@ -8,14 +9,11 @@ updates:
     directory: /
     patterns: ["*"]
     multi-ecosystem-group: dependencies
-    open-pull-requests-limit: 1
   - package-ecosystem: npm
     directory: /
     patterns: ["*"]
     multi-ecosystem-group: dependencies
-    open-pull-requests-limit: 1
   - package-ecosystem: pip
     directory: /scripts/assets
     patterns: ["*"]
     multi-ecosystem-group: dependencies
-    open-pull-requests-limit: 1
