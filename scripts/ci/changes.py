@@ -1,6 +1,7 @@
 """Select checks from trusted base code and reject changes to their execution policy."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -14,7 +15,7 @@ def needs_build(paths):
             continue
         if path.startswith('scripts/ci/'):
             continue  # Quality always runs these tools and their regression tests.
-        if path in {'.github/CODEOWNERS', '.github/workflows/deps.yml', '.github/tools.json', '.github/pull_request_template.md'}:
+        if path in {'.github/CODEOWNERS', '.github/dependabot.yml', '.github/tools.json', '.github/pull_request_template.md'}:
             continue
         if path.startswith('.github/workflows/') and Path(path).name in POLICY_WORKFLOWS:
             continue
@@ -25,20 +26,25 @@ def needs_build(paths):
 TRUSTED_ASSOCIATIONS = {'OWNER', 'MEMBER', 'COLLABORATOR'}
 
 
-def check_policy(paths, head_ref='', same_repository=False, author_association='NONE'):
+def check_policy(paths, head_ref='', same_repository=False, author_association='NONE', author_login=''):
     """Allow product, documentation, and test changes; keep CI policy protected.
 
     Policy paths fail closed for forks and outside contributions. Same-repo
     pull requests from trusted authors (repository owner, organization member,
     or invited collaborator per GitHub's author_association) may change policy
     files: those authors can already push to main, so the pull request gate
-    adds no protection there. The named dependency-maintenance branches keep
-    their narrow exceptions for automation.
+    adds no protection there. Dependabot's native multi-ecosystem groups may
+    update only npm manifests, asset requirements and direct workflow YAML files. The author
+    login must come from GitHub's PR payload, never a branch or commit identity.
     """
     changed = set(paths)
-    if same_repository and head_ref == 'chore/dependency-updates' and changed and changed <= {
-        'package.json', 'package-lock.json',
-    }:
+    if (same_repository and author_login == 'dependabot[bot]'
+            and re.fullmatch(r'dependabot/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', head_ref)
+            and changed and all(
+                path in {'package.json', 'package-lock.json', 'scripts/assets/requirements.txt'}
+                or re.fullmatch(r'\.github/workflows/[^/\\]+\.ya?ml', path)
+                for path in changed
+            )):
         return
 
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
@@ -70,11 +76,13 @@ def main():
         # tooling runs. Full history avoids GitHub's truncated file-list API.
         paths = changed_paths()
         event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
-        head = event.get('pull_request', {}).get('head', {})
+        pull_request = event.get('pull_request', {})
+        head = pull_request.get('head', {})
         head_repository = (head.get('repo') or {}).get('full_name', '')
         same_repository = head_repository.lower() == os.environ['GITHUB_REPOSITORY'].lower()
-        association = event.get('pull_request', {}).get('author_association', 'NONE')
-        check_policy(paths, os.environ.get('GITHUB_HEAD_REF', ''), same_repository, association)
+        association = pull_request.get('author_association', 'NONE')
+        author_login = (pull_request.get('user') or {}).get('login', '')
+        check_policy(paths, os.environ.get('GITHUB_HEAD_REF', ''), same_repository, association, author_login)
         build = needs_build(paths)
     plan = {'quality': True, 'build': build}
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
