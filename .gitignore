@@ -33,9 +33,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files and local Worker secrets
 .env*
 !.env.example
+!.env.*.example
+
 .dev.vars*
 
 # typescript
@@ -48,9 +49,8 @@ __pycache__/
 # Checksum-pinned workflow tooling
 /target/infra-tools/
 
-# Agent worktrees: claude -w, codex/opencode/pi -w, and ask --worktree
-/.claude/worktrees/
-/.codex/worktrees/
-/.opencode/worktrees/
-/.pi/worktrees/
-/.ask/worktrees/
+.claude/
+.codex/
+.opencode/
+.pi/
+.ask/

@@ -1,4 +1,3 @@
-/** Match browser preferences to published homepages, with English as the final fallback. */
 import { locales, type Locale } from "../content/languages";
 
 /** Honor quality order, regional variants and exclusions; ignore malformed ranges. */
