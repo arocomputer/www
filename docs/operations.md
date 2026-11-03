@@ -132,7 +132,7 @@ site build. Manual and scheduled health runs select all checks.
 
 Policy changes from forks and outside contributors fail closed. Same-repository
 PRs from owners, members, and collaborators may change policy for review. The
-automation exception permits grouped Dependabot updates to package manifests, lockfiles,
+automation exception permits Dependabot updates to package manifests, lockfiles,
 asset requirements, and Actions pins. See [Dependency updates](#dependency-updates).
 
 The secret scanner uses checksum-pinned Gitleaks with trusted rules, no candidate
@@ -157,7 +157,7 @@ and the audit/build pass. Review other overrides against their actual consumers.
 
 ## Dependency updates
 
-Dependabot groups dependency and GitHub Actions updates into one weekly pull request. Review changes and required checks before merging.
+Dependabot opens one weekly pull request for dependency and GitHub Actions updates. Review changes and required checks before merging.
 
 ## Changes and release authority
 
