@@ -6,7 +6,7 @@ Product subdomains redirect into the site. The same Worker serves Aro's API at
 
 ## Develop
 
-Use Node.js 22+, npm, and Python 3. Builds need no email credentials.
+Use Node.js 22.23.4 or newer, npm, and Python 3. Builds need no email credentials.
 
 ```sh
 ./x setup
