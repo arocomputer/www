@@ -21,8 +21,8 @@ needed for the task, then check their claims against the implementation.
 - Name files for their purpose: lowercase for simple names, camelCase for several
   words, and PascalCase for Astro components. Keep meaningful suffixes and required
   ecosystem filenames; writing slugs may use hyphens.
-- Comment components, modules, and helpers with their purpose and contract, without
-  narrating their implementation. Update affected comments and docs with the change.
+- Document public contracts and non-obvious constraints or reasons. Omit comments
+  that restate clear code. Update affected comments and docs with the change.
 - Give each fact or procedure one owning guide and link to it elsewhere. Procedures
   need steps, expected results, and verification; reference describes contracts,
   and design explanations give the reasoning. Do not make every document a checklist.
