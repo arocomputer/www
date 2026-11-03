@@ -132,9 +132,8 @@ site build. Manual and scheduled health runs select all checks.
 
 Policy changes from forks and outside contributors fail closed. Same-repository
 PRs from owners, members, and collaborators may change policy for review. The
-only automation exception is `chore/dependency-updates`, restricted to the root
-npm manifest and lockfile. The updater validates in a read-only job and publishes
-only the checked npm patch from a separate runner. Its summary covers npm only.
+automation exception permits grouped Dependabot updates to package manifests, lockfiles,
+asset requirements, and Actions pins. See [Dependency updates](#dependency-updates).
 
 The secret scanner uses checksum-pinned Gitleaks with trusted rules, no candidate
 ignore file, and full history. PR jobs receive no production secrets or persistent
@@ -155,6 +154,10 @@ available. Preserve this boundary when changing automation.
 The `fflate` override retains Satori's compatible 0.7.5 security fix
 (GHSA-px8p-9vwx-vf98); remove it only after upstream resolves a patched dependency
 and the audit/build pass. Review other overrides against their actual consumers.
+
+## Dependency updates
+
+Dependabot groups dependency and GitHub Actions updates into one weekly pull request. Review changes and required checks before merging.
 
 ## Changes and release authority
 

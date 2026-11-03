@@ -53,16 +53,37 @@ class SelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
                     check_policy(paths, 'fix/trusted-policy-prs', same_repository, association)
 
-    def test_dependency_branch_allows_only_same_repo_manifests(self):
-        check_policy(['package.json', 'package-lock.json'], 'chore/dependency-updates', True)
-        for paths, head_ref, same_repository in (
-            (['package.json', '.github/workflows/checks.yml'], 'chore/dependency-updates', True),
-            (['package.json'], 'chore/dependency-updates', False),
-            (['package.json'], 'feature/dependencies', True),
+    def test_dependabot_group_allows_npm_and_direct_workflow_yaml(self):
+        for branch in ('dependabot/multi-ecosystem/dependencies-abc123',
+                       'dependabot/dependencies-abc123'):
+            check_policy([
+                'package.json', 'package-lock.json', 'scripts/assets/requirements.txt',
+                '.github/workflows/checks.yml', '.github/workflows/deploy.yaml',
+            ], branch, True, author_login='dependabot[bot]')
+
+    def test_dependabot_exception_rejects_other_branches(self):
+        for head_ref in (
+            'chore/dependency-updates', 'chore/dependency-updates-123-1',
+            'feature/dependencies', 'dependabot/', 'dependabot/multi-ecosystem/',
+            'feature/dependabot/multi-ecosystem/dependencies-abc123',
         ):
-            with self.subTest(paths=paths, head_ref=head_ref, same_repository=same_repository):
+            with self.subTest(head_ref=head_ref):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
-                    check_policy(paths, head_ref, same_repository)
+                    check_policy(['package.json'], head_ref, True, author_login='dependabot[bot]')
+
+    def test_dependabot_group_rejects_foreign_and_indirect_workflow_paths(self):
+        for path in (
+            'scripts/ci/ready.py', 'src/worker.ts', '.github/dependabot.yml',
+            'nested/package.json', 'nested/package-lock.json',
+            '.github/workflows/nested/checks.yml', '.github/workflows/../checks.yml',
+            '.github/workflows//checks.yml', '.github/workflows/.yml',
+            '.github/workflows/checks.yml/extra', '.github/workflows/checks.yml.bak',
+            '.github/workflows/checks.json', '.github/workflows\\checks.yml',
+        ):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, 'Check policy change'):
+                    check_policy(['package.json', path], 'dependabot/multi-ecosystem/dependencies-abc123',
+                                 True, author_login='dependabot[bot]')
 
     def test_selection_errors_fail_closed_before_writing_a_plan(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -73,27 +94,36 @@ class SelectionTests(unittest.TestCase):
                     main()
             self.assertFalse(output.exists())
 
-    def test_main_allows_same_repo_dependency_branch_but_rejects_fork(self):
-        for head_repository, should_pass in (
-            ('arocomputer/site', True),
-            ('contributor/site', False),
+    def test_main_requires_dependabot_pr_author_and_same_repository(self):
+        for head_repository, author_login, should_pass in (
+            ('arocomputer/site', 'dependabot[bot]', True),
+            ('contributor/site', 'dependabot[bot]', False),
+            ('', 'dependabot[bot]', False),
+            ('arocomputer/site', 'contributor', False),
+            ('arocomputer/site', 'dependabot', False),
+            ('arocomputer/site', '', False),
         ):
-            with self.subTest(head_repository=head_repository), tempfile.TemporaryDirectory() as temp:
+            with self.subTest(head_repository=head_repository, author_login=author_login), tempfile.TemporaryDirectory() as temp:
                 event_path = Path(temp) / 'event.json'
-                event_path.write_text(json.dumps({'pull_request': {
-                    'head': {'repo': {'full_name': head_repository}},
-                    'author_association': 'MEMBER' if should_pass else 'NONE',
-                }}))
+                event_path.write_text(json.dumps({
+                    'sender': {'login': 'dependabot[bot]'},
+                    'pull_request': {
+                        'head': {'repo': {'full_name': head_repository}},
+                        'user': {'login': author_login} if author_login else None,
+                        'author_association': 'NONE',
+                    },
+                }))
                 output, summary = Path(temp) / 'output', Path(temp) / 'summary'
                 env = {
                     'GITHUB_EVENT_NAME': 'pull_request',
                     'GITHUB_EVENT_PATH': str(event_path),
                     'GITHUB_REPOSITORY': 'arocomputer/site',
-                    'GITHUB_HEAD_REF': 'chore/dependency-updates',
+                    'GITHUB_HEAD_REF': 'dependabot/multi-ecosystem/dependencies-abc123',
                     'GITHUB_OUTPUT': str(output),
                     'GITHUB_STEP_SUMMARY': str(summary),
                 }
-                with patch.dict(os.environ, env), patch('changes.changed_paths', return_value=['package.json']):
+                paths = ['package.json', 'package-lock.json', '.github/workflows/checks.yml']
+                with patch.dict(os.environ, env), patch('changes.changed_paths', return_value=paths):
                     if should_pass:
                         main()
                         self.assertIn('"build":true', output.read_text())
