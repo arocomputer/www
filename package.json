@@ -21,11 +21,11 @@
     "test:browser": "python3 tests/browser/check.py"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.3",
-    "@astrojs/mdx": "^8.1.2",
+    "@astrojs/cloudflare": "14.4.6",
+    "@astrojs/mdx": "^8.1.3",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4",
-    "astro": "7.4.4",
+    "astro": "7.4.7",
     "satori": "0.63.2",
     "tailwindcss": "^4"
   },
@@ -39,7 +39,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "wrangler": "4.156.0"
+    "wrangler": "4.158.0"
   },
   "overrides": {
     "fflate": "0.7.5",
