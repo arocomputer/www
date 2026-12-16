@@ -1,4 +1,8 @@
-/** Published homepage translations; only these routes are advertised as language alternatives. */
+/**
+ * Published homepage and manifesto translations; only these routes are advertised
+ * as language alternatives. `headlineLink` must appear verbatim in `headline`.
+ * `beliefs` are the manifesto: a short statement and one line about it, in order.
+ */
 export const languages = {
   en: {
     name: "English",
@@ -7,14 +11,29 @@ export const languages = {
     description:
       "Aro is an independent software company building tools in the open.",
     headline: "We build software for all your creations.",
-    paragraphs: [
-      "The Aro Computer Company makes tools for people who like making things. We want to build software you get to know well, the kind you keep coming back to because it works the way you need it to.",
-      "A computer can be a wonderful thing to work with. You can try an idea, see what happens, and take it somewhere else entirely. We think software should leave room for that. You shouldn’t need to have the whole thing planned before you begin, or be afraid to change your mind halfway through.",
-      "We want our tools to look good and make sense when you use them. You should be able to tell what something does before you click it, and understand what happened afterwards. That sounds basic. It’s also where a lot of software becomes frustrating. Getting those details right is work we think is worth spending time on.",
-      "We build in the open because we want people to be able to look closely at our work. Read the code. Ask why something works the way it does. Change it to suit you. You might have a use for something that we never thought of, and we’d like to leave that possibility open.",
-      "If you use something we’ve made, tell us about it. We’d like to know what you’re making and how our software fits into it. If something is awkward or takes longer than it should, we want to hear about that too. It helps us decide what to work on next.",
+    headlineLink: "creations",
+    beliefs: [
+      [
+        "Make tools worth keeping.",
+        "Software you learn once and keep coming back to.",
+      ],
+      [
+        "Leave room to play.",
+        "Try an idea, change your mind, start over. Nothing should punish that.",
+      ],
+      [
+        "Show what happens.",
+        "You should know what something does before you click it, and what it did after.",
+      ],
+      ["Work in the open.", "Read the code, ask why, change it to suit you."],
+      [
+        "Tell us.",
+        "What you make, and what gets in the way, decides what we build next.",
+      ],
     ],
     software: "Software",
+    manifesto: "Manifesto",
+    theme: "Theme",
     writing: "Writing",
     contact: "Contact",
     privacy: "Privacy",
@@ -32,14 +51,32 @@ export const languages = {
     description:
       "Aro es una empresa de software independiente que desarrolla sus herramientas de forma abierta.",
     headline: "Creamos software para todas tus creaciones.",
-    paragraphs: [
-      "Aro Computer Company crea herramientas para quienes disfrutan creando cosas. Queremos hacer software que llegues a conocer bien, al que vuelvas una y otra vez porque funciona como lo necesitas.",
-      "Un ordenador puede ser una herramienta maravillosa. Puedes probar una idea, ver qué pasa y llevarla por un camino completamente distinto. Creemos que el software debe dejar espacio para eso. No deberías tener que planificarlo todo antes de empezar, ni temer cambiar de opinión a mitad de camino.",
-      "Queremos que nuestras herramientas tengan un buen diseño y resulten fáciles de entender. Deberías poder saber qué hace algo antes de pulsarlo y entender qué ha pasado después. Parece básico, pero es ahí donde muchos programas resultan frustrantes. Creemos que merece la pena dedicar tiempo a cuidar esos detalles.",
-      "Desarrollamos de forma abierta porque queremos que puedas examinar nuestro trabajo. Leer el código. Preguntar por qué algo funciona como funciona. Adaptarlo a tus necesidades. Puede que encuentres un uso que nunca se nos ocurrió, y queremos dejar abierta esa posibilidad.",
-      "Si usas algo que hemos creado, cuéntanoslo. Nos gustaría saber qué estás haciendo y cómo encaja nuestro software en tu trabajo. Si algo resulta incómodo o tarda más de lo que debería, también queremos saberlo. Eso nos ayuda a decidir en qué trabajar después.",
+    headlineLink: "creaciones",
+    beliefs: [
+      [
+        "Hacer herramientas que valga la pena conservar.",
+        "Software que aprendes una vez y al que siempre vuelves.",
+      ],
+      [
+        "Dejar espacio para jugar.",
+        "Prueba una idea, cambia de opinión, empieza de nuevo. Nada debería castigarlo.",
+      ],
+      [
+        "Mostrar lo que pasa.",
+        "Deberías saber qué hace algo antes de pulsarlo, y qué hizo después.",
+      ],
+      [
+        "Trabajar a la vista.",
+        "Lee el código, pregunta por qué, cámbialo a tu medida.",
+      ],
+      [
+        "Cuéntanos.",
+        "Lo que haces, y lo que te estorba, decide lo próximo que construimos.",
+      ],
     ],
     software: "Software",
+    manifesto: "Manifiesto",
+    theme: "Tema",
     writing: "Artículos",
     contact: "Contacto",
     privacy: "Privacidad",
@@ -57,14 +94,32 @@ export const languages = {
     description:
       "Aro est une entreprise indépendante qui développe ses logiciels au grand jour.",
     headline: "Des logiciels pour toutes vos créations.",
-    paragraphs: [
-      "Aro Computer Company crée des outils pour celles et ceux qui aiment créer. Nous voulons concevoir des logiciels que vous apprenez à bien connaître, auxquels vous revenez parce qu’ils fonctionnent comme vous en avez besoin.",
-      "Un ordinateur peut être un merveilleux outil de travail. On peut essayer une idée, voir ce qui se passe et partir dans une tout autre direction. Nous pensons que les logiciels doivent laisser cette liberté. Vous ne devriez pas avoir à tout prévoir avant de commencer, ni craindre de changer d’avis en cours de route.",
-      "Nous voulons que nos outils soient beaux et compréhensibles à l’usage. Vous devriez pouvoir savoir ce qu’un élément fait avant de cliquer dessus, et comprendre ensuite ce qui s’est passé. Cela paraît élémentaire. C’est pourtant là que beaucoup de logiciels deviennent frustrants. Soigner ces détails mérite, à nos yeux, qu’on y consacre du temps.",
-      "Nous développons au grand jour pour que chacun puisse examiner notre travail. Lire le code. Demander pourquoi quelque chose fonctionne ainsi. L’adapter à ses besoins. Vous pourriez trouver un usage auquel nous n’avons jamais pensé, et nous voulons laisser cette possibilité ouverte.",
-      "Si vous utilisez l’un de nos outils, parlez-nous-en. Nous aimerions savoir ce que vous créez et quelle place nos logiciels y tiennent. Si quelque chose est peu pratique ou prend trop de temps, nous voulons aussi le savoir. Cela nous aide à choisir la suite de notre travail.",
+    headlineLink: "créations",
+    beliefs: [
+      [
+        "Faire des outils qu’on garde.",
+        "Un logiciel qu’on apprend une fois et vers lequel on revient toujours.",
+      ],
+      [
+        "Laisser place au jeu.",
+        "Essayer une idée, changer d’avis, recommencer. Rien ne devrait le punir.",
+      ],
+      [
+        "Montrer ce qui se passe.",
+        "Vous devriez savoir ce que fait un bouton avant de cliquer, et ce qu’il a fait ensuite.",
+      ],
+      [
+        "Travailler au grand jour.",
+        "Lisez le code, demandez pourquoi, adaptez-le à vos besoins.",
+      ],
+      [
+        "Dites-le-nous.",
+        "Ce que vous créez, et ce qui vous gêne, décide de ce que nous ferons ensuite.",
+      ],
     ],
     software: "Logiciels",
+    manifesto: "Manifeste",
+    theme: "Thème",
     writing: "Articles",
     contact: "Contact",
     privacy: "Confidentialité",
@@ -82,14 +137,32 @@ export const languages = {
     description:
       "Aroは、開発の過程とコードを公開しながらツールを作る、独立したソフトウェア企業です。",
     headline: "あなたのあらゆる創作のために。",
-    paragraphs: [
-      "Aro Computer Companyは、ものづくりが好きな人のためのツールを作っています。使い込むほどによくわかり、必要なことが思いどおりにできるから、何度でも使いたくなる。そんなソフトウェアを目指しています。",
-      "コンピューターは、すばらしい仕事道具になれます。アイデアを試し、結果を見て、まったく別の方向へ進むこともできます。ソフトウェアには、そのための余地が必要だと考えています。始める前にすべてを決めておく必要も、途中で考えを変えることを恐れる必要もないはずです。",
-      "私たちのツールは、見た目がよく、使い方が自然にわかるものでありたいと思っています。クリックする前に何が起きるかがわかり、その後に何が起きたかも理解できる。当たり前のようですが、多くのソフトウェアで不満につながるのは、こうした部分です。細部をきちんと作ることには、時間をかける価値があると考えています。",
-      "開発を公開しているのは、私たちの仕事をじっくり見てもらいたいからです。コードを読む。なぜこのように動くのかを尋ねる。自分に合うように変える。私たちが思いつかなかった使い方が見つかるかもしれません。その可能性を残しておきたいのです。",
-      "私たちが作ったものを使っていたら、ぜひ教えてください。何を作っているのか、その中で私たちのソフトウェアがどう役立っているのかを知りたいと思っています。使いにくいところや、必要以上に時間がかかることがあれば、それも聞かせてください。次に何に取り組むかを決める手がかりになります。",
+    headlineLink: "創作",
+    beliefs: [
+      [
+        "使い続けたくなる道具を。",
+        "一度覚えれば、何度でも戻ってきたくなるソフトウェア。",
+      ],
+      [
+        "遊ぶ余白を。",
+        "試して、考えを変えて、やり直す。それが損にならないように。",
+      ],
+      [
+        "何が起きるかを見せる。",
+        "押す前に何が起きるかわかり、押した後に何が起きたかわかること。",
+      ],
+      [
+        "オープンに作る。",
+        "コードを読み、理由を尋ね、自分に合わせて変えられるように。",
+      ],
+      [
+        "教えてください。",
+        "あなたが作るもの、つまずいたこと。それが次に作るものを決めます。",
+      ],
     ],
     software: "ソフトウェア",
+    manifesto: "マニフェスト",
+    theme: "テーマ",
     writing: "記事",
     contact: "お問い合わせ",
     privacy: "プライバシー",
@@ -107,14 +180,23 @@ export const languages = {
     description:
       "Aro شركة برمجيات مستقلة تطوّر أدواتها وتتيح الاطلاع على شيفرتها وعملها.",
     headline: "نصنع برمجيات لكل إبداعاتك.",
-    paragraphs: [
-      "تصنع شركة Aro Computer Company أدوات لمن يحبون صنع الأشياء. نريد أن نبني برمجيات تألفها مع الاستخدام، وتعود إليها مرارًا لأنها تعمل بالطريقة التي تحتاجها.",
-      "يمكن أن يكون الحاسوب أداة رائعة للعمل. تستطيع تجربة فكرة، ورؤية ما يحدث، ثم الانطلاق بها في اتجاه مختلف تمامًا. نعتقد أن البرمجيات يجب أن تترك مجالًا لذلك. لا ينبغي أن تضطر إلى التخطيط لكل شيء قبل البدء، أو أن تخشى تغيير رأيك في منتصف الطريق.",
-      "نريد لأدواتنا أن تكون جميلة وواضحة عند استخدامها. ينبغي أن تعرف ما يفعله العنصر قبل النقر عليه، وأن تفهم ما حدث بعد ذلك. يبدو هذا بديهيًا، لكنه أيضًا ما يجعل الكثير من البرمجيات محبطة. نرى أن ضبط هذه التفاصيل عمل يستحق الوقت الذي نبذله فيه.",
-      "نطوّر أدواتنا بشكل مفتوح لأننا نريد أن يتمكن الناس من الاطلاع على عملنا عن قرب. اقرأ الشيفرة. اسأل لماذا يعمل شيء ما بهذه الطريقة. غيّره ليلائمك. ربما تجد له استخدامًا لم نفكر فيه من قبل، ونود أن نبقي هذا الاحتمال متاحًا.",
-      "إذا كنت تستخدم شيئًا صنعناه، فأخبرنا عنه. نود أن نعرف ما تصنعه وكيف تساعدك برمجياتنا فيه. وإذا كان شيء ما صعب الاستخدام أو يستغرق وقتًا أطول مما ينبغي، فنريد أن نسمع عن ذلك أيضًا. فهذا يساعدنا في تحديد ما سنعمل عليه لاحقًا.",
+    headlineLink: "إبداعاتك",
+    beliefs: [
+      ["أدوات تستحق أن تبقى.", "برمجيات تتعلمها مرة وتعود إليها دائمًا."],
+      [
+        "مساحة للتجربة.",
+        "جرّب فكرة، غيّر رأيك، ابدأ من جديد. لا شيء يجب أن يعاقبك على ذلك.",
+      ],
+      [
+        "أظهِر ما يحدث.",
+        "أن تعرف ما يفعله الشيء قبل أن تضغطه، وما فعله بعد ذلك.",
+      ],
+      ["العمل في العلن.", "اقرأ الشيفرة، واسأل لماذا، وعدّلها لتناسبك."],
+      ["أخبرنا.", "ما تصنعه، وما يعيقك، هو ما يحدد ما نبنيه بعد ذلك."],
     ],
     software: "البرمجيات",
+    manifesto: "البيان",
+    theme: "المظهر",
     writing: "المقالات",
     contact: "تواصل معنا",
     privacy: "الخصوصية",
@@ -133,4 +215,9 @@ export const locales = Object.keys(languages) as Locale[];
 /** Keep English at its existing URL; translations use stable language paths. */
 export function homePath(locale: Locale): string {
   return locale === "en" ? "/" : `/${locale}`;
+}
+
+/** The manifesto lives beside each home: `/manifesto`, `/es/manifesto`, and so on. */
+export function manifestoPath(locale: Locale): string {
+  return locale === "en" ? "/manifesto" : `/${locale}/manifesto`;
 }

@@ -1,0 +1,50 @@
+---
+/**
+ * What Aro believes, in each published language: the headline, then five short
+ * beliefs set one after another down the middle of the page.
+ */
+import Page from "@/components/Page.astro";
+import { languages, type Locale } from "@/content/languages";
+interface Props {
+  locale?: Locale;
+}
+const { locale = "en" } = Astro.props;
+const copy = languages[locale];
+---
+
+<Page locale={locale}>
+  <article class="manifesto">
+    <h1 class="page-title">{copy.headline}</h1>
+    <ol>
+      {copy.beliefs.map(([statement, line]) => (
+        <li>
+          <h2>{statement}</h2>
+          <p>{line}</p>
+        </li>
+      ))}
+    </ol>
+  </article>
+</Page>
+
+<style>
+  .manifesto {
+    text-align: center;
+  }
+  ol {
+    max-width: 30rem;
+    margin: 88px auto 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li {
+    margin-top: 56px;
+  }
+  h2 {
+    font: italic 400 26px/1.25 var(--serif);
+  }
+  li p {
+    margin-top: 10px;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+</style>

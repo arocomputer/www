@@ -1,29 +1,139 @@
 ---
-/** The standalone Aro privacy notice; product documentation and software licenses stay separate. */
+/** The privacy policy as a document: a centred title, then the text beside a section index that stays in view on wide screens. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PrivacyArticle from "@/components/PrivacyArticle.astro";
+import Page from "@/components/Page.astro";
 import { LEGAL_ENTITY } from "@/content/operator";
 import { privacySections } from "@/content/privacy";
-const sections = privacySections.map((section) => ({
-  id: section.id,
-  title: section.heading,
-  html: section.body.map((paragraph) => `<p>${paragraph}</p>`).join(""),
-}));
 ---
 
 <BaseLayout
   title="Privacy"
   description="How Aro collects, uses, and protects personal information, and how to exercise your privacy rights."
   canonical="https://aro.computer/privacy"
-  surface="blue"
-  favicon="blue"
 >
-  <main id="main" tabindex="-1">
-    <PrivacyArticle
-      title="Aro Privacy Policy"
-      updated="October 22, 2026"
-      lead={`${LEGAL_ENTITY} (“Aro,” “we,” “us,” or “our”) provides the websites and products described in this policy. This policy explains how we collect, use, and disclose personal information, and the choices available to you.`}
-      sections={sections}
-    />
-  </main>
+  <Page>
+    <article itemscope itemtype="https://schema.org/Article">
+      <header class="policy-head">
+        <p class="label" id="updated">
+          Last updated: October 22, 2026
+        </p>
+        <h1 class="page-title" itemprop="headline">
+          Aro Privacy Policy
+        </h1>
+        <p class="intro">
+          {LEGAL_ENTITY} (“Aro,” “we,” “us,” or “our”) provides the websites and
+          products described in this policy. This policy explains how we
+          collect, use, and disclose personal information, and the choices
+          available to you.
+        </p>
+      </header>
+      <div class="policy-layout">
+        <nav class="policy-index" aria-label="Sections">
+          <ol>
+            {privacySections.map((section) => (
+              <li>
+                <a href={`#${section.id}`}>{section.heading}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div class="prose policy" itemprop="articleBody">
+          {privacySections.map((section, index) => (
+            <section aria-labelledby={section.id}>
+              <h2 id={section.id} tabindex="-1">
+                <span class="policy-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {section.heading}
+              </h2>
+              {section.body.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    </article>
+  </Page>
 </BaseLayout>
+
+<style>
+  :global(.page > main:has(.policy)) {
+    width: min(1080px, 100%);
+  }
+  .policy-head {
+    max-width: 712px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .policy-head .page-title {
+    margin-top: 20px;
+  }
+  .policy-head .intro {
+    text-align: left;
+  }
+  .policy-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 64px;
+    margin-top: 96px;
+  }
+  .policy-index ol {
+    position: sticky;
+    top: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: section;
+    font: 12px/1.5 var(--mono);
+  }
+  .policy-index li {
+    counter-increment: section;
+    display: flex;
+    gap: 10px;
+  }
+  .policy-index li + li {
+    margin-top: 10px;
+  }
+  .policy-index li::before {
+    content: counter(section, decimal-leading-zero);
+    color: var(--muted);
+  }
+  .policy-index a {
+    text-decoration: none;
+  }
+  .policy-index a:hover {
+    text-decoration: underline dotted;
+  }
+  .policy section + section {
+    margin-top: 2.8em;
+  }
+  .policy h2 {
+    margin-top: 0;
+    font-size: 26px;
+    text-align: left;
+    scroll-margin-top: 32px;
+  }
+  .policy h2:focus {
+    outline: none;
+  }
+  .policy-number {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font: normal 12px/1 var(--mono);
+  }
+  .policy :global(p) {
+    margin-top: 0.8em;
+  }
+  @media (max-width: 860px) {
+    .policy-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 56px;
+      margin-top: 64px;
+    }
+    .policy-index ol {
+      position: static;
+    }
+  }
+</style>

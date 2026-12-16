@@ -1,4 +1,4 @@
-"""Check loading, navigation, layout, and editable wordmark behavior against a running preview.
+"""Check layout, the theme switch, and the font specimen against a running preview.
 
 Requires agent-browser with Chromium installed. Uses a unique temporary session;
 set BROWSER_TEST_ORIGIN for another port and AGENT_BROWSER_ARGS only if needed.
@@ -36,9 +36,14 @@ def evaluate(source):
 
 
 def composed():
-    """Wait for the page's actual readiness gate, not just network or DOM events."""
-    browser("wait", "--fn", "window.__aroReady > 0")
+    """Wait until the document and its web fonts have loaded, then check for script errors."""
+    browser("wait", "--fn", "document.readyState === 'complete' && document.fonts.status === 'loaded'")
     assert evaluate("window.__aroErrors") == [], "Page reported a JavaScript exception"
+
+
+PAGES = ["/", "/products", "/ask", "/diffuse", "/writings",
+         "/writings/when-a-save-is-really-saved", "/privacy", "/font", "/manifesto",
+         "/robots", "/unsubscribe", "/ar/manifesto"]
 
 
 def main():
@@ -46,7 +51,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="aro-browser-") as directory:
         script = Path(directory) / "observe.js"
         script.write_text('''
-// Observe production readiness without changing its timing or behavior.
+// Record script errors without changing page behavior.
 window.__aroErrors = [];
 // Hold only the specimen's load promise in the controlled refresh regression.
 if (new URL(location.href).searchParams.has('hold-specimen-font')) {
@@ -63,102 +68,37 @@ addEventListener("error", event => {
   if (event.error) window.__aroErrors.push(event.message);
   else if (event.target instanceof HTMLScriptElement) window.__aroErrors.push(`Script failed: ${event.target.src}`);
 }, true);
-new MutationObserver(() => {
-  if (document.querySelector("#aro-page-ready") && !document.documentElement.hasAttribute("data-artwork-pending")) {
-    window.__aroReady ??= performance.now();
-  }
-}).observe(document, {subtree: true, childList: true, attributes: true});
 ''')
         launch = ["open", ORIGIN + "/", "--init-script", str(script)]
         if os.environ.get("AGENT_BROWSER_ARGS"):
             launch = ["--args", os.environ["AGENT_BROWSER_ARGS"], *launch]
         try:
             browser(*launch)
-            # The shared gate must release before first paint on a cached refresh.
-            for path in ["/", "/products", "/ask", "/diffuse", "/privacy", "/writings"]:
+            browser("set", "viewport", "320", "568")
+            for path in PAGES:
                 browser("open", ORIGIN + path)
                 composed()
-                browser("reload")
-                composed()
-                browser("wait", "--fn", "performance.getEntriesByType('paint').length > 0")
-                timing = evaluate("({ready: window.__aroReady, paint: performance.getEntriesByType('paint')[0].startTime})")
-                assert timing["ready"] <= timing["paint"], (path, timing)
-            print("PASS: cached refresh presents the ready composition")
+                assert evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{path} overflows a 320px screen"
+            print("PASS: every page fits a 320px screen")
 
-            # The product note retains native undo and keeps links outside the editor.
-            browser("open", ORIGIN + "/diffuse")
-            composed()
-            original = evaluate("document.querySelector('[data-editable-note]').innerHTML")
-            assert evaluate("!document.querySelector('.product-resources a').isContentEditable")
-            evaluate('''(() => {
-              const note = document.querySelector('[data-editable-note]');
-              note.focus();
-              const range = document.createRange();
-              range.selectNodeContents(note.querySelector('p'));
-              range.collapse(false);
-              const selection = getSelection();
-              selection.removeAllRanges();
-              selection.addRange(range);
-              document.execCommand('insertText', false, ' Temporary edit');
-            })()''')
-            assert evaluate("document.querySelector('[data-editable-note]').innerHTML") != original
-            browser("press", "Control+z")
-            assert evaluate("document.querySelector('[data-editable-note]').innerHTML") == original
-            assert evaluate("getSelection().isCollapsed"), "Undo left restored text selected"
-            print("PASS: product note preserves native editing and undo")
-
-            browser("set", "viewport", "402", "760")
+            browser("set", "viewport", "1440", "900")
             browser("open", ORIGIN + "/")
             composed()
-            assert evaluate('''(() => {
-              const footer = document.querySelector('.home-footer').getBoundingClientRect();
-              const panel = document.querySelector('.home-panel').getBoundingClientRect();
-              return document.documentElement.scrollHeight <= innerHeight + 1 &&
-                footer.bottom <= innerHeight - 11 && footer.top >= panel.bottom;
-            })()'''), "The mobile footer requires unnecessary scrolling or overlaps the essay"
-            browser("set", "viewport", "320", "568")
-            assert evaluate("document.documentElement.scrollWidth <= innerWidth"), "Short phone overflows horizontally"
-            browser("eval", "scrollTo(0, document.documentElement.scrollHeight)")
-            assert evaluate("document.querySelector('.home-footer').getBoundingClientRect().bottom <= innerHeight + 1"), "Short phone cannot reach footer"
-            print("PASS: mobile footer fits, and short screens retain access")
-
-            browser("set", "viewport", "390", "844")
-            browser("open", ORIGIN + "/products")
+            dark = evaluate("getComputedStyle(document.body).backgroundColor")
+            browser("click", "[data-theme-switch]")
+            # The body fades between themes; compare settled colours.
+            browser("wait", "--fn", "document.body.getAnimations({subtree: false}).length === 0")
+            light = evaluate("getComputedStyle(document.body).backgroundColor")
+            assert light != dark, "The theme switch did not change the page"
+            browser("open", ORIGIN + "/privacy")
             composed()
-            browser("click", '.software-product[href="/diffuse"]')
-            browser("wait", "--url", "**/diffuse")
-            composed()
-            browser("wait", "700")  # Allow the deliberate product slide to finish.
-            assert evaluate("document.documentElement.dataset.productTransition === 'enter'"), "VIEW lost its slide"
-            assert evaluate("document.querySelector('img[data-transition-image]').naturalWidth > 0"), "VIEW revealed missing artwork"
-            browser("set", "viewport", "320", "700")
-            browser("click", ".aro-menu-toggle")
-            browser("wait", "250")
-            assert evaluate('''(() => {
-              const mark = document.querySelector('.aro-header-mark');
-              const back = document.querySelector('.aro-header-back').getBoundingClientRect();
-              const nav = document.querySelector('#aro-main-navigation');
-              return mark.inert && !nav.inert && back.right <= nav.getBoundingClientRect().left - 3;
-            })()'''), "Expanded mobile navigation crowds Back or leaves hidden controls active"
-            browser("press", "Escape")
-            browser("wait", "250")
-            assert evaluate("!document.querySelector('.aro-header-mark').inert && document.querySelector('#aro-main-navigation').inert"), "Escape did not restore the header"
-            browser("click", ".aro-header-back")
-            browser("wait", "--url", "**/products*")
-            composed()
-            browser("wait", "700")
-            assert evaluate("document.documentElement.dataset.productTransition === 'leave'"), "BACK lost its reverse slide"
-            assert evaluate('''(() => {
-              const product = document.querySelector('#diffuse .software-product').getBoundingClientRect();
-              return location.hash === '#diffuse' && product.left >= 0 && product.right <= innerWidth;
-            })()'''), "BACK did not return to Diffuse's gallery position"
-            print("PASS: VIEW/BACK and narrow-screen keyboard navigation")
-
-            browser("set", "media", "light", "reduced-motion")
-            browser("open", ORIGIN + "/diffuse")
-            composed()
-            assert evaluate("getComputedStyle(document.querySelector('.aro-header-back')).transitionDuration.split(',').every(value => parseFloat(value) === 0)"), "Reduced motion still animates Back"
-            print("PASS: reduced-motion header")
+            assert evaluate("document.documentElement.dataset.theme") == "light", "The light theme did not persist"
+            assert evaluate("document.querySelector('[data-theme-switch]').getAttribute('aria-pressed')") == "true"
+            assert evaluate("document.querySelector('meta[name=theme-color]').content") == "#eeefe8", "Browser chrome kept the dark colour"
+            browser("click", "[data-theme-switch]")
+            browser("wait", "--fn", "document.body.getAnimations({subtree: false}).length === 0")
+            assert evaluate("getComputedStyle(document.body).backgroundColor") == dark, "Switching back did not restore the dark page"
+            print("PASS: the theme switch applies and persists across pages")
 
             browser("open", ORIGIN + "/font?hold-specimen-font")
             for refresh in [False, True]:
@@ -226,18 +166,12 @@ new MutationObserver(() => {
             assert evaluate("getComputedStyle(document.querySelector('#font-specimen')).fontWeight") == "400"
             browser("press", "End")
             assert evaluate("document.querySelector('#font-weight-value').value") == "700"
-            browser("click", ".font-theme")
-            assert evaluate("document.querySelector('.font-theme').getAttribute('aria-pressed')") == "true"
-            assert evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(25, 25, 25)"
-            browser("click", ".font-theme")
-            assert evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 249, 246)"
-            print("PASS: arbitrary specimen text, caret, undo, keyboard weights, and canvas themes")
+            print("PASS: arbitrary specimen text, caret, undo, and keyboard weights")
 
             for width, height in [(1440, 900), (390, 844), (320, 568), (844, 390)]:
                 browser("set", "viewport", str(width), str(height))
                 browser("fill", "#font-specimen", "aro" * 20 + "\nroar")
                 assert evaluate("document.documentElement.scrollWidth <= innerWidth"), "Specimen overflows horizontally"
-                assert evaluate("document.querySelector('.font-footer').getBoundingClientRect().bottom <= innerHeight"), "Specimen controls fall below the viewport"
                 assert evaluate("document.querySelector('#font-specimen').scrollWidth <= document.querySelector('#font-specimen').clientWidth + 1"), "Long specimen is clipped"
                 assert evaluate("document.querySelector('#font-specimen').scrollHeight <= document.querySelector('#font-specimen').clientHeight + 1"), "Multiline specimen is clipped"
             browser("fill", "#font-specimen", "")
@@ -250,9 +184,9 @@ new MutationObserver(() => {
             assert evaluate("document.querySelector('#font-specimen').value.endsWith(' x') && document.querySelector('#font-specimen').scrollTop > 0"), "The last line or caret is unreachable"
             browser("press", "Tab")
             assert evaluate("document.activeElement.id") == "font-weight", "The editor traps keyboard focus"
-            assert evaluate("document.querySelector('.font-download').download") == "Aro.ttf", "Font download has the wrong filename"
+            assert evaluate("document.querySelector('a[download]').download") == "Aro.ttf", "Font download has the wrong filename"
             download = Path(directory) / "Aro.ttf"
-            browser("download", ".font-download", str(download))
+            browser("download", "a[download]", str(download))
             assert download.read_bytes().startswith(b"\x00\x01\x00\x00"), "Download is not a TrueType font"
             assert evaluate("window.__aroErrors") == [], "Font page reported a JavaScript exception"
             print("PASS: responsive specimen fitting and the installable TTF download")

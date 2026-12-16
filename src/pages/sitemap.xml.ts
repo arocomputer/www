@@ -1,7 +1,7 @@
 /** List canonical, indexable pages; only writings with maintained dates carry lastmod. */
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { locales, homePath } from "@/content/languages";
+import { locales, homePath, manifestoPath } from "@/content/languages";
 import { siteUrl, escapeXml } from "@/lib/site";
 
 /** Serialize one canonical URL without inventing a modification date. */
@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
     ...locales.map((locale) =>
       entry(homePath(locale), undefined, homeAlternates),
     ),
+    ...locales.map((locale) => entry(manifestoPath(locale))),
     ...["/writings", "/products", "/font", "/robots", "/privacy"].map((path) =>
       entry(path),
     ),

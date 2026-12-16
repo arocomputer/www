@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
-import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url)).replace(
@@ -39,7 +38,7 @@ export default defineConfig({
   adapter: cloudflare({ imageService: "compile" }),
   integrations: [mdx()],
   vite: {
-    plugins: [developmentCompatibility, tailwindcss()],
+    plugins: [developmentCompatibility],
   },
   // Mail clients send one-click unsubscribe (RFC 8058) as a cross-site form
   // POST; Astro's origin check would reject it. Unsubscribe validates signed tokens.

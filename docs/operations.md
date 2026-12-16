@@ -11,14 +11,13 @@ website has no public `/api` namespace: `aro.computer/api/...` falls through lik
 unknown page. The unsubscribe endpoint is an Astro route in `src/pages/api`, reached
 only through the API host's internal rewrite of `/unsubscribe`. The host's behavior
 (`apiResponse` in `src/worker.ts`) is checked locally on `api.localhost`.
-`www` redirects to the apex; Diffuse and Wove subdomains redirect to their product
-pages. The retired e page, its subpaths, and `e.aro.computer` redirect to `/products`;
-retain its hostname binding for compatibility, not as an active product. These bindings
+`www` redirects to the apex; the Diffuse subdomain redirects to its product page.
+The retired e page, its subpaths, `e.aro.computer`, and `wove.aro.computer` redirect
+to `/products`; retain those hostname bindings for compatibility, not as active products. These bindings
 are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
 `/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
-Retired `/search`, `/tap`, and `/aft` pages redirect to their respective source
-repositories, retaining query parameters. Their catalog entries and gallery
-artwork remain.
+Retired `/search`, `/tap`, `/aft`, and `/wove` pages, and the `wove` host,
+redirect to `/products`, retaining query parameters.
 Unknown page URLs redirect home; failed asset requests retain errors.
 
 Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the

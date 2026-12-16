@@ -1,8 +1,8 @@
 ---
-/** The MDX collection supplies the publication index, newest first. */
+/** The MDX collection, newest first: category, title, date, and summary for each essay. */
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import "@/styles/writing.css";
+import Page from "@/components/Page.astro";
 
 const posts = (await getCollection("writings")).sort(
   (a, b) =>
@@ -21,25 +21,24 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   title="Writings"
   description="Engineering, research, and updates from Aro."
   canonical="https://aro.computer/writings"
-  surface="yellow"
 >
-  <main id="main" tabindex="-1" class="writing-main">
-    <h1 class="writing-heading">Writings</h1>
-    <ul class="writing-index">
+  <Page>
+    <h1 class="page-title">Writing</h1>
+    <ul class="rows">
       {posts.map(({ id, data }) => (
         <li>
-          <a class="writing-entry" href={`/writings/${id}`}>
-            <h2>{data.title}</h2>
-            <p class="writing-excerpt">{data.description}</p>
-            <div class="writing-meta">
-              <span>{data.category}</span>
-              <time datetime={data.published.toISOString()}>
-                {dateFormat.format(data.published)}
-              </time>
-            </div>
-          </a>
+          <p class="label">{data.category}</p>
+          <div class="row">
+            <a class="name" href={`/writings/${id}`}>
+              {data.title}
+            </a>
+            <time class="label" datetime={data.published.toISOString()}>
+              {dateFormat.format(data.published)}
+            </time>
+          </div>
+          <p class="about">{data.description}</p>
         </li>
       ))}
     </ul>
-  </main>
+  </Page>
 </BaseLayout>

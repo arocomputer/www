@@ -1,38 +1,10 @@
 ---
-/** Use optically padded painted marks at browser and touch-icon sizes, matching each page's surface. */
+/** Aro's painted orange mark at browser and touch-icon sizes. */
 import { getImage } from "astro:assets";
 import orange from "@/assets/favicon/orange.png";
-import orangeBlack from "@/assets/favicon/orangeBlack.png";
-import yellow from "@/assets/favicon/yellow.png";
-import yellowBlack from "@/assets/favicon/yellowBlack.png";
-import blue from "@/assets/favicon/blue.png";
-import white from "@/assets/favicon/white.png";
-import black from "@/assets/favicon/black.png";
 
-interface Props {
-  color?:
-    | "orange"
-    | "orange-black"
-    | "yellow"
-    | "yellow-black"
-    | "blue"
-    | "white"
-    | "black";
-}
-
-const { color = "orange" } = Astro.props;
-const favicon = {
-  orange,
-  "orange-black": orangeBlack,
-  yellow,
-  "yellow-black": yellowBlack,
-  blue,
-  white,
-  black,
-}[color];
-
-const icon = await getImage({ src: favicon, width: 48, format: "png" });
-const touchIcon = await getImage({ src: favicon, width: 180, format: "png" });
+const icon = await getImage({ src: orange, width: 48, format: "png" });
+const touchIcon = await getImage({ src: orange, width: 180, format: "png" });
 ---
 
 <link rel="icon" href={icon.src} type="image/png" sizes="48x48" />

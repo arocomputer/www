@@ -1,6 +1,7 @@
 ---
 /** Preview arbitrary input as logo shapes; download the installable three-letter variable font. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
 import fontUrl from "@/assets/fonts/specimen.woff2?url";
 import downloadUrl from "@/assets/fonts/wordmark.ttf?no-inline";
 import combinations from "@/assets/fonts/specimen.json";
@@ -13,9 +14,6 @@ const exponent = combinations.exponent.toLocaleString("en-US");
   title="Font"
   canonical="https://aro.computer/font"
   description="Preview and download Aro's variable wordmark font."
-  header={false}
-  favicon="white"
-  nativeSelection
 >
   <style
     is:inline
@@ -26,34 +24,23 @@ const exponent = combinations.exponent.toLocaleString("en-US");
     // Keep the initial specimen out of view until its font metrics and fitted size agree.
     document.documentElement.dataset.fontPending = "";
   </script>
-  <main id="main" class="font-page">
-    <header class="font-toolbar">
-      <button
-        class="font-theme"
-        type="button"
-        aria-label="Switch to dark canvas"
-        aria-pressed="false"
+  <Page>
+    <p class="label">Typeface · Aro Font</p>
+    <h1 class="page-title font-caption">
+      A typeface with{" "}
+      <span
+        role="math"
+        aria-label={`${combinations.base} to the power of ${exponent}`}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" />
-          <path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" />
-        </svg>
-      </button>
-      <h1 class="font-caption">
-        A typeface with{" "}
-        <span
-          role="math"
-          aria-label={`${combinations.base} to the power of ${exponent}`}
-        >
-          {combinations.base}
-          <sup>{exponent}</sup>
-        </span>{" "}
-        possible combinations
-      </h1>
-      <a class="font-download" href={downloadUrl} download="Aro.ttf">
-        Download font
-      </a>
-    </header>
+        {combinations.base}
+        <sup>{exponent}</sup>
+      </span>{" "}
+      possible combinations
+    </h1>
+    <p class="intro">
+      Type anything. Every character becomes one of the three letters in our
+      name.
+    </p>
 
     <section class="font-stage" aria-label="Wordmark typewriter">
       <textarea
@@ -68,9 +55,9 @@ const exponent = combinations.exponent.toLocaleString("en-US");
       >aro</textarea>
     </section>
 
-    <footer class="font-footer">
-      <div class="font-weight">
-        <label for="font-weight">Weight</label>
+    <div class="font-controls">
+      <label class="font-weight">
+        <span>Weight</span>
         <input
           id="font-weight"
           type="range"
@@ -82,9 +69,12 @@ const exponent = combinations.exponent.toLocaleString("en-US");
         <output for="font-weight" id="font-weight-value">
           700
         </output>
-      </div>
-    </footer>
-  </main>
+      </label>
+      <a class="action" href={downloadUrl} download="Aro.ttf">
+        Download font
+      </a>
+    </div>
+  </Page>
 </BaseLayout>
 
 <script>
@@ -94,7 +84,6 @@ const exponent = combinations.exponent.toLocaleString("en-US");
   const weight = document.querySelector<HTMLInputElement>("#font-weight")!;
   const output =
     document.querySelector<HTMLOutputElement>("#font-weight-value")!;
-  const theme = document.querySelector<HTMLButtonElement>(".font-theme")!;
   const context = document.createElement("canvas").getContext("2d")!;
 
   let untouched = true;
@@ -169,24 +158,8 @@ const exponent = combinations.exponent.toLocaleString("en-US");
   });
   weight.addEventListener("input", () => {
     output.value = weight.value;
-    weight.style.setProperty(
-      "--weight-progress",
-      `${((Number(weight.value) - 400) / 300) * 100}%`,
-    );
     specimen.style.fontWeight = weight.value;
     fitSpecimen();
-  });
-  theme.addEventListener("click", () => {
-    const dark = theme.getAttribute("aria-pressed") !== "true";
-    document.documentElement.dataset.fontTheme = dark ? "dark" : "light";
-    theme.setAttribute("aria-pressed", String(dark));
-    theme.setAttribute(
-      "aria-label",
-      `Switch to ${dark ? "light" : "dark"} canvas`,
-    );
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#191919" : "#faf9f6");
   });
   new ResizeObserver(fitSpecimen).observe(stage);
 

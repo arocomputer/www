@@ -5,14 +5,14 @@ import { preferredLanguage } from "./lib/language";
 import { homePath } from "./content/languages";
 import { ARO_POLICY_ANCHORS } from "./lib/redirects";
 
-/** Product hosts are redirects only; retired e links lead to the current catalog. */
+/** Product hosts are redirects only; retired e and wove links lead to the current catalog. */
 const PRODUCT_REDIRECTS = new Map([
   ["diffuse.aro.computer", "/diffuse"],
   ["e.aro.computer", "/products"],
-  ["wove.aro.computer", "/wove"],
+  ["wove.aro.computer", "/products"],
   ["diffuse.localhost", "/diffuse"],
   ["e.localhost", "/products"],
-  ["wove.localhost", "/wove"],
+  ["wove.localhost", "/products"],
 ]);
 const API_HOSTS = new Set(["api.aro.computer", "api.localhost"]);
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
@@ -27,9 +27,10 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 /** Retired Aro paths, keyed by public path. */
 const ARO_REDIRECTS: Record<string, string> = {
-  "/aft": "https://github.com/fschrhunt/aft",
-  "/tap": "https://github.com/arocomputer/tap",
-  "/search": "https://github.com/arocomputer/search",
+  "/aft": "/products",
+  "/tap": "/products",
+  "/search": "/products",
+  "/wove": "/products",
   "/apple-icon.png": "/touch.png",
   "/opengraph-image.png": "/social.png",
   "/blog": "/writings",

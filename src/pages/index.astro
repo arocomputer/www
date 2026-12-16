@@ -1,14 +1,9 @@
 ---
-/** Aro's company story over a vertically repeating painting beneath the fixed header. */
+/** Aro's homepage without the shared header. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Home from "@/components/Home.astro";
-import { homePainting } from "@/lib/homeImage";
 ---
 
-<BaseLayout
-  homeAlternates
-  canonical="https://aro.computer/"
-  painting={homePainting.src}
->
+<BaseLayout homeAlternates canonical="https://aro.computer/">
   <Home />
 </BaseLayout>

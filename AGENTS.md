@@ -6,7 +6,7 @@ needed for the task, then check their claims against the implementation.
 ## Task guides
 
 - Content, pages, or translations: [Contributing](docs/contributing.md).
-- Visuals or UI copy: [Design](docs/design.md), especially [content restraint](docs/design.md#content-and-interface-restraint).
+- Visuals or UI copy: [Design](docs/design.md) for direction and the reasoning behind it.
 - Artwork or image delivery: [Assets](docs/assets.md).
 - Hosts, email, releases, or CI: [Operations](docs/operations.md).
 - Privacy wording or data-practice claims: [Privacy](docs/privacy.md).
@@ -15,17 +15,17 @@ needed for the task, then check their claims against the implementation.
 
 - Preserve unrelated changes and unpublished drafts. Never expose secrets.
 - Keep changes simple. Reuse existing Astro components and CSS; add dependencies
-  only for a concrete need. Preserve public routes, legal qualifiers, and consent.
-- Apply Design's content rules before adding subtitles, hints, badges, or extra UI.
-  Review the result; a generic instruction to "avoid slop" is not a quality check.
+  when they bring something real. Preserve public routes, legal qualifiers, and consent.
+- Design work is open to new ideas. Look at the rendered result in a browser and
+  judge it by eye; say specific things in UI copy rather than filler.
 - Name files for their purpose: lowercase for simple names, camelCase for several
   words, and PascalCase for Astro components. Keep meaningful suffixes and required
   ecosystem filenames; writing slugs may use hyphens.
 - Document public contracts and non-obvious constraints or reasons. Omit comments
   that restate clear code. Update affected comments and docs with the change.
-- Give each fact or procedure one owning guide and link to it elsewhere. Procedures
-  need steps, expected results, and verification; reference describes contracts,
-  and design explanations give the reasoning. Do not make every document a checklist.
+- Give each fact or procedure one owning guide and link to it elsewhere. Write docs
+  for a reader who wants to get something done: steps where order matters, reasons
+  where a choice isn't obvious, and plain prose otherwise.
 - Run [checks appropriate to the change](docs/contributing.md#check-changes).
   Add focused tests for meaningful behavior, not wording or framework behavior.
   Never weaken an assertion to make a regression pass. Report actual checks and limits.

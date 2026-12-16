@@ -20,6 +20,7 @@ Aro has one website at ${siteUrl}. Active product subdomains redirect to product
 
 - [Home](${siteUrl}/): about Aro and building in the open.
 - [Software](${siteUrl}/products): the current product catalog.
+- [Manifesto](${siteUrl}/manifesto): what Aro believes about making software.
 - [Contact](mailto:contact@aro.computer): email the team.
 
 ## Languages
@@ -32,7 +33,7 @@ Product pages, writings, and the privacy policy are currently in English.
 
 ${products.map((product) => `- [${product.name}](${new URL(product.href, siteUrl).href}): ${product.description}`).join("\n")}
 
-Local product pages are readable but currently request no search indexing. Ask and Diffuse have local product pages with repository links. Search, Tap, and Aft link directly to their repositories. Wove's gallery link goes to its external site; ${siteUrl}/wove is a placeholder.
+Local product pages are readable but currently request no search indexing. Ask and Diffuse have local product pages with repository links.
 
 ## Writings
 

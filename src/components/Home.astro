@@ -1,48 +1,72 @@
 ---
-/** A long company introduction over a seamless painting that follows the article’s height. */
-import { languages, type Locale } from "@/content/languages";
+/**
+ * The company homepage: one statement, Ask, and a few ways onward, surrounded by
+ * space. The headline's `headlineLink` word opens the manifesto, underlined with
+ * the squiggle.
+ */
+import "@/styles/home.css";
+import Emblem from "@/components/Emblem.astro";
+import Marks from "@/components/Marks.astro";
+import ThemeSwitch from "@/components/ThemeSwitch.astro";
+import { products } from "@/content/products";
+import { languages, manifestoPath, type Locale } from "@/content/languages";
 interface Props {
   locale?: Locale;
 }
 const { locale = "en" } = Astro.props;
 const copy = languages[locale];
+
+const split = copy.headline.indexOf(copy.headlineLink);
+if (split < 0) throw new Error(`${locale} headlineLink is not in its headline`);
+const before = copy.headline.slice(0, split);
+const after = copy.headline.slice(split + copy.headlineLink.length);
+
+/** The one product the homepage names; everything else lives on /products. */
+const ask = products.find((product) => product.id === "ask")!;
+
+/** English-only destinations say so on translated homes. */
+const english = locale !== "en";
+const links = [
+  { href: manifestoPath(locale), label: copy.manifesto },
+  { href: "/writings", label: copy.writing, en: english },
+  { href: "https://github.com/arocomputer", label: "GitHub" },
+  { href: "mailto:contact@aro.computer", label: copy.contact },
+  { href: "/privacy", label: copy.privacy, en: english },
+];
 ---
 
-<div class="home-canvas">
-  <main id="main" tabindex="-1">
-    <article
-      class="home-intro"
-      aria-labelledby="home-title"
-      itemscope
-      itemtype="https://schema.org/Article"
-    >
-      <h1 id="home-title" class="home-headline" itemprop="headline">
-        {copy.headline}
-      </h1>
-      <div class="home-panel home-description" itemprop="articleBody">
-        {copy.paragraphs.map((paragraph) => (
-          <p>{paragraph}</p>
-        ))}
-      </div>
-    </article>
+<div class="home">
+  <ThemeSwitch locale={locale} />
+  <main id="main" tabindex="-1" class="home-main">
+    <Emblem class="home-emblem" />
+    <h1 class="home-headline">
+      {before}
+      <a class="squiggle" href={manifestoPath(locale)}>
+        {copy.headlineLink}
+      </a>
+      {after}
+    </h1>
+    <nav class="home-products" aria-label={copy.software} lang="en" dir="ltr">
+      <a class="button-link" href={ask.href}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={ask.icon} />
+        </svg>
+        {ask.name}
+      </a>
+    </nav>
+    <nav class="home-links" aria-label={copy.main}>
+      {links.map(({ href, label, en }) => (
+        <a
+          class="mono-link"
+          href={href}
+          hreflang={en ? "en" : undefined}
+          aria-label={en ? `${label} (${copy.english})` : undefined}
+        >
+          {label}
+          {en && <sup lang="en">EN</sup>}
+        </a>
+      ))}
+    </nav>
   </main>
-  <footer class="home-footer">
-    <p lang="en" dir="ltr">
-      © 2026 Aro Computer Co.
-    </p>
-    <a
-      href="/privacy"
-      hreflang="en"
-      aria-label={
-        locale === "en" ? undefined : `${copy.privacy} (${copy.english})`
-      }
-    >
-      {copy.privacy}
-      {locale !== "en" && (
-        <sup lang="en" title={copy.english}>
-          EN
-        </sup>
-      )}
-    </a>
-  </footer>
+  <Marks />
 </div>

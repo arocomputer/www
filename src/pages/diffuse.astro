@@ -1,17 +1,20 @@
 ---
-/** Diffuse's product page, kept out of search while its content is being designed. */
+/** Diffuse's page; kept out of search until we decide to index product pages. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
+import ProductPage from "@/components/ProductPage.astro";
 import Diffuse from "@/components/Diffuse.astro";
 ---
 
 <BaseLayout
   title="Diffuse"
-  description="Diffuse by Aro."
+  description="Diffuse reviews pull requests with the surrounding codebase in view."
   canonical="https://aro.computer/diffuse"
-  surface="charcoal"
-  favicon="orange-black"
   robots="noindex"
-  nativeSelection
 >
-  <Diffuse />
+  <Page>
+    <ProductPage id="diffuse">
+      <Diffuse />
+    </ProductPage>
+  </Page>
 </BaseLayout>

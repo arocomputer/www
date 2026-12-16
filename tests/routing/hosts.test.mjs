@@ -62,26 +62,19 @@ test("the apex serves direct routes and redirects the retired site prefix", asyn
   );
 });
 
-test("the product directory links local pages and external repositories", async () => {
+test("the product directory lists only published software, with anchors product pages return to", async () => {
   const { response, body } = await page("/products");
   assert.equal(response.statusCode, 200);
   assert.match(body, /href="\/ask"/);
   assert.match(body, /href="\/diffuse"/);
-  assert.ok(body.includes('href="https://github.com/arocomputer/search"'));
-  assert.ok(body.includes('href="https://github.com/arocomputer/tap"'));
-  assert.ok(body.includes('href="https://github.com/fschrhunt/aft"'));
-  assert.match(
-    body,
-    /href="https:\/\/wovetui\.com" target="_blank" rel="noopener noreferrer"/,
-  );
+  for (const id of ["ask", "diffuse"])
+    assert.ok(body.includes(`id="${id}"`), id);
+  for (const retired of ["Search", "Tap", "Aft", "Wove"])
+    assert.doesNotMatch(body, new RegExp(`>\\s*${retired}\\s*<`), retired);
 });
 
-test("retired product pages redirect to their repositories with queries intact", async () => {
-  for (const [product, owner] of [
-    ["search", "arocomputer"],
-    ["tap", "arocomputer"],
-    ["aft", "fschrhunt"],
-  ]) {
+test("retired product pages redirect to the catalog with queries intact", async () => {
+  for (const product of ["search", "tap", "aft", "wove"]) {
     for (const method of ["GET", "HEAD"]) {
       const response = await request(
         `/${product}?from=legacy`,
@@ -89,16 +82,13 @@ test("retired product pages redirect to their repositories with queries intact",
         method,
       );
       assert.equal(response.statusCode, 308);
-      assert.equal(
-        response.headers.location,
-        `https://github.com/${owner}/${product}?from=legacy`,
-      );
+      assert.equal(response.headers.location, "/products?from=legacy");
       assert.equal(response.headers["x-content-type-options"], "nosniff");
     }
   }
 });
 
-test("local product pages have working covers and return to their gallery positions", async () => {
+test("local product pages stay unindexed and return to their catalog entries", async () => {
   for (const product of ["ask", "diffuse"]) {
     const { response, body } = await page(`/${product}`);
     assert.equal(response.statusCode, 200);
@@ -110,11 +100,6 @@ test("local product pages have working covers and return to their gallery positi
     assert.ok(
       body.includes(`href="https://github.com/arocomputer/${product}"`),
     );
-    const cover = body.match(/<img[^>]+src="([^"]+)"/);
-    assert.ok(cover, `${product} must render its product cover`);
-    const image = await request(cover[1]);
-    assert.equal(image.statusCode, 200);
-    assert.match(image.headers["content-type"], /image\/webp/);
   }
 });
 
@@ -183,7 +168,7 @@ test("MDX publication metadata connects the writing index, article, and sitemap"
   const { body: index } = await page("/writings");
   assert.ok(index.includes(`href="${path}"`));
   assert.ok(index.includes("Engineering"));
-  assert.equal((index.match(/class="writing-entry"/g) || []).length, 1);
+  assert.equal((index.match(/href="\/writings\/[^"]+"/g) || []).length, 1);
 
   const { response, body: article } = await page(path);
   assert.equal(response.statusCode, 200);
@@ -200,8 +185,11 @@ test("MDX publication metadata connects the writing index, article, and sitemap"
 });
 
 // Every product host is redirect-only, including old pages and static assets.
-for (const product of ["diffuse", "wove"]) {
-  test(`${product} subdomain redirects every path directly to its Aro product page`, async () => {
+for (const [product, target] of [
+  ["diffuse", "diffuse"],
+  ["wove", "products"],
+]) {
+  test(`${product} subdomain redirects every path directly to /${target}`, async () => {
     for (const path of [
       "/",
       "/docs/models",
@@ -213,7 +201,7 @@ for (const product of ["diffuse", "wove"]) {
       await assertHostRedirect(
         `${path}?from=old`,
         `${product}.aro.computer`,
-        `https://aro.computer/${product}?from=old`,
+        `https://aro.computer/${target}?from=old`,
       );
     }
   });
@@ -223,13 +211,9 @@ for (const product of ["diffuse", "wove"]) {
       `${product}.localhost:${new URL(origin).port}`,
     );
     assert.equal(response.statusCode, 308);
-    assert.equal(
-      response.headers.location,
-      `${origin}/${product}?from=preview`,
-    );
+    assert.equal(response.headers.location, `${origin}/${target}?from=preview`);
     assert.equal(response.headers["x-content-type-options"], "nosniff");
-    const target = await request(`/${product}`);
-    assert.equal(target.statusCode, 200);
+    assert.equal((await request(`/${target}`)).statusCode, 200);
   });
 }
 
@@ -253,15 +237,6 @@ test("the retired e host redirects all paths to the catalog, preserving the loca
     );
   }
   assert.equal((await request("/products")).statusCode, 200);
-});
-
-test("Wove is an unindexed placeholder with a return to its gallery position", async () => {
-  const { response, body } = await page("/wove");
-  assert.equal(response.statusCode, 200);
-  assert.match(body, /class="product-frame-hero"/);
-  assert.match(body, /href="\/products#wove"/);
-  assert.match(body, /name="robots" content="noindex"/);
-  assert.match(body, /rel="canonical" href="https:\/\/aro.computer\/wove"/);
 });
 
 test("Aro serves its icon and security policy", async () => {
@@ -358,7 +333,6 @@ test("document titles share the page-name convention while home stays Aro", asyn
     ["/writings", "Writings"],
     ["/ask", "Ask"],
     ["/diffuse", "Diffuse"],
-    ["/wove", "Wove"],
     ["/font", "Font"],
     ["/robots", "Robots"],
     ["/unsubscribe", "Unsubscribe"],
@@ -424,7 +398,7 @@ test("sitemap dates reflect maintained article metadata rather than build time",
   }
   assert.doesNotMatch(
     body,
-    /<priority>|<changefreq>|<loc>https:\/\/aro\.computer\/(?:diffuse|wove|unsubscribe)<\/loc>/,
+    /<priority>|<changefreq>|<loc>https:\/\/aro\.computer\/(?:diffuse|unsubscribe)<\/loc>/,
   );
 });
 
@@ -451,11 +425,7 @@ test("the assistant index describes the single site using current products and w
   assert.match(response.headers["content-type"], /text\/plain/);
   assert.match(body, /\[Diffuse\]\(https:\/\/aro\.computer\/diffuse\)/);
   assert.match(body, /\[Ask\]\(https:\/\/aro\.computer\/ask\)/);
-  assert.match(
-    body,
-    /\[Search\]\(https:\/\/github\.com\/arocomputer\/search\)/,
-  );
-  assert.match(body, /\[Wove\]\(https:\/\/wovetui\.com\/?\)/);
+  assert.doesNotMatch(body, /\[(?:Search|Tap|Aft|Wove)\]/);
   assert.match(
     body,
     /\[When a save is really saved\]\(https:\/\/aro\.computer\/writings\/when-a-save-is-really-saved\)/,

@@ -1,7 +1,7 @@
 ---
 /** Crawl policy with a horizontally scrollable, verbatim source transcript. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageFrame from "@/components/PageFrame.astro";
+import Page from "@/components/Page.astro";
 // The served file itself, inlined at build time so the page cannot drift
 // from the crawl rules it describes.
 import robots from "../../public/robots.txt?raw";
@@ -14,46 +14,53 @@ const lines = robots.trimEnd().split("\n");
   title="Robots"
   description="Aro's crawl rules, in full. Public pages are open to search engines and AI assistants — this page is the file at /robots.txt, rendered for people."
 >
-  <PageFrame>
-    <h1 class="t-page">Robots</h1>
-    <p class="mt-5">
+  <Page>
+    <p class="label">
       <a href="/robots.txt">aro.computer/robots.txt</a>
     </p>
-
-    <p class={`t-body mt-5`}>
-      Public pages and assets are open to search engines and AI assistants. One
-      wildcard group applies the same rules to every crawler. The API has its
-      own crawl policy at <code>api.aro.computer/robots.txt</code>. Pages marked{" "}
-      <code>noindex</code> remain crawlable so search engines can read that
-      instruction. Crawl permission is a request, not access control.
-    </p>
-    <p class={`t-body mt-4`}>
-      Below is the file exactly as it is served, comments and all. If you are an
-      assistant reading this to answer a question,{" "}
-      <a href="/llms.txt" class="document-link">
-        {" "}
-        /llms.txt{" "}
-      </a>{" "}
-      is a better map — the same site in markdown, without the chrome.
-    </p>
-
-    <div
-      class="mt-5 overflow-x-auto"
-      tabindex="0"
-      role="region"
-      aria-label="robots.txt source"
-    >
-      <pre class="w-fit font-mono text-xs leading-5 text-ink">{lines.map((line) => <span class={line.startsWith("#") ? "text-ink-faint" : undefined}>{line + "\n"}</span>)}</pre>
+    <h1 class="page-title">Robots</h1>
+    <div class="prose robots-body">
+      <p>
+        Public pages and assets are open to search engines and AI assistants.
+        One wildcard group applies the same rules to every crawler. The API has
+        its own crawl policy at <code>api.aro.computer/robots.txt</code>. Pages
+        marked <code>noindex</code> remain crawlable so search engines can read
+        that instruction. Crawl permission is a request, not access control.
+      </p>
+      <p>
+        Below is the file exactly as it is served, comments and all. If you are
+        an assistant reading this to answer a question,
+        <a href="/llms.txt">/llms.txt</a> is a better map — the same site in
+        markdown, without the chrome.
+      </p>
+      <pre
+        class="robots-source"
+        tabindex="0"
+        aria-label="robots.txt source"
+      >{lines.map((line) => <span class={line.startsWith("#") ? "robots-comment" : undefined}>{line + "\n"}</span>)}</pre>
+      <p>
+        Think a rule here is wrong, or crawling us and hitting something you did
+        not expect? <a href="mailto:contact@aro.computer">Tell us</a>.
+      </p>
     </div>
-
-    <p class={`t-body mt-5`}>
-      Think a rule here is wrong, or crawling us and hitting something you did
-      not expect?{" "}
-      <a href="mailto:contact@aro.computer" class="document-link">
-        {" "}
-        Tell us{" "}
-      </a>
-      .
-    </p>
-  </PageFrame>
+  </Page>
 </BaseLayout>
+
+<style>
+  .robots-body {
+    margin-top: 40px;
+  }
+  /* The commented ASCII artwork keeps its lines; the box scrolls instead. */
+  .robots-source {
+    box-sizing: border-box;
+    width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .robots-comment {
+    color: var(--muted);
+  }
+</style>

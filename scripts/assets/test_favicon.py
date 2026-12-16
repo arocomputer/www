@@ -9,6 +9,9 @@ import unittest
 
 from favicon import SOURCE, color, recolor
 
+# Known-good colorways that pin the generator's exact output.
+FIXTURES = Path(__file__).with_name("fixtures")
+
 
 class FaviconTest(unittest.TestCase):
     """Pin the reusable generator's palette and source-preservation contracts."""
@@ -57,7 +60,7 @@ class FaviconTest(unittest.TestCase):
                 with self.subTest(name=name):
                     output = Path(directory) / name
                     subprocess.run([*command, "--foreground", foreground, "--background", background, "--output", str(output)], check=True, capture_output=True)
-                    self.assertEqual(output.read_bytes(), SOURCE.with_name(name).read_bytes())
+                    self.assertEqual(output.read_bytes(), FIXTURES.joinpath(name).read_bytes())
                     source_alpha = subprocess.check_output(["magick", str(SOURCE), "-alpha", "extract", "-depth", "8", "gray:-"])
                     output_alpha = subprocess.check_output(["magick", str(output), "-alpha", "extract", "-depth", "8", "gray:-"])
                     self.assertEqual(source_alpha, output_alpha)

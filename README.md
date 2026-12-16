@@ -31,14 +31,14 @@ for commands and checks appropriate to each change.
 
 ## Code map
 
-| Location                                      | Responsibility                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| `src/pages`, `src/content`                    | Public routes, product catalog, articles, translations, and policy text   |
-| `src/layouts`, `src/components`, `src/styles` | Document shell, reusable interfaces, and appearance                       |
-| `src/assets`, `public`, `scripts/assets`      | Imported artwork, stable public assets, and generators                    |
-| `src/lib`                                     | Shared image preparation, metadata, gallery geometry, and routing helpers |
-| `src/worker.ts`, `src/server`                 | Host routing, the API host with its Diffuse hub, and email operations     |
-| `tests`, `scripts/ci`, `.github/workflows`    | Regression checks, trusted validation tooling, and deployment             |
+| Location                                      | Responsibility                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/pages`, `src/content`                    | Public routes, product catalog, articles, translations, and policy text |
+| `src/layouts`, `src/components`, `src/styles` | Document shell, page frame, and stylesheets                             |
+| `src/assets`, `public`, `scripts/assets`      | Fonts, icons, stable public assets, and their generators                |
+| `src/lib`                                     | Site metadata, language detection, and redirect helpers                 |
+| `src/worker.ts`, `src/server`                 | Host routing, the API host with its Diffuse hub, and email operations   |
+| `tests`, `scripts/ci`, `.github/workflows`    | Regression checks, trusted validation tooling, and deployment           |
 
 Routes mirror public URLs. The Worker preserves retired paths as redirects;
 keep published links stable when changing routes.
@@ -46,7 +46,7 @@ keep published links stable when changing routes.
 ## Guides
 
 - [Contributing](docs/contributing.md): add products, writing, pages, and languages; verify changes.
-- [Design](docs/design.md): visual identity, content restraint, and interaction decisions.
+- [Design](docs/design.md): visual direction, interface writing, and interaction behavior.
 - [Assets](docs/assets.md): choose formats, convert artwork, and rebuild generated assets.
 - [Operations](docs/operations.md): previews, hosts, email, deployment, and recovery.
 - [Privacy](docs/privacy.md): maintain the notice from verified practices.

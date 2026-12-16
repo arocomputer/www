@@ -1,6 +1,8 @@
 ---
-/** Ask's product page stays unindexed while its content is being designed. */
+/** Ask's page; kept out of search until we decide to index product pages. */
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
+import ProductPage from "@/components/ProductPage.astro";
 import Ask from "@/components/Ask.astro";
 ---
 
@@ -8,10 +10,11 @@ import Ask from "@/components/Ask.astro";
   title="Ask"
   description="Hand tasks to your coding agents, choose the model, and keep working across parallel tasks and saved conversations."
   canonical="https://aro.computer/ask"
-  surface="charcoal"
-  favicon="orange-black"
   robots="noindex"
-  nativeSelection
 >
-  <Ask />
+  <Page>
+    <ProductPage id="ask">
+      <Ask />
+    </ProductPage>
+  </Page>
 </BaseLayout>

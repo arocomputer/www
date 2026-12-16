@@ -1,25 +1,17 @@
 ---
 /**
- * The document for Aro's studio, software, and utility pages: typography,
- * surface-matched browser chrome, the skip link, and metadata for every page.
+ * The document for every Aro page: metadata, browser chrome, the skip link, the
+ * shared ink surface, and the saved light/dark theme, restored before first paint.
  * `og` supplies article metadata while retaining the shared image.
  * Indexable pages expose linked JSON-LD; all pages advertise the writings feed.
  * `robots` controls indexing for pages such as unsubscribe.
  * `locale` sets language and direction; `homeAlternates` advertises published home translations.
- * `header` can be disabled for the standalone font specimen.
- * `title` is an unbranded page name; the layout appends " - Aro", or uses "Aro" for Home.
+ * `title` is an unbranded page name; the layout appends " - Aro", or
+ * uses "Aro" for Home.
  */
-import type { ComponentProps } from "astro/types";
 import Favicon from "@/components/Favicon.astro";
-import wordmarkFont from "@/assets/fonts/wordmark.woff2?url";
-import Header from "@/components/Header.astro";
-import siteStyles from "@/styles/site.css?url";
-import privacyStyles from "@/styles/privacy.css?url";
-import "@/styles/scroll.css";
 import "@/styles/languages.css";
-import "@/styles/print.css";
-import PageTransitions from "@/components/PageTransitions.astro";
-import ArtworkReady from "@/components/ArtworkReady.astro";
+import "@/styles/ink.css";
 import {
   siteUrl as SITE,
   siteDescription as SITE_DESCRIPTION,
@@ -34,11 +26,6 @@ interface Props {
   description?: string;
   canonical?: string;
   robots?: string;
-  nativeSelection?: boolean;
-  header?: boolean;
-  surface?: "paper" | "orange" | "yellow" | "charcoal" | "blue";
-  painting?: string;
-  favicon?: ComponentProps<typeof Favicon>["color"];
   og?: {
     title: string;
     description: string;
@@ -56,11 +43,6 @@ const {
   description = SITE_DESCRIPTION,
   canonical,
   robots,
-  nativeSelection = false,
-  header = true,
-  surface = "paper",
-  painting,
-  favicon = surface === "yellow" ? "yellow-black" : "orange",
   og,
 } = Astro.props;
 const copy = languages[locale];
@@ -109,51 +91,29 @@ const structuredData = {
     },
   ],
 };
-// Safari can sample the solid canvas beneath the painting for its browser chrome.
-const themeColor = painting
-  ? "#0239d2"
-  : {
-      blue: "#0239d2",
-      paper: "#faf9f6",
-      orange: "#f74d10",
-      yellow: "#faae11",
-      charcoal: "#191919",
-    }[surface];
 ---
 
 <!doctype html>
-<html
-  lang={locale}
-  dir={copy.direction}
-  data-surface={surface}
-  data-painting={painting ? "" : undefined}
-  data-native-selection={nativeSelection ? "" : undefined}
-  style={`--page-surface: ${themeColor}; background-color: ${themeColor};${painting ? ` background-image: url("${painting}"); background-size: 100% 300vw; background-repeat: repeat-y;` : ""}`}
->
+<html lang={locale} dir={copy.direction}>
   <head>
     <meta charset="utf-8" />
-    <link
-      rel="stylesheet"
-      href={surface === "blue" ? privacyStyles : siteStyles}
-    />
-    <ArtworkReady background={painting} />
-    <PageTransitions />
-    <link
-      rel="preload"
-      href={wordmarkFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <script is:inline>
+      // Restore a saved theme before first paint; dark is the default.
+      try {
+        const theme = localStorage.getItem("aro-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // Without storage, pages use the dark default.
+      }
+    </script>
     <meta
       name="viewport"
-      content={`width=device-width, initial-scale=1, interactive-widget=resizes-content${painting ? ", viewport-fit=cover" : ""}`}
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"
     />
-    <meta name="theme-color" content={themeColor} />
-    <meta
-      name="color-scheme"
-      content={["charcoal", "blue"].includes(surface) ? "dark" : "light"}
-    />
+    <meta name="theme-color" content="#1b1b1b" />
+    <meta name="color-scheme" content="dark light" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -204,20 +164,12 @@ const themeColor = painting
     <meta name="twitter:description" content={socialDescription} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content="Aro" />
-    <Favicon color={favicon} />
+    <Favicon />
   </head>
   <body>
-    {header && <Header locale={locale} />}
-    <a href="#main" class={surface === "blue" ? "privacy-skip" : "skip-link"}>
+    <a href="#main" class="skip-link">
       {copy.skip}
     </a>
-    <div class={surface === "blue" ? "privacy-shell" : "site-shell"}>
-      <slot />
-    </div>
-    <script is:inline>
-      // Release cached compositions before the parser's render barrier opens.
-      document.dispatchEvent(new Event("aro:content-ready"));
-    </script>
-    <span id="aro-page-ready" hidden></span>
+    <slot />
   </body>
 </html>

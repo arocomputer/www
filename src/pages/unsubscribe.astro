@@ -8,7 +8,7 @@
  * bodies get 413; a body without a form token is the invalid state.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageFrame from "@/components/PageFrame.astro";
+import Page from "@/components/Page.astro";
 import {
   maskEmail,
   signUnsubReceipt,
@@ -60,9 +60,6 @@ const view = !email
     : state === "error"
       ? "error"
       : "confirm";
-
-const mutedText = "t-body text-ink-muted";
-const monoAddr = "font-mono text-ink";
 ---
 
 <BaseLayout
@@ -70,54 +67,43 @@ const monoAddr = "font-mono text-ink";
   description="Manage your email preferences for Aro."
   robots="noindex, nofollow"
 >
-  <PageFrame>
+  <Page>
     {view === "invalid" && (
       <>
-        <h1 class="t-page">This link isn’t valid</h1>
-        <p class={`t-body mt-8`}>
+        <h1 class="page-title">This link isn’t valid</h1>
+        <p class="intro">
           This unsubscribe link is missing or no longer valid. Please use the
           link in a recent email, or email{" "}
-          <a href="mailto:contact@aro.computer" class="document-link">
-            contact@aro.computer
-          </a>{" "}
-          and we’ll take care of it.
+          <a href="mailto:contact@aro.computer">contact@aro.computer</a> and
+          we’ll take care of it.
         </p>
       </>
     )}
     {view === "done" && (
       <>
-        <h1 class="t-page">You’re unsubscribed</h1>
-        <p class={`t-body mt-8`}>
-          <span class={monoAddr}>{who}</span> won’t receive further marketing
+        <h1 class="page-title">You’re unsubscribed</h1>
+        <p class="intro">
+          <span class="address">{who}</span> won’t receive further marketing
           email from Aro. Changes can take up to 48 hours to take full effect.
         </p>
-        <p class={`${mutedText} mt-4`}>
+        <p class="note-text">
           Essential messages tied to your account or security may still be sent.
           Changed your mind?{" "}
-          <a href="mailto:contact@aro.computer" class="document-link">
-            Get in touch
-          </a>
-          .
+          <a href="mailto:contact@aro.computer">Get in touch</a>.
         </p>
       </>
     )}
     {view === "error" && (
       <>
-        <h1 class="t-page">Something went wrong</h1>
-        <p class={`t-body mt-8`}>
+        <h1 class="page-title">Something went wrong</h1>
+        <p class="intro">
           We couldn’t update your preferences just now. Try again below, or
-          email{" "}
-          <a href="mailto:contact@aro.computer" class="document-link">
-            contact@aro.computer
-          </a>{" "}
+          email <a href="mailto:contact@aro.computer">contact@aro.computer</a>{" "}
           and we’ll remove you right away.
         </p>
-        <form method="post" class="mt-10">
+        <form method="post" class="unsubscribe-form">
           <input type="hidden" name="token" value={token} />
-          <button
-            type="submit"
-            class="document-action min-h-11 disabled:opacity-50"
-          >
+          <button type="submit" class="action">
             Try unsubscribe again
           </button>
         </form>
@@ -125,25 +111,36 @@ const monoAddr = "font-mono text-ink";
     )}
     {view === "confirm" && (
       <>
-        <h1 class="t-page">Unsubscribe</h1>
-        <p class={`t-body mt-8`}>
-          Stop sending marketing email to <span class={monoAddr}>{who}</span>?
+        <h1 class="page-title">Unsubscribe</h1>
+        <p class="intro">
+          Stop sending marketing email to <span class="address">{who}</span>?
           You can resubscribe anytime by reaching out.
         </p>
-        <form method="post" class="mt-10">
+        <form method="post" class="unsubscribe-form">
           <input type="hidden" name="token" value={token} />
-          <button
-            type="submit"
-            class="document-action min-h-11 disabled:opacity-50"
-          >
+          <button type="submit" class="action">
             Confirm unsubscribe
           </button>
         </form>
-        <p class={`${mutedText} mt-6`}>
+        <p class="note-text">
           Not you, or didn’t mean to open this? You can safely close this page —
           nothing changes until you confirm.
         </p>
       </>
     )}
-  </PageFrame>
+  </Page>
 </BaseLayout>
+
+<style>
+  .unsubscribe-form {
+    margin-top: 40px;
+  }
+  .note-text {
+    margin-top: 24px;
+    color: var(--muted);
+  }
+  .address {
+    font-family: var(--mono);
+    font-size: 0.85em;
+  }
+</style>
