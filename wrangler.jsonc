@@ -1,7 +1,5 @@
-// The one Worker behind aro.computer, Aro's API at api.aro.computer, and the
-// product subdomain redirects. `astro build` writes the deployable copy to
-// dist/server/wrangler.json; `wrangler deploy` reads that through
-// .wrangler/deploy/config.json. Secrets (docs/operations.md), including the
+// The one Worker behind aro.computer and Aro's API at api.aro.computer. It holds
+// no website yet (see src/worker.ts). Secrets (docs/operations.md), including the
 // Diffuse webhook secret, live on the Worker: `wrangler secret put NAME`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -9,20 +7,12 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Pages must reach the Worker before static assets so product host redirects
-  // work; the boolean form also matches `/*` in dev, which
-  // 404s Vite's module URLs (the web font, stylesheets). List the exceptions so
-  // dev serves them and production routes real paths to the Worker unchanged.
-  "assets": {
-    "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/@*", "!/node_modules/*", "!/src/*"],
-  },
   "routes": [
     { "pattern": "aro.computer", "custom_domain": true },
-    // The API host is served by this Worker's API branch (src/worker.ts), never by the site.
+    // The API host is served by this Worker's API branch (src/worker.ts).
     { "pattern": "api.aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
-    // Retired product hostname: retain the binding only to redirect old links.
+    // Retired hostnames: bindings kept so old links stay on Aro's domain.
     { "pattern": "e.aro.computer", "custom_domain": true },
     { "pattern": "diffuse.aro.computer", "custom_domain": true },
     { "pattern": "wove.aro.computer", "custom_domain": true },

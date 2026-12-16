@@ -2,26 +2,21 @@
 
 ## Deployment and redirects
 
-One Cloudflare Worker, `aro`, serves `aro.computer`, its subdomains, and Aro's API at
-`api.aro.computer`. The API host answers a JSON identity at `/`, excludes crawlers with
-its own robots policy, serves one-click unsubscribe at `/unsubscribe` and the
-[Diffuse hub](#diffuse-hub) under `/diffuse`, and returns a JSON error for every other
-path. It never serves website pages, static assets, or the website's redirects. The
-website has no public `/api` namespace: `aro.computer/api/...` falls through like any
-unknown page. The unsubscribe endpoint is an Astro route in `src/pages/api`, reached
-only through the API host's internal rewrite of `/unsubscribe`. The host's behavior
-(`apiResponse` in `src/worker.ts`) is checked locally on `api.localhost`.
-`www` redirects to the apex; the Diffuse subdomain redirects to its product page.
-The retired e page, its subpaths, `e.aro.computer`, and `wove.aro.computer` redirect
-to `/products`; retain those hostname bindings for compatibility, not as active products. These bindings
-are configured in `wrangler.jsonc`. The Worker preserves old blog, policy,
-`/aro`, and `/e/*` links. Public pages and assets otherwise use their actual paths.
-Retired `/search`, `/tap`, `/aft`, and `/wove` pages, and the `wove` host,
-redirect to `/products`, retaining query parameters.
-Unknown page URLs redirect home; failed asset requests retain errors.
+One Cloudflare Worker, `aro` (`src/worker.ts`), serves `aro.computer`, its
+subdomains, and Aro's API at `api.aro.computer`. The API host answers a JSON
+identity at `/`, excludes crawlers with its own robots policy, serves one-click
+unsubscribe at `/unsubscribe` and the [Diffuse hub](#diffuse-hub) under `/diffuse`,
+and returns a JSON error for every other path. `www` redirects to the apex. The
+website is being rebuilt: until a new site is wired into the Worker, every other
+request answers 404. The `e`, `diffuse`, and `wove` hostname bindings in
+`wrangler.jsonc` are kept so old links stay on Aro's domain.
+
+Before deploying a new site, it must provide `aro.computer/unsubscribe`, the
+branded confirmation page that the API's unsubscribe GET redirects to (see
+[Subscriptions and campaigns](#subscriptions-and-campaigns)).
 
 Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the
-site, and check that the source commit is still current before uploading. This
+code, and check that the source commit is still current before uploading. This
 last check is not atomic across GitHub and Cloudflare. The `Production` environment
 requires `CLOUDFLARE_API_TOKEN` (Worker edit access) and `CLOUDFLARE_ACCOUNT_ID`.
 Never deploy directly from a workstation, agent, or temporary release directory.
@@ -30,10 +25,9 @@ merge to `main`. Do not run `wrangler deploy`, `npm run deploy`, or equivalent
 publishing commands locally. Use local builds and previews for verification;
 let the Deploy workflow publish the reviewed commit.
 
-Before release, run the [complete contributor checks](contributing.md#check-changes).
-Builds need no runtime email credentials. The API custom domain in `wrangler.jsonc`
+Before release, run `./x check`. Builds need no runtime email credentials. The API custom domain in `wrangler.jsonc`
 provisions its DNS binding and certificate when deployed; it uses the same Worker
-runtime, secrets, and unsubscribe keyring as the website.
+runtime, secrets, and unsubscribe keyring as the rest of the Worker.
 
 ### Diffuse hub
 
@@ -60,57 +54,25 @@ same value on Worker `aro` with `npx wrangler secret put DIFFUSE_WEBHOOK_SECRET`
 Verify with a `ping` delivery from the App's settings: expect `200` in GitHub's
 delivery log. Until then the webhook answers 503.
 
-## Local preview and route checks
+## Local checks
 
-Use `npm run dev` for editing pages. Host redirects, the API host, and response
-headers must also be checked through the built Worker. The preview helper removes
-configured routes from a generated configuration so explicit Host headers remain
-available for these checks. From the repository root:
+`./x check` runs formatting, workflow policy, infrastructure tests, lint, types,
+the API and email tests, a dry-run Worker bundle (`./x build`), and the Worker
+contract tests (`./x worker`). The Worker tests call `src/worker.ts` directly with
+no secrets set, so they need no running server; their assertions expect that
+configuration. For manual checks, run `npx wrangler dev` and send the Host header
+explicitly, for example `curl -i -H 'Host: api.localhost:8787' http://localhost:8787/`.
+An API-host request must return the API response or JSON error.
 
-```sh
-npm run build
-# In one terminal; extra arguments pass through to Wrangler.
-node scripts/preview.mjs --port 8791
-# In another terminal:
-ROUTING_TEST_ORIGIN=http://localhost:8791 npm run test:routes
-BROWSER_TEST_ORIGIN=http://localhost:8791 npm run test:browser
-```
-
-The port override is useful when another checkout already has a preview running.
-`npm run test:worker` instead starts and stops its own preview on port 8787; keep
-that port free when running it or `./x check`. Browser tests need the separately
-installed browser described in the [contributor guide](contributing.md#check-changes). Run the
-routing suite with the default public email origins and without provider credentials;
-its assertions expect that configuration. Use a separate preview for manual
-email tests with local-origin overrides or test-service credentials.
-
-For manual host checks, send the Host header explicitly, for example
-`curl -I -H 'Host: diffuse.localhost:8791' http://localhost:8791/`.
-Expect a 308 to the local `/diffuse` route, retaining the preview port. An API-host
-request must return the API response or JSON error, never website HTML. Verify
-status and headers as well as the destination. Include the port in a manual Host
-header; omitting it also removes it from the redirect. Rebuild after source changes;
-preview serves the built output, not the live Astro source. Do not edit generated
-`dist/server/wrangler.preview.json`; the helper recreates it on startup.
-
-## Crawler access
-
-`public/robots.txt` owns the website's crawl policy; `/robots` presents it for
-people. API host responses send `X-Robots-Tag: noindex, nofollow`. These declarations do not establish deployed
-crawler access.
-
-When a crawler cannot reach a public page, inspect Cloudflare Security Events for
-the request and check WAF rules, bot challenges, AI crawler blocking, and managed
-robots settings. Verify the crawler's actual identity rather than trusting its
-user-agent. Keep static content and indexing directives readable without
-JavaScript. For source metadata changes, use the [contributor guide](contributing.md#maintain-discovery-and-metadata).
+API responses send `X-Robots-Tag: noindex, nofollow`, and the API host's own
+`/robots.txt` disallows everything.
 
 ## Release verification and recovery
 
 After an authorized merge, follow the Deploy workflow for that exact main commit.
 Check that the upload step ran: a superseded commit can finish successfully while
 skipping publication. Confirm the current deploy in Cloudflare, then check the
-affected public route, its artwork, and any changed redirect or API response.
+affected route and any changed redirect or API response.
 A green local build alone does not confirm publication.
 
 If deployment fails, inspect the failed step before retrying. A validation or
@@ -127,12 +89,12 @@ checks and evaluates their results using trusted base-commit helpers, separate
 from the runner executing candidate code. Selection reads both sides of renames
 from the exact event commits. Failures, cancellations, and unexpected skips fail
 the final gate. Repository quality always runs; prose-only changes can skip the
-site build. Manual and scheduled health runs select all checks.
+build. Manual and scheduled health runs select all checks.
 
 Policy changes from forks and outside contributors fail closed. Same-repository
 PRs from owners, members, and collaborators may change policy for review. The
 automation exception permits Dependabot updates to package manifests, lockfiles,
-asset requirements, and Actions pins. See [Dependency updates](#dependency-updates).
+and Actions pins. See [Dependency updates](#dependency-updates).
 
 The secret scanner uses checksum-pinned Gitleaks with trusted rules, no candidate
 ignore file, and full history. PR jobs receive no production secrets or persistent
@@ -149,10 +111,6 @@ It does not execute PR artifacts. A bot-owned issue per workflow opens on failur
 and closes on recovery; healthy runs stay quiet. Forks, PR runs, cancelled runs,
 and superseded revisions/attempts do not change incidents. GitHub Issues must be
 available. Preserve this boundary when changing automation.
-
-The `fflate` override retains Satori's compatible 0.7.5 security fix
-(GHSA-px8p-9vwx-vf98); remove it only after upstream resolves a patched dependency
-and the audit/build pass. Review other overrides against their actual consumers.
 
 ## Dependency updates
 
@@ -184,13 +142,11 @@ endpoint) or the shell (campaign scripts). Builds require none of these credenti
 API keys and unsubscribe keys are secrets; addresses and origins are configuration.
 The sender and reply addresses have defaults in `wrangler.jsonc`.
 
-For an isolated built-Worker test, build first, then copy only the needed example
-values into a git-ignored `.env.preview` and run
-`node scripts/preview.mjs --port 8791 --env-file .env.preview`.
-Use test-service credentials and set `SITE_URL=http://localhost:8791` and
-`API_URL=http://api.localhost:8791` so test links stay local. The preview helper
-does not copy environment files. Restart it after changing configuration.
-Astro/Wrangler can load root `.env` or `.dev.vars` during development/build setup;
+For an isolated Worker test, copy only the needed example values into a
+git-ignored `.dev.vars` and run `npx wrangler dev`. Use test-service credentials
+and set `SITE_URL=http://localhost:8787` and `API_URL=http://api.localhost:8787`
+so test links stay local. Restart it after changing configuration.
+Wrangler can load root `.env` or `.dev.vars` during development and builds;
 do not assume those files isolate secrets from the build process. Keep real
 credentials out of Git and build environments. In production, provision secret
 values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
@@ -212,7 +168,8 @@ values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
 ### Subscriptions and campaigns
 
 `src/server/email/` owns recipient-specific marketing messages, campaign
-iteration, and authenticated unsubscribe links. Nothing on the site adds subscribers
+iteration, authenticated unsubscribe links, and the one-click endpoint
+(`endpoint.ts`). Nothing adds subscribers
 now; campaigns go to the existing list. The list key should have only
 the contact permissions it needs; do not give the public sending key broader
 permissions for convenience.
@@ -227,7 +184,9 @@ Review the recipient list and template before a real campaign. The campaign
 preview must validate without sending a message. Sending requires explicit
 user authorization.
 
-`aro.computer/unsubscribe` is the branded confirmation flow.
+`aro.computer/unsubscribe` is the branded confirmation flow; it belongs to the
+website, which must rebuild it (POST the token, show a success screen only with a
+valid receipt).
 `api.aro.computer/unsubscribe` supports one-click unsubscribe. New email headers
 use that URL; `API_URL` can override its origin in isolated test environments.
 Previously delivered `aro.computer/api/unsubscribe` links no longer reach the
@@ -245,10 +204,10 @@ return an empty 400 when configured. A 503 never claims consent changed. Provide
 may retry the same URL; actual retry schedules depend on the provider. Failures
 log only a generic reason or HTTP status, never tokens, addresses, credentials,
 or provider response bodies. Monitor these Worker errors and investigate repeated
-failures; no durable retry queue is maintained. The branded error page keeps the
-valid token and offers another POST, with email support as a fallback. GET never
-changes consent. The branded page sends `Referrer-Policy: no-referrer` and disables
-caching so navigation does not disclose its bearer token.
+failures; no durable retry queue is maintained. The branded error page should keep the
+valid token and offer another POST, with email support as a fallback. GET never
+changes consent. The branded page must send `Referrer-Policy: no-referrer` and
+disable caching so navigation does not disclose its bearer token.
 
 New links use randomized, versioned AES-256-GCM tokens (`v1`), with a dedicated key
 derived from `UNSUBSCRIBE_SECRET` and an authenticated version context. Decoding
@@ -273,7 +232,6 @@ links where appropriate. Never mint more links with a compromised key.
 
 ### Operator
 
-`src/content/operator.ts` identifies the current operator as Fischer Hunt, doing
-business as Aro Computer Co. Keep legal-party names and outgoing postal
+The current operator is Fischer Hunt, doing business as Aro Computer Co. Keep legal-party names and outgoing postal
 details accurate. Do not add a corporate suffix based on branding or an
 assumption about incorporation.

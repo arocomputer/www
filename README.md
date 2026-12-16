@@ -1,8 +1,9 @@
-# Aro website
+# Aro
 
-One Astro site and Cloudflare Worker for [aro.computer](https://aro.computer).
-Product subdomains redirect into the site. The same Worker serves Aro's API at
-`api.aro.computer`, separately from website pages and assets.
+The code behind [aro.computer](https://aro.computer): one Cloudflare Worker that
+serves Aro's API at `api.aro.computer` (the Diffuse hub and one-click unsubscribe)
+and host redirects. The website itself is being rebuilt from scratch; nothing of
+the previous site remains here, and the framework for the new one is still open.
 
 ## Develop
 
@@ -10,12 +11,8 @@ Use Node.js 22.23.4 or newer, npm, and Python 3. Builds need no email credential
 
 ```sh
 ./x setup
-npm run dev
+npx wrangler dev
 ```
-
-Dev serves <http://localhost:4321>. `npm run preview` builds and serves the actual
-Worker at <http://localhost:8787>. See [Operations](docs/operations.md#local-preview-and-route-checks)
-for other ports and host-routing checks.
 
 ## Check changes
 
@@ -24,32 +21,22 @@ for other ports and host-routing checks.
 ```
 
 This runs formatting, workflow validation, infrastructure tests, lint, type checks,
-behavior tests, build, and built-Worker routing tests. `./x help` lists individual
-stages. Checks do not install dependencies or format source. Browser checks and
-the dependency audit are separate; see [Contributing](docs/contributing.md#check-changes)
-for commands and checks appropriate to each change.
+API and email tests, a dry-run Worker bundle, and the Worker contract tests.
+`./x help` lists individual stages. Checks do not install dependencies or format
+source. The dependency audit is separate: `npm audit --audit-level=high`.
 
 ## Code map
 
-| Location                                      | Responsibility                                                          |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| `src/pages`, `src/content`                    | Public routes, product catalog, articles, translations, and policy text |
-| `src/layouts`, `src/components`, `src/styles` | Document shell, page frame, and stylesheets                             |
-| `src/assets`, `public`, `scripts/assets`      | Fonts, icons, stable public assets, and their generators                |
-| `src/lib`                                     | Site metadata, language detection, and redirect helpers                 |
-| `src/worker.ts`, `src/server`                 | Host routing, the API host with its Diffuse hub, and email operations   |
-| `tests`, `scripts/ci`, `.github/workflows`    | Regression checks, trusted validation tooling, and deployment           |
-
-Routes mirror public URLs. The Worker preserves retired paths as redirects;
-keep published links stable when changing routes.
+| Location                          | Responsibility                                                     |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `src/worker.ts`                   | Host routing and the API host                                      |
+| `src/server`                      | The Diffuse hub and email: campaigns, unsubscribe links, one-click |
+| `tests`                           | API, email, and Worker contract tests                              |
+| `scripts/ci`, `.github/workflows` | Trusted validation tooling and deployment                          |
 
 ## Guides
 
-- [Contributing](docs/contributing.md): add products, writing, pages, and languages; verify changes.
-- [Design](docs/design.md): visual direction, interface writing, and interaction behavior.
-- [Assets](docs/assets.md): choose formats, convert artwork, and rebuild generated assets.
-- [Operations](docs/operations.md): previews, hosts, email, deployment, and recovery.
-- [Privacy](docs/privacy.md): maintain the notice from verified practices.
+- [Operations](docs/operations.md): hosts, email, deployment, recovery, and CI.
 - [AGENTS.md](AGENTS.md): repository instructions for coding agents.
 
 Production deployment belongs to GitHub Actions after an authorized merge to

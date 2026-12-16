@@ -1,11 +1,10 @@
-# All site, asset, documentation, and operational changes belong to the maintainer.
+# All code, documentation, and operational changes belong to the maintainer.
 
 *                     @fschrhunt
 
 # Deployment: a merge to main ships the Worker through .github/workflows/deploy.yml.
 /src/worker.ts        @fschrhunt
 /wrangler.jsonc       @fschrhunt
-/astro.config.mjs     @fschrhunt
 /.github/             @fschrhunt
 
 # Required-check policy needs trusted maintenance, not a candidate-defined green check.

@@ -1,9 +1,39 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { page, request } from "./preview.mjs";
-
-// api.aro.computer's contract, served by the same Worker as the site on the api.localhost preview host.
+// api.aro.computer's contract, called on the Worker directly with no secrets set.
+const { default: worker } = await import("../../src/worker.ts");
 const API = "api.localhost";
+
+/** Send one request to the Worker; headers come back as a lowercase-keyed object. */
+async function request(
+  path,
+  host = "aro.computer",
+  method = "GET",
+  body,
+  headers = {},
+) {
+  const response = await worker.fetch(
+    new Request(`https://${host}${path}`, {
+      method,
+      body,
+      redirect: "manual",
+      headers: { host, ...headers },
+    }),
+    {},
+  );
+  const text = await response.text();
+  return {
+    statusCode: response.status,
+    headers: Object.fromEntries(response.headers),
+    text,
+  };
+}
+
+/** Like `request`, returning the `{ response, body }` pair the assertions read. */
+async function page(path, host, method) {
+  const response = await request(path, host, method);
+  return { response, body: response.text };
+}
 
 /** Headers measured on the live host; HSTS is the Worker's own value. */
 const BASELINE_HEADERS = {
@@ -138,20 +168,11 @@ test("the Diffuse hub is mounted under /diffuse with the shared headers", async 
   assertBaselineHeaders(setup, "GET /diffuse/github/setup");
 });
 
-test("the website has no /api namespace: those paths fall through like any unknown page", async () => {
-  for (const path of ["/api", "/api/unsubscribe", "/api/diffuse/health"]) {
-    const response = await request(`${path}?token=test-only`);
-    assert.equal(response.statusCode, 302, path);
-    assert.equal(response.headers.location, "/", path);
-    assert.notEqual(response.headers["content-type"], "application/json");
-  }
-  const post = await request(
-    "/api/unsubscribe?token=test-only",
-    undefined,
-    "POST",
-    "List-Unsubscribe=One-Click",
-  );
-  assert.equal(post.statusCode, 404);
-  assert.equal(post.headers.location, undefined);
-  assert.equal(post.headers["content-type"], undefined);
+test("www redirects to the apex and other hosts hold no website yet", async () => {
+  const www = await request("/writings?from=old", "www.aro.computer");
+  assert.equal(www.statusCode, 308);
+  assert.equal(www.headers.location, "https://aro.computer/writings?from=old");
+  const site = await request("/");
+  assert.equal(site.statusCode, 404);
+  assert.equal(site.headers["x-content-type-options"], "nosniff");
 });

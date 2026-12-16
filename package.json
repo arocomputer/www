@@ -4,45 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "npm run build && node scripts/preview.mjs",
+    "build": "wrangler deploy --dry-run --outdir dist",
     "lint": "eslint",
-    "typecheck": "astro check",
+    "pretypecheck": "wrangler types",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --experimental-strip-types --test tests/api/*.test.mjs tests/email/*.test.mjs",
-    "test:routes": "node --test tests/routing/*.test.mjs",
-    "pretypecheck": "wrangler types",
-    "social": "node scripts/assets/social.mjs",
-    "test:worker": "bash scripts/routes.sh",
+    "test:worker": "node --experimental-strip-types --test tests/worker/*.test.mjs",
     "workflows": "python3 scripts/ci/workflows.py",
-    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
-    "test:browser": "python3 tests/browser/check.py"
-  },
-  "dependencies": {
-    "@astrojs/cloudflare": "14.4.3",
-    "@astrojs/mdx": "^8.1.2",
-    "@fontsource/eb-garamond": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@resvg/resvg-js": "2.6.2",
-    "astro": "7.4.4",
-    "satori": "0.63.2"
+    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9",
     "@eslint/js": "^10",
     "@types/node": "^26.6.6",
     "eslint": "^10",
-    "eslint-plugin-astro": "^3",
     "prettier": "3.9.10",
-    "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "wrangler": "4.156.0"
-  },
-  "overrides": {
-    "fflate": "0.7.5",
-    "sharp": "0.35.5"
   }
 }
