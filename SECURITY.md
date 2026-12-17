@@ -86,8 +86,9 @@ In detail:
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
 - `Describe updates` rewrites the title and description of Dependabot's pull
-  requests from this repository, so they say what they update. Like the report,
-  it runs trusted `main` code on the pull request's metadata and never checks
+  requests from this repository, so they say what they update, with the
+  `updates` action from `arocomputer/actions`, pinned to a commit. Like the
+  report, it reads only `main` and the pull request's metadata, and never checks
   out or runs the pull request; its token can only edit pull requests.
 - None of this switches GitHub's protections on by itself. An administrator has
   to verify the live rulesets, code-owner review and bypass policy; never offer

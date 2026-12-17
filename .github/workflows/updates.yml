@@ -1,15 +1,14 @@
-# Gives each Dependabot pull request a title and description that say what it
-# updates (scripts/ci/updates.py). It runs trusted main code on the pull
-# request's metadata only: it never checks out, builds or runs the pull
-# request. Edits made with the job's own token start no workflows, so its own
-# rewrite doesn't run it again; when Dependabot rewrites its description, the
+# Gives Dependabot's pull requests a title and description that say what they
+# update, with the updates action from arocomputer/actions. It reads this
+# repository's default branch for what each dependency is for, and never checks
+# out or runs the pull request. Its edits start no workflows, so its own
+# rewrite doesn't run it again; when Dependabot rewrites a description, the
 # edit runs it and the new one is described.
 name: Describe updates
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] -- only trusted main code and API metadata
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- only trusted default-branch code and API metadata
     types: [opened, reopened, edited, synchronize]
-    branches: [main]
 
 permissions: {}
 
@@ -33,7 +32,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Describe the pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci/updates.py
+      - uses: arocomputer/actions/updates@d705b193b44d3d99fedc371bdc6f2e0aa608b08e # main
+        with:
+          token: ${{ github.token }}
