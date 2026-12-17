@@ -12,53 +12,54 @@
   {
     "file": "first",
     "slug": "first-turn",
-    "title": "Your first turn"
+    "title": "Get your first reply"
   },
   {
     "file": "providers",
     "slug": "providers",
-    "title": "Providers and credentials",
-    "group": "Using Ai"
+    "title": "Connect a provider",
+    "group": "Build with Ai"
   },
   {
     "file": "usage",
     "slug": "usage",
-    "title": "Conversations"
+    "title": "Continue a conversation"
   },
   {
     "file": "tools",
     "slug": "tools",
-    "title": "Calling tools"
+    "title": "Call a tool"
   },
   {
     "file": "structured",
     "slug": "structured",
-    "title": "Structured answers"
-  },
-  {
-    "file": "catalog",
-    "slug": "catalog",
-    "title": "Models and costs"
-  },
-  {
-    "file": "limits",
-    "slug": "limits",
-    "title": "Limits and retries"
+    "title": "Validate JSON"
   },
   {
     "file": "chatgpt",
     "slug": "chatgpt",
-    "title": "ChatGPT sign-in"
+    "title": "Add ChatGPT sign-in"
+  },
+  {
+    "file": "catalog",
+    "slug": "catalog",
+    "title": "Check models and costs",
+    "group": "Reliability and cost"
+  },
+  {
+    "file": "limits",
+    "slug": "limits",
+    "title": "Set limits and retries"
+  },
+  {
+    "file": "errors",
+    "slug": "errors",
+    "title": "Troubleshoot a request"
   },
   {
     "file": "reference",
     "slug": "reference",
     "title": "Client reference",
     "group": "Reference"
-  },
-  {
-    "file": "errors",
-    "slug": "errors",
-    "title": "Troubleshooting"
   }
 ]
