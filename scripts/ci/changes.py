@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 
-POLICY_WORKFLOWS = {'security.yml', 'report.yml'}
+POLICY_WORKFLOWS = {'security.yml', 'report.yml', 'updates.yml'}
 
 
 def needs_build(paths):

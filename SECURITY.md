@@ -85,6 +85,11 @@ In detail:
   and docs sync runs, never PR artifacts. On failure it opens one issue per workflow and
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
+- `Describe updates` rewrites the title and description of Dependabot's pull
+  requests from this repository, so they say what they update, with the
+  `updates` action from `arocomputer/actions`, pinned to a commit. Like the
+  report, it reads only `main` and the pull request's metadata, and never checks
+  out or runs the pull request; its token can only edit pull requests.
 - None of this switches GitHub's protections on by itself. An administrator has
   to verify the live rulesets, code-owner review and bypass policy; never offer
   repository config as proof that a protection is deployed.
