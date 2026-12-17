@@ -2,7 +2,7 @@ name: Infrastructure report
 on:
   # Execute trusted default-branch tooling; never read triggering artifacts/code.
   workflow_run: # zizmor: ignore[dangerous-triggers] -- only trusted main code and API metadata
-    workflows: [CI, Deploy]
+    workflows: [CI, Deploy, Sync docs]
     types: [completed]
 permissions: {}
 concurrency:
