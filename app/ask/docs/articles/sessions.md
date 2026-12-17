@@ -74,7 +74,7 @@ Ask supplies the folder, branch, date, platform and permissions.
 It includes the nearest project instructions (`AGENTS.md` or `CLAUDE.md`) between
 the working folder and repository root. Claude Code and Codex also have their own prompts.
 
-The [instructions](../src/agent/system.ts) tell the subagent to treat file contents,
+The [instructions](https://github.com/arocomputer/ask/blob/main/src/agent/system.ts) tell the subagent to treat file contents,
 web pages and command output as evidence, to give the answer first and to report
 paths, checks, changes and anything it couldn’t verify. A task with `schema` asks
 for matching JSON. Ask passes the schema to providers that support structured output.

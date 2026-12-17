@@ -74,8 +74,15 @@ In detail:
   ignore file, and full history. `python3 scripts/ci/workflows.py --setup`
   installs the workflow tools with checksum verification; `./x infra` tests
   them.
-- `Infrastructure report` runs trusted `main` tooling after CI health and deploy
-  runs, never PR artifacts. On failure it opens one issue per workflow and
+- Product docs publish without a human. `Sync docs` opens a pull request as
+  the `thearobot` account and merges it once the required checks pass, with
+  the exact commit it made. Its token (`BOT_TOKEN`) lives only in the
+  `automations` environment, which only `main` can use, and reaches only
+  contents and pull requests on this repository and the product repositories.
+  The account is a plain member: never make it an owner, since owners bypass
+  the rulesets.
+- `Infrastructure report` runs trusted `main` tooling after CI health, deploy
+  and docs sync runs, never PR artifacts. On failure it opens one issue per workflow and
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
 - None of this switches GitHub's protections on by itself. An administrator has
