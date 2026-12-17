@@ -1,7 +1,8 @@
 # Publishes each product's docs and changelog, as its main branch has them,
 # without anyone reviewing or merging. scripts/sync.mjs copies and checks them
 # (it lists the products and the rules), then this job opens a pull request as
-# thearobot, waits for its checks, and merges it; merging deploys as usual.
+# thearobot, described by scripts/describe.mjs, waits for its checks, and
+# merges it; merging deploys as usual.
 #
 # A product's repository starts it the moment its docs change, with a
 # repository_dispatch of type "docs"; every hour is a backstop, and "Run
@@ -57,7 +58,8 @@ jobs:
         run: |
           node --input-type=module -e '
             const { PRODUCTS } = await import("./scripts/sync.mjs");
-            console.log(`repo=${PRODUCTS[process.env.PRODUCT].repo}`);
+            const { repo, name } = PRODUCTS[process.env.PRODUCT];
+            console.log(`repo=${repo}\nname=${name}`);
           ' >> "$GITHUB_OUTPUT"
       - name: Checkout the product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,6 +75,7 @@ jobs:
           GH_TOKEN: ${{ secrets.BOT_TOKEN }}
           PRODUCT: ${{ matrix.product }}
           SOURCE_REPO: ${{ steps.product.outputs.repo }}
+          NAME: ${{ steps.product.outputs.name }}
         run: |
           set -euo pipefail
           branch="sync/$PRODUCT"
@@ -95,14 +98,19 @@ jobs:
               fi
               exit 0
             fi
-            git commit -qm "docs: sync $PRODUCT's docs and changelog" \
-              -m "From $SOURCE_REPO@$source_sha."
+            # The "From" line names the source commit; the next sync finds it
+            # on main to link everything that changed in between.
+            previous=$(git log origin/main --format=%b --grep="^From $SOURCE_REPO@" -1 \
+              | sed -n "s|^From $SOURCE_REPO@\([0-9a-f]\{40\}\)\.\$|\1|p" | head -1)
+            node scripts/describe.mjs "$PRODUCT" "$source_sha" "$previous" > "$RUNNER_TEMP/body.md"
+            title="docs: sync $NAME's docs from ${SOURCE_REPO#*/}@${source_sha:0:7}"
+            git commit -qm "$title" -m "From $SOURCE_REPO@$source_sha."
             head=$(git rev-parse HEAD)
             git push -q --force "$remote" "HEAD:refs/heads/$branch"
             if [ -z "$open" ]; then
-              gh pr create --base main --head "$branch" \
-                --title "docs: sync $PRODUCT's docs and changelog" \
-                --body "Published automatically by the Sync docs workflow from $SOURCE_REPO@$source_sha. It merges itself once its checks pass."
+              gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            else
+              gh pr edit "$open" --title "$title" --body-file "$RUNNER_TEMP/body.md"
             fi
             # Give CI a moment to register its checks before watching them.
             sleep 30

@@ -32,12 +32,14 @@ import { parseChangelog } from "../app/ask/changelog/releases.ts";
 import { anchor } from "../utils/anchor.ts";
 
 /**
- * Every product whose docs the site publishes. `docs` is the folder its guides
+ * Every product whose docs the site publishes, by its display name and its
+ * repository. `docs` is the folder its guides
  * are copied to, with guides.json beside them; `site` is where those guides
  * live on aro.computer; `slugs` keeps URLs that predate a guide's filename.
  */
 export const PRODUCTS = {
   ask: {
+    name: "Ask",
     repo: "arocomputer/ask",
     docs: "app/ask/docs/articles",
     changelog: "app/ask/changelog/changelog.md",
