@@ -1,13 +1,8 @@
 <p align="center">
-  <br>
-  <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="app/assets/readme/light.svg">
-    <img src="app/assets/readme/dark.svg" alt="Aro. Software for all your creations." width="560">
+    <img src="app/assets/readme/dark.svg" alt="Aro. Software for all your creations.">
   </picture>
-  <br>
-  <br>
-  <br>
 </p>
 
 # Aro
