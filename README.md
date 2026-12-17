@@ -25,9 +25,7 @@ npm run preview    # the real Worker, site and API, at localhost:8787
 
 ## What's where
 
-Pages keep their own pieces with them, as in
-[ray.so](https://github.com/raycast/ray-so); only what's shared lives at the
-root.
+Pages keep their own pieces with them; only what's shared lives at the root.
 
 | Path             | What's there                                                     |
 | ---------------- | ---------------------------------------------------------------- |
