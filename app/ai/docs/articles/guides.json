@@ -21,6 +21,16 @@
     "group": "Build with Ai"
   },
   {
+    "file": "accounts",
+    "slug": "accounts",
+    "title": "Connect an account"
+  },
+  {
+    "file": "stream",
+    "slug": "stream",
+    "title": "Stream a reply"
+  },
+  {
     "file": "usage",
     "slug": "usage",
     "title": "Continue a conversation"
