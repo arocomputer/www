@@ -23,8 +23,7 @@ export const metadata: Metadata = {
 const REPO = `${GITHUB_URL}/ask`;
 const INSTALL = "curl -fsSL https://get.aro.computer/ask/install.sh | sh";
 // Ask's other installs, as its README gives them.
-const BREW =
-  "brew tap arocomputer/ask https://github.com/arocomputer/ask && brew install ask";
+const BREW = "brew install arocomputer/tap/ask";
 const NPM = "npm install -g @arocomputer/ask";
 
 /**
