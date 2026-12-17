@@ -77,7 +77,7 @@ In detail:
 - Product docs publish without a human. `Sync docs` opens a pull request as
   the `thearobot` account and merges it once the required checks pass, with
   the exact commit it made. Its token (`BOT_TOKEN`) lives only in the
-  `automations` environment, which only `main` can use, and reaches only
+  `Automations` environment, which only `main` can use, and reaches only
   contents and pull requests on this repository and the product repositories.
   The account is a plain member: never make it an owner, since owners bypass
   the rulesets.
