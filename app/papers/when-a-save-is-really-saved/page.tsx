@@ -1,3 +1,4 @@
+import { WebLink } from "@/components/link";
 import { Figure } from "@/components/figure";
 import { Paper, paperMetadata } from "../components/paper";
 import { SaveInterruption } from "./components/interruption";
@@ -35,9 +36,9 @@ export default function WhenASaveIsReallySaved() {
       <p>
         Writing to a separate file leaves the original alone. Once the new file
         is complete,{" "}
-        <a href="https://man7.org/linux/man-pages/man2/rename.2.html">
+        <WebLink href="https://man7.org/linux/man-pages/man2/rename.2.html">
           <code>rename</code>
-        </a>{" "}
+        </WebLink>{" "}
         can replace the destination atomically on the same filesystem. A process
         opening that path gets the old file or the new one. A reader that
         already has the old file open can keep reading it.
@@ -53,9 +54,9 @@ export default function WhenASaveIsReallySaved() {
       </p>
       <p>
         On Linux,{" "}
-        <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">
+        <WebLink href="https://man7.org/linux/man-pages/man2/fsync.2.html">
           <code>fsync</code>
-        </a>{" "}
+        </WebLink>{" "}
         waits for the device to report that the file&rsquo;s data and metadata
         have been synchronized. The directory entry needs its own
         synchronization. Sync the temporary file before replacement, then the
@@ -77,9 +78,9 @@ export default function WhenASaveIsReallySaved() {
       <p>
         Killing a process leaves the operating system running; it does not test
         power loss. SQLite&rsquo;s{" "}
-        <a href="https://sqlite.org/atomiccommit.html#_testing_atomic_commit_behavior">
+        <WebLink href="https://sqlite.org/atomiccommit.html#_testing_atomic_commit_behavior">
           crash tests
-        </a>{" "}
+        </WebLink>{" "}
         go further by simulating incomplete and reordered writes before checking
         recovery.
       </p>

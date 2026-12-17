@@ -3,7 +3,7 @@
  * window wider than the column, with perspective; the plane is the terminal,
  * drawn at one size. Its origin sits at the stage's centre, so moving it by
  * --focus brings the latest line there, and the tilt and zoom turn about it.
- * The camera glides between shots on the --glide curve, slowed for a camera.
+ * The viewport fades the edges while the playback control stays in place.
  */
 .stage {
   position: relative;
@@ -11,6 +11,11 @@
   height: 440px;
   margin: 40px 0 0 50%;
   translate: -50% 0;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   perspective: 1400px;
   mask-image:

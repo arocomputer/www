@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WebLink } from "./link";
 import { Arrow } from "@/app/assets/icons/arrow";
 import styles from "./rows.module.css";
 
@@ -40,11 +40,8 @@ export function Rows({ title, items }: { title?: string; items: RowItem[] }) {
             const style = color
               ? ({ "--icon-color": color } as React.CSSProperties)
               : undefined;
-            // Pages here go through Link, so the visit (utils/visits.ts) that
-            // back links read survives the move; a full reload would wipe it.
-            const Anchor = href?.startsWith("/") ? Link : "a";
             return href ? (
-              <Anchor
+              <WebLink
                 key={name}
                 className={styles.row}
                 href={href}
@@ -53,7 +50,7 @@ export function Rows({ title, items }: { title?: string; items: RowItem[] }) {
                 {body}
                 <span className={styles.meta}>{meta}</span>
                 <Arrow className={styles.arrow} />
-              </Anchor>
+              </WebLink>
             ) : (
               <div
                 key={name}

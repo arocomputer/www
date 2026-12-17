@@ -1,28 +1,11 @@
-# Publishes each product's docs and changelog, as its main branch has them,
-# without anyone reviewing or merging. scripts/sync.mjs copies and checks them
-# (it lists the products and the rules), then this job opens a pull request as
-# thearobot, described by scripts/describe.mjs, waits for its checks, and
-# merges it; merging deploys as usual.
-#
-# A product's repository starts it the moment its docs change, with a
-# repository_dispatch of type "docs"; every hour is a backstop, and "Run
-# workflow" runs it now. Each run syncs every product; one whose docs haven't
-# changed does nothing. Docs that break a rule
-# fail the sync before any pull request; docs that fail CI leave the pull
-# request open, unmerged. Either way the failure opens an issue
-# (scripts/ci/report.py), and the site keeps serving what it had.
-#
-# Only main can use the automations environment, and with it BOT_TOKEN:
-# thearobot's fine-grained token, limited to contents and pull requests on
-# www and the product repositories. The job runs this repository's main code
-# and reads the products' files only as data.
+# Sync guides and release notes from each product's main branch on a docs
+# dispatch or by hand. The bot merges its own sync PR only after CI
+# passes. Only main can use the automations environment and its BOT_TOKEN.
 name: Sync docs
 
 on:
   repository_dispatch:
     types: [docs]
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -38,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [ask]
+        product: [ask, ai]
     concurrency:
       group: sync-${{ matrix.product }}
       cancel-in-progress: false

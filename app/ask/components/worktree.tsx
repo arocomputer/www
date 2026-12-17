@@ -1,6 +1,7 @@
 import { Still } from "@/components/still";
 import type { Box } from "@/.agents/skills/isometric/scripts/isometric";
-import { TASK, etch, front, paint, side, type Part } from "./parts";
+import { etch, front, paint, side, type Part } from "@/components/parts";
+import { TASK } from "./tasks";
 
 /**
  * Changes stay in their own worktree: a four-bay network drive, one drive

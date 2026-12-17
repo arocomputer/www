@@ -119,3 +119,31 @@ test("a guide the README links but the product lacks stops the sync", () => {
   });
   assert.match(problems.join("\n"), /links gone\.md, which doesn't exist/);
 });
+
+test("Ai syncs its changelog and rewrites links to guides and examples", () => {
+  const root = checkout({
+    "docs/README.md": "[Overview](overview.md)",
+    "docs/overview.md": "# Introduction\n\n[Example](../examples/turn.ts)\n",
+    "examples/turn.ts": "",
+    "CHANGELOG.md": CHANGELOG.replace(
+      "Something.",
+      "See [Ai](docs/overview.md).",
+    ),
+  });
+  const { files, problems } = publish("ai", root);
+  assert.deepEqual(problems, []);
+  assert.equal(files.size, 3);
+  assert.ok(
+    files
+      .get("app/ai/changelog/changelog.md")
+      .includes("https://aro.computer/ai/docs/what-is-ai"),
+  );
+  assert.match(
+    files.get("app/ai/docs/articles/overview.md"),
+    /https:\/\/github\.com\/arocomputer\/ai\/blob\/main\/examples\/turn\.ts/,
+  );
+  assert.equal(
+    JSON.parse(files.get("app/ai/docs/articles/guides.json"))[0].slug,
+    "what-is-ai",
+  );
+});

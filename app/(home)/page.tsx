@@ -1,3 +1,4 @@
+import { WebLink } from "@/components/link";
 import Link from "next/link";
 import { Envelope } from "@/app/assets/icons/envelope";
 import { GitHub } from "@/app/assets/icons/github";
@@ -48,10 +49,10 @@ export default function Home() {
               privacy policy
             </Link>
             . The code is on{" "}
-            <a href={GITHUB_URL}>
+            <WebLink href={GITHUB_URL}>
               <GitHub />
               GitHub
-            </a>
+            </WebLink>
             , and you can{" "}
             <span className={styles.contact}>
               reach us by{" "}

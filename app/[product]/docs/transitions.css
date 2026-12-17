@@ -1,0 +1,20 @@
+/* The pill and dialog share a name across CSS modules and the native top layer. */
+button[data-docs-search]:not(:has(+ dialog[open])),
+dialog[data-docs-search] {
+  view-transition-name: docs-search;
+}
+
+::view-transition-group(docs-search) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* Fade the outgoing label early so two sizes of text never travel together. */
+::view-transition-old(docs-search) {
+  animation-duration: 65ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-new(docs-search) {
+  animation-duration: 125ms;
+  animation-timing-function: ease-out;
+}

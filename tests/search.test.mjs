@@ -1,7 +1,7 @@
 /** A query can name a page, a nested heading or words in the body. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matches } from "../app/ask/docs/search.ts";
+import { matches } from "../app/[product]/docs/search.ts";
 
 test("a matching section in its own guide outranks a cross-reference", () => {
   const entries = [

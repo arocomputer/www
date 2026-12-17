@@ -1,11 +1,11 @@
+import { Ai } from "@/app/assets/icons/ai";
 import { Ask } from "@/app/assets/icons/ask";
 import { Diffuse } from "@/app/assets/icons/diffuse";
 import type { RowItem } from "@/components/rows";
 
 /**
- * What Aro makes, in the order the homepage lists it. Released products link to
- * their page on the site, which links on to the source. One that isn't out yet has no link and shows "Soon": its row
- * goes grey, but its mark keeps its colour.
+ * Homepage software in display order. Released products link to their page.
+ * Upcoming products keep their mark's colour and show "Soon".
  */
 export const products: RowItem[] = [
   {
@@ -14,6 +14,13 @@ export const products: RowItem[] = [
     href: "/ask",
     icon: Ask,
     color: "var(--orange)",
+  },
+  {
+    name: "Ai",
+    description: "The building blocks for AI",
+    href: "/ai",
+    icon: Ai,
+    color: "var(--yellow)",
   },
   {
     name: "Diffuse",

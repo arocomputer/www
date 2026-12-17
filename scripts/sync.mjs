@@ -1,6 +1,6 @@
 /**
- * Copy a product's public docs and changelog into the site from a checkout of
- * its repository, checking every link on the way. Run it from the site root:
+ * Copy a product's public docs and changelog from its checkout,
+ * checking every link on the way. Run it from the site root:
  * `node scripts/sync.mjs ask /path/to/ask`. The Sync docs workflow runs it
  * against each product's main branch and publishes the result.
  *
@@ -9,8 +9,8 @@
  * - docs/README.md links each public guide (`name.md`) in reading order. A
  *   `## ` heading there starts a group in the contents at the next guide.
  * - Each guide's first line, `# Title`, is its title.
- * - CHANGELOG.md follows the shape parseChangelog in
- *   app/ask/changelog/releases.ts reads.
+ * - CHANGELOG.md must match the format
+ *   read by parseChangelog in app/[product]/changelog/releases.ts.
  *
  * Links are rewritten as they're copied. A link to a published guide stays
  * `name.md#section` (the docs page turns it into the guide's URL) and the
@@ -28,16 +28,23 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, posix } from "node:path";
-import { parseChangelog } from "../app/ask/changelog/releases.ts";
+import { parseChangelog } from "../app/[product]/changelog/releases.ts";
 import { anchor } from "../utils/anchor.ts";
 
 /**
  * Every product whose docs the site publishes, by its display name and its
- * repository. `docs` is the folder its guides
- * are copied to, with guides.json beside them; `site` is where those guides
- * live on aro.computer; `slugs` keeps URLs that predate a guide's filename.
+ * repository. `docs` holds the copied guides and guides.json. `site` gives the
+ * public URL and `slugs` overrides filenames for individual routes.
  */
 export const PRODUCTS = {
+  ai: {
+    name: "Ai",
+    repo: "arocomputer/ai",
+    docs: "app/ai/docs/articles",
+    changelog: "app/ai/changelog/changelog.md",
+    site: "https://aro.computer/ai/docs",
+    slugs: { overview: "what-is-ai", first: "first-turn" },
+  },
   ask: {
     name: "Ask",
     repo: "arocomputer/ask",
@@ -72,8 +79,8 @@ function outsideCode(line) {
 }
 
 /**
- * Read a product's docs and changelog from `source` and return the files to
- * write (path to contents) and every problem found. Writes nothing.
+ * Read a product's docs and changelog from `source`. Return the files
+ * to write (path to contents) and every problem found. Writes nothing.
  */
 export function publish(product, source) {
   const config = PRODUCTS[product];
