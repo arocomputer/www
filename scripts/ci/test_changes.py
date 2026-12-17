@@ -11,7 +11,8 @@ from changes import changed_paths, check_policy, main, needs_build
 
 class SelectionTests(unittest.TestCase):
     def test_prose_and_policy_skip_only_expensive_build(self):
-        self.assertFalse(needs_build(['README.md', 'SECURITY.md', 'scripts/ci/report.py', '.github/workflows/report.yml']))
+        self.assertFalse(needs_build(['README.md', 'SECURITY.md', 'scripts/ci/report.py', '.github/workflows/report.yml',
+                                      '.github/workflows/triage.yml', '.github/labels.json']))
 
     def test_runtime_and_unknown_paths_build(self):
         for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):

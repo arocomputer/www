@@ -1,0 +1,37 @@
+{
+  "areas": {
+    "site": {
+      "description": "Pages, components and how the site looks",
+      "paths": ["app/**", "components/**", "public/**", "utils/**"]
+    },
+    "papers": {
+      "description": "The papers and their drawings",
+      "paths": ["app/papers/**", "utils/papers.tsx"]
+    },
+    "ask": {
+      "description": "Ask's page and the docs synced from its repository",
+      "paths": [
+        "app/ask/**",
+        "scripts/sync.mjs",
+        "scripts/describe.mjs",
+        "utils/anchor.ts"
+      ]
+    },
+    "api": {
+      "description": "The API and request routing on the Worker",
+      "paths": ["api/**", "worker.ts", "wrangler.jsonc", "open-next.config.ts"]
+    },
+    "email": {
+      "description": "Email, campaigns and unsubscribing",
+      "paths": ["api/email/**", "app/unsubscribe/**"]
+    }
+  },
+  "paths": {
+    "security": [
+      "worker.ts",
+      "api/hosts.ts",
+      "SECURITY.md",
+      ".github/CODEOWNERS"
+    ]
+  }
+}

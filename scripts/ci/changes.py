@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 
-POLICY_WORKFLOWS = {'security.yml', 'report.yml', 'updates.yml'}
+POLICY_WORKFLOWS = {'security.yml', 'report.yml', 'updates.yml', 'labels.yml', 'triage.yml'}
 
 
 def needs_build(paths):
@@ -15,7 +15,7 @@ def needs_build(paths):
             continue
         if path.startswith('scripts/ci/'):
             continue
-        if path in {'.github/CODEOWNERS', '.github/dependabot.yml', '.github/tools.json', '.github/pull_request_template.md'}:
+        if path in {'.github/CODEOWNERS', '.github/dependabot.yml', '.github/tools.json', '.github/pull_request_template.md', '.github/labels.json'}:
             continue
         if path.startswith('.github/workflows/') and Path(path).name in POLICY_WORKFLOWS:
             continue
