@@ -1,0 +1,39 @@
+# Gives each Dependabot pull request a title and description that say what it
+# updates (scripts/ci/updates.py). It runs trusted main code on the pull
+# request's metadata only: it never checks out, builds or runs the pull
+# request. Edits made with the job's own token start no workflows, so its own
+# rewrite doesn't run it again; when Dependabot rewrites its description, the
+# edit runs it and the new one is described.
+name: Describe updates
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- only trusted main code and API metadata
+    types: [opened, reopened, edited, synchronize]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: describe-updates-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  describe:
+    name: Describe the update
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Describe the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/updates.py
