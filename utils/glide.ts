@@ -17,7 +17,6 @@ export function glide(heading: HTMLElement | null, crossGuide = false) {
   const duration = Math.min(640, 230 + Math.sqrt(Math.abs(distance)) * 7);
 
   const finish = () => {
-    // The entrance can shift the heading a few pixels while scrolling.
     if (heading) {
       heading.scrollIntoView({ behavior: "instant" });
       heading.querySelector("a")?.focus({ preventScroll: true });

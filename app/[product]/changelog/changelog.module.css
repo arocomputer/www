@@ -212,7 +212,6 @@
 .options button:last-child::before {
   height: 12px;
 }
-/* Clip the returning square at the last letter. Reserve its space even at rest. */
 .marker {
   display: inline-block;
   vertical-align: top;
