@@ -87,14 +87,17 @@ In detail:
   nothing.
 - `Describe updates` rewrites the title and description of Dependabot's pull
   requests from this repository, so they say what they update, with the
-  `updates` action from `arocomputer/actions`, pinned to a commit. Like the
+  `updates` action from `arocomputer/actions`, pinned to a release's commit. Like the
   report, it reads only `main` and the pull request's metadata, and never checks
   out or runs the pull request; its token can only edit pull requests.
 - `Triage` and `Labels` keep labels in Aro's shared set, with the `triage` and
-  `labels` actions from `arocomputer/actions`, pinned to a commit. Triage labels
+  `labels` actions from `arocomputer/actions`, pinned to a release's commit. Triage labels
   pull requests by the areas in `.github/labels.json` on `main`, reading the
   changed file names through the API; it never checks out or runs the pull
   request, and its token can only label.
+- GitHub blocks `pull_request_target` in public repositories by default. Two org
+  Actions policies allow it for exactly `triage.yml` and `updates.yml`, and keep
+  it blocked for every other workflow.
 - None of this switches GitHub's protections on by itself. An administrator has
   to verify the live rulesets, code-owner review and bypass policy; never offer
   repository config as proof that a protection is deployed.
