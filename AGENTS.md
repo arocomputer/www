@@ -11,7 +11,7 @@ lives beside the code it describes, in the comment at the top of each file:
   host to the API, the download address (`api/get.ts`), or the website.
 - Email, campaigns and unsubscribing: `api/email/`. The Diffuse hub:
   `api/diffuse.ts`. Their variables: `.env.example`.
-- Deploys, CI and the Ask sync: `.github/workflows/`. What protects the
+- Deploys, CI and the docs sync: `.github/workflows/`. What protects the
   repository: [SECURITY.md](SECURITY.md#how-the-repository-protects-itself).
 - How things look and move: the tokens and their rules in `app/globals.css`.
 

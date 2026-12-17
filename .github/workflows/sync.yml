@@ -1,0 +1,126 @@
+# Publishes each product's docs and changelog, as its main branch has them,
+# without anyone reviewing or merging. scripts/sync.mjs copies and checks them
+# (it lists the products and the rules), then this job opens a pull request as
+# thearobot, described by scripts/describe.mjs, waits for its checks, and
+# merges it; merging deploys as usual.
+#
+# A product's repository starts it the moment its docs change, with a
+# repository_dispatch of type "docs"; every hour is a backstop, and "Run
+# workflow" runs it now. Each run syncs every product; one whose docs haven't
+# changed does nothing. Docs that break a rule
+# fail the sync before any pull request; docs that fail CI leave the pull
+# request open, unmerged. Either way the failure opens an issue
+# (scripts/ci/report.py), and the site keeps serving what it had.
+#
+# Only main can use the automations environment, and with it BOT_TOKEN:
+# thearobot's fine-grained token, limited to contents and pull requests on
+# www and the product repositories. The job runs this repository's main code
+# and reads the products' files only as data.
+name: Sync docs
+
+on:
+  repository_dispatch:
+    types: [docs]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Sync ${{ matrix.product }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: automations
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [ask]
+    concurrency:
+      group: sync-${{ matrix.product }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Find the product's repository
+        id: product
+        env:
+          PRODUCT: ${{ matrix.product }}
+        run: |
+          node --input-type=module -e '
+            const { PRODUCTS } = await import("./scripts/sync.mjs");
+            const { repo, name } = PRODUCTS[process.env.PRODUCT];
+            console.log(`repo=${repo}\nname=${name}`);
+          ' >> "$GITHUB_OUTPUT"
+      - name: Checkout the product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.product.outputs.repo }}
+          ref: main
+          path: .product
+          persist-credentials: false
+      # Each attempt starts from the latest main, so a merge that main has
+      # moved past is retried on top of it rather than failing.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
+          PRODUCT: ${{ matrix.product }}
+          SOURCE_REPO: ${{ steps.product.outputs.repo }}
+          NAME: ${{ steps.product.outputs.name }}
+        run: |
+          set -euo pipefail
+          branch="sync/$PRODUCT"
+          source_sha=$(git -C .product rev-parse HEAD)
+          id=$(gh api users/thearobot --jq .id)
+          git config user.name thearobot
+          git config user.email "$id+thearobot@users.noreply.github.com"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -B "$branch" origin/main
+            node scripts/sync.mjs "$PRODUCT" .product
+            git add -A -- . ':!.product'
+            open=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+            if git diff --cached --quiet; then
+              echo "The site already has $PRODUCT's docs as $SOURCE_REPO@${source_sha:0:7} has them."
+              if [ -n "$open" ]; then
+                gh pr close "$open" --delete-branch --comment "main already has these docs."
+              fi
+              exit 0
+            fi
+            # The "From" line names the source commit; the next sync finds it
+            # on main to link everything that changed in between.
+            previous=$(git log origin/main --format=%b --grep="^From $SOURCE_REPO@" -1 \
+              | sed -n "s|^From $SOURCE_REPO@\([0-9a-f]\{40\}\)\.\$|\1|p" | head -1)
+            node scripts/describe.mjs "$PRODUCT" "$source_sha" "$previous" > "$RUNNER_TEMP/body.md"
+            title="docs: sync $NAME's docs from ${SOURCE_REPO#*/}@${source_sha:0:7}"
+            git commit -qm "$title" -m "From $SOURCE_REPO@$source_sha."
+            head=$(git rev-parse HEAD)
+            git push -q --force "$remote" "HEAD:refs/heads/$branch"
+            if [ -z "$open" ]; then
+              gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            else
+              gh pr edit "$open" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            fi
+            # Give CI a moment to register its checks before watching them.
+            sleep 30
+            if ! gh pr checks "$branch" --watch --interval 20; then
+              echo "::error::$PRODUCT's docs failed CI. The pull request stays open; fix the docs in $SOURCE_REPO."
+              exit 1
+            fi
+            if gh pr merge "$branch" --squash --delete-branch --match-head-commit "$head"; then
+              exit 0
+            fi
+            echo "Merging failed, likely because main moved; trying again on top of it."
+          done
+          exit 1

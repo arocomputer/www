@@ -1,17 +1,19 @@
-"""Maintain one failure issue per production or scheduled health workflow."""
+"""Maintain one failure issue per production, scheduled health or docs sync workflow."""
 import json
 import os
 from pathlib import Path
 from urllib.parse import quote
 from github import pages, request
 
-WORKFLOWS = {'CI', 'Deploy'}
+WORKFLOWS = {'CI', 'Deploy', 'Sync docs'}
+# The events that run them on main; a product's docs change starts Sync docs by dispatch.
+EVENTS = {'push', 'schedule', 'workflow_dispatch', 'repository_dispatch'}
 
 
 def report(repository, event):
     run = event['workflow_run']
     branch = event['repository']['default_branch']
-    if (run['name'] not in WORKFLOWS or run['event'] not in {'push', 'schedule', 'workflow_dispatch'}
+    if (run['name'] not in WORKFLOWS or run['event'] not in EVENTS
             or run['head_branch'] != branch
             or (run.get('head_repository') or {}).get('full_name') != repository
             or run['conclusion'] not in {'success', 'failure', 'timed_out'}):
@@ -19,7 +21,7 @@ def report(repository, event):
     if request(f'repos/{repository}/commits/{quote(branch, safe="")}')['sha'] != run['head_sha']:
         return  # A replaced main revision cannot raise or clear a current incident.
     latest = request(f'repos/{repository}/actions/workflows/{run["workflow_id"]}/runs?branch={quote(branch, safe="")}&per_page=30')['workflow_runs']
-    latest = [item for item in latest if item['event'] in {'push', 'schedule', 'workflow_dispatch'}]
+    latest = [item for item in latest if item['event'] in EVENTS]
     if (not latest or latest[0]['id'] != run['id']
             or latest[0].get('run_attempt', 1) != run.get('run_attempt', 1)):
         return

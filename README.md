@@ -25,9 +25,7 @@ npm run preview    # the real Worker, site and API, at localhost:8787
 
 ## What's where
 
-Pages keep their own pieces with them, as in
-[ray.so](https://github.com/raycast/ray-so); only what's shared lives at the
-root.
+Pages keep their own pieces with them; only what's shared lives at the root.
 
 | Path             | What's there                                                     |
 | ---------------- | ---------------------------------------------------------------- |
@@ -38,7 +36,7 @@ root.
 | `api/`           | Host routing, the API, the Diffuse hub, and email.               |
 | `worker.ts`      | The Worker: sends each request to the site or the API.           |
 | `tests/`         | The API, email, drawing and page logic worth pinning.            |
-| `scripts/`       | Syncing Ask's docs, and CI's own tooling.                        |
+| `scripts/`       | Syncing products' docs, and CI's own tooling.                    |
 | `.agents/skills` | Skills every coding agent can run.                               |
 
 ## Working here
@@ -47,7 +45,8 @@ root.
 How each part works is in the comment at the top of its file.
 
 Merging a reviewed pull request into `main` is what ships; nobody deploys from
-their own machine.
+their own machine. The one exception to review is product docs: `Sync docs`
+publishes them as each product's repository has them, once CI passes.
 
 ## License
 

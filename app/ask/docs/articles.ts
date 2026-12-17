@@ -1,14 +1,15 @@
-/** Render the reviewed Ask Markdown and derive heading anchors and search text for the page and index. */
+/** Render the synced Ask Markdown and derive heading anchors and search text for the page and index. */
 import { cache } from "react";
 import { Marked, Renderer } from "marked";
 import { guidePath, guides } from "@/utils/guides";
-import { GITHUB_URL } from "@/utils/site";
+import { anchor } from "@/utils/anchor";
 
-/** Keep links between guides on Aro and send source links to the Ask repository. */
+/**
+ * Turn a guide's `name.md#section` links into its page on Aro. scripts/sync.mjs
+ * has already checked every link and pointed the rest at full URLs.
+ */
 function destination(href: string) {
-  if (href.startsWith("#") || href.startsWith("https://")) return href;
-  if (href.startsWith("../"))
-    return `${GITHUB_URL}/ask/blob/main/${href.slice(3)}`;
+  if (/^(#|https:\/\/|mailto:)/.test(href)) return href;
   const [file, fragment] = href.split("#");
   const guide = guides.find((g) => `${g.file}.md` === file);
   if (!guide) throw new Error(`Unknown Ask documentation link: ${href}`);
@@ -47,10 +48,7 @@ export const readGuide = cache(async (guide: (typeof guides)[number]) => {
     sections.push({ heading, body: lines.join("\n").trim() });
   }
   return sections.map(({ heading, body }) => {
-    const id = heading
-      .toLowerCase()
-      .replace(/[^\w -]/g, "")
-      .replaceAll(" ", "-");
+    const id = anchor(heading);
     // Prefer prose in result excerpts, keeping commands and table fields searchable.
     const tokens = markdown.lexer(body);
     const prose = tokens.filter(

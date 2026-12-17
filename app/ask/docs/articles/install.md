@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/arocomputer/ask/main/install.sh | s
 ```
 
 `ASK_INSTALL_DIR` and `ASK_VERSION` do the same as `--dir` and `--version`. The script is
-[`install.sh`](../install.sh) in Ask’s repository. Run it again to update.
+[`install.sh`](https://github.com/arocomputer/ask/blob/main/install.sh) in Ask’s repository. Run it again to update.
 
 ## Set up
 
@@ -41,14 +41,22 @@ Once those checks pass, [send your first request](first.md).
 
 ## Homebrew
 
-Ask’s repository doubles as its Homebrew tap.
+Ask is in [Aro’s Homebrew tap](https://github.com/arocomputer/homebrew-tap).
 
 ```sh
-brew tap arocomputer/ask https://github.com/arocomputer/ask
-brew install ask
+brew install arocomputer/tap/ask
 ```
 
-Each release updates the formula, [`ask.rb`](../ask.rb), so `brew upgrade ask` brings the latest.
+Each release updates the formula, so `brew upgrade ask` brings the latest.
+
+If you installed Ask from its own repository’s tap before, `brew update` tells you it has moved.
+Move it over with:
+
+```sh
+brew tap arocomputer/tap
+brew trust arocomputer/tap/ask
+brew reinstall ask
+```
 
 ## npm
 

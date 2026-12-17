@@ -52,3 +52,9 @@ class ReporterTests(unittest.TestCase):
         with patch('report.request', side_effect=[{'sha': 'a'*40}, {'workflow_runs': [run]}]) as api, patch('report.pages', return_value=[[]]):
             report(REPO, event(run))
         self.assertEqual(api.call_count, 2)
+
+    def test_docs_sync_started_by_a_product_reports_too(self):
+        run = RUN | {'name': 'Sync docs', 'event': 'repository_dispatch'}
+        with patch('report.request', side_effect=[{'sha': 'a'*40}, {'workflow_runs': [run]}, {}]) as api, patch('report.pages', return_value=[[]]):
+            report(REPO, event(run))
+        self.assertEqual(api.call_args.args[1], 'POST')
