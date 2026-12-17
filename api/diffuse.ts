@@ -4,8 +4,24 @@
  * Only what works without storage or App credentials exists: a health check,
  * signature-verified webhook intake that acknowledges but does not process
  * events, and placeholder redirects for the App's Setup URL and user
- * authorization callback. The GitHub App is not registered yet; the route
- * status and the owner's go-live steps are in docs/operations.md.
+ * authorization callback. Answers are JSON with the API headers:
+ *
+ *   GET /diffuse, /diffuse/health    200 {"status":"ok"}; HEAD works too
+ *   POST /diffuse/github/webhook     verifies X-Hub-Signature-256 over the raw
+ *                                    body (1 MiB cap, else 413); ping 200,
+ *                                    other events 202, then thrown away
+ *   GET /diffuse/github/setup,       302 to diffuse.aro.computer, dropping the
+ *       /diffuse/github/callback     query so an OAuth code is never forwarded
+ *   anything else                    404; other methods on known routes 405
+ *
+ * Without DIFFUSE_WEBHOOK_SECRET the webhook answers 503 and verifies nothing.
+ * There is no storage yet, so nothing deduplicates on X-GitHub-Delivery.
+ * Handlers never log bodies, signatures or secrets.
+ *
+ * The GitHub App is not registered yet. To go live, the owner generates a
+ * secret (`openssl rand -base64 32`), enters it in the App's webhook settings,
+ * sets the same value with `npx wrangler secret put DIFFUSE_WEBHOOK_SECRET`,
+ * and sends a ping from the App's settings, expecting 200 in its delivery log.
  */
 
 const HOME = "https://diffuse.aro.computer/";

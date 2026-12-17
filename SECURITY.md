@@ -57,9 +57,30 @@ us to.
   builds audit the locked npm tree, and a weekly health run audits and builds even
   when nothing changed. Review dependency advisories as they come in.
 
-The details (permissions, environments, failure reporting, and how protections
-get switched on) are in
-[Operations](docs/operations.md#repository-protections).
+In detail:
+
+- The required checks are named `Build and test` and `Scan for secrets`; keep
+  those names. CI picks and judges its checks with helpers from the base commit,
+  apart from the runner that executes the candidate. It reads both sides of
+  renames from the exact event commits, and failures, cancellations and
+  unexpected skips fail the final gate. Prose-only changes skip the build.
+- Product code is `app/`, `components/`, `utils/`, `api/`, `public/`, `tests/`,
+  `worker.ts` and `env.d.ts`, plus the prose files at the root. Anything else is
+  policy: it fails closed for forks and outside contributors, while owners,
+  members and collaborators may change it in a same-repository pull request.
+  Dependabot alone may also update `package.json`, the lockfile and workflow
+  pins.
+- The secret scan runs checksum-pinned Gitleaks with trusted rules, no candidate
+  ignore file, and full history. `python3 scripts/ci/workflows.py --setup`
+  installs the workflow tools with checksum verification; `./x infra` tests
+  them.
+- `Infrastructure report` runs trusted `main` tooling after CI health and deploy
+  runs, never PR artifacts. On failure it opens one issue per workflow and
+  closes it on recovery; forks, PR runs, cancelled and superseded runs change
+  nothing.
+- None of this switches GitHub's protections on by itself. An administrator has
+  to verify the live rulesets, code-owner review and bypass policy; never offer
+  repository config as proof that a protection is deployed.
 
 Passing checks can't prove there are no vulnerabilities. Maintainers still need
 to review changes and keep production access tight.

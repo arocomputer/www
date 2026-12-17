@@ -11,7 +11,7 @@ POLICY_WORKFLOWS = {'security.yml', 'report.yml'}
 
 def needs_build(paths):
     for path in paths:
-        if path.startswith('docs/') or path in {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}:
+        if path in {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}:
             continue
         if path.startswith('scripts/ci/'):
             continue
@@ -24,29 +24,29 @@ def needs_build(paths):
 
 
 TRUSTED_ASSOCIATIONS = {'OWNER', 'MEMBER', 'COLLABORATOR'}
-PRODUCT_DIRS = ('app/', 'components/', 'utils/', 'api/', 'public/', 'docs/', 'tests/')
+PRODUCT_DIRS = ('app/', 'components/', 'utils/', 'api/', 'public/', 'tests/')
 PRODUCT_FILES = {'worker.ts', 'env.d.ts'}
 
 
 def check_policy(paths, head_ref='', same_repository=False, author_association='NONE', author_login=''):
-    """Allow product, documentation, and test changes; keep CI policy protected.
+    """Allow product, prose, and test changes; keep CI policy protected.
 
     Product code is the site and API folders at the root (`app/`, `components/`,
-    `utils/`, `api/`, `public/`) and `worker.ts`.
+    `utils/`, `api/`, `public/`, `tests/`), `worker.ts` and `env.d.ts`.
 
     Policy paths fail closed for forks and outside contributions. Same-repo
     pull requests from trusted authors (repository owner, organization member,
     or invited collaborator per GitHub's author_association) may change policy
     files: those authors can already push to main, so the pull request gate
     adds no protection there. Dependabot's native multi-ecosystem groups may
-    update only npm manifests, asset requirements and direct workflow YAML files. The author
+    update only npm manifests and direct workflow YAML files. The author
     login must come from GitHub's PR payload, never a branch or commit identity.
     """
     changed = set(paths)
     if (same_repository and author_login == 'dependabot[bot]'
             and re.fullmatch(r'dependabot/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', head_ref)
             and changed and all(
-                path in {'package.json', 'package-lock.json', 'scripts/assets/requirements.txt'}
+                path in {'package.json', 'package-lock.json'}
                 or re.fullmatch(r'\.github/workflows/[^/\\]+\.ya?ml', path)
                 for path in changed
             )):

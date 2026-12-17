@@ -1,4 +1,20 @@
-/** Encrypt unsubscribe links, sign success receipts, and update Resend consent. */
+/**
+ * Encrypt unsubscribe links, sign success receipts, and update Resend consent.
+ *
+ * New links carry randomized, versioned AES-256-GCM tokens (`v1`) under a key
+ * derived from UNSUBSCRIBE_SECRET, so a decoded URL shows ciphertext, not an
+ * address. Already-issued base64url/HMAC links still verify, but none are
+ * minted. Tokens and receipts never expire, and every link is a bearer
+ * capability: keep them out of request and analytics logs.
+ *
+ * To rotate the key: generate one with `openssl rand -base64 32`; add the
+ * current secret's exact value to the comma-separated
+ * UNSUBSCRIBE_PREVIOUS_SECRETS, keeping older keys; then set the new
+ * UNSUBSCRIBE_SECRET. Do both on the Worker and in the campaign environment.
+ * Old keys only verify, and removing one breaks every link that used it, so
+ * keep them while their messages matter. A compromised key is the exception:
+ * remove it, and offer the email support fallback and new links.
+ */
 import { Buffer } from "node:buffer";
 import {
   createCipheriv,

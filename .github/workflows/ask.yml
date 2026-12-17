@@ -1,7 +1,8 @@
 # Keeps Ask's docs and changelog on the site current. Every hour it copies them
 # from Ask's main branch with scripts/sync.mjs and, if they changed, proposes
 # the change as one pull request from chore/sync-ask for a maintainer to review
-# and merge; merging deploys as usual. See docs/stack.md.
+# and merge; merging deploys as usual. Run it at once with "Run workflow". It
+# fails when Ask's main lacks a guide the site registers; see scripts/sync.mjs.
 name: Sync Ask
 
 on:

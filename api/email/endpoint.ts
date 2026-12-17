@@ -17,6 +17,14 @@ const HEADERS = {
  * acknowledged only once the update completes; failures expose no recipient data
  * and let the mail provider retry. GET and HEAD send people to the website's
  * confirmation page, so link scanners cannot change consent. Other methods get 405.
+ *
+ * Answers are empty: 200 once Resend accepts the idempotent opt-out; 503 with
+ * Retry-After: 60 when configuration, the provider or the network fails, and a
+ * 503 never claims consent changed; 400 for a missing or invalid token. There
+ * is no retry queue, so watch for repeated failures in the Worker's logs. Keep
+ * this route on the API host for as long as delivered emails need to work:
+ * mail providers mustn't have to follow a redirect for a POST. (The old
+ * aro.computer/api/unsubscribe links reach the site's 404 page.)
  */
 export async function unsubscribeEndpoint(request: Request): Promise<Response> {
   const url = new URL(request.url);

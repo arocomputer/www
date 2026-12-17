@@ -4,6 +4,12 @@
  * Contributor docs and drafts stay there. Run it from the site root:
  * `node scripts/sync.mjs /path/to/ask`. The Sync Ask workflow runs it
  * against Ask's main branch.
+ *
+ * Edit the guides and changelog in Ask, never here. To add a guide, register
+ * its file, slug and title in utils/guides.ts in reading order (that also puts
+ * it in the sitemap), then sync. Keep guides' titles and section names stable:
+ * links and search results use them. After a hand sync, check /ask/docs in
+ * `npm run dev`, search a changed heading with Cmd+K, and run `./x build`.
  */
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";

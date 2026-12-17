@@ -4,37 +4,59 @@ This repo is aro.computer: a Next.js site and a small API, served together by on
 Cloudflare Worker. This file is how to work here well. `CLAUDE.md` is a symlink
 to it, so there's one copy.
 
-Read the [README](README.md) first for setup and the layout. Then read only the
-guide your task needs:
+Read the [README](README.md) first for setup and the layout. Everything else
+lives beside the code it describes, in the comment at the top of each file:
 
-- How a request reaches the API or a page, where things live, or adding a page:
-  [The stack](docs/stack.md).
-- The API, email, deploying, or CI: [Operations](docs/operations.md).
-- A page or component: the comment at the top of its file. How things look and
-  move: the tokens and their rules in `app/globals.css`.
+- How a request is served: `worker.ts`, then `api/hosts.ts`, which sends each
+  host to the API, the download address (`api/get.ts`), or the website.
+- Email, campaigns and unsubscribing: `api/email/`. The Diffuse hub:
+  `api/diffuse.ts`. Their variables: `.env.example`.
+- Deploys, CI and the Ask sync: `.github/workflows/`. What protects the
+  repository: [SECURITY.md](SECURITY.md#how-the-repository-protects-itself).
+- How things look and move: the tokens and their rules in `app/globals.css`.
 
-Guides can drift. Check what they claim against the code before you lean on it.
+Comments can drift. Check what they claim against the code before you lean on
+it.
 
 ## Where things go
 
-| You want to…                      | Look in                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Add a paper                       | `app/papers/<slug>/page.tsx`, then `utils/papers.tsx` ([The stack](docs/stack.md#adding-a-page))  |
-| Change a page                     | `app/<page>/`: its `page.tsx`, CSS module, data, and `components/`                                |
-| Add a page                        | `app/<name>/page.tsx`, then `PAGES` in `utils/site.ts` ([The stack](docs/stack.md#adding-a-page)) |
-| Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                                 |
-| Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                              |
-| Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts`   |
-| Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                    |
-| Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                              |
-| Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                        |
-| Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                                |
-| Change the API or email           | `api/`, with its tests in `tests/`                                                                |
-| Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                                 |
+| You want to…                      | Look in                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Add a paper                       | `app/papers/<slug>/page.tsx`, then `utils/papers.tsx` ([Adding a page](#adding-a-page))         |
+| Change a page                     | `app/<page>/`: its `page.tsx`, CSS module, data, and `components/`                              |
+| Add a page                        | `app/<name>/page.tsx`, then `PAGES` in `utils/site.ts` ([Adding a page](#adding-a-page))        |
+| Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
+| Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
+| Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
+| Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
+| Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
+| Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
+| Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
+| Change the API or email           | `api/`, with its tests in `tests/`                                                              |
+| Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                               |
 
 A page's folder holds everything only that page uses. Move something into
 `components/` or `utils/` only once a second page needs it. Import from the root
 with `@/`, as in `@/components/page`.
+
+Images more than one page uses live in `app/assets/`: the block, wordmark and
+lockup in light and dark (`dark.svg` is the black one), the favicons, and the
+icons. Icons are components, so they take the text's colour; draw one rather
+than typing a character like "→", which the font's subset lacks. Product marks
+are 16px outlines about 12.5 by 10 units with a 1.5 stroke, so they read as a
+set.
+
+### Adding a page
+
+1. Make `app/<name>/page.tsx`. Export its `metadata` (title and description) and
+   wrap it in `<Page title="…">`, or `<Page back>` for a back link and no
+   heading.
+2. Style it in a CSS module beside it, built from the tokens.
+3. If it's public, add its path and name to `PAGES` in `utils/site.ts`. That
+   puts it in the sitemap and lets back links name it.
+
+A paper is a page too: `app/papers/<slug>/page.tsx`, wrapped in `Paper`, with
+its entry in `utils/papers.tsx` so the homepage and `/papers` list it.
 
 ## Commands
 
@@ -78,7 +100,9 @@ change them.
 - **Preserve what you weren't asked to touch**, including unpublished drafts.
 - **Don't change the contracts.** Keep the API's behaviour, legal wording (the
   privacy policy's), and consent flows exactly as they are unless the task is to
-  change them. When the policy changes, change its date too.
+  change them. When the policy changes, change its date too. The operator is
+  Fischer Hunt, doing business as Aro Computer Co.: keep legal names and postal
+  details accurate, and add no corporate suffix on a guess.
 
 ## Naming
 
@@ -104,8 +128,8 @@ because it sits outside `app/`.
   people live.
 - When you change behaviour, update every comment and doc it touches in the same
   change. A stale comment is worse than none.
-- Each fact has one home. Put it in the guide that owns it and link to it from
-  everywhere else.
+- Each fact has one home: beside the code it describes, or here when it spans
+  the repository. Link to it from everywhere else.
 - Write docs for someone trying to get something done: steps where order
   matters, reasons where a choice looks odd, plain prose otherwise.
 
@@ -132,9 +156,9 @@ Worker.
 - **Everything reaches the Worker first** (`run_worker_first` in
   `wrangler.jsonc`), so the API host can never serve a site file. OpenNext needs
   the asset settings that sit beside it; don't change them.
-- **`wrangler dev` replaces the Host header.** To act as the API host locally,
-  run a second copy with `--local-upstream api.localhost`
-  ([Operations](docs/operations.md#local-checks)).
+- **`wrangler dev` replaces the Host header**, so every request looks like the
+  website. To act as the API host, build once, then run a second copy with
+  `npx wrangler dev --port 8788 --local-upstream api.localhost`.
 - **`npm run dev` isn't production.** It skips the Worker entirely. Anything
   touching routing, headers, forms, or `worker.ts` needs `npm run preview`.
 - **Opening the unsubscribe page must never unsubscribe anyone.** Email scanners
@@ -158,9 +182,10 @@ Worker.
   go-ahead.
 - **Never deploy to Cloudflare yourself.** No `wrangler deploy` and no publishing
   shortcuts. Shipping happens in GitHub Actions after an authorized merge to
-  `main` ([release authority](docs/operations.md#changes-and-release-authority)).
+  `main`; `.github/workflows/deploy.yml` says how to check a deploy and how to
+  undo one.
 - For CI or infrastructure work, keep the
-  [required checks and trusted-code boundaries](docs/operations.md#repository-protections)
+  [required checks and trusted-code boundaries](SECURITY.md#how-the-repository-protects-itself)
   intact, and run `./x workflows` and `./x infra`.
 
 ## Never
