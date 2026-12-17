@@ -96,12 +96,12 @@ class SelectionTests(unittest.TestCase):
 
     def test_main_requires_dependabot_pr_author_and_same_repository(self):
         for head_repository, author_login, should_pass in (
-            ('arocomputer/site', 'dependabot[bot]', True),
+            ('arocomputer/www', 'dependabot[bot]', True),
             ('contributor/site', 'dependabot[bot]', False),
             ('', 'dependabot[bot]', False),
-            ('arocomputer/site', 'contributor', False),
-            ('arocomputer/site', 'dependabot', False),
-            ('arocomputer/site', '', False),
+            ('arocomputer/www', 'contributor', False),
+            ('arocomputer/www', 'dependabot', False),
+            ('arocomputer/www', '', False),
         ):
             with self.subTest(head_repository=head_repository, author_login=author_login), tempfile.TemporaryDirectory() as temp:
                 event_path = Path(temp) / 'event.json'
@@ -117,7 +117,7 @@ class SelectionTests(unittest.TestCase):
                 env = {
                     'GITHUB_EVENT_NAME': 'pull_request',
                     'GITHUB_EVENT_PATH': str(event_path),
-                    'GITHUB_REPOSITORY': 'arocomputer/site',
+                    'GITHUB_REPOSITORY': 'arocomputer/www',
                     'GITHUB_HEAD_REF': 'dependabot/multi-ecosystem/dependencies-abc123',
                     'GITHUB_OUTPUT': str(output),
                     'GITHUB_STEP_SUMMARY': str(summary),
