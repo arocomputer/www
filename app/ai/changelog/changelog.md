@@ -7,7 +7,7 @@ A new look and a hands-on guide
 ### Improved
 
 - Follow a preview server example from a [first request](https://aro.computer/ai/docs/first-turn) through tool calls and structured answers.
-- Find provider setup, error handling and cost estimates in the [Ai guides](https://aro.computer/ai/docs/what-is-ai).
+- [Choose a guide](https://aro.computer/ai/docs/what-is-ai#choose-a-starting-point) for your setup, from an offline example to a local server.
 - Use the new Ai wordmark. The package name stays `@arocomputer/ai`.
 
 ## v0.1.0 · 2026-12-17
