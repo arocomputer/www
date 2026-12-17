@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Playback, usePlayback } from "@/components/playback";
 import { Ask } from "@/app/assets/icons/ask";
 import styles from "./preview.module.css";
 
@@ -101,11 +102,11 @@ const HOLD_MS: Record<Line["kind"], number> = {
 };
 const END_MS = 6000;
 
-/** How long line `n` takes from appearing until the next one. */
-function lengthOf(line: Line) {
-  const typing = line.kind === "command" ? line.text.length * TYPING_MS : 0;
-  return typing + HOLD_MS[line.kind];
-}
+const SCRIPT = LINES.map(({ kind, text }, i) => ({
+  text,
+  speed: kind === "command" ? TYPING_MS : 0,
+  hold: i === LINES.length - 1 ? END_MS : HOLD_MS[kind],
+}));
 
 /** JSON's pieces: a quoted string (a key when a colon follows), or a number or boolean. */
 const TOKEN = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|\d+)\b/g;
@@ -130,85 +131,34 @@ function colour(text: string) {
   return runs;
 }
 
-/** A command typing itself out, with a block cursor while it does. */
-function Typed({ text, still }: { text: string; still: boolean }) {
-  const [shown, setShown] = useState(still ? text.length : 0);
-  useEffect(() => {
-    if (still) return;
-    const timer = setInterval(
-      () => setShown((n) => (n >= text.length ? n : n + 1)),
-      TYPING_MS,
-    );
-    return () => clearInterval(timer);
-  }, [text, still]);
-  const done = still || shown >= text.length;
-  const program = text.indexOf(" ");
-  const typed = text.slice(0, shown);
+/** A partly typed shell command with a cursor at the insertion point. */
+function Typed({ text, complete }: { text: string; complete: string }) {
+  const program = complete.indexOf(" ");
   return (
     <>
-      <span className={styles.program}>{typed.slice(0, program)}</span>
-      {colour(typed.slice(program))}
-      {!done && <span className={styles.cursor} />}
+      <span className={styles.program}>{text.slice(0, program)}</span>
+      {colour(text.slice(program))}
+      {text !== complete && <span className={styles.cursor} />}
     </>
   );
 }
 
 export function Preview() {
-  const root = useRef<HTMLDivElement>(null);
-  const plane = useRef<HTMLDivElement>(null);
+  const playback = usePlayback(SCRIPT);
+  const { stage: root, step, leaving } = playback;
+  const shown = step + 1;
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
-  const [count, setCount] = useState(1);
-  const [visible, setVisible] = useState(false);
-  const [still, setStill] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [focus, setFocus] = useState(0);
   const [fit, setFit] = useState(1);
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setStill(motion.matches);
-    update();
-    motion.addEventListener("change", update);
-    const seen = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    // The terminal is drawn at one size and scaled to fit narrow screens.
     const sized = new ResizeObserver(([entry]) =>
       setFit(Math.min(1, entry.contentRect.width / 760)),
     );
-    if (root.current) {
-      seen.observe(root.current);
-      sized.observe(root.current);
-    }
-    return () => {
-      motion.removeEventListener("change", update);
-      seen.disconnect();
-      sized.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!visible || still) return;
-    if (count === LINES.length) {
-      const fade = setTimeout(() => setLeaving(true), END_MS);
-      const again = setTimeout(() => {
-        setCount(1);
-        setLeaving(false);
-      }, END_MS + 600);
-      return () => {
-        clearTimeout(fade);
-        clearTimeout(again);
-      };
-    }
-    const next = setTimeout(
-      () => setCount(count + 1),
-      lengthOf(LINES[count - 1]),
-    );
-    return () => clearTimeout(next);
-  }, [count, visible, still]);
-
-  const shown = still ? LINES.length : count;
+    if (root.current) sized.observe(root.current);
+    return () => sized.disconnect();
+  }, [root]);
 
   useLayoutEffect(() => {
     const session = content.current;
@@ -230,64 +180,74 @@ export function Preview() {
     <div
       ref={root}
       className={styles.stage}
-      role="img"
-      aria-label="A coding agent's terminal: asked why checkout got slow, the agent sends Ask three tasks in one request. Ask returns the first answer while the other two run; a second request collects the fix, made on its own branch, and the other carts' matching bug."
       data-leaving={leaving || undefined}
     >
-      <div
-        ref={plane}
-        className={styles.plane}
-        style={
-          {
-            "--rx": `${camera.rx}deg`,
-            "--ry": `${camera.ry}deg`,
-            "--rz": `${camera.rz}deg`,
-            "--zoom": camera.zoom * fit,
-            "--focus": `${-focus}px`,
-          } as React.CSSProperties
-        }
-      >
-        <div className={styles.titlebar}>
-          <span className={styles.dots}>
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className={styles.title}>
-            <Ask className={styles.icon} />
-            <span className={styles.name}>Ask</span>
-            <span className={styles.tag}>Subagents for your agent</span>
-          </span>
-        </div>
-        <div className={styles.screen} style={{ height }}>
-          <div ref={content} className={styles.session}>
-            {LINES.slice(0, shown).map((line, n) => (
-              <div
-                key={`${n}-${line.kind}`}
-                data-line
-                className={`${styles.line} ${styles[line.kind]}`}
-              >
-                {line.kind === "you" && <span className={styles.mark}>›</span>}
-                {line.kind === "agent" && (
-                  <span className={styles.mark}>●</span>
-                )}
-                {line.kind === "command" && (
-                  <span className={styles.mark}>$</span>
-                )}
-                <span className={styles.text}>
-                  {line.kind === "command" ? (
-                    <Typed text={line.text} still={still} />
-                  ) : line.kind === "output" ? (
-                    colour(line.text)
-                  ) : (
-                    line.text
+      <div className={styles.viewport}>
+        <div
+          className={styles.plane}
+          style={
+            {
+              "--rx": `${camera.rx}deg`,
+              "--ry": `${camera.ry}deg`,
+              "--rz": `${camera.rz}deg`,
+              "--zoom": camera.zoom * fit,
+              "--focus": `${-focus}px`,
+            } as React.CSSProperties
+          }
+        >
+          <div className={styles.titlebar}>
+            <span className={styles.dots}>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className={styles.title}>
+              <Ask className={styles.icon} />
+              <span className={styles.name}>Ask</span>
+              <span className={styles.tag}>Subagents for your agent</span>
+            </span>
+          </div>
+          <div
+            className={styles.screen}
+            style={{ height }}
+            role="img"
+            aria-label="A coding agent's terminal: asked why checkout got slow, the agent sends Ask three tasks in one request. Ask returns the first answer while the other two run; a second request collects the fix, made on its own branch, and the other carts' matching bug."
+          >
+            <div ref={content} className={styles.session}>
+              {LINES.slice(0, shown).map((line, n) => (
+                <div
+                  key={`${n}-${line.kind}`}
+                  data-line
+                  className={`${styles.line} ${styles[line.kind]}`}
+                >
+                  {line.kind === "you" && (
+                    <span className={styles.mark}>›</span>
                   )}
-                </span>
-              </div>
-            ))}
+                  {line.kind === "agent" && (
+                    <span className={styles.mark}>●</span>
+                  )}
+                  {line.kind === "command" && (
+                    <span className={styles.mark}>$</span>
+                  )}
+                  <span className={styles.text}>
+                    {line.kind === "command" ? (
+                      <Typed
+                        text={n === step ? playback.text : line.text}
+                        complete={line.text}
+                      />
+                    ) : line.kind === "output" ? (
+                      colour(line.text)
+                    ) : (
+                      line.text
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+      <Playback {...playback} />
     </div>
   );
 }

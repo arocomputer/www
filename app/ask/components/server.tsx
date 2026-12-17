@@ -1,5 +1,6 @@
 import { Still } from "@/components/still";
-import { TASK, etch, front, paint, type Part } from "./parts";
+import { etch, front, paint, type Part } from "@/components/parts";
+import { TASK } from "./tasks";
 
 /**
  * One request, many subagents: a 1U server with its lid off. Behind its

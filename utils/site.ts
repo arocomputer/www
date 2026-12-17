@@ -1,7 +1,15 @@
-import { guidePath, guides } from "./guides";
+import { collections, guidePath } from "./guides";
 
 /** Facts about Aro that more than one page states. */
 export const SITE_URL = "https://aro.computer";
+export function isExternal(href: string) {
+  const url = new URL(href, SITE_URL);
+  return (
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    url.origin !== SITE_URL
+  );
+}
+
 export const GITHUB_URL = "https://github.com/arocomputer";
 export const CONTACT_EMAIL = "contact@aro.computer";
 export const LEGAL_EMAIL = "legal@aro.computer";
@@ -14,9 +22,13 @@ export const LEGAL_ENTITY = "Fischer Hunt, doing business as Aro Computer Co.";
 export const PAGES: Record<string, string> = {
   "/": "Home",
   "/ask": "Ask",
+  "/ai": "Ai",
+  "/ai/changelog": "Changelog",
   "/ask/changelog": "Changelog",
   ...Object.fromEntries(
-    guides.map(({ slug, title }) => [guidePath(slug), title]),
+    collections.flatMap(({ product, guides }) =>
+      guides.map(({ slug, title }) => [guidePath(product, slug), title]),
+    ),
   ),
   "/manifesto": "Manifesto",
   "/papers": "Papers",

@@ -7,12 +7,12 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { parseChangelog } from "../app/ask/changelog/releases.ts";
+import { parseChangelog } from "../app/[product]/changelog/releases.ts";
 import { PRODUCTS } from "./sync.mjs";
 
 /**
  * The description, from the staged changes (`git diff --name-status` lines),
- * and the guide lists and changelogs before and after.
+ * and the guide lists and changelog before and after.
  */
 export function describe({
   product,

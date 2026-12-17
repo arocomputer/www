@@ -1,5 +1,6 @@
 import { Still } from "@/components/still";
-import { TASK, etch, front, paint, side, type Part } from "./parts";
+import { etch, front, paint, side, type Part } from "@/components/parts";
+import { TASK } from "./tasks";
 
 /**
  * The first answer comes back first: a dock with three slots, a cartridge

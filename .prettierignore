@@ -8,6 +8,8 @@ worker-configuration.d.ts
 package-lock.json
 LICENSE
 
-# Verbatim Markdown from the Ask repository (scripts/sync.mjs).
+# Verbatim Markdown from the product repositories (scripts/sync.mjs).
+app/ai/docs/articles/
 app/ask/docs/articles/
 app/ask/changelog/changelog.md
+app/ai/changelog/changelog.md

@@ -1,3 +1,4 @@
+import { WebLink } from "@/components/link";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Page } from "@/components/page";
@@ -12,7 +13,7 @@ import { Copyable } from "./components/copyable";
 import { Install } from "./components/install";
 import { Preview } from "./components/preview";
 import { Worktree } from "./components/worktree";
-import styles from "./ask.module.css";
+import styles from "@/components/product.module.css";
 
 export const metadata: Metadata = {
   title: "Ask - Subagents for your coding agent",
@@ -38,7 +39,7 @@ export default function AskPage() {
     <Page back>
       <header className={styles.header}>
         <h1 className={styles.name}>
-          <Ask className={styles.mark} />
+          <Ask className={styles.ask} />
           Ask
         </h1>
         <p className={styles.lede}>
@@ -103,10 +104,10 @@ export default function AskPage() {
             changelog
           </Link>{" "}
           lists every release. The code is on{" "}
-          <a href={REPO}>
+          <WebLink href={REPO}>
             <GitHub />
             GitHub
-          </a>
+          </WebLink>
           .
         </p>
       </footer>

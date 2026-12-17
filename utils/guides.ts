@@ -1,13 +1,15 @@
-/**
- * Ask's published guides in reading order, each with its URL slug, its title,
- * and the group it starts in the contents. scripts/sync.mjs writes the list
- * from Ask's docs/README.md, so change the guides in Ask, never here.
- */
-import guides from "../app/ask/docs/articles/guides.json";
+/** Each contents list comes from the product's docs/README.md via scripts/sync.mjs. */
+import ai from "../app/ai/docs/articles/guides.json";
+import ask from "../app/ask/docs/articles/guides.json";
 
-export { guides };
+export const collections = [
+  { product: "ask", name: "Ask", guides: ask },
+  { product: "ai", name: "Ai", guides: ai },
+] as const;
+
+export type Collection = (typeof collections)[number];
 
 /** The canonical route for a guide, without any section fragment. */
-export function guidePath(slug: string) {
-  return `/ask/docs/${slug}`;
+export function guidePath(product: string, slug: string) {
+  return `/${product}/docs/${slug}`;
 }

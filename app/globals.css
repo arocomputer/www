@@ -10,7 +10,7 @@
  *   descriptions, --faint for labels and anything not ready yet, --tint for
  *   surfaces and hovers.
  * - Colour: only as small accents from Aro's palette (app/assets/colors.css),
- *   like a product's mark. Ask is orange and Diffuse is blue. A product that
+ *   like a product's mark. Ask is orange, Ai yellow and Diffuse blue. A product that
  *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
  * - Light or dark comes only from the device's appearance setting; there is no
  *   switch. Light is a soft off-white rather than pure white.

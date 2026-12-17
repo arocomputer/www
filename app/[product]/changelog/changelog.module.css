@@ -1,0 +1,333 @@
+.mast {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.mast h1 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.log {
+  position: relative;
+  min-height: calc(100svh - 260px);
+  --accent: var(--orange);
+  margin-top: 56px;
+  --gutter: 210px;
+}
+.log[data-product="ai"] {
+  --accent: var(--yellow);
+}
+.log a {
+  text-decoration: none;
+}
+.log aside {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 76px);
+  width: 140px;
+}
+.filters {
+  position: sticky;
+  top: 80px;
+  font-size: 13px;
+  line-height: 20px;
+  padding-top: 4px;
+}
+
+.entries section {
+  position: relative;
+  padding-bottom: 74px;
+  scroll-margin-top: 48px;
+}
+.entries section:last-child {
+  padding-bottom: 0;
+}
+.entries section:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: -14px;
+  left: calc(-1 * var(--gutter) + 3px);
+  border-left: 1px solid var(--rule);
+}
+.meta {
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  width: calc(var(--gutter) - 18px);
+  top: 4px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 7px auto 1fr;
+  gap: 3px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.meta::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.pending .meta::before {
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 0 0 4px var(--bg);
+}
+.meta::after {
+  content: "";
+  grid-column: 3;
+  grid-row: 1;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.version {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+.version svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glide);
+  color: var(--faint);
+}
+.version:hover svg {
+  translate: 1px -1px;
+  color: var(--ink);
+}
+.meta time {
+  grid-column: 2/-1;
+  color: var(--faint);
+}
+
+.entries {
+  overflow-wrap: anywhere;
+}
+.entries h2 {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.entries h3 {
+  font: inherit;
+  letter-spacing: -0.016em;
+  margin: 24px 0 6px;
+}
+.entries :is(h2, h3) {
+  scroll-margin-top: 48px;
+}
+.entries p + p {
+  margin-top: 16px;
+}
+.entries h2 + p {
+  margin-top: 10px;
+}
+@media (min-width: 791px) and (max-width: 1020px) {
+  .log {
+    --gutter: 170px;
+  }
+  main:has(> .mast) {
+    margin-left: max(170px, (100% - 800px)/2 + 170px);
+  }
+}
+@media (max-width: 790px) {
+  .entries section {
+    padding-bottom: 52px;
+  }
+  .entries section:not(:last-child)::before {
+    display: none;
+  }
+  .meta {
+    position: static;
+    width: 100%;
+    grid-template-columns: 7px auto 1fr auto;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .meta time {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .entries h3 {
+    margin-top: 22px;
+  }
+}
+.label {
+  font-size: 14px;
+  line-height: 17px;
+  letter-spacing: -0.02em;
+  padding-bottom: 4px;
+}
+.options {
+  font-size: 13px;
+  line-height: 16px;
+}
+.options button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 4px 0 4px 1.5em;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.options button::before,
+.options button::after {
+  content: "";
+  position: absolute;
+  left: 0.3em;
+  background: var(--rule);
+}
+.options button::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.options button::after {
+  top: 12px;
+  width: 0.6em;
+  height: 1px;
+}
+.options button:last-child::before {
+  height: 12px;
+}
+/* Clip the returning square at the last letter. Reserve its space even at rest. */
+.marker {
+  display: inline-block;
+  vertical-align: top;
+  width: 15px;
+  height: 16px;
+  overflow: hidden;
+}
+.options button[data-show="all"] {
+  --square: light-dark(#000, #fff);
+  --preview: 1;
+}
+.options button[data-show="new"] {
+  --square: var(--orange);
+}
+.options button[data-show="improved"] {
+  --square: light-dark(var(--blue), color-mix(in srgb, var(--blue), white 38%));
+}
+.options button[data-show="fixed"] {
+  --square: var(--yellow);
+}
+.marker::after {
+  content: "";
+  display: block;
+  margin: 5px 0 0 7px;
+  width: 6px;
+  height: 6px;
+  background: var(--square);
+  opacity: var(--reveal, 0);
+  translate: var(--slide, -14px) 0;
+  filter: blur(var(--blur, 2px));
+  transition:
+    translate var(--glide),
+    filter var(--glide),
+    opacity var(--glide);
+}
+@media (hover: hover) {
+  .options button:enabled:hover {
+    color: var(--ink);
+  }
+  .options button:enabled:hover:not([data-quiet]) {
+    --reveal: var(--preview, 0.68);
+    --slide: 0px;
+    --blur: 0px;
+  }
+}
+.options button:focus-visible:not([data-quiet]) {
+  --reveal: var(--preview, 0.68);
+  --slide: 0px;
+  --blur: 0px;
+}
+.options button:focus-visible,
+.options button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.options button[data-confirm] {
+  --reveal: 1;
+  --slide: 0px;
+  --blur: 0px;
+}
+.options button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+.options button:disabled {
+  cursor: default;
+  color: var(--faint);
+}
+@media (max-width: 1020px) {
+  .log {
+    margin-top: 19px;
+  }
+  .log aside {
+    position: static;
+    width: auto;
+    margin-bottom: 38px;
+  }
+  .filters {
+    padding: 0;
+    position: static;
+  }
+  .label,
+  .options button::before,
+  .options button::after {
+    display: none;
+  }
+  .options {
+    display: flex;
+    gap: 14px;
+  }
+  .options button {
+    height: 42px;
+    width: auto;
+    padding: 0;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 790px) {
+  .entries h2 {
+    scroll-margin-top: 82px;
+  }
+}
+@media (max-width: 425px) {
+  .options {
+    gap: 0;
+    justify-content: space-between;
+    max-width: 302px;
+  }
+}
+@media (max-width: 350px) {
+  .long {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .options button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}

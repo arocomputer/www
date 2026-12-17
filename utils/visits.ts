@@ -4,10 +4,10 @@
  */
 const trail: string[] = [];
 
-/** Returning to an earlier page restores its parent. Guides all lead back through Ask. */
+/** Returning to an earlier page restores its parent. Guides lead back through their product. */
 export function arrived(path: string) {
   if (path === "/") trail.length = 0;
-  if (path.startsWith("/ask/docs/")) path = "/ask";
+  path = path.replace(/^\/(ask|ai)\/docs(?:\/.*)?$/, "/$1");
   const index = trail.indexOf(path);
   if (index < 0) trail.push(path);
   else trail.length = index + 1;

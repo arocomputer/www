@@ -1,0 +1,27 @@
+.control {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  display: grid;
+  place-items: center;
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.control:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--tint);
+}
+.control svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+}

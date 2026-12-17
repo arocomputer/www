@@ -1,0 +1,27 @@
+.headings :is(h2, h3) a {
+  text-decoration: none;
+}
+.headings :is(h2, h3) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rule);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .headings :is(h2, h3)[data-arrived] a {
+    background: linear-gradient(
+        105deg,
+        transparent 20%,
+        var(--accent),
+        transparent 80%
+      )
+      no-repeat -160px 0 / 160px 100% var(--ink);
+    background-clip: text;
+    color: transparent;
+    animation: shine 500ms ease-out;
+  }
+}
+@keyframes shine {
+  to {
+    background-position: calc(100% + 160px) 0;
+  }
+}

@@ -21,3 +21,13 @@ test("going back a level preserves the original parent beyond Home", () => {
   arrived("/papers");
   assert.equal(cameFrom("/manifesto"), "/");
 });
+
+test("Ai guides return through Ai even when the preceding page was Ask", () => {
+  arrived("/");
+  arrived("/ask");
+  arrived("/ai/docs");
+  arrived("/ai/docs/what-is-ai");
+  arrived("/ai/docs/first-turn");
+  assert.equal(cameFrom("/ai"), "/ask");
+  assert.equal(cameFrom("/ask"), "/");
+});
