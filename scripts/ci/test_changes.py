@@ -11,7 +11,7 @@ from changes import changed_paths, check_policy, main, needs_build
 
 class SelectionTests(unittest.TestCase):
     def test_prose_and_policy_skip_only_expensive_build(self):
-        self.assertFalse(needs_build(['README.md', 'docs/operations.md', 'scripts/ci/report.py', '.github/workflows/report.yml']))
+        self.assertFalse(needs_build(['README.md', 'SECURITY.md', 'scripts/ci/report.py', '.github/workflows/report.yml']))
 
     def test_runtime_and_unknown_paths_build(self):
         for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
@@ -29,11 +29,11 @@ class SelectionTests(unittest.TestCase):
         return paths
 
     def test_both_sides_of_renames_are_checked(self):
-        paths = self.listing(['docs/worker.md', 'worker.ts'])
+        paths = self.listing(['README.md', 'worker.ts'])
         self.assertTrue(needs_build(paths))
 
     def test_tests_and_site_content_are_allowed_but_check_policy_is_protected(self):
-        check_policy(['worker.ts', 'app/page.tsx', 'components/Page.tsx', 'utils/site.ts', 'api/hosts.ts', 'docs/operations.md', 'tests/routing/hosts.test.mjs'])
+        check_policy(['worker.ts', 'app/page.tsx', 'components/Page.tsx', 'utils/site.ts', 'api/hosts.ts', 'SECURITY.md', 'tests/routing/hosts.test.mjs'])
         for path in ('scripts/ci/changes.py', '.github/workflows/checks.yml', 'wrangler.jsonc', 'next.config.ts', 'package.json', 'application/x.ts'):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
@@ -57,7 +57,7 @@ class SelectionTests(unittest.TestCase):
         for branch in ('dependabot/multi-ecosystem/dependencies-abc123',
                        'dependabot/dependencies-abc123'):
             check_policy([
-                'package.json', 'package-lock.json', 'scripts/assets/requirements.txt',
+                'package.json', 'package-lock.json',
                 '.github/workflows/checks.yml', '.github/workflows/deploy.yaml',
             ], branch, True, author_login='dependabot[bot]')
 

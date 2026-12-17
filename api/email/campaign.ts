@@ -1,4 +1,13 @@
-/** Select explicitly subscribed contacts and send each message with request pacing. */
+/**
+ * Select explicitly subscribed contacts and send each message with request pacing.
+ *
+ * Only contacts whose `unsubscribed` field is explicitly false receive mail,
+ * each with its own message and encrypted unsubscribe headers. Every body must
+ * hold the unsubscribe and postal address placeholders; missing configuration
+ * or a missing placeholder stops the send. Preview a campaign first: it must
+ * validate without sending. Sending needs the owner's explicit go-ahead. Give
+ * the list key only the contact permissions it needs.
+ */
 import { prepareMarketingEmail, sendMarketingEmail } from "./marketing.ts";
 
 const LIST_API_KEY =

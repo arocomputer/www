@@ -1,5 +1,5 @@
 # Required through an organization workflow ruleset using trusted main definitions.
-# PR check names alone do not authenticate this gate; see docs/operations.md.
+# PR check names alone do not authenticate this gate; see SECURITY.md.
 name: CI
 
 on:

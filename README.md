@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="app/assets/readme/dark.svg">
-    <img src="app/assets/readme/light.svg" alt="Aro. Software for all your creations.">
+    <source media="(prefers-color-scheme: dark)" srcset="app/assets/readme/light.svg">
+    <img src="app/assets/readme/dark.svg" alt="Aro. Software for all your creations.">
   </picture>
 </p>
 
@@ -41,12 +41,10 @@ root.
 | `scripts/`       | Syncing Ask's docs, and CI's own tooling.                        |
 | `.agents/skills` | Skills every coding agent can run.                               |
 
-## Guides
+## Working here
 
-- [The stack](docs/stack.md): how a request reaches a page or the API, and where
-  everything lives.
-- [Operations](docs/operations.md): hosts, the API, email, deploying, and CI.
-- [AGENTS.md](AGENTS.md): how to work here, for people and coding agents alike.
+[AGENTS.md](AGENTS.md) is how to work here, for people and coding agents alike.
+How each part works is in the comment at the top of its file.
 
 Merging a reviewed pull request into `main` is what ships; nobody deploys from
 their own machine.

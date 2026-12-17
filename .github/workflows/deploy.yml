@@ -1,5 +1,16 @@
 # Ships main to the Cloudflare Worker that serves Aro and product redirects.
-# Runtime secrets live on the Worker (docs/operations.md), not in this workflow.
+# Runtime secrets live on the Worker (.env.example lists them), not in this
+# workflow. The Production environment needs CLOUDFLARE_API_TOKEN (Worker edit)
+# and CLOUDFLARE_ACCOUNT_ID.
+#
+# Deploys queue, validate the code, and upload only if the commit is still the
+# latest main (a check that isn't atomic across GitHub and Cloudflare). After a
+# merge, check that this run's upload step actually ran, since a superseded
+# commit finishes green without publishing; then check the routes you changed.
+# If a deploy fails, read the failed step: fix a validation or credential
+# failure, and let a superseded one give way. To undo published code, merge a
+# revert; rerunning an old run can't get past the latest-commit check, and a
+# local deploy is never the fix.
 name: Deploy
 
 on:

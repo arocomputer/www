@@ -15,5 +15,7 @@ updates:
     multi-ecosystem-group: dependencies
     ignore:
       # typescript-eslint requires TypeScript <6.1.0; retain compatible 6.0 patches.
+      # Revisit when typescript-eslint moves. OpenNext also sets a minimum
+      # Wrangler version, so upgrade those two together.
       - dependency-name: typescript
         versions: [">=6.1.0"]
