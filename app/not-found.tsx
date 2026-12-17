@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/page";
 import { Blocks } from "./_notFound/blocks";
 import styles from "./_notFound/notFound.module.css";
+
+export const metadata: Metadata = { title: "Nothing lives here" };
 
 /**
  * Any address the site doesn't have: a short note and a way home, set a

@@ -15,7 +15,7 @@ const ACCENTS = [
 const accentOf = (index: number) => ACCENTS[index % ACCENTS.length];
 
 export const metadata: Metadata = {
-  title: "Privacy",
+  title: "Privacy Policy",
   description:
     "How Aro collects, uses, and protects personal information, and how to exercise your privacy rights.",
   alternates: { canonical: "/privacy" },

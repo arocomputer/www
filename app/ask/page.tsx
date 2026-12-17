@@ -11,7 +11,7 @@ import { Worktree } from "./components/worktree";
 import styles from "./ask.module.css";
 
 export const metadata: Metadata = {
-  title: "Ask",
+  title: "Ask - Subagents for your coding agent",
   description:
     "Subagents for your coding agent, on any model you choose. One request hands tasks to subagents that read, search and edit your project, and returns their answers.",
 };

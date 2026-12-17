@@ -6,7 +6,7 @@ import { Views } from "./views";
 import styles from "./manifesto.module.css";
 
 export const metadata: Metadata = {
-  title: "Manifesto",
+  title: "Manifesto - A Plane Worth Keeping",
   description: "What Aro believes, told as a short fable.",
 };
 

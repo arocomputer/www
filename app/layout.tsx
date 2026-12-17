@@ -22,7 +22,7 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Aro", template: "%s · Aro" },
+  title: "Aro - Software for all your creations",
   description:
     "Aro is an independent software company building tools in the open.",
   // One icon everywhere: the block in the light page colour inside a squircle in
