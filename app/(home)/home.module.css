@@ -2,6 +2,14 @@
   margin-top: 28px;
 }
 
+.lede > p:first-child {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
 .sub {
   margin-top: 2px;
   color: var(--muted);
