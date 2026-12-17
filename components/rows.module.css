@@ -3,7 +3,8 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: 18px;
+  letter-spacing: -0.015em;
   margin-bottom: 8px;
 }
 
@@ -17,14 +18,29 @@
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 12px;
+  position: relative;
+  isolation: isolate;
   padding: 12px 24px;
   border-radius: 8px;
   text-decoration: none;
-  transition: background-color var(--quick);
 }
 
-.row:hover {
+/* The hover tint is a layer that only fades its opacity. Transitioning the
+   row's own background-color made engines re-interpolate --tint (a
+   color-mix of a light-dark colour) on every quick re-hover, and it flickered. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--tint);
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+
+.row:hover::before {
+  opacity: 1;
 }
 
 .name {
@@ -75,8 +91,8 @@
   color: var(--faint);
 }
 
-.inert:hover {
-  background: none;
+.inert::before {
+  content: none;
 }
 
 .meta {

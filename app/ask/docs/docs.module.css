@@ -1,9 +1,7 @@
 .guide {
-  width: min(576px, 100% - 48px);
+  width: min(var(--column), 100% - 48px);
   margin: 0 auto;
   padding: 69px 0 100px;
-  letter-spacing: -0.016em;
-  line-height: 1.5;
 }
 .article {
   color: var(--muted);
