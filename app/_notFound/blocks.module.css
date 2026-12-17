@@ -1,0 +1,42 @@
+/*
+ * The 404's pile: a stage the size of the window, the blocks heaped along
+ * its bottom, the note above it (notFound.module.css). Each block is the
+ * logo's shape (a mask) filled with a quiet grey, or, while lit, the colour
+ * it drew (blocks.tsx); one not yet dropped waits off screen.
+ */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.stage[data-holding] {
+  cursor: grabbing;
+}
+
+.block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size, 0);
+  height: var(--size, 0);
+  transform: translate(-999px, -999px);
+  transform-origin: var(--middle-x) var(--middle-y);
+  mask-size: 100% 100%;
+  background: color-mix(in oklab, var(--bg), var(--ink) 17%);
+  transition: background-color 600ms ease;
+  will-change: transform;
+}
+
+.block[data-lit][data-colour="orange"] {
+  background: var(--orange);
+}
+.block[data-lit][data-colour="blue"] {
+  background: var(--blue);
+}
+.block[data-lit][data-colour="yellow"] {
+  background: var(--yellow);
+}

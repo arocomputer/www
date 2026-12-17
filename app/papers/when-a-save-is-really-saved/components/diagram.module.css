@@ -1,0 +1,158 @@
+/*
+ * The paper's diagrams, drawn in the site's colours: the original's lines in
+ * grey, the new document's in orange, syncs as ink bars on a timeline. Both
+ * are still.
+ */
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.diagram path,
+.diagram circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.track,
+.guide path {
+  fill: none;
+  stroke: var(--rule);
+}
+
+.guide path {
+  stroke-dasharray: 2 4;
+}
+
+.span {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ticks circle {
+  fill: var(--bg);
+  stroke: var(--faint);
+}
+
+/* A sync: a bar across the strands it makes durable. */
+.bar {
+  fill: var(--ink);
+  stroke: none;
+}
+
+/* The name lane: grey while the name points at the original, orange once
+   Replace has moved it to the new file. */
+.lane,
+.laneNew,
+.switch {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.lane {
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.laneNew {
+  stroke: var(--orange);
+}
+
+.switch {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.file {
+  font-family: var(--mono);
+  font-size: 16px;
+  fill: var(--faint);
+}
+
+.old path,
+.oldStill {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.new path,
+.newStill {
+  fill: none;
+  stroke: var(--orange);
+}
+
+.dot {
+  fill: var(--orange);
+}
+
+/* Lines the interrupted write never reached. */
+.missing {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-dasharray: 2 5;
+}
+
+.labels text {
+  font-size: 19px;
+  fill: var(--muted);
+}
+
+.name {
+  fill: none;
+  stroke: var(--faint);
+}
+
+.portrait {
+  display: none;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+@media (max-width: 560px) {
+  .landscape {
+    display: none;
+  }
+
+  .portrait {
+    display: block;
+  }
+}
+
+.comparison {
+  display: grid;
+  gap: 20px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 150px 1fr 110px;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.method {
+  color: var(--muted);
+}
+
+.bad {
+  color: var(--orange);
+}
+
+.good {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .row .diagram {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}

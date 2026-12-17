@@ -1,0 +1,17 @@
+/* Aro's palette; globals.css imports it and builds its tokens from it. */
+:root {
+  --orange: #f74d10;
+  --yellow: #faae11;
+  --blue: #0239d2;
+  --lime: #dce64b;
+  --salmon: #e88873;
+  --cream: #f3ead6;
+
+  --paper: #faf9f6;
+  --paper-sunken: #f1f0ed;
+  --bubble: #e9e9eb;
+  --rule: #a8a7a2;
+  --grey: #5c5b58;
+  --ink: #171717;
+  --charcoal: #191919;
+}

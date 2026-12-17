@@ -1,6 +1,0 @@
-# Security contact for aro.computer — RFC 9116.
-
-Contact: mailto:security@aro.computer
-Expires: 2027-07-31T00:00:00.000Z
-Preferred-Languages: en
-Canonical: https://aro.computer/.well-known/security.txt

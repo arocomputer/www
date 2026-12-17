@@ -1,18 +1,18 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
-import astro from "eslint-plugin-astro";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   globalIgnores([
     "dist/**",
-    ".astro/**",
+    ".next/**",
+    ".open-next/**",
     ".wrangler/**",
+    "next-env.d.ts",
     "worker-configuration.d.ts",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  ...astro.configs.recommended,
   {
     languageOptions: {
       globals: {

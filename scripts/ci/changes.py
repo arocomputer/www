@@ -14,20 +14,25 @@ def needs_build(paths):
         if path.startswith('docs/') or path in {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}:
             continue
         if path.startswith('scripts/ci/'):
-            continue  # Quality always runs these tools and their regression tests.
+            continue
         if path in {'.github/CODEOWNERS', '.github/dependabot.yml', '.github/tools.json', '.github/pull_request_template.md'}:
             continue
         if path.startswith('.github/workflows/') and Path(path).name in POLICY_WORKFLOWS:
             continue
-        return True  # Runtime, build tooling, lockfiles, and unknown inputs.
+        return True
     return False
 
 
 TRUSTED_ASSOCIATIONS = {'OWNER', 'MEMBER', 'COLLABORATOR'}
+PRODUCT_DIRS = ('app/', 'components/', 'utils/', 'api/', 'public/', 'docs/', 'tests/')
+PRODUCT_FILES = {'worker.ts', 'env.d.ts'}
 
 
 def check_policy(paths, head_ref='', same_repository=False, author_association='NONE', author_login=''):
     """Allow product, documentation, and test changes; keep CI policy protected.
+
+    Product code is the site and API folders at the root (`app/`, `components/`,
+    `utils/`, `api/`, `public/`) and `worker.ts`.
 
     Policy paths fail closed for forks and outside contributions. Same-repo
     pull requests from trusted authors (repository owner, organization member,
@@ -50,7 +55,7 @@ def check_policy(paths, head_ref='', same_repository=False, author_association='
     prose = {'README.md', 'AGENTS.md', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE'}
     disallowed = [
         path for path in paths
-        if path not in prose and not path.startswith(('src/', 'public/', 'docs/', 'tests/'))
+        if path not in prose and path not in PRODUCT_FILES and not path.startswith(PRODUCT_DIRS)
     ]
     if not disallowed:
         return

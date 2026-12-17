@@ -1,0 +1,149 @@
+/* The block hugs its command and sits centred on the column, reaching past it
+   on both sides like the drawings, so the command shows whole and never
+   scrolls. */
+.install {
+  position: relative;
+  width: max-content;
+  max-width: min(720px, 100vw - 32px);
+  margin: 32px 0 0 50%;
+  translate: -50% 0;
+}
+
+.command {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--quick);
+}
+
+.command code {
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.install:hover .command,
+.command:focus-visible {
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.command:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  filter: blur(2px);
+  translate: -6px -50%;
+  pointer-events: none;
+  transition:
+    opacity var(--glide),
+    filter var(--glide),
+    translate var(--glide);
+}
+
+.badge svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.5;
+}
+
+.install:hover .badge,
+.command:focus-visible ~ .badge,
+.install[data-out] .badge {
+  opacity: 1;
+  filter: none;
+  translate: 0 -50%;
+  pointer-events: auto;
+}
+
+/* The tip by the cursor, over the icon only; follow() in install.tsx places it. */
+.tip {
+  position: absolute;
+  z-index: 1;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 14px 16px;
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+
+.tip[data-shown] {
+  opacity: 1;
+}
+
+/* Read out by screen readers when the command is copied; never seen. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Too narrow for the icon beside the block, or no hover to reveal it: a
+   smaller one sits in the block's corner instead and shows only once copied. */
+@media (max-width: 860px), (hover: none) {
+  .badge {
+    top: 4px;
+    right: 4px;
+    left: auto;
+    translate: 0 -4px;
+  }
+
+  .badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tip {
+    display: none;
+  }
+
+  .install:hover .badge,
+  .command:focus-visible ~ .badge {
+    opacity: 0;
+    filter: blur(2px);
+    pointer-events: none;
+  }
+
+  .install[data-out] .badge,
+  .install[data-out]:hover .badge {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    filter: none;
+    transition: opacity var(--quick);
+  }
+}

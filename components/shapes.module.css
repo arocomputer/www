@@ -1,0 +1,143 @@
+/*
+ * The 3D engine's shapes (shapes.tsx), as the homepage plane is drawn:
+ * greys from the page's own colours, tops lightest, left faces next, right
+ * faces darkest, in small steps, with grey hairline edges. Each material sits
+ * a step lighter or darker (--ink-base), the plane's birch lightest of all.
+ * Only the painted parts take colour: the propeller orange, the wheel hubs and
+ * screwdriver blue, the pilot's cap, the pencil and the tin yellow. Shadows
+ * are soft without a blur: a core and a grown edge, overlapping.
+ */
+.shapes {
+  --iso-surface: var(--bg);
+  --step: 0%;
+  --edge: color-mix(in oklab, var(--iso-surface), var(--ink) 30%);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shapes path,
+.shadow path {
+  vector-effect: non-scaling-stroke;
+}
+
+.birch {
+  --ink-base: 0%;
+}
+.paper {
+  --ink-base: 2%;
+}
+.oak {
+  --ink-base: 5%;
+}
+.oakDark {
+  --ink-base: 10%;
+}
+.steel {
+  --ink-base: 12%;
+}
+.walnut {
+  --ink-base: 18%;
+}
+.top {
+  --step: 0%;
+}
+.left {
+  --step: 3%;
+}
+.right {
+  --step: 7%;
+}
+.under {
+  --step: 10%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .shapes {
+    --edge: color-mix(in oklab, var(--iso-surface), var(--ink) 34%);
+  }
+  .birch {
+    --ink-base: 16%;
+  }
+  .paper {
+    --ink-base: 12%;
+  }
+  .steel {
+    --ink-base: 9%;
+  }
+  .oak {
+    --ink-base: 5%;
+  }
+  .oakDark {
+    --ink-base: 2%;
+  }
+  .walnut {
+    --ink-base: 1%;
+  }
+  .top {
+    --step: 12%;
+  }
+  .left {
+    --step: 7%;
+  }
+  .right {
+    --step: 4%;
+  }
+  .under {
+    --step: 2%;
+  }
+}
+
+.top,
+.left,
+.right,
+.under {
+  fill: color-mix(
+    in oklab,
+    var(--iso-surface),
+    var(--ink) calc(var(--ink-base, 0%) + var(--step))
+  );
+  stroke: var(--edge);
+}
+
+.orange {
+  --paint: var(--orange);
+}
+.blue {
+  --paint: var(--blue);
+}
+.yellow {
+  --paint: var(--yellow);
+}
+
+.orange:is(.top, .left, .right, .under),
+.blue:is(.top, .left, .right, .under),
+.yellow:is(.top, .left, .right, .under) {
+  fill: color-mix(in oklab, var(--paint), #000 calc(var(--step) * 1.6));
+  stroke: color-mix(in oklab, var(--paint), #000 30%);
+}
+
+.etch {
+  fill: none;
+  stroke: color-mix(in oklab, var(--iso-surface), var(--ink) 18%);
+}
+
+.shadow {
+  fill: #000;
+  fill-opacity: 0.045;
+}
+
+@media (prefers-color-scheme: dark) {
+  .shadow {
+    fill-opacity: 0.18;
+  }
+}
+
+.grid {
+  fill: none;
+  color: color-mix(in oklab, var(--bg), var(--ink) 9%);
+}
+
+.grid path {
+  vector-effect: non-scaling-stroke;
+}

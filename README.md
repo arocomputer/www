@@ -1,60 +1,58 @@
-# Aro website
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="app/assets/block/light.svg">
+    <img src="app/assets/block/dark.svg" alt="Aro" width="88">
+  </picture>
+</p>
 
-One Astro site and Cloudflare Worker for [aro.computer](https://aro.computer).
-Product subdomains redirect into the site. The same Worker serves Aro's API at
-`api.aro.computer`, separately from website pages and assets.
+# Aro
 
-## Develop
+[Aro](https://aro.computer) builds software for all your creations: tools for
+people who work alongside coding agents. This repository is aro.computer, the
+website and its API, served together by one Cloudflare Worker.
 
-Use Node.js 22.23.4 or newer, npm, and Python 3. Builds need no email credentials.
+## Get going
 
-```sh
-./x setup
-npm run dev
-```
-
-Dev serves <http://localhost:4321>. `npm run preview` builds and serves the actual
-Worker at <http://localhost:8787>. See [Operations](docs/operations.md#local-preview-and-route-checks)
-for other ports and host-routing checks.
-
-## Check changes
+You need Node.js 22.23.4 or newer, npm, and Python 3. Nothing needs secrets to
+build or run locally.
 
 ```sh
-./x check
+./x setup          # dependencies and the pinned CI tools, once
+npm run dev        # the site at localhost:3000, reloading as you edit
+npm run preview    # the real Worker, site and API, at localhost:8787
+./x check          # everything CI runs; ./x help lists the stages
 ```
 
-This runs formatting, workflow validation, infrastructure tests, lint, type checks,
-behavior tests, build, and built-Worker routing tests. `./x help` lists individual
-stages. Checks do not install dependencies or format source. Browser checks and
-the dependency audit are separate; see [Contributing](docs/contributing.md#check-changes)
-for commands and checks appropriate to each change.
+## What's where
 
-## Code map
+Pages keep their own pieces with them, as in
+[ray.so](https://github.com/raycast/ray-so); only what's shared lives at the
+root.
 
-| Location                                      | Responsibility                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| `src/pages`, `src/content`                    | Public routes, product catalog, articles, translations, and policy text   |
-| `src/layouts`, `src/components`, `src/styles` | Document shell, reusable interfaces, and appearance                       |
-| `src/assets`, `public`, `scripts/assets`      | Imported artwork, stable public assets, and generators                    |
-| `src/lib`                                     | Shared image preparation, metadata, gallery geometry, and routing helpers |
-| `src/worker.ts`, `src/server`                 | Host routing, the API host with its Diffuse hub, and email operations     |
-| `tests`, `scripts/ci`, `.github/workflows`    | Regression checks, trusted validation tooling, and deployment             |
-
-Routes mirror public URLs. The Worker preserves retired paths as redirects;
-keep published links stable when changing routes.
+| Path             | What's there                                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| `app/`           | The pages. Each folder holds its page and whatever only it uses. |
+| `app/assets/`    | Shared images and brand: the block logo, the icons, the palette. |
+| `components/`    | What every page shares, one component per file.                  |
+| `utils/`         | Small shared facts and helpers.                                  |
+| `api/`           | Host routing, the API, the Diffuse hub, and email.               |
+| `worker.ts`      | The Worker: sends each request to the site or the API.           |
+| `tests/`         | The API, email, drawing and page logic worth pinning.            |
+| `scripts/`       | Syncing Ask's docs, and CI's own tooling.                        |
+| `.agents/skills` | Skills every coding agent can run.                               |
 
 ## Guides
 
-- [Contributing](docs/contributing.md): add products, writing, pages, and languages; verify changes.
-- [Design](docs/design.md): visual identity, content restraint, and interaction decisions.
-- [Assets](docs/assets.md): choose formats, convert artwork, and rebuild generated assets.
-- [Operations](docs/operations.md): previews, hosts, email, deployment, and recovery.
-- [Privacy](docs/privacy.md): maintain the notice from verified practices.
-- [AGENTS.md](AGENTS.md): repository instructions for coding agents.
+- [The stack](docs/stack.md): how a request reaches a page or the API, and where
+  everything lives.
+- [Operations](docs/operations.md): hosts, the API, email, deploying, and CI.
+- [AGENTS.md](AGENTS.md): how to work here, for people and coding agents alike.
 
-Production deployment belongs to GitHub Actions after an authorized merge to
-`main`. Release authority and procedures are in [Operations](docs/operations.md#changes-and-release-authority).
+Merging a reviewed pull request into `main` is what ships; nobody deploys from
+their own machine.
 
-This repository is proprietary; see [LICENSE](LICENSE). Products have their own
-licenses. Support: support@aro.computer. Report vulnerabilities through
-[SECURITY.md](SECURITY.md).
+## License
+
+Proprietary (see [LICENSE](LICENSE)); each product has its own license.
+Questions go to support@aro.computer, and security problems privately, as
+[SECURITY.md](SECURITY.md) describes.

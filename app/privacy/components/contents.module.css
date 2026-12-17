@@ -1,0 +1,64 @@
+/* The contents sit in the left margin, level with the policy's first words, and
+   stay in view as the page scrolls. Narrower screens have no margin, so they go. */
+.contents {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 48px);
+  width: 220px;
+}
+
+.rail {
+  position: sticky;
+  top: 96px;
+  font-size: 13px;
+}
+
+.title {
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.list {
+  position: relative;
+  padding-left: 22px;
+}
+
+.list a {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  white-space: nowrap;
+  color: var(--faint);
+  text-decoration: none;
+  transition: color var(--quick);
+}
+
+.list a:hover,
+.list a[data-current] {
+  color: var(--ink);
+}
+
+.ticks {
+  position: absolute;
+  top: 17px;
+  left: 0;
+}
+
+.ticks i {
+  position: absolute;
+  left: 0;
+  width: 14px;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--ink);
+  opacity: calc(0.22 + var(--glow, 0) * 0.78);
+  transform: scaleX(calc(0.25 + var(--glow, 0) * 0.75));
+  transform-origin: left;
+}
+
+@media (max-width: 1180px) {
+  .contents {
+    display: none;
+  }
+}

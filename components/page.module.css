@@ -1,0 +1,80 @@
+.page {
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 96px 24px 120px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--faint);
+  text-decoration: none;
+  transition: color var(--quick);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glide);
+}
+
+.back:hover .arrow {
+  translate: -4px 0;
+}
+
+/* Keep a footer drawing and its label on the same line and under one squiggle. */
+.page footer a:has(> svg) {
+  white-space: nowrap;
+}
+
+.page footer a > svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page footer a > svg {
+    transition: translate var(--glide);
+  }
+
+  .page footer a:is(:hover, :focus-visible) > svg {
+    translate: 0 -1px;
+  }
+}
+
+.title {
+  margin-top: 40px;
+  font-size: 17px;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding-top: 64px;
+  }
+}
+
+:global(html[data-intro="run"]) .page > * {
+  animation-play-state: paused;
+}
+
+:global(html[data-intro]) .page > :first-child {
+  visibility: hidden;
+  animation: none;
+}

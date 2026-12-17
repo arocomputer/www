@@ -1,0 +1,187 @@
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.navigation :where(svg) {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+.navigation button {
+  font: inherit;
+  cursor: pointer;
+}
+.navigation a {
+  text-decoration: none;
+}
+.back,
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 0;
+  transition: color 100ms ease;
+}
+.back:hover,
+.toggle:hover,
+.toggle[aria-expanded="true"] {
+  color: var(--ink);
+}
+.back svg {
+  transition: translate var(--glide);
+}
+.back:hover svg {
+  translate: -4px 0;
+}
+.toggle {
+  display: none;
+  margin-left: auto;
+}
+.menu {
+  position: fixed;
+  left: max(24px, (100% - 1200px)/2);
+  top: 65px;
+  width: 176px;
+  max-height: calc(100dvh - 98px);
+  display: flex;
+  flex-direction: column;
+  gap: 27px;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.contents {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  margin: 0 -10px;
+  padding: 0 10px 12px;
+  line-height: 17px;
+}
+.contents a {
+  display: block;
+  padding: 4px 0;
+  color: var(--muted);
+  transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.contents a:hover,
+.contents a:focus-visible,
+.contents a[aria-current] {
+  color: var(--ink);
+}
+.group {
+  margin: 28px 0 9px;
+  color: var(--faint);
+}
+.branch {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0, 0, 0.2, 1),
+    opacity 200ms ease-out,
+    filter 220ms ease-out;
+}
+.branch[inert] {
+  grid-template-rows: 0fr;
+  filter: blur(3px);
+  opacity: 0;
+}
+.sections {
+  min-height: 0;
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 16px;
+}
+.sections li {
+  position: relative;
+  padding-left: 1.5em;
+}
+/* Join each branch to its label’s first line, even when it wraps. */
+.sections li::before,
+.sections li::after {
+  content: "";
+  position: absolute;
+  left: 0.3em;
+  background: var(--rule);
+}
+.sections li::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.sections li::after {
+  top: 12px;
+  width: 0.6em;
+  height: 1px;
+}
+.sections li:last-child::before {
+  height: 12px;
+}
+
+.sections li:last-child {
+  padding-bottom: 4px;
+}
+.sections a:focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contents {
+    scroll-behavior: smooth;
+  }
+}
+@media (min-width: 881px) {
+  .menu .contents {
+    animation: none;
+  }
+}
+@media (max-width: 880px) {
+  .navigation {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .toggle {
+    display: inline-flex;
+  }
+  .menu {
+    display: contents;
+  }
+  .contents {
+    display: none;
+    overflow: visible;
+    flex: 0 0 100%;
+    margin: 22px 0 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 25px;
+  }
+  .navigation[data-open="true"] .contents {
+    display: block;
+    animation-duration: 350ms;
+  }
+  .contents a {
+    padding-block: 6px;
+  }
+  .sections {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .sections li::after {
+    top: 17px;
+  }
+  .sections li:last-child::before {
+    height: 17px;
+  }
+}

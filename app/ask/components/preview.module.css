@@ -1,0 +1,194 @@
+/*
+ * The 3D terminal at the top of Ask's page (preview.tsx). The stage is a
+ * window wider than the column, with perspective; the plane is the terminal,
+ * drawn at one size. Its origin sits at the stage's centre, so moving it by
+ * --focus brings the latest line there, and the tilt and zoom turn about it.
+ * The camera glides between shots on the --glide curve, slowed for a camera.
+ */
+.stage {
+  position: relative;
+  width: min(880px, 100vw - 32px);
+  height: 440px;
+  margin: 40px 0 0 50%;
+  translate: -50% 0;
+  overflow: hidden;
+  perspective: 1400px;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+
+.plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 720px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 30px 80px -30px color-mix(in srgb, #000 40%, transparent);
+  transform-origin: 0 0;
+  transform: scale(var(--zoom)) rotateX(var(--rx)) rotateY(var(--ry))
+    rotateZ(var(--rz)) translate(-50%, var(--focus));
+  transition:
+    transform 1800ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 600ms ease;
+}
+
+.stage[data-leaving] .plane {
+  opacity: 0;
+}
+
+.titlebar {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--tint);
+}
+
+.dots {
+  display: flex;
+  gap: 7px;
+}
+
+.dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.name {
+  color: var(--ink);
+}
+
+.tag {
+  color: var(--faint);
+}
+
+/* The window eases to the session's height (measured in preview.tsx), so new
+   lines open it smoothly; the session sits inside at its natural height. */
+.screen {
+  overflow: hidden;
+  transition: height 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.session {
+  padding: 18px 22px 26px;
+  font: 13px/1.7 var(--mono);
+}
+
+.line {
+  display: flex;
+  gap: 10px;
+  animation: appear 500ms ease-out both;
+}
+
+.line + .line {
+  margin-top: 14px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.mark {
+  flex: none;
+  width: 1ch;
+  color: var(--faint);
+}
+
+.text {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.you .text {
+  color: var(--ink);
+}
+
+.agent .text {
+  color: var(--muted);
+}
+
+.agent .mark {
+  color: var(--orange);
+}
+
+.command .text,
+.output .text {
+  color: var(--faint);
+}
+
+.output {
+  padding-left: calc(1ch + 10px);
+}
+
+.output .mark {
+  display: none;
+}
+
+.program {
+  color: var(--ink);
+}
+
+.key {
+  color: var(--faint);
+}
+
+.string {
+  color: var(--ink);
+}
+
+.literal {
+  color: var(--orange);
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.2em;
+  margin-bottom: -0.25em;
+  background: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .stage {
+    height: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane,
+  .screen {
+    transition: none;
+  }
+
+  .line {
+    animation: none;
+  }
+}

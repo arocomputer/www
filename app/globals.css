@@ -1,0 +1,155 @@
+/*
+ * The tokens and base styles every page shares, and the rules for using them.
+ * Components style themselves in their own CSS modules through these variables.
+ *
+ * - One quiet column, lots of space, almost no chrome. Nothing should shout.
+ * - Type: Inter at weight 420, 15px. Headings are barely bigger (17px); rank
+ *   things with grey and space, not size or bold.
+ * - Greys: ink for what matters, --muted for descriptions, --faint for labels
+ *   and anything not ready yet, --tint for surfaces and hovers.
+ * - Colour: only as small accents from Aro's palette (app/assets/colors.css),
+ *   like a product's mark. Ask is orange and Diffuse is blue. A product that
+ *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
+ * - Light or dark comes only from the device's appearance setting; there is no
+ *   switch. Light is Apple's off-white rather than pure white.
+ */
+@import "./assets/colors.css";
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f5f7, #0f0f10);
+  --raised: light-dark(#ffffff, #18181a);
+  --ink: light-dark(#1d1d1f, #ededee);
+  --muted: color-mix(in srgb, var(--ink) 60%, transparent);
+  --faint: color-mix(in srgb, var(--ink) 40%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 20%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --column: 560px;
+  --quick: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --slow: 600ms cubic-bezier(0, 0, 0.2, 1);
+  --glide: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* The hand-drawn underline, faint at rest and solid on hover. It stretches to
+     fit any text, so its stroke is non-scaling: always 1.25px, always sharp. */
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C30 4.2 52 7.4 82 5.6s58-2.6 86-0.4c12 1 22 0.6 31-0.8' fill='none' stroke='%231d1d1f' stroke-opacity='0.3' stroke-width='1.25' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --squiggle-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C30 4.2 52 7.4 82 5.6s58-2.6 86-0.4c12 1 22 0.6 31-0.8' fill='none' stroke='%231d1d1f' stroke-width='1.25' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C30 4.2 52 7.4 82 5.6s58-2.6 86-0.4c12 1 22 0.6 31-0.8' fill='none' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1.25' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --squiggle-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C30 4.2 52 7.4 82 5.6s58-2.6 86-0.4c12 1 22 0.6 31-0.8' fill='none' stroke='%23ffffff' stroke-width='1.25' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    420 15px/1.6 var(--font-inter),
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  /* Inter's open digits (ss01) and single-storey a (cv11). */
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font: inherit;
+}
+
+code {
+  font: 12.5px/1.4 var(--mono);
+}
+
+:is(p, li, figcaption, h2) code {
+  padding: 0.12em 0.42em;
+  border: 1px solid var(--tint);
+  border-radius: 5px;
+  background: var(--tint);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--ink);
+}
+
+/* The underline: Aro's hand-drawn squiggle, repeated on each line the text
+   wraps to. Links in running text get it automatically and turn it solid on
+   hover; put `className="underline"` on anything else that should have it.
+   Don't draw a second kind. */
+p a,
+.underline {
+  text-decoration: none;
+  padding-bottom: 0.14em;
+  background: var(--squiggle) left bottom / 100% 0.3em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+p a:hover {
+  background-image: var(--squiggle-hover);
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Between pages (components/page.tsx): the page being left fades out while
+   the new one plays its own entrance live underneath. Clicks pass through to
+   the new page while it does. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: page-out 180ms ease-out both;
+}
+
+::view-transition-new(.page-in) {
+  animation: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,53 @@
+/*
+ * The first-launch intro (intro.tsx): shown only while <html data-intro>.
+ * The block is a mask over a colour, so it can flicker in Aro's colours and
+ * settle into the logo's own black or white.
+ */
+.intro {
+  display: none;
+}
+
+:global(html[data-intro]) .intro {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.mark {
+  position: relative;
+  width: 144px;
+  height: 144px;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  background-color: var(--mark, light-dark(#000, #fff));
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform;
+  transition: opacity 90ms ease-out;
+}
+
+.mark[data-on] {
+  opacity: 1;
+  transition: none;
+}
+
+.mark[data-fly] {
+  opacity: 1;
+  transition: background-color 220ms ease-out;
+}
+
+@media (max-width: 480px) {
+  .mark {
+    width: 112px;
+    height: 112px;
+  }
+}

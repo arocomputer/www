@@ -1,0 +1,40 @@
+.label {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.title {
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.summary {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.body {
+  margin-top: 56px;
+  line-height: 1.7;
+}
+
+.body > * + * {
+  margin-top: 20px;
+}
+
+.body h2 {
+  margin-top: 56px;
+  font-size: 15px;
+}
+
+.body h2 + p {
+  margin-top: 8px;
+}
+
+.body p {
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
+}
+
+.body figure {
+  margin: 48px 0;
+}

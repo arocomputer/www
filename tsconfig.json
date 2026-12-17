@@ -1,17 +1,42 @@
 {
-  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "baseUrl": ".",
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./*"]
     },
-    "allowImportingTsExtensions": true
+    "allowJs": false,
+    "incremental": true,
+    "esModuleInterop": true
   },
   "include": [
-    ".astro/types.d.ts",
-    "src/**/*",
-    "scripts/**/*",
-    "worker-configuration.d.ts"
+    "next-env.d.ts",
+    "env.d.ts",
+    "worker.ts",
+    "app/**/*",
+    "components/**/*",
+    "utils/**/*",
+    "api/**/*",
+    "*.config.ts",
+    "worker-configuration.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["node_modules", ".open-next", "dist"]
 }
