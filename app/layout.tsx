@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import appleIcon from "./assets/block/apple-icon.png";
+import appleIcon from "./assets/block/apple.png";
 import faviconPng from "./assets/block/favicon.png";
 import favicon from "./assets/block/favicon.svg";
-import { VisitTracker } from "@/components/visitTracker";
+import { VisitTracker } from "@/components/tracker";
 import { BEFORE_PAINT } from "@/utils/intro";
 import { SITE_URL } from "@/utils/site";
 import "./globals.css";
@@ -15,7 +15,7 @@ import "./globals.css";
  * (ss01) and the single-storey a (cv11).
  */
 const inter = localFont({
-  src: "./assets/fonts/inter-variable.woff2",
+  src: "./assets/fonts/inter.woff2",
   weight: "100 900",
   variable: "--font-inter",
 });

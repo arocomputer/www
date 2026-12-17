@@ -4,7 +4,7 @@ import {
   createIso,
   depthSort,
   fit,
-} from "../../.agents/skills/isometric/scripts/isometric.ts";
+} from "../.agents/skills/isometric/scripts/isometric.ts";
 
 const { iso, slab, openBox } = createIso({ scale: 1, origin: [0, 0] });
 

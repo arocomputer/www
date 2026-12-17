@@ -316,7 +316,10 @@ export function lens(bearing: number, height: number) {
     -dot(p, up),
     dot(p, ahead),
   ];
-  return { toEye, project };
+  /** The world point at depth 0 that `project` puts at (x, y). */
+  const unproject = (x: number, y: number): Vec =>
+    add(scale(right, x), scale(up, -y));
+  return { toEye, ahead, project, unproject };
 }
 export type Lens = ReturnType<typeof lens>;
 
@@ -344,31 +347,79 @@ export const trace = (points: Vec[], camera: Lens) =>
   path(points, false, camera);
 
 /**
- * Whether `a` must be painted before `b`, after `b`, or either. Two convex
- * solids that don't pass through each other always have a face plane
- * between them: whichever side of it the eye is on is the near one.
+ * Where two convex outlines overlap on screen, as a point inside both, or
+ * null if they only touch. Both must wind as `hull` returns them.
  */
-function order(a: Solid, b: Solid, toEye: Vec): -1 | 0 | 1 {
-  const split = (s: Solid, other: Solid) => {
-    for (const f of s.faces) {
-      const p0 = f.points[0];
-      if (other.points.every((v) => dot(f.normal, sub(v, p0)) > -1e-4))
-        return dot(f.normal, toEye) > 0 ? 1 : -1;
-    }
-    return 0;
-  };
-  const fromA = split(a, b);
-  if (fromA) return fromA === 1 ? -1 : 1;
-  const fromB = split(b, a);
-  if (fromB) return fromB === 1 ? 1 : -1;
-  return 0;
+function overlap(a: [number, number][], b: [number, number][]) {
+  let poly = a;
+  for (let i = 0; i < b.length && poly.length; i++) {
+    const [p, q] = [b[i], b[(i + 1) % b.length]];
+    const side = (v: [number, number]) =>
+      (q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]);
+    const next: [number, number][] = [];
+    poly.forEach((v, k) => {
+      const w = poly[(k + 1) % poly.length];
+      const [sv, sw] = [side(v), side(w)];
+      if (sv >= 0) next.push(v);
+      if (sv >= 0 !== sw >= 0) {
+        const t = sv / (sv - sw);
+        next.push([v[0] + (w[0] - v[0]) * t, v[1] + (w[1] - v[1]) * t]);
+      }
+    });
+    poly = next;
+  }
+  let area = 0;
+  for (let k = 0; k < poly.length; k++) {
+    const [v, w] = [poly[k], poly[(k + 1) % poly.length]];
+    area += v[0] * w[1] - w[0] * v[1];
+  }
+  if (area < 1e-6) return null;
+  const n = poly.length;
+  return [
+    poly.reduce((sum, v) => sum + v[0], 0) / n,
+    poly.reduce((sum, v) => sum + v[1], 0) / n,
+  ] as [number, number];
+}
+
+/** How deep a ray from `from` along `ahead` enters a convex solid, or Infinity if it misses. */
+function entry(solid: Solid, from: Vec, ahead: Vec) {
+  let [enter, leave] = [-Infinity, Infinity];
+  for (const { points, normal } of solid.faces) {
+    const along = dot(normal, ahead);
+    const room = dot(normal, sub(points[0], from));
+    if (Math.abs(along) < 1e-9) {
+      if (room < 0) return Infinity;
+    } else if (along < 0) enter = Math.max(enter, room / along);
+    else leave = Math.min(leave, room / along);
+  }
+  return enter <= leave ? enter : Infinity;
+}
+
+/**
+ * Whether `a` must be painted before `b` (-1), after (1), or either (0, when
+ * they don't overlap on screen). It follows the view ray through a point both
+ * outlines cover: the solid it enters first is in front. For convex solids
+ * that don't pass through each other that holds at every shared point, so the
+ * answer can't change from one frame to the next unless the scene does.
+ */
+function order(
+  a: Solid,
+  b: Solid,
+  outlines: [[number, number][], [number, number][]],
+  camera: Lens,
+): -1 | 0 | 1 {
+  const at = overlap(...outlines);
+  if (!at) return 0;
+  const from = camera.unproject(...at);
+  const [ea, eb] = [entry(a, from, camera.ahead), entry(b, from, camera.ahead)];
+  if (ea === eb) return 0;
+  return ea > eb ? -1 : 1;
 }
 
 /**
  * Solids as shapes: each solid's faces that look toward the viewer, then the
  * marks on them, painted so nearer solids cover further ones. Solids whose
- * outlines overlap on screen are ordered by the plane between them; the rest,
- * and any that can't be told apart, furthest first.
+ * outlines overlap on screen are ordered by `order`; the rest furthest first.
  */
 export function draw(solids: Solid[], camera: Lens): Shape[] {
   const n = solids.length;
@@ -376,6 +427,7 @@ export function draw(solids: Solid[], camera: Lens): Shape[] {
   const depth = flat.map(
     (ps) => ps.reduce((sum, p) => sum + p[2], 0) / ps.length,
   );
+  const outline = flat.map((ps) => hull(ps.map(([x, y]) => [x, y])));
   const box = flat.map((ps) => {
     const xs = ps.map((p) => p[0]);
     const ys = ps.map((p) => p[1]);
@@ -387,15 +439,9 @@ export function draw(solids: Solid[], camera: Lens): Shape[] {
     for (let j = i + 1; j < n; j++) {
       const [a, b] = [box[i], box[j]];
       if (a[1] < b[0] || b[1] < a[0] || a[3] < b[2] || b[3] < a[2]) continue;
-      const o = order(solids[i], solids[j], camera.toEye);
-      const [first, second] =
-        o === -1
-          ? [i, j]
-          : o === 1
-            ? [j, i]
-            : depth[i] >= depth[j]
-              ? [i, j]
-              : [j, i];
+      const o = order(solids[i], solids[j], [outline[i], outline[j]], camera);
+      if (!o) continue;
+      const [first, second] = o === -1 ? [i, j] : [j, i];
       after[first].push(second);
       waiting[second]++;
     }

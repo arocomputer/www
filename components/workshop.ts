@@ -10,6 +10,7 @@
  */
 
 import {
+  add,
   box,
   carry,
   cylinder,
@@ -19,7 +20,7 @@ import {
   type Pose,
   type Solid,
   type Vec,
-} from "./solids";
+} from "./solids.ts";
 
 /** Where a pose would leave a set of solids' lowest point; to sit them on the bench, lift by its negative. */
 function lowest(solids: Solid[], pivot: Vec, pose: Pose) {
@@ -70,65 +71,55 @@ function part(
   };
 }
 
-const wingOutline = (
-  y0: number,
-  y1: number,
-  tip: boolean,
-): [number, number][] => {
-  const [lo, hi] = [Math.min(y0, y1), Math.max(y0, y1)];
-  const cut = 0.4;
-  if (!tip)
-    return [
-      [-0.6, lo],
-      [1.8, lo],
-      [1.8, hi],
-      [-0.6, hi],
-    ];
-  return y1 > y0
-    ? [
-        [-0.6, lo],
-        [1.8, lo],
-        [1.8, hi - cut],
-        [1.4, hi],
-        [-0.2, hi],
-        [-0.6, hi - cut],
-      ]
-    : [
-        [-0.6, lo + cut],
-        [-0.2, lo],
-        [1.4, lo],
-        [1.8, lo + cut],
-        [1.8, hi],
-        [-0.6, hi],
+/**
+ * A flying surface's plan between `back` and `front` (x), one piece of it
+ * from y0 to y1: the middle piece a plain rectangle, a tip piece the same
+ * with its outer corners cut by `cut`, so the edges run straight across
+ * every seam.
+ */
+const planform =
+  (back: number, front: number, cut: number) =>
+  (y0: number, y1: number, tip: boolean): [number, number][] => {
+    const [lo, hi] = [Math.min(y0, y1), Math.max(y0, y1)];
+    if (!tip)
+      return [
+        [back, lo],
+        [front, lo],
+        [front, hi],
+        [back, hi],
       ];
-};
+    return y1 > y0
+      ? [
+          [back, lo],
+          [front, lo],
+          [front, hi - cut],
+          [front - cut, hi],
+          [back + cut, hi],
+          [back, hi - cut],
+        ]
+      : [
+          [back, lo + cut],
+          [back + cut, lo],
+          [front - cut, lo],
+          [front, lo + cut],
+          [front, hi],
+          [back, hi],
+        ];
+  };
 
-const tailOutline = (y0: number, y1: number): [number, number][] => {
-  const [lo, hi] = [Math.min(y0, y1), Math.max(y0, y1)];
-  const tipAtHi = y1 > y0;
-  return tipAtHi
-    ? [
-        [-5.7, lo],
-        [-4.3, lo],
-        [-4.5, hi],
-        [-5.4, hi],
-      ]
-    : [
-        [-5.4, lo],
-        [-4.5, lo],
-        [-4.3, hi],
-        [-5.7, hi],
-      ];
-};
+const wingOutline = planform(-0.6, 1.8, 0.4);
+const tailOutline = planform(-5.7, -4.3, 0.3);
 
-/** A screw head on the wing's underside, at (x, y). */
-const screw = (n: number, x: number, y: number, lie: [number, number]) =>
-  part(
+/** A screw head on the wing's underside, at (x, y); it waits on the tin's lid, 0.9 up. */
+const screw = (n: number, x: number, y: number, lie: [number, number]) => {
+  const p = part(
     `screw${n}`,
     [cylinder([x, y, 1.27], "z", 0.15, 0.08, "steel", 8)],
     [x, y, 1.31],
     [lie[0], lie[1], n * 40, 0, 0],
   );
+  return { ...p, lying: { ...p.lying, at: add(p.lying.at, [0, 0, 0.9]) } };
+};
 
 /** The plane's parts, in the order they go on. */
 export const PARTS: Part[] = [
@@ -164,8 +155,8 @@ export const PARTS: Part[] = [
   part(
     "undercarriage",
     [
-      box([0.9, 0.8, 0.55], [1.1, 1.0, 1.35], "walnut"),
-      box([0.9, -1.0, 0.55], [1.1, -0.8, 1.35], "walnut"),
+      box([0.9, 0.8, 0.64], [1.1, 1.0, 1.35], "walnut"),
+      box([0.9, -1.0, 0.64], [1.1, -0.8, 1.35], "walnut"),
       cylinder([1.0, -1.32, 0.55], "y", 0.09, 2.64, "steel", 8),
     ],
     [1.0, 0, 0.9],
@@ -192,7 +183,7 @@ export const PARTS: Part[] = [
   part(
     "tail wheel",
     [
-      box([-5.0, -0.07, 0.6], [-4.8, 0.07, 2.42], "walnut"),
+      box([-5.0, -0.07, 0.6], [-4.8, 0.07, 2.38], "walnut"),
       cylinder([-4.9, -0.1, 0.3], "y", 0.3, 0.2, "walnut", 10),
     ],
     [-4.9, 0, 1.3],
@@ -205,12 +196,12 @@ export const PARTS: Part[] = [
   part(
     "tailplane",
     [
-      plan(tailOutline(0.72, 2.3), ROOF, ROOF + 0.2, "birch"),
-      plan(tailOutline(-0.72, 0.72), ROOF, ROOF + 0.2, "birch"),
-      plan(tailOutline(-0.72, -2.3), ROOF, ROOF + 0.2, "birch"),
+      plan(tailOutline(0.72, 2.3, true), ROOF, ROOF + 0.2, "birch"),
+      plan(tailOutline(-0.72, 0.72, false), ROOF, ROOF + 0.2, "birch"),
+      plan(tailOutline(-0.72, -2.3, true), ROOF, ROOF + 0.2, "birch"),
     ],
     [-5.0, 0, ROOF + 0.1],
-    [-10.2, 4.8, 80],
+    [-9.0, 2.2, 80],
   ),
   part(
     "fin",
@@ -228,7 +219,7 @@ export const PARTS: Part[] = [
       ),
     ],
     [-5.0, 0, 4.0],
-    [-8.6, -6.6, -12, 0, 90],
+    [-5.4, -6.9, -12, 0, 90],
   ),
   part(
     "pilot",
@@ -367,12 +358,13 @@ export const CLUTTER: Solid[] = [
   // A vise on the front left corner, hanging over the edge.
   box([-14.4, -7.7, 0], [-11.6, -6.3, 1.8], "steel"),
   box([-14.4, -9.5, 0.3], [-11.6, -8.5, 1.8], "steel"),
-  cylinder([-13, -10.6, 1.0], "y", 0.18, 3.0, "steel", 8),
+  cylinder([-13, -10.5, 1.0], "y", 0.18, 1.0, "steel", 8),
+  cylinder([-13, -8.5, 1.0], "y", 0.18, 0.8, "steel", 8),
   cylinder([-14.6, -10.6, 1.0], "x", 0.1, 3.2, "steel", 8),
   // A wrench.
   ...lying(
     [
-      box([-2.4, -0.27, 0], [2.4, 0.27, 0.2], "steel"),
+      box([-2.4, -0.27, 0], [2.3, 0.27, 0.2], "steel"),
       box([2.3, -0.68, 0], [2.6, 0.68, 0.2], "steel"),
       box([2.6, 0.24, 0], [3.4, 0.68, 0.2], "steel"),
       box([2.6, -0.68, 0], [3.4, -0.24, 0.2], "steel"),

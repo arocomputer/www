@@ -1,9 +1,13 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Page } from "@/components/page";
-import { Ask } from "@/components/icons/ask";
+import { Ask } from "@/app/assets/icons/ask";
+import { Book } from "@/app/assets/icons/book";
+import { Changelog } from "@/app/assets/icons/changelog";
+import { GitHub } from "@/app/assets/icons/github";
 import { GITHUB_URL } from "@/utils/site";
-import { OneRequest } from "./components/oneRequest";
-import { StartCollect } from "./components/startCollect";
+import { OneRequest } from "./components/server";
+import { StartCollect } from "./components/dock";
 import { Copyable } from "./components/copyable";
 import { Install } from "./components/install";
 import { Preview } from "./components/preview";
@@ -79,18 +83,32 @@ export default function AskPage() {
         <StartCollect />
         <h2>The first answer comes back first</h2>
         <p>
-          <code>start</code> returns as soon as the first task finishes, so your
-          agent can act on it while the others keep working.{" "}
-          <code>collect</code> waits for the rest. Each subagent saves its
-          progress after every step, so one stopped partway picks up where it
-          left off.
+          With <code>wait</code>, <code>start</code> can return the first answer
+          while the other tasks keep running. Your agent uses{" "}
+          <code>collect</code>
+          to pick up the remaining answers. Each subagent saves its progress
+          after every step, so one stopped partway picks up where it left off.
         </p>
       </section>
 
       <footer className={styles.close}>
         <p>
-          Ask is TypeScript with no runtime dependencies, under the MIT license.
-          The docs and the code are on <a href={REPO}>GitHub</a>.
+          Ask is TypeScript with no runtime dependencies, under the MIT license.{" "}
+          <Link href="/ask/docs/what-is-ask">
+            <Book />
+            Documentation
+          </Link>{" "}
+          covers setup and requests, and the{" "}
+          <Link href="/ask/changelog">
+            <Changelog />
+            changelog
+          </Link>{" "}
+          lists every release. The code is on{" "}
+          <a href={REPO}>
+            <GitHub />
+            GitHub
+          </a>
+          .
         </p>
       </footer>
     </Page>

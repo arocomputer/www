@@ -1,5 +1,5 @@
-import { Ask } from "@/components/icons/ask";
-import { Diffuse } from "@/components/icons/diffuse";
+import { Ask } from "@/app/assets/icons/ask";
+import { Diffuse } from "@/app/assets/icons/diffuse";
 import type { RowItem } from "@/components/rows";
 
 /**

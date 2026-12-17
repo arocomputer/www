@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Checkmark } from "@/components/icons/checkmark";
-import { Clipboard } from "@/components/icons/clipboard";
+import { CopyIcon } from "./copy";
 import styles from "./copyable.module.css";
 
 const COPIED_MS = 1600;
@@ -77,10 +76,7 @@ export function Copyable({
         onClick={copy}
       >
         <code>{command}</code>
-        <span className={styles.icon}>
-          <Clipboard className={styles.clipboard} />
-          <Checkmark className={styles.checkmark} />
-        </span>
+        <CopyIcon copied={copied} />
       </span>
       <span className={styles.status} role="status">
         {copied ? "Copied" : ""}

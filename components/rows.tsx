@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Arrow } from "./icons/arrow";
+import { Arrow } from "@/app/assets/icons/arrow";
 import styles from "./rows.module.css";
 
 export type RowItem = {

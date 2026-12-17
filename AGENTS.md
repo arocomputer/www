@@ -29,7 +29,7 @@ Guides can drift. Check what they claim against the code before you lean on it.
 | Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                              |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                        |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                                |
-| Change the API or email           | `api/`, with its tests in `tests/api/` and `tests/email/`                                         |
+| Change the API or email           | `api/`, with its tests in `tests/`                                                                |
 | Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                                 |
 
 A page's folder holds everything only that page uses. Move something into
@@ -82,12 +82,14 @@ change them.
 
 ## Naming
 
-Name files for what they do, and never start one with a capital: lowercase for
-one word (`site.ts`, `page.tsx`, `page.module.css`) and camelCase for several
-(`unsubscribeLinks.ts`, `backLink.tsx`). That goes for components too; only the
-component itself is PascalCase (`components/page.tsx` exports `Page`). Keep the
-filenames Next.js and other tools require (`layout.tsx`, `wrangler.jsonc`).
-Writing slugs may use hyphens.
+Name files and folders with one lowercase word for what they are (`site.ts`,
+`back.tsx`, `server.tsx`, `page.module.css`). Name a drawing for what it draws,
+not the idea it stands for. Only when no single word says it, use camelCase
+(`copyable.tsx` is one word; `app/_notFound/` keeps the name Next.js gives the page it serves). That goes for
+components too; only the component itself is PascalCase (`components/page.tsx`
+exports `Page`). Keep the filenames Next.js and other tools require
+(`layout.tsx`, `not-found.tsx`, `wrangler.jsonc`, `open-next.config.ts`,
+Python's `test_*.py`). Writing slugs may use hyphens: they are URLs.
 
 Inside `app/`, Next.js reads some lowercase names as routes, so never give a
 component file one of its reserved names (`page`, `layout`, `loading`, `error`,

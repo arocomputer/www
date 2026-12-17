@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import logoDark from "@/app/assets/block/block.dark.svg";
-import logoLight from "@/app/assets/block/block.light.svg";
+import logoDark from "@/app/assets/block/dark.svg";
+import logoLight from "@/app/assets/block/light.svg";
 import styles from "./logo.module.css";
 
 /**

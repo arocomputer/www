@@ -62,14 +62,9 @@
 }
 
 .badge svg {
-  grid-area: 1 / 1;
   width: 22px;
   height: 22px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .install:hover .badge,
@@ -79,50 +74,6 @@
   filter: none;
   translate: 0 -50%;
   pointer-events: auto;
-}
-
-.clipboard {
-  transition:
-    opacity 260ms ease 90ms,
-    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 90ms,
-    filter 260ms ease 90ms;
-}
-
-.install[data-copied] .clipboard {
-  opacity: 0;
-  scale: 0.5;
-  filter: blur(2px);
-  transition:
-    opacity 180ms ease-in,
-    scale 220ms ease-in,
-    filter 180ms ease-in;
-}
-
-.checkmark {
-  opacity: 0;
-  scale: 0.6;
-  transition:
-    opacity 180ms ease-in,
-    scale 220ms ease-in;
-}
-
-.checkmark path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 0s 220ms;
-}
-
-.install[data-copied] .checkmark {
-  opacity: 1;
-  scale: 1;
-  transition:
-    opacity 120ms ease 80ms,
-    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms;
-}
-
-.install[data-copied] .checkmark path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 420ms cubic-bezier(0.65, 0, 0.35, 1) 120ms;
 }
 
 /* The tip by the cursor, over the icon only; follow() in install.tsx places it. */
@@ -194,20 +145,5 @@
   .badge {
     filter: none;
     transition: opacity var(--quick);
-  }
-
-  .clipboard,
-  .checkmark,
-  .install[data-copied] .clipboard,
-  .install[data-copied] .checkmark {
-    scale: 1;
-    filter: none;
-    transition: opacity var(--quick);
-  }
-
-  .checkmark path,
-  .install[data-copied] .checkmark path {
-    stroke-dashoffset: 0;
-    transition: none;
   }
 }

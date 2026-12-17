@@ -12,7 +12,7 @@ import zipfile
 
 
 class ToolTests(unittest.TestCase):
-    def test_offline_lookup_never_downloads_a_missing_tool(self):
+    def test_offline_lookup_never_downloads_a_notFound_tool(self):
         with patch('tools.Path.is_file', return_value=False), \
                 patch('tools.urllib.request.urlopen') as download:
             with self.assertRaisesRegex(FileNotFoundError, '--setup'):

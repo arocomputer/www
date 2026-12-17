@@ -7,3 +7,7 @@ next-env.d.ts
 worker-configuration.d.ts
 package-lock.json
 LICENSE
+
+# Verbatim Markdown from the Ask repository (scripts/sync.mjs).
+app/ask/docs/articles/
+app/ask/changelog/changelog.md

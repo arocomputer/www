@@ -8,8 +8,9 @@ import styles from "./film.module.css";
 /**
  * A looping 3D drawing, filmed: the homepage's plane. A
  * drawing gives `frame`, which says what's on screen at any moment of its
- * loop; Film plays it while half of it is in view, starting over each time
- * it comes back, and paints each frame into the same SVG elements rather than
+ * loop; Film plays it while half of it is in view, from `start` and then
+ * on from wherever it stopped, so it never jumps away from the frame on
+ * screen. It paints each frame into the same SVG elements rather than
  * re-rendering. Nothing is drawn while it's paused, out of view, or in a
  * hidden tab.
  *
@@ -96,7 +97,7 @@ export function Film({
   label: string;
   /** The loop's length, in seconds. */
   loop: number;
-  /** The moment shown before the script runs, and under reduced motion. */
+  /** The moment shown before the script runs and under reduced motion, and where playing starts. */
   start: number;
   frame: (t: number) => Frame;
   /** Seconds of loop per real second. */
@@ -134,7 +135,6 @@ export function Film({
         cancelAnimationFrame(id);
         if (!entry.isIntersecting) return;
         last = 0;
-        if (!pausedRef.current) clock.current = 0;
         id = requestAnimationFrame(tick);
       },
       { threshold: 0.5 },

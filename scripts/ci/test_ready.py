@@ -23,7 +23,7 @@ class GateTests(unittest.TestCase):
                 with self.subTest(name=name, state=state), self.assertRaises(ValueError):
                     verify(needs)
 
-    def test_malformed_selection_and_missing_jobs_are_rejected(self):
+    def test_malformed_selection_and_notFound_jobs_are_rejected(self):
         for build in ('false', None, 0):
             with self.subTest(build=build), self.assertRaises(ValueError):
                 verify(results(build))

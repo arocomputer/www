@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
-import signature from "@/app/assets/sig.svg";
+import signature from "./signature.svg";
 import { Page } from "@/components/page";
 import { Views } from "./views";
 import styles from "./manifesto.module.css";
@@ -60,7 +60,7 @@ function Mark({
  * that plane is and why it's there. Each highlight marks one belief: a tool
  * worth keeping, showing what happens, room to play, working in the open, and
  * listening. Its last paragraph ends on the line the fable is for, and it's
- * signed by Fischer Hunt: his name, then his signature (app/assets/sig.svg)
+ * signed by Fischer Hunt: his name, then his signature (signature.svg)
  * centred below on a small grid, in ink so it follows light and dark.
  */
 export default function Manifesto() {

@@ -117,7 +117,7 @@ file in.
 | `onPlane(plane, point)`              | a transform that lays text or an icon flat on a face                                                        |
 | `depthSort(items, boxOf)`            | paint order, back to front                                                                                  |
 
-Its tests are in `tests/drawing/isometric.test.mjs`.
+Its tests are in `tests/isometric.test.mjs`.
 
 ## Detail
 

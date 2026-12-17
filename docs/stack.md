@@ -42,13 +42,17 @@ with `@/`, as in `@/components/page`.
 - **`app/globals.css`**: the tokens (colours, greys, speeds, the underline) and
   the rules for using them. Components style themselves through `var()` and
   never hard-code a colour a token already names.
-- **`app/assets/`**: the block logo and favicons, the colour palette
-  (`colors.css`), and the Inter font with its licence.
+- **`app/assets/`**: images, icons and brand files more than one page uses: the
+  block logo and favicons in `block/`, the icons in `icons/`, the colour palette
+  (`colors.css`), and the Inter font with its licence. A file only one page
+  uses sits in that page's folder, like the manifesto's `signature.svg`.
 - **`components/`**: what every page shares, one component per file with its
-  CSS module beside it. `Page` is the column every page sits in, and it plays
-  the entrance when a page arrives.
-- **`components/icons/`**: drawn icons, one per file, named for what they show
-  (`ask.tsx` exports `Ask`). Draw an icon rather than typing a character like
+  CSS module beside it. `Page` provides the standard column. It shares
+  the staggered entrance in `entrance.module.css` with Ask guides, where
+  search and the contents stay in place while the article changes.
+- **`app/assets/icons/`**: drawn icons, one per file, named for what they show
+  (`ask.tsx` exports `Ask`). They are components rather than `.svg` files so
+  they take the text's colour. Draw an icon rather than typing a character like
   "→": the font's Latin subset lacks them, so each system would draw its own.
   Product marks are 16px outlines filling about 12.5 by 10 units with a 1.5
   stroke, so they read as one set.
@@ -56,7 +60,9 @@ with `@/`, as in `@/components/page`.
   addresses and `PAGES` in `site.ts`, and the list of papers in `papers.tsx`.
 - **`api/`**: host routing, the API, the download address, the Diffuse hub,
   and email.
-- **`tests/`**: the API, email, Worker routing, and page logic worth pinning.
+- **`tests/`**: the API, email, drawing and page logic worth pinning, one file
+  each; `tests/worker/` holds the Worker routing tests, which CI runs as their
+  own stage after the build.
 - **`.agents/skills/`**: skills every coding agent can run, such as the
   `isometric` drawing kernel the Ask page's drawings use
   ([AGENTS.md](../AGENTS.md#skills)).
@@ -84,3 +90,49 @@ the real Workers runtime. To act as the API host locally, see
 
 A paper is a page too: `app/papers/<slug>/page.tsx`, wrapped in `Paper`, with
 its entry in `utils/papers.tsx` so the homepage and `/papers` list it.
+
+## Ask documentation
+
+The public guides live in the Ask repository under `docs/`, and its changelog in
+`CHANGELOG.md`. Aro checks in a copy of both, so building the site needs neither
+a second checkout nor GitHub access. Edit them in Ask, never here. Keep the
+guides' level-one titles and plain level-two section names stable because links
+and search results use them.
+
+The Sync Ask workflow (`.github/workflows/ask.yml`) keeps the copy current.
+Every hour it runs `scripts/sync.mjs` against Ask's main branch. If anything
+changed, it opens or updates one pull request from `chore/sync-ask` and starts CI
+on it. Review the guides and changelog there, and merge to publish them. Run it
+at once from the Actions tab with "Run workflow". If it fails, Ask's main has a
+guide the site doesn't register or lacks one it does.
+
+To publish by hand, or to add a guide:
+
+1. For a new guide, register its filename, URL slug and title in
+   `utils/guides.ts` in reading order. This also puts the route in the sitemap.
+   The workflow copies only registered guides.
+2. From the site root, run `node scripts/sync.mjs /path/to/ask` with the Ask
+   checkout you want to publish. It copies the registered articles into
+   `app/ask/docs/articles/` and the changelog into
+   `app/ask/changelog/changelog.md`. Review those files before publishing,
+   including any uncommitted edits in the source checkout.
+3. Run `npm run dev` and open `/ask/docs`. The introduction should open.
+   Search for a changed heading with Cmd+K or Ctrl+K and follow the result
+   to its section. Check the guide links at the bottom and the inline links.
+   Return to Ask and verify its back link still leads where you came from.
+4. Run `./x build` to verify that the articles and `/ask/docs/search` render
+   at build time. Search downloads that static index on first use. Queries
+   stay in the browser.
+
+`app/ask/docs/articles.ts` renders trusted Markdown with Marked, maps relative
+guide links to the local routes and points source links back to GitHub.
+
+## Ask changelog
+
+`/ask/changelog` shows every section of Ask's `CHANGELOG.md` on one tree,
+synced as above. Releases are written there, in the shape the comment at the top
+of that file gives: a title line, an optional summary, then `### New` (orange),
+`### Improved` (blue) and `### Fixed` (yellow) lists. A non-empty `Unreleased`
+section shows first as "Next", in development. `parseChangelog` in
+`app/ask/changelog/releases.ts` reads it and throws on anything off that shape,
+so a sync that would lose a change fails its checks instead.

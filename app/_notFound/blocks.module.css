@@ -1,8 +1,8 @@
 /*
  * The 404's pile: a stage the size of the window, the blocks heaped along
  * its bottom, the note above it (notFound.module.css). Each block is the
- * logo's shape (a mask) filled with a quiet grey, or the colour a touch
- * lends it for a moment (blocks.tsx); one not yet dropped waits off screen.
+ * logo's shape (a mask) filled with a quiet grey, or, while lit, the colour
+ * it drew (blocks.tsx); one not yet dropped waits off screen.
  */
 .stage {
   position: fixed;
@@ -31,12 +31,12 @@
   will-change: transform;
 }
 
-.block[data-colour="orange"] {
+.block[data-lit][data-colour="orange"] {
   background: var(--orange);
 }
-.block[data-colour="blue"] {
+.block[data-lit][data-colour="blue"] {
   background: var(--blue);
 }
-.block[data-colour="yellow"] {
+.block[data-lit][data-colour="yellow"] {
   background: var(--yellow);
 }

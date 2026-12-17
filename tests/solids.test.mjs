@@ -2,7 +2,7 @@
 // without any error: paint order, and hidden faces.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { box, draw, lens } from "../../components/solids.ts";
+import { box, draw, lens } from "../components/solids.ts";
 
 const DEG = Math.PI / 180;
 const cameras = [-150, -110, -60, -20, 30, 80, 135, 170].flatMap((bearing) =>

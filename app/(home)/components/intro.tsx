@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import block from "@/app/assets/block/block.light.svg";
+import block from "@/app/assets/block/light.svg";
 import { PLAYED } from "@/utils/intro";
 import styles from "./intro.module.css";
 
@@ -30,7 +30,8 @@ const SETTLE = "cubic-bezier(0.16, 1, 0.3, 1)";
  * empty page, flickers like a light catching, in orange, blue, yellow and
  * orange again, then glides into its place at the top of the page, settling
  * into its own black or white, while the empty layer behind it fades away
- * and the page starts to enter top to bottom, as every page does. Render it
+ * and the page starts to enter top to bottom, as the first page of a visit
+ * does. Render it
  * before <Page>.
  *
  * <html data-intro> moves through "run" (the page held back) and "land" (the

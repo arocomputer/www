@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Arrow } from "./icons/arrow";
+import { usePathname } from "next/navigation";
+import { Arrow } from "@/app/assets/icons/arrow";
 import { PAGES } from "@/utils/site";
 import { cameFrom } from "@/utils/visits";
 import styles from "./page.module.css";
@@ -13,11 +13,8 @@ import styles from "./page.module.css";
  * not in `PAGES`, gets "Home". Needs `VisitTracker` in the layout.
  */
 export function BackLink() {
-  // Read once, when the page first draws; the server and a fresh load both see "Home".
-  const [from] = useState(() => {
-    const path = cameFrom();
-    return path && path in PAGES ? path : "/";
-  });
+  const path = cameFrom(usePathname());
+  const from = path && path in PAGES ? path : "/";
   return (
     <Link className={styles.back} href={from}>
       <Arrow className={styles.arrow} back />

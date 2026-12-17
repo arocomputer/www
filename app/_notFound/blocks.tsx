@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import block from "@/app/assets/block/block.404.svg";
+import block from "./block.svg";
 import styles from "./blocks.module.css";
 
 /**
  * The 404 page's pile: dozens of Aro's blocks, wearing 404 in place of
- * A, R, O (app/assets/block/block.404.svg), rain down along the bottom of
- * the window and heap up, in a quiet grey. Hover one, pick it up, or hit it
- * with a block you're holding or have thrown, and it turns orange, blue or
- * yellow at random, then fades back to grey once you let it be. Blocks
- * knocking into each other on their own stay grey. The window's edges are
+ * A, R, O (block.svg), rain down along the bottom of
+ * the window and heap up, in a quiet grey. Pick one up, or hit one hard
+ * with a block you're holding or have thrown, and it lights in its colour
+ * (orange, blue or yellow, drawn once per block, so it never changes hue),
+ * then fades back to grey once you let it be. Blocks knocking into each
+ * other on their own, or merely settling against a thrown one, stay grey. The window's edges are
  * the walls, so a block thrown high bounces off the top in view.
  *
  * Each block is a rigid hexagon, the block's own outline, so what you see is
@@ -23,6 +24,8 @@ import styles from "./blocks.module.css";
 const COLOURS = ["orange", "blue", "yellow"];
 /** How long a block keeps its colour after the last touch, before it fades. */
 const LIT_MS = 700;
+/** How fast a thrown block must be moving for its hits to light what it hits. */
+const HIT_SPEED = 2;
 
 /** The block's outline in its 600-unit artwork, and the middle it turns about. */
 const OUTLINE: [number, number][] = [
@@ -102,7 +105,6 @@ export function Blocks() {
       if (cancelled) return;
       const {
         Engine,
-        Query,
         Bodies,
         Body,
         Composite,
@@ -203,11 +205,12 @@ export function Blocks() {
         if (!el) return;
         el.dataset.colour ??=
           COLOURS[Math.floor(Math.random() * COLOURS.length)];
+        el.dataset.lit = "";
         clearTimeout(fades.get(el));
         fades.set(
           el,
           window.setTimeout(() => {
-            delete el.dataset.colour;
+            delete el.dataset.lit;
             fades.delete(el);
           }, LIT_MS),
         );
@@ -219,8 +222,8 @@ export function Blocks() {
       });
       Events.on(engine, "collisionStart", ({ pairs }) =>
         pairs.forEach(({ bodyA, bodyB }) => {
-          if (thrown.has(bodyA)) touch(bodyB);
-          if (thrown.has(bodyB)) touch(bodyA);
+          if (thrown.has(bodyA) && bodyA.speed > HIT_SPEED) touch(bodyB);
+          if (thrown.has(bodyB) && bodyB.speed > HIT_SPEED) touch(bodyA);
         }),
       );
       Events.on(engine, "afterUpdate", () =>
@@ -229,11 +232,6 @@ export function Blocks() {
           if (grab.body !== body && body.speed < 0.3) thrown.delete(body);
         }),
       );
-      const hover = () => {
-        const [body] = Query.point(bodies.filter(Boolean), mouse.position);
-        if (body) touch(body);
-      };
-      box.addEventListener("mousemove", hover);
 
       const resize = new ResizeObserver(() => {
         const now = box.getBoundingClientRect();
@@ -259,7 +257,6 @@ export function Blocks() {
         Engine.clear(engine);
         resize.disconnect();
         box.removeEventListener("mouseleave", drop);
-        box.removeEventListener("mousemove", hover);
       };
     })();
 

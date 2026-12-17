@@ -32,6 +32,33 @@
   translate: -4px 0;
 }
 
+/* Keep a footer drawing and its label on the same line and under one squiggle. */
+.page footer a:has(> svg) {
+  white-space: nowrap;
+}
+
+.page footer a > svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page footer a > svg {
+    transition: translate var(--glide);
+  }
+
+  .page footer a:is(:hover, :focus-visible) > svg {
+    translate: 0 -1px;
+  }
+}
+
 .title {
   margin-top: 40px;
   font-size: 17px;
@@ -40,42 +67,6 @@
 @media (max-width: 480px) {
   .page {
     padding-top: 64px;
-  }
-}
-
-.page > * {
-  animation: appear 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.page > :nth-child(2) {
-  animation-delay: 50ms;
-}
-.page > :nth-child(3) {
-  animation-delay: 100ms;
-}
-.page > :nth-child(4) {
-  animation-delay: 150ms;
-}
-.page > :nth-child(5) {
-  animation-delay: 200ms;
-}
-.page > :nth-child(n + 6) {
-  animation-delay: 250ms;
-}
-
-/* Defined here, not in globals.css: CSS Modules renames a module's animation
-   names, so a global keyframe of the same name would never be found. */
-@keyframes appear {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(6px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page > * {
-    animation: none;
   }
 }
 

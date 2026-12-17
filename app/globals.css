@@ -124,3 +124,32 @@ p a:hover {
     transition-duration: 0s !important;
   }
 }
+
+/* Between pages (components/page.tsx): the page being left fades out while
+   the new one plays its own entrance live underneath. Clicks pass through to
+   the new page while it does. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: page-out 180ms ease-out both;
+}
+
+::view-transition-new(.page-in) {
+  animation: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,23 +1,20 @@
 /**
- * Which page of this site the visitor came from, so a back link can name it.
- * Only the path is kept, never a query (the unsubscribe page's link carries a
- * token), and only in this tab's memory. `VisitTracker` keeps it current; read
- * it with `cameFrom()`.
+ * Keep the route to the current page in this tab's memory. Only pathnames
+ * belong here, since a query can contain an unsubscribe token.
  */
-let current: string | null = null;
-let from: string | null = null;
+const trail: string[] = [];
 
-/** The page the visitor was on before this one, or null if they arrived from elsewhere. */
-export function cameFrom() {
-  return from;
-}
-
-/** Call when the visitor is about to leave `current` for another page here. */
-export function leaving() {
-  from = current;
-}
-
-/** Call once a page has shown, with its path. */
+/** Returning to an earlier page restores its parent. Guides all lead back through Ask. */
 export function arrived(path: string) {
-  current = path;
+  if (path === "/") trail.length = 0;
+  if (path.startsWith("/ask/docs/")) path = "/ask";
+  const index = trail.indexOf(path);
+  if (index < 0) trail.push(path);
+  else trail.length = index + 1;
+}
+
+/** Read during render, before or after the tracker has recorded this page. */
+export function cameFrom(path: string) {
+  const index = trail.indexOf(path);
+  return index < 0 ? trail.at(-1) : trail[index - 1];
 }

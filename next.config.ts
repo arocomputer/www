@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
  */
 const config: NextConfig = {
   poweredByHeader: false,
+  // Bundle guides as strings. The Worker has no checkout to read at runtime.
+  turbopack: { rules: { "*.md": { type: "text" } } },
   // The dev-tools badge sits over the page on a phone; errors still show.
   devIndicators: false,
   // Let `next dev` be opened from another device by its Tailscale name

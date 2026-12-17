@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Ask } from "@/components/icons/ask";
+import { Ask } from "@/app/assets/icons/ask";
 import styles from "./preview.module.css";
 
 /**

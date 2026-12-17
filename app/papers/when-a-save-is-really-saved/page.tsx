@@ -1,7 +1,7 @@
 import { Figure } from "@/components/figure";
 import { Paper, paperMetadata } from "../components/paper";
-import { SaveInterruption } from "./components/saveInterruption";
-import { SaveSequence } from "./components/saveSequence";
+import { SaveInterruption } from "./components/interruption";
+import { SaveSequence } from "./components/sequence";
 
 const SLUG = "when-a-save-is-really-saved";
 

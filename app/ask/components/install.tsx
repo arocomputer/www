@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Checkmark } from "@/components/icons/checkmark";
-import { Clipboard } from "@/components/icons/clipboard";
+import { CopyIcon } from "./copy";
 import styles from "./install.module.css";
 
 const COPIED_MS = 1600;
@@ -67,7 +66,6 @@ export function Install({ command }: { command: string }) {
     <div
       ref={root}
       className={styles.install}
-      data-copied={copied || undefined}
       data-out={out || undefined}
       onPointerEnter={() => (hovering.current = true)}
       onPointerLeave={() => (hovering.current = false)}
@@ -90,8 +88,7 @@ export function Install({ command }: { command: string }) {
         onPointerMove={follow}
         onPointerLeave={leave}
       >
-        <Clipboard className={styles.clipboard} />
-        <Checkmark className={styles.checkmark} />
+        <CopyIcon copied={copied} />
       </button>
       <span ref={tip} className={styles.tip} aria-hidden="true">
         {copied ? "Copied" : "Click to copy"}

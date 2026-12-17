@@ -11,3 +11,8 @@
   margin-top: 72px;
   color: var(--muted);
 }
+
+/* Keep the email link with the words that introduce it. */
+.contact {
+  white-space: nowrap;
+}

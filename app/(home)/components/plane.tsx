@@ -73,40 +73,36 @@ function planeAt(t: number): Pose {
   };
 }
 
-/** Each part's pose at `t`, and how far it is through being fitted (0 lying, 1 on). */
+/** Each part's pose at `t`: lying, on its way, or fitted. */
 function partsAt(t: number) {
   const plane = planeAt(t);
   return PARTS.map((part, i) => {
     const fitted = carry(plane, part.pivot);
     const [start, length] = FITS[i];
     const k = clamp01((t - start) / length);
-    if (k <= 0) return { pose: part.lying, k };
-    if (k >= 1) return { pose: fitted, k };
+    if (k <= 0) return part.lying;
+    if (k >= 1) return fitted;
     const e = inOut(k);
     const lift = part.name.startsWith("screw") ? 1.4 : 2.6;
     return {
-      k,
-      pose: {
-        at: add(mixVec(part.lying.at, fitted.at, e), [
-          0,
-          0,
-          lift * Math.sin(Math.PI * e),
-        ]),
-        heading: mixAngle(part.lying.heading, fitted.heading, e),
-        pitch: mixAngle(part.lying.pitch, fitted.pitch, e),
-        roll: mixAngle(part.lying.roll, fitted.roll, e),
-      },
+      at: add(mixVec(part.lying.at, fitted.at, e), [
+        0,
+        0,
+        lift * Math.sin(Math.PI * e),
+      ]),
+      heading: mixAngle(part.lying.heading, fitted.heading, e),
+      pitch: mixAngle(part.lying.pitch, fitted.pitch, e),
+      roll: mixAngle(part.lying.roll, fitted.roll, e),
     };
   });
 }
 
-/** The plane's solids at `t`; the parts on their way in are lit. */
+/** The plane's solids at `t`. */
 function partSolids(t: number) {
-  return partsAt(t).flatMap(({ pose, k }, i) =>
+  return partsAt(t).flatMap((pose, i) =>
     posed(PARTS[i].solids, PARTS[i].pivot, pose).map((solid) => ({
       ...solid,
       part: true,
-      lit: k > 0 && k < 1,
     })),
   );
 }
@@ -178,8 +174,9 @@ export function Plane() {
     <Film
       label="A small wooden plane being put together on a workbench."
       loop={LOOP}
-      // The finished plane, before the script runs and under reduced motion.
-      start={12.4}
+      // The finished plane: shown before the script runs and under reduced
+      // motion, and where playing picks up, so the first frame doesn't jump.
+      start={16.4}
       // A little slower than real seconds, so each step reads.
       pace={0.8}
       frame={frame}

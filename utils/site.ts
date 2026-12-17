@@ -1,3 +1,5 @@
+import { guidePath, guides } from "./guides";
+
 /** Facts about Aro that more than one page states. */
 export const SITE_URL = "https://aro.computer";
 export const GITHUB_URL = "https://github.com/arocomputer";
@@ -12,6 +14,10 @@ export const LEGAL_ENTITY = "Fischer Hunt, doing business as Aro Computer Co.";
 export const PAGES: Record<string, string> = {
   "/": "Home",
   "/ask": "Ask",
+  "/ask/changelog": "Changelog",
+  ...Object.fromEntries(
+    guides.map(({ slug, title }) => [guidePath(slug), title]),
+  ),
   "/manifesto": "Manifesto",
   "/papers": "Papers",
   "/papers/when-a-save-is-really-saved": "When a save is really saved",
