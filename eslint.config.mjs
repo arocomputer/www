@@ -3,7 +3,14 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist/**", ".wrangler/**", "worker-configuration.d.ts"]),
+  globalIgnores([
+    "dist/**",
+    ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
+    "next-env.d.ts",
+    "worker-configuration.d.ts",
+  ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

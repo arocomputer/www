@@ -13,10 +13,11 @@
 # testing
 /coverage
 
-# astro / wrangler
+# next / opennext / wrangler
 /dist/
-/.astro/
+/.open-next/
 /.wrangler/
+next-env.d.ts
 worker-configuration.d.ts
 
 # production
@@ -49,7 +50,9 @@ __pycache__/
 # Checksum-pinned workflow tooling
 /target/infra-tools/
 
-.claude/
+# Agents' local state; their shared skills live in .agents/skills.
+.claude/*
+!.claude/skills
 .codex/
 .opencode/
 .pi/

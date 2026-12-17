@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Dummy configuration is set before imports; every provider request is intercepted.
 process.env.RESEND_API_KEY = "test-sending-key";
 process.env.RESEND_CONTACTS_API_KEY = "test-contacts-key";
 process.env.CONTACT_FROM = "sender@example.invalid";
 process.env.MARKETING_POSTAL_ADDRESS = "Example sender address";
 process.env.UNSUBSCRIBE_SECRET = "test-only-unsubscribe-secret";
 
-const { sendCampaign } = await import("../../src/server/email/campaign.ts");
+const { sendCampaign } = await import("../../api/email/campaign.ts");
 const { prepareMarketingEmail, sendMarketingEmail } =
-  await import("../../src/server/email/marketing.ts");
+  await import("../../api/email/marketing.ts");
 const text = "Update. {{unsubscribe_url}} {{postal_address}}";
 
 test("campaign preview reads subscribed recipients without sending a probe email", async (t) => {

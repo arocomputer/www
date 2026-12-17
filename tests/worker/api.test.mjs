@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-// api.aro.computer's contract, called on the Worker directly with no secrets set.
-const { default: worker } = await import("../../src/worker.ts");
+// api.aro.computer's contract and host routing, called directly with no secrets
+// set. The website is a stand-in that echoes the path it was asked for.
+const { routeRequest } = await import("../../api/hosts.ts");
+const site = async (request) =>
+  new Response(`site ${new URL(request.url).pathname}`);
 const API = "api.localhost";
 
 /** Send one request to the Worker; headers come back as a lowercase-keyed object. */
@@ -12,7 +15,7 @@ async function request(
   body,
   headers = {},
 ) {
-  const response = await worker.fetch(
+  const response = await routeRequest(
     new Request(`https://${host}${path}`, {
       method,
       body,
@@ -20,6 +23,7 @@ async function request(
       headers: { host, ...headers },
     }),
     {},
+    site,
   );
   const text = await response.text();
   return {
@@ -35,7 +39,6 @@ async function page(path, host, method) {
   return { response, body: response.text };
 }
 
-/** Headers measured on the live host; HSTS is the Worker's own value. */
 const BASELINE_HEADERS = {
   "cache-control": "no-store",
   "referrer-policy": "no-referrer",
@@ -102,7 +105,6 @@ test("anything else is a JSON 404 for every method, never a page, asset, or redi
     assert.equal(head.response.statusCode, 404, `HEAD ${path}`);
     assert.equal(head.body, "");
   }
-  // Only GET and HEAD read the identity and robots policy.
   assert.equal((await request("/", API, "POST")).statusCode, 404);
   assert.equal((await request("/robots.txt", API, "POST")).statusCode, 404);
 });
@@ -127,7 +129,6 @@ test("unsubscribe GET links open the website confirmation", async () => {
 });
 
 test("one-click POSTs reach the unsubscribe endpoint directly", async () => {
-  // An invalid test token can never change consent, with or without local credentials.
   const response = await request(
     "/unsubscribe?token=test-only",
     API,
@@ -142,6 +143,18 @@ test("one-click POSTs reach the unsubscribe endpoint directly", async () => {
   assert.equal(unsupported.headers.allow, "GET, HEAD, POST");
 });
 
+test("older emails' one-click links on the website host reach the endpoint, not the site", async () => {
+  const response = await request(
+    "/api/unsubscribe?token=test-only",
+    "aro.computer",
+    "POST",
+    "List-Unsubscribe=One-Click",
+  );
+  assert.ok([400, 503].includes(response.statusCode));
+  assert.notEqual(response.text, "site /api/unsubscribe");
+  assertBaselineHeaders(response, "POST aro.computer/api/unsubscribe");
+});
+
 test("the Diffuse hub is mounted under /diffuse with the shared headers", async () => {
   const { response, body } = await page("/diffuse/health", API);
   assert.equal(response.statusCode, 200);
@@ -151,7 +164,6 @@ test("the Diffuse hub is mounted under /diffuse with the shared headers", async 
   assert.equal(head.response.statusCode, 200);
   assert.equal(head.body, "");
 
-  // The preview has no webhook secret (503); a configured one rejects this unsigned POST (401).
   const webhook = await request(
     "/diffuse/github/webhook",
     API,
@@ -168,11 +180,13 @@ test("the Diffuse hub is mounted under /diffuse with the shared headers", async 
   assertBaselineHeaders(setup, "GET /diffuse/github/setup");
 });
 
-test("www redirects to the apex and other hosts hold no website yet", async () => {
+test("www redirects to the apex; every other host is the website", async () => {
   const www = await request("/writings?from=old", "www.aro.computer");
   assert.equal(www.statusCode, 308);
   assert.equal(www.headers.location, "https://aro.computer/writings?from=old");
-  const site = await request("/");
-  assert.equal(site.statusCode, 404);
-  assert.equal(site.headers["x-content-type-options"], "nosniff");
+  for (const host of ["aro.computer", "diffuse.aro.computer"]) {
+    const site = await request("/privacy", host);
+    assert.equal(site.text, "site /privacy", host);
+    assert.equal(site.headers["x-content-type-options"], "nosniff", host);
+  }
 });

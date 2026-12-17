@@ -1,44 +1,65 @@
 # Security
 
-Report suspected credential exposure or a vulnerability privately to
-security@aro.computer (or support@aro.computer). Include the affected revision, reproduction steps, and
-impact. Do not place credentials, subscriber data, or exploit details in a public
-issue. Do not send real email or change production data while reproducing a bug.
+Found a vulnerability, or think a credential leaked? Please tell us privately at
+security@aro.computer (support@aro.computer works too). Include the affected
+revision, how to reproduce it, and what impact you think it has.
 
-## Responsible disclosure
+Please don't put credentials, subscriber data, or exploit details in a public
+issue. And while you're reproducing something, don't send real email or change
+production data.
 
-We will not pursue or support legal action against researchers who act in good
+## What's in scope
+
+- `aro.computer` and `diffuse.aro.computer`: the website.
+- `api.aro.computer`: the API, including the Diffuse hub and unsubscribe.
+- This repository, and Aro-maintained software such as Ask and Diffuse.
+
+Anything else, including other `aro.computer` hostnames that aren't listed here,
+isn't covered. Some of those used to be ours and may not be anymore.
+
+## Safe harbor
+
+We won't pursue or support legal action against researchers who act in good
 faith, follow this policy, avoid privacy violations and service disruption, and
 give us reasonable time to respond before disclosing publicly. This authorizes
-bounded research on Aro-operated websites, Aro-maintained software including
-Diffuse, and systems Aro operates; it cannot authorize testing a third party's
-systems or bind another party to this safe harbor.
+bounded research on the systems listed above. It can't authorize testing a third
+party's systems, and it can't bind anyone else to this safe harbor.
 
-Use accounts and data you control and test software locally where possible. Do
-not perform denial-of-service testing, social engineering, or physical attacks.
-Stop if you unexpectedly encounter another person's private information and
-report the issue without copying more than necessary to demonstrate it. Reports
-should describe a confidentiality, integrity, or availability impact; automated
-scanner output alone may not establish one. Contact us to arrange protected
-sharing before sending sensitive reproduction material.
+To stay inside it:
 
-We will acknowledge reports within five business days, provide investigation
-updates, and let the reporter know when an issue is resolved. We credit a report
-only with the reporter's permission.
+- Use accounts and data you control, and test software locally where you can.
+- No denial-of-service testing, social engineering, or physical attacks.
+- If you come across someone else's private information, stop and report it.
+  Don't copy more than you need to show the problem.
+- Show a real confidentiality, integrity, or availability impact. Automated
+  scanner output on its own may not establish one.
+- If your reproduction includes sensitive material, contact us first so we can
+  arrange a protected way to share it.
 
-## Repository safeguards
+## What to expect from us
 
-The Worker owns runtime credentials. CI builds and PR tests need no email or
-Cloudflare secrets. The Production environment scopes the deployment token to
-the upload step; repository automation uses minimal job permissions and pinned
-actions. Privileged maintenance executes trusted default-branch code and reads
-run metadata, never contributor code or artifacts.
+We'll acknowledge your report within five business days, keep you posted while
+we investigate, and tell you when it's fixed. We'll credit you only if you want
+us to.
 
-The required checks scan repository history for secrets, validate workflow syntax
-and security, and verify affected source. Full builds audit the locked npm tree;
-weekly health runs audit and build even when no code changes. Review dependency
-advisories and retain the compatible fflate patch until upstream resolves it.
+## How the repository protects itself
 
-See [Deployment](docs/operations.md) for permissions, environments, failure
-reporting, and activation. Passing checks cannot guarantee the absence of every
-vulnerability; maintainers must review changes and restrict production access.
+- **Secrets stay on the Worker.** Runtime credentials live only on the Cloudflare
+  Worker. CI builds and PR tests need no email or Cloudflare secrets.
+- **Deploys are locked down.** The `Production` environment hands the deploy
+  token only to the upload step, and only after an authorized merge to `main`.
+  Automation runs with minimal job permissions and pinned actions.
+- **Untrusted code never runs privileged.** Privileged maintenance runs trusted
+  default-branch code and reads only run metadata, never contributor code or
+  artifacts.
+- **Every change is checked.** Required checks scan the full history for secrets,
+  validate workflow syntax and security, and verify the source that changed. Full
+  builds audit the locked npm tree, and a weekly health run audits and builds even
+  when nothing changed. Review dependency advisories as they come in.
+
+The details (permissions, environments, failure reporting, and how protections
+get switched on) are in
+[Operations](docs/operations.md#repository-protections).
+
+Passing checks can't prove there are no vulnerabilities. Maintainers still need
+to review changes and keep production access tight.

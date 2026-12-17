@@ -3,7 +3,6 @@
 set -eu
 cd "$(dirname "$0")"
 
-# Describe the finite command contract, including separately prepared inputs.
 usage() {
     cat <<'EOF'
 Usage: ./x [setup|check|format|lint|typecheck|test|build|worker|workflows|infra|help]

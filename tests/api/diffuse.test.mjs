@@ -3,7 +3,7 @@ import test from "node:test";
 import { createHmac } from "node:crypto";
 
 const { diffuseResponse, verifyGitHubSignature } =
-  await import("../../src/server/diffuse.ts");
+  await import("../../api/diffuse.ts");
 
 // GitHub's documented example, recomputed here rather than trusted as a constant.
 const SECRET = "It's a Secret to Everybody";

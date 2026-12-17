@@ -1,39 +1,35 @@
 # Operations
 
-## Deployment and redirects
+The API, email, deploying, and CI. How the pieces fit together, from a request
+to a page, is in [The stack](stack.md).
 
-One Cloudflare Worker, `aro` (`src/worker.ts`), serves `aro.computer`, its
-subdomains, and Aro's API at `api.aro.computer`. The API host answers a JSON
-identity at `/`, excludes crawlers with its own robots policy, serves one-click
-unsubscribe at `/unsubscribe` and the [Diffuse hub](#diffuse-hub) under `/diffuse`,
-and returns a JSON error for every other path. `www` redirects to the apex. The
-website is being rebuilt: until a new site is wired into the Worker, every other
-request answers 404. The `e`, `diffuse`, and `wove` hostname bindings in
-`wrangler.jsonc` are kept so old links stay on Aro's domain.
+## Deployment
 
-Before deploying a new site, it must provide `aro.computer/unsubscribe`, the
-branded confirmation page that the API's unsubscribe GET redirects to (see
-[Subscriptions and campaigns](#subscriptions-and-campaigns)).
+One Cloudflare Worker, `aro`, serves the website and the API; how a request
+finds its way is in [The stack](stack.md#a-requests-path).
 
-Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue, validate the
-code, and check that the source commit is still current before uploading. This
-last check is not atomic across GitHub and Cloudflare. The `Production` environment
-requires `CLOUDFLARE_API_TOKEN` (Worker edit access) and `CLOUDFLARE_ACCOUNT_ID`.
-Never deploy directly from a workstation, agent, or temporary release directory.
-Production publishing runs exclusively in GitHub Actions after an authorized PR
-merge to `main`. Do not run `wrangler deploy`, `npm run deploy`, or equivalent
-publishing commands locally. Use local builds and previews for verification;
-let the Deploy workflow publish the reviewed commit.
+Merging to `main` runs `.github/workflows/deploy.yml`. Deploys queue up, validate
+the code, and check that the commit is still the latest before uploading. That
+last check isn't atomic across GitHub and Cloudflare. The `Production`
+environment needs `CLOUDFLARE_API_TOKEN` (Worker edit access) and
+`CLOUDFLARE_ACCOUNT_ID`.
 
-Before release, run `./x check`. Builds need no runtime email credentials. The API custom domain in `wrangler.jsonc`
-provisions its DNS binding and certificate when deployed; it uses the same Worker
-runtime, secrets, and unsubscribe keyring as the rest of the Worker.
+**Never deploy from a workstation, an agent, or a temporary release directory.**
+Production publishing happens only in GitHub Actions, after an authorized PR
+merge to `main`. Don't run `wrangler deploy`, `npm run deploy`, or anything
+equivalent locally. Build and preview locally to check your work, and let the
+Deploy workflow publish the reviewed commit.
+
+Before a release, run `./x check`. Builds don't need any email credentials. The
+API's and the download address's custom domains in `wrangler.jsonc` set up
+their DNS and certificates when deployed, and they share the Worker's runtime,
+secrets, and unsubscribe keyring.
 
 ### Diffuse hub
 
-`src/server/diffuse.ts` serves Diffuse's hosted GitHub App surface under `/diffuse`
-on the API host. Only what works without storage or App credentials exists. Answers
-are JSON with the API headers, except the two redirects:
+`api/diffuse.ts` serves Diffuse's hosted GitHub App surface under `/diffuse` on
+the API host. Only the parts that work without storage or App credentials exist
+so far. Answers are JSON with the API headers, except for the two redirects:
 
 | Route                                    | Behavior                                                                                                                     |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -42,114 +38,146 @@ are JSON with the API headers, except the two redirects:
 | `GET /diffuse/github/setup`, `/callback` | `302` to `https://diffuse.aro.computer/`, dropping the query so an OAuth `code` is never forwarded or logged                 |
 | anything else                            | `404 {"error":"Not found"}`; other methods on known routes get `405` with `Allow`                                            |
 
-Without `DIFFUSE_WEBHOOK_SECRET` the webhook answers `503 {"error":"not configured"}`
-and verifies nothing. Verified events are acknowledged and discarded: there is no
-storage, so processing and deduplication on `X-GitHub-Delivery` are not built. The
-setup and callback URLs are placeholders. Handlers never log bodies, signatures, or
-secrets.
+Without `DIFFUSE_WEBHOOK_SECRET`, the webhook answers
+`503 {"error":"not configured"}` and verifies nothing. Verified events are
+acknowledged and thrown away: there's no storage yet, so processing and
+deduplication on `X-GitHub-Delivery` aren't built. The setup and callback URLs are
+placeholders. Handlers never log bodies, signatures, or secrets.
 
-The GitHub App is not registered yet. To go live, the owner generates the secret
-(`openssl rand -base64 32`), enters it in the App's webhook settings, and sets the
-same value on Worker `aro` with `npx wrangler secret put DIFFUSE_WEBHOOK_SECRET`.
-Verify with a `ping` delivery from the App's settings: expect `200` in GitHub's
-delivery log. Until then the webhook answers 503.
+The GitHub App isn't registered yet. To go live:
+
+1. The owner generates a secret: `openssl rand -base64 32`.
+2. Enter it in the App's webhook settings.
+3. Set the same value on Worker `aro`:
+   `npx wrangler secret put DIFFUSE_WEBHOOK_SECRET`.
+4. Send a `ping` delivery from the App's settings and expect `200` in GitHub's
+   delivery log.
+
+Until then, the webhook answers 503.
 
 ## Local checks
 
-`./x check` runs formatting, workflow policy, infrastructure tests, lint, types,
-the API and email tests, a dry-run Worker bundle (`./x build`), and the Worker
-contract tests (`./x worker`). The Worker tests call `src/worker.ts` directly with
-no secrets set, so they need no running server; their assertions expect that
-configuration. For manual checks, run `npx wrangler dev` and send the Host header
-explicitly, for example `curl -i -H 'Host: api.localhost:8787' http://localhost:8787/`.
-An API-host request must return the API response or JSON error.
+`./x check` runs formatting, workflow policy, the CI tooling's tests, lint, types,
+the API and email tests, the production build with a dry-run Worker bundle
+(`./x build`), and the Worker routing tests (`./x worker`).
+
+The Worker tests call `routeRequest` in `api/hosts.ts` directly, with no secrets
+set and a stand-in website. That means they need no build and no running server,
+and their assertions expect exactly that setup.
+
+To poke at it by hand, build once (`npm run build`), then run `npx wrangler dev`.
+Heads up: `wrangler dev` replaces the Host header with its own, so every request
+looks like the website. To act as the API host, run a second copy with
+`npx wrangler dev --port 8788 --local-upstream api.localhost`. An API-host request
+must come back as the API response or a JSON error.
 
 API responses send `X-Robots-Tag: noindex, nofollow`, and the API host's own
 `/robots.txt` disallows everything.
 
 ## Release verification and recovery
 
-After an authorized merge, follow the Deploy workflow for that exact main commit.
-Check that the upload step ran: a superseded commit can finish successfully while
-skipping publication. Confirm the current deploy in Cloudflare, then check the
-affected route and any changed redirect or API response.
-A green local build alone does not confirm publication.
+After an authorized merge, follow the Deploy workflow for that exact `main`
+commit:
 
-If deployment fails, inspect the failed step before retrying. A validation or
-credential failure needs its cause resolved; a superseded revision should give
-way to the newer main deployment. If published application code needs reverting,
-prepare a focused revert through the same review and authorized-merge workflow
-and let Actions publish the new main commit. Re-running an old workflow does not
-bypass the current-source guard. Do not use a local deploy as a recovery shortcut.
+1. Check that the upload step actually ran. A superseded commit can finish green
+   while skipping publication.
+2. Confirm the current deploy in Cloudflare.
+3. Check the affected route, plus any redirect or API response you changed.
+
+A green local build alone doesn't prove anything was published.
+
+If a deploy fails, read the failed step before retrying. A validation or
+credential failure needs its cause fixed; a superseded revision should just give
+way to the newer `main` deploy. If published code needs reverting, prepare a
+focused revert through the same review and authorized-merge workflow, and let
+Actions publish the new `main` commit. Re-running an old workflow doesn't get
+around the current-source guard, and a local deploy is never a recovery shortcut.
 
 ## Repository protections
 
-Keep the required check names `Build and test` and `Scan for secrets`. CI selects
-checks and evaluates their results using trusted base-commit helpers, separate
-from the runner executing candidate code. Selection reads both sides of renames
-from the exact event commits. Failures, cancellations, and unexpected skips fail
-the final gate. Repository quality always runs; prose-only changes can skip the
-build. Manual and scheduled health runs select all checks.
+Keep the required check names `Build and test` and `Scan for secrets`.
 
-Policy changes from forks and outside contributors fail closed. Same-repository
-PRs from owners, members, and collaborators may change policy for review. The
-automation exception permits Dependabot updates to package manifests, lockfiles,
-and Actions pins. See [Dependency updates](#dependency-updates).
+- CI selects checks and judges their results with trusted helpers from the base
+  commit, kept apart from the runner executing the candidate code.
+- Selection reads both sides of renames from the exact event commits.
+- Failures, cancellations, and unexpected skips fail the final gate.
+- Repository quality always runs. Prose-only changes can skip the build. Manual
+  and scheduled health runs select every check.
+
+Product code is the site and API at the root (`app/`, `components/`, `utils/`,
+`api/`, `public/`, `worker.ts`, `env.d.ts`) plus `docs/` and `tests/`. Changes to
+anything else are policy changes. Those fail closed for forks and outside
+contributors. Same-repository PRs from owners, members, and collaborators may
+change policy for review. The one automation exception lets Dependabot update
+package manifests, lockfiles, and Actions pins (see
+[Dependency updates](#dependency-updates)).
 
 The secret scanner uses checksum-pinned Gitleaks with trusted rules, no candidate
-ignore file, and full history. PR jobs receive no production secrets or persistent
-checkout credentials. Workflow tools are installed with checksum verification by
-`python3 scripts/ci/workflows.py --setup` and tested by `./x infra`.
+ignore file, and full history. PR jobs get no production secrets and no
+persistent checkout credentials. `python3 scripts/ci/workflows.py --setup`
+installs the workflow tools with checksum verification, and `./x infra` tests
+them.
 
-Check names and `.github/ruleset.json` do not establish active
-GitHub protections. An administrator must verify the live rulesets, authenticated
+Check names and `.github/ruleset.json` don't turn on GitHub protections by
+themselves. An administrator has to verify the live rulesets, authenticated
 trusted workflows, code-owner review, approval requirements, and bypass policy.
-Do not represent repository configuration as proof of deployed protection.
+Never present repository config as proof that a protection is actually deployed.
 
-`Infrastructure report` runs trusted main tooling after CI health/deploy runs.
-It does not execute PR artifacts. A bot-owned issue per workflow opens on failure
-and closes on recovery; healthy runs stay quiet. Forks, PR runs, cancelled runs,
-and superseded revisions/attempts do not change incidents. GitHub Issues must be
-available. Preserve this boundary when changing automation.
+`Infrastructure report` runs trusted `main` tooling after CI health and deploy
+runs; it never executes PR artifacts. On failure it opens one bot-owned issue per
+workflow, and closes it on recovery. Healthy runs stay quiet. Forks, PR runs,
+cancelled runs, and superseded revisions or attempts don't change incidents.
+GitHub Issues must be available. Keep this boundary when you change automation.
 
 ## Dependency updates
 
-Dependabot opens one weekly pull request for dependency and GitHub Actions updates. Review changes and required checks before merging.
+Dependabot opens one weekly pull request for dependency and GitHub Actions
+updates. Review the changes and required checks before merging.
 
 TypeScript stays on `~6.0.3` while typescript-eslint requires `>=4.8.4 <6.1.0`.
-Dependabot ignores TypeScript `>=6.1.0` until that peer requirement supports newer
-versions; review the ignore rule when upgrading typescript-eslint.
+Dependabot ignores TypeScript `>=6.1.0` until that peer requirement allows newer
+versions. Revisit the ignore rule when you upgrade typescript-eslint.
+
+OpenNext pins a minimum Wrangler version (currently 4.160.1). Upgrade the two
+together.
 
 ## Changes and release authority
 
-Branch from `origin/main`, describe final behavior and validation, and retain
-accurate attribution. Open PRs only when requested. Do not push to main,
-force-push, bypass checks, merge, or send campaigns without authorization.
-Direct Cloudflare deployment is prohibited; deployment belongs to GitHub Actions.
-Runtime secrets are set with `wrangler secret put`, never committed or included
-in screenshots or logs. Preserve the historical Durable Object migration entries
-in `wrangler.jsonc`; they retire the old rate limiter in deployed environments.
+- Branch from `origin/main`, describe the final behaviour and how you checked it,
+  and keep attribution accurate.
+- Open PRs only when asked.
+- Don't push to `main`, force-push, bypass checks, merge, or send campaigns
+  without authorization.
+- Deploying to Cloudflare directly is off-limits; deploys belong to GitHub
+  Actions.
+- Runtime secrets are set with `wrangler secret put`. Never commit them or let
+  them show up in screenshots or logs.
+- Keep the historical Durable Object migration entries in `wrangler.jsonc`. They
+  retire the old rate limiter in deployed environments.
 
 ## Contact and email
 
-Aro takes questions by email at `mailto:contact@aro.computer`. There is no
-contact form or public contact endpoint. Marketing email and unsubscribe use Resend.
+Questions come in by email at `mailto:contact@aro.computer`. There's no contact
+form and no public contact endpoint. Marketing email and unsubscribe go through
+Resend.
 
 ### Configuration
 
 The email code reads these from the Worker's environment (the unsubscribe
-endpoint) or the shell (campaign scripts). Builds require none of these credentials.
-API keys and unsubscribe keys are secrets; addresses and origins are configuration.
-The sender and reply addresses have defaults in `wrangler.jsonc`.
+endpoint) or the shell (campaign scripts). Builds need none of them. API keys and
+unsubscribe keys are secrets; addresses and origins are just configuration. The
+sender and reply addresses have defaults in `wrangler.jsonc`.
 
-For an isolated Worker test, copy only the needed example values into a
-git-ignored `.dev.vars` and run `npx wrangler dev`. Use test-service credentials
-and set `SITE_URL=http://localhost:8787` and `API_URL=http://api.localhost:8787`
-so test links stay local. Restart it after changing configuration.
-Wrangler can load root `.env` or `.dev.vars` during development and builds;
-do not assume those files isolate secrets from the build process. Keep real
-credentials out of Git and build environments. In production, provision secret
-values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
+To test the Worker in isolation, copy only the values you need from the example
+into a git-ignored `.dev.vars` and run `npx wrangler dev`. Use test-service
+credentials, and set `SITE_URL=http://localhost:8787` and
+`API_URL=http://api.localhost:8787` so test links stay local. Restart after you
+change configuration.
+
+Wrangler can load a root `.env` or `.dev.vars` during development and builds, so
+don't assume those files keep secrets away from the build. Keep real credentials
+out of Git and build environments. In production, set secret values with
+`npx wrangler secret put NAME`, never in `vars` or logs.
 
 | Variable                       | Purpose                                                              |
 | ------------------------------ | -------------------------------------------------------------------- |
@@ -167,71 +195,92 @@ values with `npx wrangler secret put NAME`; never put them in `vars` or logs.
 
 ### Subscriptions and campaigns
 
-`src/server/email/` owns recipient-specific marketing messages, campaign
-iteration, authenticated unsubscribe links, and the one-click endpoint
-(`endpoint.ts`). Nothing adds subscribers
-now; campaigns go to the existing list. The list key should have only
-the contact permissions it needs; do not give the public sending key broader
-permissions for convenience.
+`api/email/` owns recipient-specific marketing messages, campaign iteration,
+authenticated unsubscribe links, and the one-click endpoint (`endpoint.ts`).
+Nothing adds subscribers right now; campaigns go to the existing list. Give the
+list key only the contact permissions it needs, and don't widen the public
+sending key's permissions for convenience.
 
-Campaigns include only contacts whose `unsubscribed` field is explicitly false.
-Each recipient gets an individual message with encrypted unsubscribe tokens in its headers.
-Every provided HTML or text body must include `{{unsubscribe_url}}` and
-`{{postal_address}}`. Missing required configuration or placeholders prevents
-sending. Campaign requests are spaced by 600ms.
+How campaigns behave:
+
+- They include only contacts whose `unsubscribed` field is explicitly false.
+- Each recipient gets their own message, with encrypted unsubscribe tokens in its
+  headers.
+- Every HTML or text body must include `{{unsubscribe_url}}` and
+  `{{postal_address}}`. Missing configuration or placeholders stop the send.
+- Requests are spaced 600ms apart.
 
 Review the recipient list and template before a real campaign. The campaign
-preview must validate without sending a message. Sending requires explicit
-user authorization.
+preview must validate without sending anything. **Sending needs explicit
+authorization from the owner.**
 
-`aro.computer/unsubscribe` is the branded confirmation flow; it belongs to the
-website, which must rebuild it (POST the token, show a success screen only with a
-valid receipt).
-`api.aro.computer/unsubscribe` supports one-click unsubscribe. New email headers
-use that URL; `API_URL` can override its origin in isolated test environments.
-Previously delivered `aro.computer/api/unsubscribe` links no longer reach the
-handler: the website has no `/api` namespace, so a GET redirects home and a POST
-is a 404. Mail providers must not need to follow a POST redirect, so keep the API
-host serving `/unsubscribe` for as long as delivered emails must work.
-A safe GET on the API endpoint opens the branded confirmation on the website. Success screens require a receipt tied to the token;
-changing a query string alone must not imply a successful unsubscribe.
+### Unsubscribing
 
-A one-click POST needs only its authenticated URL, with no session, redirect, or
-extra confirmation. It returns an empty HTTP 200 only after Resend accepts the
-idempotent opt-out update. Missing configuration, provider errors, timeouts, and
-network failures return an empty 503 with `Retry-After: 60`; invalid/missing tokens
-return an empty 400 when configured. A 503 never claims consent changed. Providers
-may retry the same URL; actual retry schedules depend on the provider. Failures
-log only a generic reason or HTTP status, never tokens, addresses, credentials,
-or provider response bodies. Monitor these Worker errors and investigate repeated
-failures; no durable retry queue is maintained. The branded error page should keep the
-valid token and offer another POST, with email support as a fallback. GET never
-changes consent. The branded page must send `Referrer-Policy: no-referrer` and
-disable caching so navigation does not disclose its bearer token.
+There are two ways out, and both must keep working:
 
-New links use randomized, versioned AES-256-GCM tokens (`v1`), with a dedicated key
-derived from `UNSUBSCRIBE_SECRET` and an authenticated version context. Decoding
-the URL reveals ciphertext rather than an address. Tokens and receipts have no
-expiry so old messages remain usable. Keep `UNSUBSCRIBE_SECRET` unchanged for the
-initial rollout: verification still accepts already-issued base64url/HMAC tokens
-and their receipts, but no new readable tokens are minted. Previously delivered
-legacy links still expose their original address; encryption cannot retract
-copies in mailboxes, logs, or browser history. All unsubscribe URLs remain bearer
-capabilities and should be excluded from request/analytics logs.
+- **`aro.computer/unsubscribe`** is the branded confirmation page on the website
+  (`app/unsubscribe`). Opening it changes nothing, because email scanners and
+  link prefetchers open links. Its form POSTs the token, and it shows success
+  only with a valid receipt tied to that token. Changing the query string alone
+  must never look like a successful unsubscribe. On an error it keeps the valid
+  token and offers another POST, with email support as a fallback. The page sends
+  `Referrer-Policy: no-referrer` and turns off caching, so navigation can't leak
+  its bearer token.
+- **`api.aro.computer/unsubscribe`** is one-click unsubscribe, and new email
+  headers use it (`API_URL` can point it elsewhere in test environments). A safe
+  GET there sends people to the branded page above.
 
-Generate high-entropy keys with `openssl rand -base64 32`. Before rotating the
-current secret, add its exact value to the comma-separated Worker secret
-`UNSUBSCRIBE_PREVIOUS_SECRETS`, retaining any older keys, and configure the same
-keyring for campaign tools. Then set the new `UNSUBSCRIBE_SECRET` on both the
-Worker and campaign environment. Old keys are verification-only; new tokens and
-receipts always use the current key. Since links do not expire, removing any
-retained key invalidates links/receipts that depend on it. Keep all unrevoked keys
-for as long as their messages must work. A compromised key must be removed even
-though its links will stop working; provide the email support fallback and new
-links where appropriate. Never mint more links with a compromised key.
+Old `aro.computer/api/unsubscribe` links no longer reach the handler: the website
+has no `/api` namespace, so they get its 404 page. Mail providers mustn't have to
+follow a POST redirect, so keep the API host serving `/unsubscribe` for as long as
+delivered emails need to work.
+
+A one-click POST needs only its authenticated URL: no session, redirect, or extra
+confirmation.
+
+- It returns an empty HTTP 200 only after Resend accepts the idempotent opt-out.
+- Missing configuration, provider errors, timeouts, and network failures return
+  an empty 503 with `Retry-After: 60`. A 503 never claims consent changed.
+- Invalid or missing tokens return an empty 400 (when configured).
+- Providers may retry the same URL; real retry schedules depend on the provider.
+- Failures log only a generic reason or HTTP status, never tokens, addresses,
+  credentials, or provider response bodies.
+
+Watch for these Worker errors and look into repeated failures; there's no durable
+retry queue.
+
+### Unsubscribe keys
+
+New links use randomized, versioned AES-256-GCM tokens (`v1`), with a dedicated
+key derived from `UNSUBSCRIBE_SECRET` and an authenticated version context.
+Decoding the URL shows ciphertext, not an address. Tokens and receipts never
+expire, so old messages keep working.
+
+Keep `UNSUBSCRIBE_SECRET` unchanged for the initial rollout. Verification still
+accepts already-issued base64url/HMAC tokens and their receipts, but no new
+readable tokens are minted. Legacy links that were already delivered still expose
+their original address; encryption can't take back copies sitting in mailboxes,
+logs, or browser history. Every unsubscribe URL is a bearer capability, so keep
+them out of request and analytics logs.
+
+To rotate the key:
+
+1. Generate a new high-entropy key: `openssl rand -base64 32`.
+2. Add the current secret's exact value to the comma-separated Worker secret
+   `UNSUBSCRIBE_PREVIOUS_SECRETS`, keeping any older keys, and give the campaign
+   tools the same keyring.
+3. Set the new `UNSUBSCRIBE_SECRET` on both the Worker and the campaign
+   environment.
+
+Old keys only verify; new tokens and receipts always use the current key. Because
+links don't expire, removing a retained key breaks every link and receipt that
+depends on it, so keep all unrevoked keys for as long as their messages need to
+work. A compromised key is the exception: remove it even though its links will
+stop working, offer the email support fallback and new links where appropriate,
+and never mint more links with it.
 
 ### Operator
 
-The current operator is Fischer Hunt, doing business as Aro Computer Co. Keep legal-party names and outgoing postal
-details accurate. Do not add a corporate suffix based on branding or an
-assumption about incorporation.
+The current operator is Fischer Hunt, doing business as Aro Computer Co. Keep
+legal-party names and outgoing postal details accurate. Don't add a corporate
+suffix based on branding or a guess about incorporation.

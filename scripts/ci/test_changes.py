@@ -14,7 +14,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(needs_build(['README.md', 'docs/operations.md', 'scripts/ci/report.py', '.github/workflows/report.yml']))
 
     def test_runtime_and_unknown_paths_build(self):
-        for path in ('src/worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
+        for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 
@@ -29,12 +29,12 @@ class SelectionTests(unittest.TestCase):
         return paths
 
     def test_both_sides_of_renames_are_checked(self):
-        paths = self.listing(['docs/worker.md', 'src/worker.ts'])
+        paths = self.listing(['docs/worker.md', 'worker.ts'])
         self.assertTrue(needs_build(paths))
 
     def test_tests_and_site_content_are_allowed_but_check_policy_is_protected(self):
-        check_policy(['src/worker.ts', 'docs/operations.md', 'tests/routing/hosts.test.mjs'])
-        for path in ('scripts/ci/changes.py', '.github/workflows/checks.yml'):
+        check_policy(['worker.ts', 'app/page.tsx', 'components/Page.tsx', 'utils/site.ts', 'api/hosts.ts', 'docs/operations.md', 'tests/routing/hosts.test.mjs'])
+        for path in ('scripts/ci/changes.py', '.github/workflows/checks.yml', 'wrangler.jsonc', 'next.config.ts', 'package.json', 'application/x.ts'):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
                     check_policy([path])
@@ -73,7 +73,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_dependabot_group_rejects_foreign_and_indirect_workflow_paths(self):
         for path in (
-            'scripts/ci/ready.py', 'src/worker.ts', '.github/dependabot.yml',
+            'scripts/ci/ready.py', 'worker.ts', '.github/dependabot.yml',
             'nested/package.json', 'nested/package-lock.json',
             '.github/workflows/nested/checks.yml', '.github/workflows/../checks.yml',
             '.github/workflows//checks.yml', '.github/workflows/.yml',

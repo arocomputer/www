@@ -1,0 +1,13 @@
+.lede {
+  margin-top: 28px;
+}
+
+.sub {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.close {
+  margin-top: 72px;
+  color: var(--muted);
+}

@@ -4,24 +4,36 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "wrangler deploy --dry-run --outdir dist",
+    "dev": "next dev",
+    "preview": "opennextjs-cloudflare build && wrangler dev",
+    "build": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist",
     "lint": "eslint",
-    "pretypecheck": "wrangler types",
+    "pretypecheck": "wrangler types && next typegen",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test tests/api/*.test.mjs tests/email/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/api/*.test.mjs tests/email/*.test.mjs tests/drawing/*.test.mjs",
     "test:worker": "node --experimental-strip-types --test tests/worker/*.test.mjs",
     "workflows": "python3 scripts/ci/workflows.py",
     "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'"
   },
   "devDependencies": {
     "@eslint/js": "^10",
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "eslint": "^10",
     "prettier": "3.9.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "wrangler": "4.156.0"
+    "wrangler": "4.175.0"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.21.1",
+    "matter-js": "^0.20.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

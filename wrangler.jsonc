@@ -1,23 +1,32 @@
-// The one Worker behind aro.computer and Aro's API at api.aro.computer. It holds
-// no website yet (see src/worker.ts). Secrets (docs/operations.md), including the
+// The one Worker behind aro.computer (the Next.js site, built by OpenNext),
+// Aro's API at api.aro.computer, and the download address get.aro.computer;
+// api/hosts.ts routes between them. Secrets (docs/operations.md), including the
 // Diffuse webhook secret, live on the Worker: `wrangler secret put NAME`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aro",
-  "main": "src/worker.ts",
+  "main": "worker.ts",
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Built by `opennextjs-cloudflare build`. Every request reaches the Worker
+  // first so the API host never answers with a site file; the Worker tries
+  // these assets itself for website requests.
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    // Next.js serves public files only at their exact path (OpenNext requires this).
+    "html_handling": "none",
+    "not_found_handling": "none",
+  },
   "routes": [
     { "pattern": "aro.computer", "custom_domain": true },
-    // The API host is served by this Worker's API branch (src/worker.ts).
     { "pattern": "api.aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
-    // Retired hostnames: bindings kept so old links stay on Aro's domain.
-    { "pattern": "e.aro.computer", "custom_domain": true },
+    { "pattern": "get.aro.computer", "custom_domain": true },
+    // Diffuse's GitHub App sends people here after installing; it shows the site.
     { "pattern": "diffuse.aro.computer", "custom_domain": true },
-    { "pattern": "wove.aro.computer", "custom_domain": true },
   ],
-  // Addresses only; email, unsubscribe, and Diffuse webhook keys are Worker secrets (docs/operations.md).
   "vars": {
     "CONTACT_FROM": "Aro <noreply@aro.computer>",
     "MARKETING_REPLY_TO": "contact@aro.computer",

@@ -1,0 +1,120 @@
+/*
+ * A still drawing (still.tsx): the isometric kernel's shading roles in the
+ * page's colours. Tops are lightest, left faces a step darker, right faces
+ * another, with light grey hairline edges and fainter etched detail. A lit
+ * part takes its task's colour (data-accent) as a tint and as its edges.
+ */
+.card {
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  --iso-surface: var(--bg);
+  --iso-ink: var(--ink);
+  --iso-accent: var(--ink);
+  --top: 0%;
+  --left: 3%;
+  --right: 7%;
+  --edge: 30%;
+  --etch: 17%;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (prefers-color-scheme: dark) {
+  .drawing {
+    --top: 9%;
+    --left: 5.5%;
+    --right: 2.5%;
+    --edge: 34%;
+    --etch: 22%;
+  }
+}
+
+.drawing :global(.iso-top) {
+  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--top));
+}
+.drawing :global(.iso-left) {
+  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--left));
+}
+.drawing :global(.iso-right) {
+  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--right));
+}
+.drawing :global(.iso-top),
+.drawing :global(.iso-left),
+.drawing :global(.iso-right) {
+  fill: var(--fill);
+  stroke: var(--fill);
+  stroke-width: 0.5;
+}
+
+.drawing :global(.iso-edge) {
+  fill: none;
+  stroke: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--edge));
+  stroke-width: 1;
+}
+.drawing :global(.iso-etch) {
+  fill: none;
+  stroke: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--etch));
+  stroke-width: 1;
+}
+
+.drawing :global(.iso-on) {
+  --top: 7%;
+  --left: 13%;
+  --right: 21%;
+  --iso-ink: var(--iso-accent);
+}
+.drawing :global(.iso-on .iso-edge) {
+  stroke: var(--iso-accent);
+}
+.drawing :global(.iso-on .iso-etch) {
+  --etch: 55%;
+}
+.drawing :global([data-accent="orange"]) {
+  --iso-accent: var(--orange);
+}
+.drawing :global([data-accent="blue"]) {
+  --iso-accent: var(--blue);
+}
+.drawing :global([data-accent="yellow"]) {
+  --iso-accent: var(--yellow);
+}
+@media (prefers-color-scheme: dark) {
+  .drawing :global(.iso-on) {
+    --top: 24%;
+    --left: 17%;
+    --right: 11%;
+    --iso-ink: color-mix(in oklab, var(--iso-accent), #fff 30%);
+  }
+  .drawing :global(.iso-on .iso-edge) {
+    stroke: color-mix(in oklab, var(--iso-accent), #fff 30%);
+  }
+}
+
+.drawing :global(.iso-light) {
+  fill: var(--iso-accent);
+  stroke: none;
+}
+
+.drawing :global(.iso-blink) {
+  animation: blink 1.6s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing :global(.iso-blink) {
+    animation: none;
+  }
+}

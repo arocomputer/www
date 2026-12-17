@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  createIso,
+  depthSort,
+  fit,
+} from "../../.agents/skills/isometric/scripts/isometric.ts";
+
+const { iso, slab, openBox } = createIso({ scale: 1, origin: [0, 0] });
+
+test("x runs to the lower right, y to the lower left, z straight up", () => {
+  const [ox, oy] = iso(0, 0, 0);
+  const [xx, xy] = iso(1, 0, 0);
+  const [yx, yy] = iso(0, 1, 0);
+  const [zx, zy] = iso(0, 0, 1);
+  assert.ok(xx > ox && xy > oy);
+  assert.ok(yx < ox && yy > oy);
+  assert.equal(zx, ox);
+  assert.ok(zy < oy);
+});
+
+test("fit keeps every corner of every box inside the frame, less its pad", () => {
+  const boxes = [
+    { x: 0, y: 0, z: 0, w: 120, d: 40, h: 10 },
+    { x: 30, y: 50, z: 5, w: 8, d: 8, h: 60 },
+  ];
+  const pad = 20;
+  const frame = fit(boxes, { width: 600, pad });
+  const { iso } = createIso(frame);
+  for (const { x, y, z, w, d, h } of boxes)
+    for (const [i, j, k] of [0, 1].flatMap((i) =>
+      [0, 1].flatMap((j) => [0, 1].map((k) => [i, j, k])),
+    )) {
+      const [sx, sy] = iso(x + i * w, y + j * d, z + k * h);
+      assert.ok(sx >= pad - 0.01 && sx <= frame.width - pad + 0.01);
+      assert.ok(sy >= pad - 0.01 && sy <= frame.height - pad + 0.01);
+    }
+});
+
+test("depthSort paints a box after the one it rests on and the one behind it", () => {
+  const floor = { name: "floor", x: 0, y: 0, z: 0, w: 50, d: 50, h: 1 };
+  const onTop = { name: "on top", x: 10, y: 10, z: 1, w: 5, d: 5, h: 5 };
+  const back = { name: "back", x: 0, y: 0, z: 1, w: 5, d: 5, h: 5 };
+  const front = { name: "front", x: 20, y: 20, z: 1, w: 5, d: 5, h: 5 };
+  const order = depthSort([front, onTop, back, floor]).map((b) => b.name);
+  assert.ok(order.indexOf("floor") < order.indexOf("on top"));
+  assert.ok(order.indexOf("back") < order.indexOf("front"));
+});
+
+test("a square slab paints only its three faces toward the eye", () => {
+  const markup = slab({ x: 0, y: 0, z: 0, w: 10, d: 10, h: 10 });
+  const roles = [...markup.matchAll(/<polygon class="(iso-\w+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(roles.sort(), ["iso-left", "iso-right", "iso-top"]);
+});
+
+test("an open box puts its floor and far walls behind its contents, its near walls in front", () => {
+  const { back, front } = openBox({
+    x: 0,
+    y: 0,
+    w: 40,
+    d: 30,
+    h: 10,
+    wall: 1,
+    floor: 1,
+  });
+  assert.equal((back.match(/<polygon/g) ?? []).length, 3);
+  assert.equal((front.match(/<polygon/g) ?? []).length, 2);
+  assert.match(front, /fill-rule="evenodd"/);
+});
+
+test("fit centres a drawing by its weight, not its bounding box", () => {
+  const body = { x: 0, y: 0, z: 0, w: 40, d: 40, h: 40 };
+  const rod = { x: 40, y: 18, z: 18, w: 60, d: 1, h: 1 };
+  const frame = fit([body, rod], { width: 600, height: 400, pad: 20 });
+  const { iso } = createIso(frame);
+  const [cx] = iso(20, 20, 20);
+  const xs = [0, 40, 100].flatMap((x) => [0, 40].map((y) => iso(x, y, 0)[0]));
+  const boxMiddle = (Math.min(...xs) + Math.max(...xs)) / 2;
+  assert.ok(Math.abs(cx - 300) < Math.abs(boxMiddle - 300));
+});
+
+test("detail on a face turned away from the eye draws nothing", () => {
+  const { face } = createIso();
+  const seen = face([
+    [0, 10, 0],
+    [0, 10, 5],
+    [5, 10, 5],
+    [5, 10, 0],
+  ]);
+  const hidden = face([
+    [0, 0, 0],
+    [5, 0, 0],
+    [5, 0, 5],
+    [0, 0, 5],
+  ]);
+  assert.notEqual(seen, "");
+  assert.equal(hidden, "");
+});
+
+test("extrude refuses a concave outline", () => {
+  const { extrude } = createIso();
+  const square = [
+    [0, 0],
+    [4, 0],
+    [4, 4],
+    [0, 4],
+  ];
+  const ell = [
+    [0, 0],
+    [4, 0],
+    [4, 1],
+    [1, 1],
+    [1, 4],
+    [0, 4],
+  ];
+  assert.doesNotThrow(() => extrude(square, 0, 1));
+  assert.throws(() => extrude(ell, 0, 1), /convex/);
+});

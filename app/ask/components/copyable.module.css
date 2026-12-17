@@ -1,0 +1,206 @@
+/*
+ * A copyable word (copyable.tsx): the squiggle underline, and a card that
+ * rises out of the word on hover or keyboard focus with the command in it.
+ * (Not on a click's focus, so a copied card doesn't linger once you move on.) The card
+ * grows from the word with a small spring and comes into focus from a blur;
+ * once copied, its clipboard turns into a checkmark that draws itself in, as
+ * in the install block.
+ */
+.copyable {
+  position: relative;
+  display: inline-block;
+}
+
+.word {
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--quick);
+}
+
+.copyable:hover .word,
+.word:focus-visible,
+.copyable[data-copied] .word {
+  color: var(--ink);
+  background-image: var(--squiggle-hover);
+}
+
+.card {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 7px 8px 7px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: 0 12px 30px -14px color-mix(in srgb, #000 35%, transparent);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  filter: blur(3px);
+  translate: calc(-50% + var(--shift, 0px)) 6px;
+  scale: 0.92;
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  /* Closing waits a moment, still visible and hoverable, so a pointer heading
+     for the card on a slant (across the text beside the word) reaches it
+     before it goes; reaching it keeps it open. */
+  transition:
+    opacity 160ms ease var(--grace),
+    filter 200ms ease var(--grace),
+    translate 200ms ease var(--grace),
+    scale 200ms ease var(--grace),
+    visibility 0s linear calc(var(--grace) + 200ms);
+  --grace: 320ms;
+}
+
+/* Bridges the gap to the word, so moving onto the card keeps it open. */
+.card::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 12px;
+}
+
+.copyable:hover .card,
+.copyable:has(:focus-visible) .card,
+.copyable[data-copied] .card {
+  opacity: 1;
+  filter: none;
+  translate: calc(-50% + var(--shift, 0px)) 0;
+  scale: 1;
+  visibility: visible;
+  transition:
+    visibility 0s,
+    opacity 180ms ease,
+    filter 260ms ease,
+    translate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.icon {
+  display: grid;
+  color: var(--muted);
+}
+
+.icon svg {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clipboard {
+  transition:
+    opacity 260ms ease 90ms,
+    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 90ms,
+    filter 260ms ease 90ms;
+}
+
+.copyable[data-copied] .clipboard {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+  transition:
+    opacity 180ms ease-in,
+    scale 220ms ease-in,
+    filter 180ms ease-in;
+}
+
+.checkmark {
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 180ms ease-in,
+    scale 220ms ease-in;
+}
+
+.checkmark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 220ms;
+}
+
+.copyable[data-copied] .checkmark {
+  opacity: 1;
+  scale: 1;
+  color: var(--ink);
+  transition:
+    opacity 120ms ease 80ms,
+    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms;
+}
+
+.copyable[data-copied] .checkmark path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.65, 0, 0.35, 1) 120ms;
+}
+
+/* Read out when copied; never seen. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .card {
+    white-space: normal;
+  }
+  .card code {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    filter: none;
+    translate: calc(-50% + var(--shift, 0px)) 0;
+    scale: 1;
+    transition:
+      opacity 120ms ease var(--grace),
+      visibility 0s linear calc(var(--grace) + 120ms);
+  }
+  .copyable:hover .card,
+  .copyable:has(:focus-visible) .card,
+  .copyable[data-copied] .card {
+    transition:
+      visibility 0s,
+      opacity 120ms ease;
+  }
+  .clipboard,
+  .checkmark,
+  .checkmark path,
+  .copyable[data-copied] .clipboard,
+  .copyable[data-copied] .checkmark,
+  .copyable[data-copied] .checkmark path {
+    transition: none;
+  }
+}

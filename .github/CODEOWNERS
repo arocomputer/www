@@ -3,7 +3,7 @@
 *                     @fschrhunt
 
 # Deployment: a merge to main ships the Worker through .github/workflows/deploy.yml.
-/src/worker.ts        @fschrhunt
+/worker.ts            @fschrhunt
 /wrangler.jsonc       @fschrhunt
 /.github/             @fschrhunt
 

@@ -1,6 +1,9 @@
 node_modules/
 dist/
+.next/
+.open-next/
 .wrangler/
+next-env.d.ts
 worker-configuration.d.ts
 package-lock.json
 LICENSE

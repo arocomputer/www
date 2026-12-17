@@ -1,0 +1,106 @@
+.updated {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.policy {
+  position: relative;
+}
+
+.intro {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+.section {
+  position: relative;
+  margin-top: 56px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  /* A jump from the contents lands the heading on the reading line. */
+  scroll-margin-top: 28dvh;
+}
+
+.heading::before {
+  content: "";
+  order: 1;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.heading::after {
+  content: "";
+  order: 2;
+  flex: 1;
+  margin-right: -48px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.section > p {
+  color: var(--muted);
+}
+
+.section > p + p {
+  margin-top: 12px;
+}
+
+.section strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.simple {
+  position: absolute;
+  top: 2px;
+  left: calc(100% + 56px);
+  width: 220px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.simple p {
+  color: var(--faint);
+}
+
+.simple p + p {
+  margin-top: 10px;
+}
+
+.simple .label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+@media (max-width: 1180px) {
+  .heading::after {
+    margin-right: 0;
+  }
+
+  .simple {
+    position: static;
+    width: auto;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 2px solid var(--accent);
+    background: var(--tint);
+  }
+}

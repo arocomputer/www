@@ -1,0 +1,23 @@
+/* The message sits a little below the window's middle, clear of where the
+   blocks rain in, and above the blocks' stage so its link stays clickable.
+   The page's own top padding (page.module.css) is taken off. */
+.message {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(54vh - 96px);
+}
+
+@media (max-width: 480px) {
+  .message {
+    margin-top: calc(54vh - 64px);
+  }
+}
+
+.title {
+  font-size: 17px;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--muted);
+}

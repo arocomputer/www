@@ -1,0 +1,33 @@
+.text {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.note {
+  margin-top: 24px;
+  color: var(--faint);
+}
+
+.address {
+  font: 13px var(--mono);
+  color: var(--ink);
+}
+
+.form {
+  margin-top: 32px;
+}
+
+.button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--bg);
+  background: var(--ink);
+  cursor: pointer;
+  transition: opacity var(--quick);
+}
+
+.button:hover {
+  opacity: 0.85;
+}
