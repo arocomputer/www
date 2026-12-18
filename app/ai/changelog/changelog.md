@@ -6,6 +6,7 @@ Streaming, model discovery and more ways to connect
 
 ### New
 
+- [Run llama.cpp locally](https://aro.computer/ai/docs/providers#local-servers) with the `llama.cpp` preset. Choose Chat Completions, Responses or Messages and override the API root for your server.
 - [Choose tools](https://aro.computer/ai/docs/tools#choose-a-tool) per turn. Require a call, select a named function or disable calls.
 - [Stream a reply](https://aro.computer/ai/docs/stream) with an async iterator. Set deadlines and retry limits directly on the client.
 - [Parse tool calls](https://aro.computer/ai/docs/tools#parse-a-typed-batch) with typed validators before deciding what can run.
