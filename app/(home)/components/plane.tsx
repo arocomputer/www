@@ -28,7 +28,8 @@ import { BENCH, CLUTTER, FLOOR, PARTS, ROOF } from "@/components/workshop";
  * over for the tail, the fin, the pilot and the propeller. The camera cuts
  * in close on each step from its own angle (SHOTS), turns slowly round the
  * finished plane, and pulls out to the whole bench as it fades and starts
- * again. Soft shadows sit under the bench and under everything on it. Film
+ * again. The bench and everything on it cast soft shadows away from the
+ * light that shades them (shadows in solids.ts). Film
  * (components/film.tsx) plays it; under reduced motion it shows the plane
  * built.
  */
@@ -138,8 +139,6 @@ const SHOTS: Shot[] = [
   [LOOP, BENCH_MIDDLE, 1, -118, 34],
 ];
 
-const SLAB = BENCH[BENCH.length - 1];
-
 /**
  * Everything at `t`, back to front: the floor's grid and the bench's shadow
  * on it, the bench, the shadows on its top, and what's on it. The parts fade
@@ -157,10 +156,10 @@ function frame(t: number): Frame {
     transform,
     layers: [
       { grid: grid(40, camera, FLOOR).join("") },
-      { shadow: softShadow([SLAB], FLOOR, 1.2, camera) },
+      { shadow: softShadow(BENCH, FLOOR, 0.1, camera) },
       { shapes: draw(BENCH, camera) },
-      { shadow: softShadow(CLUTTER, 0, 0.18, camera) },
-      { shadow: softShadow(parts, 0, 0.18, camera), part: true },
+      { shadow: softShadow(CLUTTER, 0, 0.12, camera) },
+      { shadow: softShadow(parts, 0, 0.12, camera), part: true },
       { shapes: draw([...CLUTTER, ...parts], camera) },
     ],
     vars: {

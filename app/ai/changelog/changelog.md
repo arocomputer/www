@@ -6,10 +6,10 @@ Streaming, model discovery and more ways to connect
 
 ### New
 
-- [Check provider access in Go](https://github.com/arocomputer/ai/blob/main/go/README.md#check-a-provider-key) without making a model call.
+- [Check provider access in Go](https://blob.aro.computer/ai/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
-- [Use the native Go client](https://github.com/arocomputer/ai/blob/main/go/README.md) for streaming Responses, without a Node process.
+- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for streaming Responses, without a Node process.
 - [Run llama.cpp locally](https://aro.computer/ai/docs/providers#local-servers) with the `llama.cpp` preset. Choose Chat Completions, Responses or Messages and override the API root for your server.
 - [Choose tools](https://aro.computer/ai/docs/tools#choose-a-tool) per turn. Require a call, select a named function or disable calls.
 - [Stream a reply](https://aro.computer/ai/docs/stream) with an async iterator. Set deadlines and retry limits directly on the client.
@@ -22,7 +22,7 @@ Streaming, model discovery and more ways to connect
 - Read saved `api_key` entries in the plan example and reject endpoint overrides.
 - [Check OpenCode Go usage](https://aro.computer/ai/docs/accounts#reuse-a-saved-key) with the same credential function you use for turns. Missing or malformed Go keys fail locally. The plan example can select the Go key from a private multi-provider `auth.json` file.
 - Measure request sizes without allocating a second UTF-8 copy of the conversation.
-- [Compare model costs, chat locally, look up orders and route tickets](https://github.com/arocomputer/ai/blob/main/examples/README.md). The scripted examples now live in [the package checks](https://github.com/arocomputer/ai/blob/main/test/consumer/README.md).
+- [Compare model costs, chat locally, look up orders and route tickets](https://blob.aro.computer/ai/examples/README.md). The scripted examples now live in [the package checks](https://blob.aro.computer/ai/test/consumer/README.md).
 - Follow a preview server example from a [first request](https://aro.computer/ai/docs/first-turn) through tool calls and structured answers.
 - [Choose a guide](https://aro.computer/ai/docs/what-is-ai#choose-a-starting-point) for your setup, from an offline example to a local server.
 - Use the new Ai wordmark. The package name stays `@arocomputer/ai`.

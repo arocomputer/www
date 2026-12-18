@@ -8,6 +8,10 @@
   padding: 96px 24px 120px;
 }
 
+.page[data-bare] {
+  padding-bottom: 64px;
+}
+
 .back {
   display: inline-flex;
   align-items: center;

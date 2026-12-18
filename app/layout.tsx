@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import appleIcon from "./assets/block/apple.png";
 import faviconPng from "./assets/block/favicon.png";
 import favicon from "./assets/block/favicon.svg";
+import { Footer } from "@/components/footer";
 import { VisitTracker } from "@/components/tracker";
 import { BEFORE_PAINT } from "@/utils/intro";
 import { SITE_URL } from "@/utils/site";
@@ -48,8 +49,8 @@ export const viewport: Viewport = {
   ],
 };
 
-/** The document every page shares: the font, the tokens, and the visit
- * tracker that lets back links name where you came from. <html> skips
+/** The document every page shares: the font, the tokens, the visit
+ * tracker that lets back links name where you came from, and the footer. <html> skips
  * React's attribute check because the intro's script marks it before React
  * loads (utils/intro.ts). */
 export default function RootLayout({
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body>
         <VisitTracker />
         {children}
+        <Footer />
       </body>
     </html>
   );

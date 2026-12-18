@@ -1,0 +1,179 @@
+/* The footer's wordmark (footer.tsx). It rests in grey, --line; a letter
+   under the pointer or in hand comes up in --lit: Aro's blue, salted down a
+   touch. It keeps the blue's hue and takes about a fifth of its chroma out,
+   a little lighter on a dark page so it still reads there. A browser without
+   relative colours gets the plain blue. */
+.footer {
+  --line: color-mix(in srgb, var(--ink) 22%, var(--bg));
+  --lit: var(--blue);
+  --lit: oklch(from var(--blue) calc(l + 0.02) calc(c * 0.82) h);
+  padding: 0 24px 96px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .footer {
+    --lit: color-mix(in srgb, var(--blue) 85%, #fff);
+    --lit: oklch(from var(--blue) calc(l + 0.1) calc(c * 0.78) h);
+  }
+}
+
+/* Pages with their own end, or that fill the screen, mark an element
+   data-bare and go without (the font page, the manifesto, the docs and the
+   not-found page). */
+:global(body:has([data-bare])) .footer {
+  display: none;
+}
+
+.wordmark {
+  display: block;
+  width: min(720px, 100%);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* The hatch, in two patterns since a pattern can't take the colour of the
+   letter it fills: grey at rest, faint blue when the letter is lit. */
+.wordmark line {
+  stroke: var(--line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.wordmark :global(#footer-hatch-lit) line {
+  stroke: color-mix(in srgb, var(--lit) 45%, transparent);
+}
+
+.letter {
+  --stroke: var(--line);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    transform var(--glide),
+    opacity var(--quick);
+}
+
+/* An invisible box over the whole letter, so the pointer stays on it across
+   its counters and the gaps beside it. */
+.hit {
+  fill: none;
+  pointer-events: all;
+}
+
+.hatch {
+  fill: url(#footer-hatch);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--stroke);
+  stroke-width: 1px;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--quick);
+}
+
+.node {
+  fill: var(--bg);
+  stroke: var(--stroke);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--quick);
+}
+
+/* The letter in hand follows the pointer exactly; the others glide aside. */
+.letter[data-lifted] {
+  --stroke: var(--lit);
+  cursor: grabbing;
+  transition: opacity var(--quick);
+}
+
+.letter[data-lifted] .hatch {
+  fill: url(#footer-hatch-lit);
+}
+
+.wordmark:has([data-lifted]) {
+  cursor: grabbing;
+}
+
+.wordmark:has([data-lifted]) .letter:not([data-lifted]) {
+  opacity: 0.6;
+}
+
+/* Under a fine pointer, the letter it's over comes up in blue and the others
+   step back, unless a letter is already in hand. */
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:not(:has([data-lifted])) .letter:hover {
+    --stroke: var(--lit);
+  }
+
+  .wordmark:not(:has([data-lifted])) .letter:hover .hatch {
+    fill: url(#footer-hatch-lit);
+  }
+
+  .wordmark:not(:has([data-lifted])):has(.letter:hover) .letter:not(:hover) {
+    opacity: 0.6;
+  }
+}
+
+/* The entrance (footer.tsx sets data-state, and takes it off when the last
+   letter is done): held back until the footer is in view, then each letter
+   traces its outline, its nodes land, and its hatch fills in, a beat after
+   the letter before. The wordmark can't be touched until it's done. */
+.footer[data-state="waiting"] .wordmark {
+  visibility: hidden;
+}
+
+/* No hover, grab or drag until the last letter is drawn. The hit boxes turn
+   pointer events on for themselves, so they're turned off here too. */
+.footer[data-state] .wordmark,
+.footer[data-state] .hit {
+  pointer-events: none;
+}
+
+.footer[data-state="drawing"] .letter {
+  --delay: calc(var(--i) * 160ms);
+}
+
+.footer[data-state="drawing"] .outline {
+  vector-effect: none;
+  stroke-width: var(--hairline);
+  stroke-dasharray: 1 1;
+  animation: trace 900ms cubic-bezier(0.65, 0, 0.35, 1) var(--delay) both;
+}
+
+.footer[data-state="drawing"] .node {
+  animation: land 200ms ease-out calc(var(--delay) + 700ms) both;
+}
+
+.footer[data-state="drawing"] .hatch {
+  animation: fill 500ms ease-out calc(var(--delay) + 600ms) both;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fill {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    padding-bottom: 64px;
+  }
+}

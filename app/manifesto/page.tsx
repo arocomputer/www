@@ -65,7 +65,7 @@ function Mark({
  */
 export default function Manifesto() {
   return (
-    <Page back>
+    <Page back bare>
       <article className={styles.fable}>
         <header className={styles.head}>
           <Views />

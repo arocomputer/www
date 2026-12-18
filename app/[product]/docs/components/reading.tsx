@@ -12,7 +12,11 @@ function destination() {
   return heading?.matches("article h2") ? heading : null;
 }
 
-/** Coordinate links from Markdown, the outline and search without changing native history traversal. */
+/**
+ * Coordinate links from Markdown, the outline and search without changing
+ * native history traversal. The docs end with their own next-guide link, so
+ * they go without the site footer (data-bare; components/footer.tsx).
+ */
 export function Reading({
   product,
   children,
@@ -82,6 +86,7 @@ export function Reading({
     <div
       className={styles.guide}
       data-product={product}
+      data-bare
       onClick={follow}
       onAnimationEnd={(event) => {
         const heading = (event.target as Element).closest("h2[data-arrived]");

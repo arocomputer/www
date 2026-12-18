@@ -297,7 +297,7 @@ export function carry(plane: Pose, pivot: Vec): Pose {
   return { ...plane, at };
 }
 
-/** Where light comes from: above, front left. It stays put as the camera moves. */
+/** Where light comes from: above, front left, about 54° up. */
 const LIGHT = unit([-0.4, -0.6, 1]);
 
 /** A camera looking from `bearing` (radians about z, where the eye is) and `height` (radians above level). */
@@ -485,44 +485,69 @@ export function draw(solids: Solid[], camera: Lens): Shape[] {
 }
 
 /**
- * Shadows: each solid's outline seen straight down, grown by `grow`, laid on
- * the surface at height `z`. Light from
- * overhead, so a shadow sits right under what casts it; drawn twice, the
- * second a little grown and fainter, its edge reads as soft without a blur.
+ * The shadow `solids` cast along `LIGHT` onto the surface at height `z`, as
+ * outlines. With `soft` 0 it's the dark middle, gone once a solid is lifted
+ * about half a unit; otherwise the soft edge round it, grown by `soft` per
+ * unit of the solids' height above the surface.
  */
-export function shadows(
-  solids: Solid[],
-  z: number,
-  grow: number,
-  camera: Lens,
-) {
+export function shadows(solids: Solid[], z: number, camera: Lens, soft = 0) {
+  const key = `${z} ${soft}`;
   return solids.map((solid) => {
-    const ground = hull(
-      solid.points.map(([x, y]) => [x, y] as [number, number]),
-    );
-    const n = ground.length;
-    const normal = (a: [number, number], b: [number, number]) => {
-      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-      const len = Math.hypot(dx, dy) || 1;
-      return [dy / len, -dx / len];
-    };
-    const grown = ground.map((p, i) => {
-      const n1 = normal(ground[(i + n - 1) % n], p);
-      const n2 = normal(p, ground[(i + 1) % n]);
-      const [ox, oy] = [n1[0] + n2[0], n1[1] + n2[1]];
-      const len = Math.hypot(ox, oy) || 1;
-      const reach = grow / Math.max(0.3, (ox * n1[0] + oy * n1[1]) / len);
-      return [p[0] + (ox / len) * reach, p[1] + (oy / len) * reach] as [
-        number,
-        number,
-      ];
-    });
-    return path(
-      grown.map(([x, y]) => [x, y, z] as Vec),
-      true,
-      camera,
-    );
+    let outlines = laid.get(solid);
+    if (!outlines) laid.set(solid, (outlines = new Map()));
+    let outline = outlines.get(key);
+    if (!outline) {
+      const heights = solid.points.map((p) => Math.max(0, p[2] - z));
+      const cast = hull(
+        solid.points.map(
+          ([x, y], i) =>
+            [
+              x - (LIGHT[0] / LIGHT[2]) * heights[i],
+              y - (LIGHT[1] / LIGHT[2]) * heights[i],
+            ] as [number, number],
+        ),
+      );
+      outline = (
+        soft
+          ? rounded(cast, soft * Math.max(...heights))
+          : shrunk(cast, Math.max(0, 1 - 1.8 * Math.min(...heights)))
+      ).map(([x, y]) => [x, y, z] as Vec);
+      outlines.set(key, outline);
+    }
+    return path(outline, true, camera);
   });
+}
+
+const laid = new WeakMap<Solid, Map<string, Vec[]>>();
+
+function rounded(ground: [number, number][], by: number) {
+  if (by === 0) return ground;
+  const n = ground.length;
+  const out: [number, number][] = [];
+  ground.forEach((p, i) => {
+    const before = ground[(i + n - 1) % n];
+    const after = ground[(i + 1) % n];
+    const from = Math.atan2(-(p[0] - before[0]), p[1] - before[1]);
+    let to = Math.atan2(-(after[0] - p[0]), after[1] - p[1]);
+    while (to < from) to += 2 * Math.PI;
+    const steps = Math.max(1, Math.ceil((to - from) / (Math.PI / 4)));
+    for (let k = 0; k <= steps; k++) {
+      const a = from + ((to - from) * k) / steps;
+      out.push([p[0] + Math.cos(a) * by, p[1] + Math.sin(a) * by]);
+    }
+  });
+  return out;
+}
+
+function shrunk(ground: [number, number][], scale: number) {
+  if (scale === 1) return ground;
+  const [cx, cy] = ground
+    .reduce(([x, y], p) => [x + p[0], y + p[1]], [0, 0])
+    .map((v) => v / ground.length);
+  return ground.map(
+    ([x, y]) =>
+      [cx + (x - cx) * scale, cy + (y - cy) * scale] as [number, number],
+  );
 }
 
 /** The convex hull of some points (monotone chain). */

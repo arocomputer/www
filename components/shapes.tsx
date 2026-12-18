@@ -32,16 +32,15 @@ export function Shapes({ shapes }: { shapes: Shape[] }) {
   );
 }
 
-/** A soft shadow's two outlines under `solids`, on the surface at height `z`: a core, and an edge grown by `grow`. */
 export function softShadow(
   solids: Solid[],
   z: number,
-  grow: number,
+  soft: number,
   camera: Lens,
 ): [string, string] {
   return [
-    shadows(solids, z, 0, camera).join(""),
-    shadows(solids, z, grow, camera).join(""),
+    shadows(solids, z, camera).join(""),
+    shadows(solids, z, camera, soft).join(""),
   ];
 }
 

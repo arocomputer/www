@@ -8,11 +8,12 @@ import { GitHub } from "@/app/assets/icons/github";
 import { Copyable } from "@/app/ask/components/copyable";
 import { Install } from "@/app/ask/components/install";
 import { Page } from "@/components/page";
-import { GITHUB_URL } from "@/utils/site";
-import { Socket } from "./components/socket";
-import { Turret } from "./components/turret";
-import { Satellite } from "./components/satellite";
+import { BLOB_URL, GITHUB_URL } from "@/utils/site";
+import { Terminal } from "./components/terminal";
+import { Bench } from "./components/bench";
+import { Panel } from "./components/panel";
 import { Editor } from "./components/editor";
+import { Lockup } from "@/components/lockup";
 import styles from "@/components/product.module.css";
 
 export const metadata: Metadata = {
@@ -23,17 +24,25 @@ export const metadata: Metadata = {
 
 const REPO = `${GITHUB_URL}/ai`;
 
+/**
+ * Ai's page: what it is, an editor running a chat script against two
+ * providers, how to install it, and three ideas, each with a still drawing.
+ * Every claim here comes from Ai's docs (app/ai/docs/articles); check them
+ * before changing one.
+ */
 export default function AiPage() {
   return (
     <Page back>
       <header className={styles.header}>
         <h1 className={styles.name}>
-          <Ai className={styles.ai} />
-          Ai
+          <Lockup icon={Ai} color="var(--yellow)">
+            Ai
+          </Lockup>
         </h1>
         <p className={styles.lede}>
           The building blocks for AI. A TypeScript toolkit for streaming text,
-          calling tools and getting structured answers from language models.
+          calling tools and getting structured answers from language models,
+          through OpenAI, Anthropic or a server on your own machine.
         </p>
       </header>
 
@@ -45,34 +54,35 @@ export default function AiPage() {
       </p>
 
       <section className={styles.idea}>
-        <Socket />
-        <h2>One API, many providers</h2>
+        <Terminal />
+        <h2>Your users bring their own plan</h2>
         <p>
-          Switch between OpenAI, Anthropic and a compatible local server by
-          changing the connection. The same code sends messages and streams
-          replies. Check the{" "}
-          <WebLink href="https://models.dev">models.dev</WebLink> catalog for
-          tool support, context limits and pricing.
+          Let each person connect the account they already pay for: their{" "}
+          <Link href="/ai/docs/chatgpt">ChatGPT plan</Link>, Ollama Cloud or
+          OpenRouter. Each user signs in with their own account, and your app
+          keeps the credentials apart from prompts, transcripts and logs.
         </p>
       </section>
 
       <section className={styles.idea}>
-        <Turret />
-        <h2>Give models tools</h2>
+        <Bench />
+        <h2>Probe a model before you depend on it</h2>
         <p>
-          Let a model search a codebase, look up an order or query a database.
-          Ai checks the entire batch of tool calls before returning it. Your app
-          decides which calls to allow, how to run them and what to share with
-          the model.
+          A model&apos;s listing says what it should support.{" "}
+          <Link href="/ai/docs/evaluate">A probe</Link> checks what it actually
+          does: whether its stream matches its final reply, whether it picks the
+          right tool with the right arguments, and whether it recovers after a
+          tool reports an error. Probes use made-up inputs and never run your
+          tools.
         </p>
       </section>
 
       <section className={styles.idea}>
-        <Satellite />
+        <Panel />
         <h2>Built for reliability</h2>
         <p>
           Set a deadline, cap response sizes and check why a reply ended. With{" "}
-          <WebLink href={`${REPO}/blob/main/examples/retry.ts`}>
+          <WebLink href={`${BLOB_URL}/ai/examples/retry.ts`}>
             retries enabled
           </WebLink>
           , Ai can try again after a temporary failure. Once your app receives
@@ -99,10 +109,7 @@ export default function AiPage() {
             GitHub
           </WebLink>
           . Released under the{" "}
-          <WebLink href={`${REPO}/blob/main/LICENSE`}>
-            Apache 2.0 license
-          </WebLink>
-          .
+          <WebLink href={`${BLOB_URL}/ai/LICENSE`}>Apache 2.0 license</WebLink>.
         </p>
       </footer>
     </Page>

@@ -2,8 +2,8 @@
 
 Import the client, protocol helpers and types from `@arocomputer/ai`.
 To [add ChatGPT sign-in](chatgpt.md), import from `@arocomputer/ai/chatgpt`. See the
-[public exports](https://github.com/arocomputer/ai/blob/main/src/index.ts), [client settings](https://github.com/arocomputer/ai/blob/main/src/client/connect.ts)
-and [turn types](https://github.com/arocomputer/ai/blob/main/src/turn.ts) for the TypeScript definitions.
+[public exports](https://blob.aro.computer/ai/src/index.ts), [client settings](https://blob.aro.computer/ai/src/client/connect.ts)
+and [turn types](https://blob.aro.computer/ai/src/turn.ts) for the TypeScript definitions.
 
 ## connect
 

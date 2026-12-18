@@ -1,0 +1,37 @@
+/*
+ * An icon that changes into another, as the copy button's clipboard gives
+ * way to its checkmark. Put `swap` on a wrapper holding the two icons, first
+ * the one shown at rest, and set `data-swapped` on it to show the second.
+ */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 260ms ease 90ms,
+    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 90ms,
+    filter 260ms ease 90ms;
+}
+
+.swap:not([data-swapped]) > :last-child,
+.swap[data-swapped] > :first-child {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+  transition:
+    opacity 180ms ease-in,
+    scale 220ms ease-in,
+    filter 180ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap > *,
+  .swap:not([data-swapped]) > :last-child,
+  .swap[data-swapped] > :first-child {
+    scale: 1;
+    filter: none;
+    transition: opacity var(--quick);
+  }
+}

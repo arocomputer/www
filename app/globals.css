@@ -14,6 +14,8 @@
  *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
  * - Light or dark comes only from the device's appearance setting; there is no
  *   switch. Light is a soft off-white rather than pure white.
+ *
+ * How to use them well, in motion as in layout, is under "Design" in AGENTS.md.
  */
 @import "./assets/colors.css";
 
@@ -125,6 +127,10 @@ p a:hover {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
   }
+}
+
+html[data-intro] {
+  overflow: hidden;
 }
 
 /* Between pages (components/page.tsx): the page being left fades out while

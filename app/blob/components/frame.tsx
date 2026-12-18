@@ -1,0 +1,86 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { createContext, use, useEffect, useState } from "react";
+import { List } from "./icons";
+import styles from "../blob.module.css";
+
+const Sheet = createContext<{ open: boolean; toggle: () => void }>({
+  open: false,
+  toggle: () => {},
+});
+
+/**
+ * blob's screen, around a repository's pages (layout.tsx): the file list
+ * down the left and the open folder or file beside it, filling the window
+ * like an editor rather than sitting in the site's column. The front page
+ * (`home`) has the whole width and no file list. On a phone the
+ * file list is a sheet that the Files button in a page's header opens, and
+ * that closes again once you pick something.
+ */
+export function Frame({
+  home,
+  sidebar,
+  children,
+}: {
+  /** The repository's front page, which goes without the file list. */
+  home: string;
+  sidebar: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [shown, setShown] = useState(pathname);
+  if (shown !== pathname) {
+    setShown(pathname);
+    setOpen(false);
+  }
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    addEventListener("keydown", close);
+    return () => removeEventListener("keydown", close);
+  }, [open]);
+
+  return (
+    <Sheet value={{ open, toggle: () => setOpen(!open) }}>
+      <div
+        className={styles.app}
+        data-bare
+        data-open={open || undefined}
+        data-home={pathname === home || undefined}
+      >
+        <aside className={styles.sidebar} id="blob-files">
+          {sidebar}
+        </aside>
+        <button
+          type="button"
+          className={styles.scrim}
+          aria-label="Close the file list"
+          tabIndex={-1}
+          onClick={() => setOpen(false)}
+        />
+        <main className={styles.main}>{children}</main>
+      </div>
+    </Sheet>
+  );
+}
+
+/** The button in a page's header that opens the file list on a phone; hidden wider. */
+export function Files() {
+  const { open, toggle } = use(Sheet);
+  return (
+    <button
+      type="button"
+      className={`${styles.tool} ${styles.files}`}
+      aria-label="Files"
+      aria-controls="blob-files"
+      aria-expanded={open}
+      onClick={toggle}
+    >
+      <List />
+    </button>
+  );
+}

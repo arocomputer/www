@@ -3,7 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pause } from "@/app/assets/icons/pause";
 import { Play } from "@/app/assets/icons/play";
+import { Zoom } from "@/app/assets/icons/zoom";
 import styles from "./playback.module.css";
+import swap from "./swap.module.css";
 
 /** A typed passage followed by a hold, both in milliseconds. Omit speed to show it at once. */
 type Cue = { text: string; delay?: number; speed?: number; hold: number };
@@ -100,18 +102,45 @@ export function usePlayback(script: readonly Cue[]) {
   };
 }
 
+/**
+ * An animation's buttons, at its top right: play/pause, and zoom when given
+ * `zoom` (from `useZoom`). Under reduced motion only zoom shows.
+ */
 export function Playback({
   paused,
   toggle,
-}: Pick<ReturnType<typeof usePlayback>, "paused" | "toggle">) {
+  zoom,
+}: Pick<ReturnType<typeof usePlayback>, "paused" | "toggle"> & {
+  zoom?: { zoomed: boolean; toggle: () => void };
+}) {
   return (
-    <button
-      type="button"
-      className={styles.control}
-      aria-label={paused ? "Play the example" : "Pause the example"}
-      onClick={toggle}
-    >
-      {paused ? <Play /> : <Pause />}
-    </button>
+    <div className={styles.controls}>
+      <button
+        type="button"
+        className={`${styles.control} ${styles.play}`}
+        aria-label={paused ? "Play the example" : "Pause the example"}
+        onClick={toggle}
+      >
+        <span className={swap.swap} data-swapped={paused || undefined}>
+          <Pause />
+          <Play />
+        </span>
+      </button>
+      {zoom && (
+        <button
+          type="button"
+          className={styles.control}
+          aria-label={zoom.zoomed ? "Zoom out" : "Zoom in"}
+          aria-pressed={zoom.zoomed}
+          aria-keyshortcuts="F"
+          onClick={zoom.toggle}
+        >
+          <span className={swap.swap} data-swapped={zoom.zoomed || undefined}>
+            <Zoom />
+            <Zoom out />
+          </span>
+        </button>
+      )}
+    </div>
   );
 }

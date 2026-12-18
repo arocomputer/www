@@ -69,13 +69,13 @@ source build also rejects duplicate keys in any object, including keys
 written with equivalent Unicode escapes. Throw from `parse` whenever a
 value violates your application's rules.
 
-For a second example, [route a support ticket](https://github.com/arocomputer/ai/blob/main/examples/triage.ts).
+For a second example, [route a support ticket](https://blob.aro.computer/ai/examples/triage.ts).
 The app checks a proposed queue against a list and verifies the model’s
 quote against the original ticket.
 
 ## Test a failure offline
 
-Run [structured.ts](https://github.com/arocomputer/ai/blob/main/test/consumer/structured.ts) from the
+Run [structured.ts](https://blob.aro.computer/ai/test/consumer/structured.ts) from the
 [example checkout](first.md#run-the-example) with `bun test/consumer/structured.ts`.
 It prints `4173`. Change the scripted reply to `{"port":70000}` and run it
 again. Expect `Invalid port` from the local parser.

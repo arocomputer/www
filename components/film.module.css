@@ -1,6 +1,6 @@
 /*
  * A film (film.tsx): the drawing in a hairline frame that it's cut to, and
- * its play/pause button. The grid's and shapes' shading is in
+ * its buttons. The grid's and shapes' shading is in
  * shapes.module.css.
  */
 .figure {
@@ -11,59 +11,9 @@
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--bg), var(--ink) 9%);
   border-radius: 16px;
-  cursor: pointer;
-  /* Clicks play and pause it, so a quick double click mustn't select the page. */
-  user-select: none;
-  -webkit-user-select: none;
+  --controls-inset: 10px;
+  background: var(--bg);
   -webkit-tap-highlight-color: transparent;
-}
-
-.control {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid color-mix(in oklab, var(--bg), var(--ink) 12%);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--raised) 82%, transparent);
-  backdrop-filter: blur(8px);
-  color: var(--ink);
-  opacity: 0;
-  translate: -50% -50%;
-  scale: 0.92;
-  pointer-events: none;
-  transition:
-    opacity var(--glide),
-    scale var(--glide);
-}
-
-.figure[data-showing] .control,
-.control:focus-visible {
-  opacity: 1;
-  scale: 1;
-  pointer-events: auto;
-}
-
-.control svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .figure {
-    cursor: default;
-  }
-  .control {
-    display: none;
-  }
 }
 
 .drawing {

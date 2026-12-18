@@ -1,7 +1,6 @@
 import { collection, readGuide } from "./articles";
 import { Navigation } from "./components/navigation";
 import { Reading } from "./components/reading";
-import "./transitions.css";
 
 /** Keep the outline and search mounted while readers move between guides. */
 export default async function DocsLayout({

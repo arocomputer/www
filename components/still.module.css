@@ -2,13 +2,15 @@
  * A still drawing (still.tsx): the isometric kernel's shading roles in the
  * page's colours. Tops are lightest, left faces a step darker, right faces
  * another, with light grey hairline edges and fainter etched detail. A lit
- * part takes its task's colour (data-accent) as a tint and as its edges.
+ * part takes its colour from the palette (data-accent) as a tint and as
+ * its edges.
  */
 .card {
   margin: 0;
   border: 1px solid var(--rule);
   border-radius: 14px;
   overflow: hidden;
+  background: var(--bg);
 }
 
 .drawing {

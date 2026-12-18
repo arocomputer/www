@@ -1,10 +1,16 @@
-.control {
+.controls {
   position: absolute;
-  top: 0;
-  right: 2%;
+  top: var(--controls-inset, 6px);
+  right: var(--controls-inset, 2%);
+  display: flex;
+  gap: 2px;
+}
+.control {
   display: grid;
   place-items: center;
-  padding: 13px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: none;
   border-radius: 6px;
   color: var(--muted);
@@ -18,10 +24,12 @@
 .control svg {
   width: 13px;
   height: 13px;
+}
+.play svg {
   fill: currentColor;
 }
 @media (prefers-reduced-motion: reduce) {
-  .control {
+  .play {
     display: none;
   }
 }

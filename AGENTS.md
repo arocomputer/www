@@ -8,12 +8,14 @@ Read the [README](README.md) first for setup and the layout. Everything else
 lives beside the code it describes, in the comment at the top of each file:
 
 - How a request is served: `worker.ts`, then `api/hosts.ts`, which sends each
-  host to the API, the download address (`api/get.ts`), or the website.
+  host to the API, the download address (`api/get.ts`), the code reader
+  (`api/blob.ts`, whose pages are the website's `app/blob/`), or the website.
 - Email, campaigns and unsubscribing: `api/email/`. The Diffuse hub:
   `api/diffuse.ts`. Their variables: `.env.example`.
 - Deploys, CI and the docs sync: `.github/workflows/`. What protects the
   repository: [SECURITY.md](SECURITY.md#how-the-repository-protects-itself).
-- How things look and move: the tokens and their rules in `app/globals.css`.
+- How things look and move: [Design](#design) below, then the tokens and their
+  values in `app/globals.css`.
 
 Comments can drift. Check what they claim against the code before you lean on
 it.
@@ -29,9 +31,11 @@ it.
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
 | Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
+| Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
 | Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
+| Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
 | Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                               |
 
@@ -95,14 +99,51 @@ change them.
   desktop and phone, and judge it by eye. Type-checking isn't looking.
 - **Say real things.** UI copy should be specific. No filler, no lorem ipsum, and
   no placeholder that pretends to be real.
-- **Respect motion settings.** Every animation needs a still version under
-  `prefers-reduced-motion`.
 - **Preserve what you weren't asked to touch**, including unpublished drafts.
 - **Don't change the contracts.** Keep the API's behaviour, legal wording (the
   privacy policy's), and consent flows exactly as they are unless the task is to
   change them. When the policy changes, change its date too. The operator is
   Fischer Hunt, doing business as Aro Computer Co.: keep legal names and postal
   details accurate, and add no corporate suffix on a guess.
+
+### Design
+
+Design is most of what this site is, so hold every change to it. The values
+(type, greys, colours, curves) are tokens in `app/globals.css`; this is how to
+use them well.
+
+- **Quiet and clean.** One column, lots of space, almost no chrome. Nothing
+  shouts. When something isn't earning its place, take it out rather than
+  styling it: fewer, better parts beat more.
+- **One of each.** Reuse what's already here before making a variant: the
+  lockup (`components/lockup.tsx`), the copy button and its checkmark, the
+  search pill that grows into its dialog (`components/search.ts`), the back
+  link, the icon swap. A second look for the same job reads as a mistake.
+- **Draw our own.** Icons are components drawn on the shared grid (see
+  [Where things go](#where-things-go)), never a borrowed set or a typed
+  character. Icons that sit together match in size and weight.
+- **Line it up.** Centre things optically, not just by the box: an icon on its
+  text, a line under its arrow, a button in its corner. A pixel off is a bug;
+  check it in a screenshot.
+- **Everything moves, smoothly and as one.** A change of state animates on the
+  site's curves (`--quick`, `--glide`); nothing snaps or jumps. A page or file
+  settles in as a whole, not line by line. When one icon turns into another
+  (play and pause, copy and its checkmark), the old one recedes as the new one
+  pops in with `components/swap.module.css`; never swap them bare. Every
+  animation has a still version under `prefers-reduced-motion`.
+- **Controls stay put.** Buttons don't drift with the content around them,
+  zoomed or not. On touch every target is at least 44px.
+- **Behave like the platform.** A back link steps back through history, so
+  forward still works. Animations answer to the keys a video player does
+  (Space, F, Escape). Shortcuts and mouse clicks leave no focus ring; the
+  keyboard still gets one. A scroll or a swipe never sets anything off.
+- **Phones are first-class.** What's in reach on a laptop stays in reach on a
+  phone: the docs keep their way around in a bar that sticks, with contents
+  in a sheet from the bottom. Nothing scrolls sideways. Check light and dark,
+  desktop and phone, by eye.
+- **Real and fast.** Show real things: text from its source (a repository's
+  description from GitHub), never a placeholder. Do no work no one can see:
+  animations pause off screen and in hidden tabs, and pages stay small.
 
 ## Naming
 

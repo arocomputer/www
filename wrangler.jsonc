@@ -1,5 +1,6 @@
 // The one Worker behind aro.computer (the Next.js site, built by OpenNext),
-// Aro's API at api.aro.computer, and the download address get.aro.computer;
+// Aro's API at api.aro.computer, the download address get.aro.computer, and
+// the code reader blob.aro.computer;
 // api/hosts.ts routes between them. Secrets (.env.example), including the
 // Diffuse webhook secret, live on the Worker: `wrangler secret put NAME`.
 {
@@ -24,6 +25,7 @@
     { "pattern": "api.aro.computer", "custom_domain": true },
     { "pattern": "www.aro.computer", "custom_domain": true },
     { "pattern": "get.aro.computer", "custom_domain": true },
+    { "pattern": "blob.aro.computer", "custom_domain": true },
     // Diffuse's GitHub App sends people here after installing; it shows the site.
     { "pattern": "diffuse.aro.computer", "custom_domain": true },
   ],
@@ -35,6 +37,17 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["RateLimiter"] },
     { "tag": "v2", "deleted_classes": ["RateLimiter"] },
+  ],
+  // Which deploy is running: blob keeps each deploy's pages apart (api/blob.ts).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Pages made for one visitor in a minute, past what Cloudflare already
+  // keeps, so no one visitor can spend blob's GitHub allowance (api/blob.ts).
+  "ratelimits": [
+    {
+      "name": "BLOB_PAGES",
+      "namespace_id": "1001",
+      "simple": { "limit": 120, "period": 60 },
+    },
   ],
   "observability": { "enabled": true },
 }

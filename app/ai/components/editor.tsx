@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Ai } from "@/app/assets/icons/ai";
 import { Playback, usePlayback } from "@/components/playback";
+import { useZoom } from "@/components/zoom";
 import styles from "./editor.module.css";
 
 const SOURCE = `import { connect } from "@arocomputer/ai"
@@ -76,6 +77,7 @@ function highlight(line: string) {
 export function Editor() {
   const playback = usePlayback(SCRIPT);
   const { stage, step, text, leaving } = playback;
+  const zoom = useZoom(stage, playback.toggle);
   const action = SCRIPT[step].action;
   const writing = action === "open" || action === "write";
   const editing = action === "select" || action === "replace";
@@ -104,7 +106,8 @@ export function Editor() {
   return (
     <div
       ref={stage}
-      className={styles.stage}
+      {...zoom.props}
+      className={`${styles.stage} ${zoom.props.className}`}
       data-shot={action}
       data-leaving={leaving || undefined}
     >
@@ -182,7 +185,8 @@ export function Editor() {
           </div>
         </div>
       </div>
-      <Playback {...playback} />
+      <Playback {...playback} zoom={zoom} />
+      {zoom.backdrop}
     </div>
   );
 }

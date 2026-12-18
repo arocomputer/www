@@ -13,12 +13,17 @@ import { routeRequest } from "./api/hosts.ts";
 
 export default {
   fetch(request, env, ctx) {
-    return routeRequest(request, env, async (site) => {
-      if (site.method === "GET" || site.method === "HEAD") {
-        const asset = await env.ASSETS.fetch(site);
-        if (asset.status !== 404) return asset;
-      }
-      return next.fetch(site, env, ctx);
-    });
+    return routeRequest(
+      request,
+      env,
+      async (site) => {
+        if (site.method === "GET" || site.method === "HEAD") {
+          const asset = await env.ASSETS.fetch(site);
+          if (asset.status !== 404) return asset;
+        }
+        return next.fetch(site, env, ctx);
+      },
+      ctx,
+    );
   },
 } satisfies ExportedHandler<Env>;

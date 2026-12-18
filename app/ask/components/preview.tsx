@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Playback, usePlayback } from "@/components/playback";
+import { useZoom } from "@/components/zoom";
 import { Ask } from "@/app/assets/icons/ask";
 import styles from "./preview.module.css";
 
@@ -146,6 +147,7 @@ function Typed({ text, complete }: { text: string; complete: string }) {
 export function Preview() {
   const playback = usePlayback(SCRIPT);
   const { stage: root, step, leaving } = playback;
+  const zoom = useZoom(root, playback.toggle);
   const shown = step + 1;
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
@@ -179,7 +181,8 @@ export function Preview() {
   return (
     <div
       ref={root}
-      className={styles.stage}
+      {...zoom.props}
+      className={`${styles.stage} ${zoom.props.className}`}
       data-leaving={leaving || undefined}
     >
       <div className={styles.viewport}>
@@ -247,7 +250,8 @@ export function Preview() {
           </div>
         </div>
       </div>
-      <Playback {...playback} />
+      <Playback {...playback} zoom={zoom} />
+      {zoom.backdrop}
     </div>
   );
 }

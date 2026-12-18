@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Playback } from "./playback";
 import { GRID, SHADOW, Shapes, reshade, set } from "./shapes";
+import { useZoom } from "./zoom";
 import type { Shape } from "./solids";
 import styles from "./film.module.css";
 
@@ -11,12 +13,15 @@ import styles from "./film.module.css";
  * loop; Film plays it while half of it is in view, from `start` and then
  * on from wherever it stopped, so it never jumps away from the frame on
  * screen. It paints each frame into the same SVG elements rather than
- * re-rendering. Nothing is drawn while it's paused, out of view, or in a
- * hidden tab.
+ * re-rendering. No frame is even asked for while it's paused, out of view,
+ * or in a hidden tab.
  *
- * Clicking it pauses or plays it; while the pointer moves over it a
- * play/pause button shows in the middle. Under reduced motion it stays on
- * `start`.
+ * Its play/pause and zoom buttons sit at its top right, as on the product
+ * pages' animations; a click or tap anywhere else on it zooms too. Under reduced
+ * motion it stays on `start`, and goes back to it if the setting is turned
+ * on while it plays.
+ * On a low battery, off the charger, it pauses itself where it is (a click
+ * still plays it) and plays on once it's charging.
  */
 
 /** Every film is drawn in this frame, in SVG units. */
@@ -41,8 +46,15 @@ export type Frame = {
   vars?: Record<string, number>;
 };
 
-/** How long the play/pause button stays after the pointer last moved. */
-const IDLE_MS = 1600;
+const LOW_BATTERY = 0.2;
+
+/** The Battery Status API, which only Chromium has and TypeScript doesn't type. */
+type Battery = EventTarget & { charging: boolean; level: number };
+declare global {
+  interface Navigator {
+    getBattery?: () => Promise<Battery>;
+  }
+}
 
 /** One layer as React renders it the first time; `paint` keeps it current after. */
 function LayerView({ layer }: { layer: Layer }) {
@@ -104,12 +116,13 @@ export function Film({
   pace?: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  const figure = useRef<HTMLElement>(null);
+  const zoom = useZoom(figure, () => toggle());
   const [paused, setPaused] = useState(false);
-  const [showing, setShowing] = useState(false);
   const still = useRef(false);
   const pausedRef = useRef(false);
   const clock = useRef(start);
-  const idle = useRef(0);
+  const run = useRef(() => {});
 
   const show = useRef((t: number) => {
     if (svg.current) paint(svg.current, frame(t));
@@ -117,64 +130,85 @@ export function Film({
 
   useEffect(() => {
     const el = svg.current;
-    still.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!el || still.current) return;
+    if (!el) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let seen = false;
+    let battery: Battery | undefined;
+    let rested = false;
     let id = 0;
     let last = 0;
     const tick = (now: number) => {
-      if (!pausedRef.current) {
-        const step = last ? Math.min(0.05, (now - last) / 1000) * pace : 0;
-        clock.current = (clock.current + step) % loop;
-        show.current(clock.current);
-      }
+      const step = last ? Math.min(0.05, (now - last) / 1000) * pace : 0;
+      clock.current = (clock.current + step) % loop;
+      show.current(clock.current);
       last = now;
       id = requestAnimationFrame(tick);
     };
+    run.current = () => {
+      cancelAnimationFrame(id);
+      if (!seen || still.current || pausedRef.current) return;
+      last = 0;
+      id = requestAnimationFrame(tick);
+    };
+    const settle = () => {
+      const reduced = motion.matches;
+      if (reduced && !still.current) {
+        clock.current = start;
+        show.current(start);
+      }
+      still.current = reduced;
+      run.current();
+    };
+    const power = () => {
+      const low = battery && !battery.charging && battery.level <= LOW_BATTERY;
+      if (low && !pausedRef.current) rested = true;
+      else if (!low && rested) rested = false;
+      else return;
+      pausedRef.current = rested;
+      setPaused(rested);
+      run.current();
+    };
     const watch = new IntersectionObserver(
       ([entry]) => {
-        cancelAnimationFrame(id);
-        if (!entry.isIntersecting) return;
-        last = 0;
-        id = requestAnimationFrame(tick);
+        seen = entry.isIntersecting;
+        run.current();
       },
       { threshold: 0.5 },
     );
+    settle();
     watch.observe(el);
+    motion.addEventListener("change", settle);
+    // Only Chromium tells a page about the battery; elsewhere the film plays
+    // whatever the charge.
+    navigator.getBattery?.().then((found) => {
+      battery = found;
+      battery.addEventListener("chargingchange", power);
+      battery.addEventListener("levelchange", power);
+      power();
+    });
     return () => {
       watch.disconnect();
+      motion.removeEventListener("change", settle);
+      battery?.removeEventListener("chargingchange", power);
+      battery?.removeEventListener("levelchange", power);
       cancelAnimationFrame(id);
     };
-  }, [loop, pace]);
-
-  const wake = () => {
-    setShowing(true);
-    clearTimeout(idle.current);
-    idle.current = window.setTimeout(() => setShowing(false), IDLE_MS);
-  };
-  const sleep = () => {
-    clearTimeout(idle.current);
-    setShowing(false);
-  };
-  useEffect(() => () => clearTimeout(idle.current), []);
+  }, [loop, pace, start]);
 
   const toggle = () => {
     if (still.current) return;
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
-    wake();
+    run.current();
   };
 
   const first = frame(start);
 
   return (
     <figure
-      className={styles.figure}
-      onClick={toggle}
-      // A double click would otherwise select the words around the drawing.
-      onMouseDown={(event) => event.detail > 1 && event.preventDefault()}
-      onPointerMove={wake}
-      onPointerLeave={sleep}
-      data-showing={showing || undefined}
+      ref={figure}
+      {...zoom.props}
+      className={`${styles.figure} ${zoom.props.className}`}
     >
       <svg
         ref={svg}
@@ -190,24 +224,8 @@ export function Film({
           ))}
         </g>
       </svg>
-      <button
-        type="button"
-        className={styles.control}
-        aria-label={paused ? "Play the drawing" : "Pause the drawing"}
-        onClick={(event) => {
-          event.stopPropagation();
-          toggle();
-        }}
-        onFocus={wake}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {paused ? (
-            <path d="M8 5.5v13l10.5-6.5z" />
-          ) : (
-            <path d="M8 5.5v13M16 5.5v13" />
-          )}
-        </svg>
-      </button>
+      <Playback paused={paused} toggle={toggle} zoom={zoom} />
+      {zoom.backdrop}
     </figure>
   );
 }

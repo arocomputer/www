@@ -1,0 +1,37 @@
+/*
+ * A search pill that grows into its dialog and shrinks back (search.ts):
+ * the docs' search and blob's "Go to file". The pill and its dialog share
+ * a name across CSS modules and the native top layer; the pill gives it up
+ * while the dialog is open.
+ */
+button[data-search]:not(:has(+ dialog[open])),
+dialog[data-search] {
+  view-transition-name: search;
+}
+
+/* The box grows and clips what's in it; the pill and the dialog inside stay
+   their real size, pinned top left, so neither is stretched along the way (a
+   lone magnifier on a phone would swell to fill the dialog's width). */
+::view-transition-group(search) {
+  overflow: clip;
+  border-radius: 18px;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+::view-transition-old(search),
+::view-transition-new(search) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(search) {
+  animation-duration: 65ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-new(search) {
+  animation-duration: 125ms;
+  animation-timing-function: ease-out;
+}

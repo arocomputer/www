@@ -25,7 +25,7 @@ You should see one line.
 Preview port 4173
 ```
 
-Open [tools.ts](https://github.com/arocomputer/ai/blob/main/test/consumer/tools.ts). The `fetch` function supplies a
+Open [tools.ts](https://blob.aro.computer/ai/test/consumer/tools.ts). The `fetch` function supplies a
 scripted provider response. On the first turn the model asks for
 `preview_port`. The app checks the request and returns the string `"4173"`.
 On the next turn the scripted provider echoes that result.
