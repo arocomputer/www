@@ -6,7 +6,7 @@ import { Ask } from "@/app/assets/icons/ask";
 import { Book } from "@/app/assets/icons/book";
 import { Changelog } from "@/app/assets/icons/changelog";
 import { GitHub } from "@/app/assets/icons/github";
-import { GITHUB_URL } from "@/utils/site";
+import { BLOB_URL, GITHUB_URL } from "@/utils/site";
 import { OneRequest } from "./components/server";
 import { StartCollect } from "./components/dock";
 import { Copyable } from "./components/copyable";
@@ -95,7 +95,7 @@ export default function AskPage() {
 
       <footer className={styles.close}>
         <p>
-          Ask is TypeScript with no runtime dependencies, under the MIT license.{" "}
+          Ask is TypeScript, built on Ai.{" "}
           <Link href="/ask/docs/what-is-ask">
             <Book />
             Documentation
@@ -110,6 +110,8 @@ export default function AskPage() {
             <GitHub />
             GitHub
           </WebLink>
+          . Released under the{" "}
+          <WebLink href={`${BLOB_URL}/ask/LICENSE`}>Apache 2.0 license</WebLink>
           .
         </p>
       </footer>
