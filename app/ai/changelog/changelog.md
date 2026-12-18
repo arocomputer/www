@@ -6,6 +6,7 @@ Streaming, model discovery and more ways to connect
 
 ### New
 
+- [Choose tools](https://aro.computer/ai/docs/tools#choose-a-tool) per turn. Require a call, select a named function or disable calls.
 - [Stream a reply](https://aro.computer/ai/docs/stream) with an async iterator. Set deadlines and retry limits directly on the client.
 - [Parse tool calls](https://aro.computer/ai/docs/tools#parse-a-typed-batch) with typed validators before deciding what can run.
 - [Filter models](https://aro.computer/ai/docs/catalog#find-matching-models) by capability and token limits. Inspect cost components and context tiers.
@@ -13,6 +14,7 @@ Streaming, model discovery and more ways to connect
 
 ### Improved
 
+- Measure request sizes without allocating a second UTF-8 copy of the conversation.
 - [Compare model costs, chat locally, look up orders and route tickets](https://github.com/arocomputer/ai/blob/main/examples/README.md). The scripted examples now live in [the package checks](https://github.com/arocomputer/ai/blob/main/test/consumer/README.md).
 - Follow a preview server example from a [first request](https://aro.computer/ai/docs/first-turn) through tool calls and structured answers.
 - [Choose a guide](https://aro.computer/ai/docs/what-is-ai#choose-a-starting-point) for your setup, from an offline example to a local server.
@@ -20,6 +22,9 @@ Streaming, model discovery and more ways to connect
 
 ### Fixed
 
+- Reject incomplete or contradictory tool batches before returning calls to the application.
+- Stop retrying exhausted quotas. Distinguish context overflow from field-length errors.
+- Check that output-only token budgets fit the model's context window.
 - Handle premature stream endings consistently across providers. Stop automatic retries after delivering text.
 - Stream initial Messages text and reject missing blocks, malformed text and conflicting completion data before exposing tool calls.
 - Reject duplicate keys in structured answers before calling the application parser.
