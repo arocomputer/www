@@ -15,7 +15,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:worker": "node --experimental-strip-types --test tests/worker/*.test.mjs",
     "workflows": "python3 scripts/ci/workflows.py",
-    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'"
+    "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^10",
@@ -24,6 +25,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "^10",
+    "husky": "9.1.7",
     "prettier": "3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
