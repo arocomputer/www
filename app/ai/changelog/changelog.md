@@ -6,6 +6,7 @@ Streaming, model discovery and more ways to connect
 
 ### New
 
+- [Check provider access in Go](https://github.com/arocomputer/ai/blob/main/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
 - [Use the native Go client](https://github.com/arocomputer/ai/blob/main/go/README.md) for streaming Responses, without a Node process.
@@ -18,6 +19,7 @@ Streaming, model discovery and more ways to connect
 
 ### Improved
 
+- Read saved `api_key` entries in the plan example and reject endpoint overrides.
 - [Check OpenCode Go usage](https://aro.computer/ai/docs/accounts#reuse-a-saved-key) with the same credential function you use for turns. Missing or malformed Go keys fail locally. The plan example can select the Go key from a private multi-provider `auth.json` file.
 - Measure request sizes without allocating a second UTF-8 copy of the conversation.
 - [Compare model costs, chat locally, look up orders and route tickets](https://github.com/arocomputer/ai/blob/main/examples/README.md). The scripted examples now live in [the package checks](https://github.com/arocomputer/ai/blob/main/test/consumer/README.md).
