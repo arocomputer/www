@@ -18,6 +18,7 @@ Streaming, model discovery and more ways to connect
 
 ### Improved
 
+- [Check OpenCode Go usage](https://aro.computer/ai/docs/accounts#reuse-a-saved-key) with the same credential function you use for turns. Missing or malformed Go keys fail locally.
 - Measure request sizes without allocating a second UTF-8 copy of the conversation.
 - [Compare model costs, chat locally, look up orders and route tickets](https://github.com/arocomputer/ai/blob/main/examples/README.md). The scripted examples now live in [the package checks](https://github.com/arocomputer/ai/blob/main/test/consumer/README.md).
 - Follow a preview server example from a [first request](https://aro.computer/ai/docs/first-turn) through tool calls and structured answers.
