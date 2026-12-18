@@ -51,8 +51,7 @@ __pycache__/
 /target/infra-tools/
 
 # Agents' local state; their shared skills live in .agents/skills.
-.claude/*
-!.claude/skills
+.claude/
 .codex/
 .opencode/
 .pi/
