@@ -42,7 +42,8 @@ export default function AiPage() {
         <p className={styles.lede}>
           The building blocks for AI. A TypeScript toolkit for streaming text,
           calling tools and getting structured answers from language models,
-          through OpenAI, Anthropic or a server on your own machine.
+          through OpenAI, Anthropic, Gemini, OpenRouter, Azure, Bedrock or a
+          server on your own machine.
         </p>
       </header>
 
@@ -82,7 +83,7 @@ export default function AiPage() {
         <h2>Built for reliability</h2>
         <p>
           Set a deadline, cap response sizes and check why a reply ended. With{" "}
-          <WebLink href={`${BLOB_URL}/ai/examples/retry.ts`}>
+          <WebLink href={`${BLOB_URL}/ai/test/consumer/retry.ts`}>
             retries enabled
           </WebLink>
           , Ai can try again after a temporary failure. Once your app receives
