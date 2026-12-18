@@ -5,8 +5,8 @@ from pathlib import Path
 from urllib.parse import quote
 from github import pages, request
 
-WORKFLOWS = {'CI', 'Deploy', 'Sync docs'}
-# The events that run them on main; a product's docs change starts Sync docs by dispatch.
+WORKFLOWS = {'ci', 'deploy', 'sync'}
+# The events that run them on main; a product's docs change starts sync by dispatch.
 EVENTS = {'push', 'schedule', 'workflow_dispatch', 'repository_dispatch'}
 
 

@@ -2,7 +2,7 @@
  * Write the pull request description for a docs sync: which pages it adds,
  * updates or removes, each linked where it lives on aro.computer, and the
  * product commit it brings in, with a compare link back to the last sync.
- * The Sync docs workflow runs it after staging the synced files:
+ * The sync workflow runs it after staging the synced files:
  * `node scripts/describe.mjs ask SOURCE_SHA [PREVIOUS_SHA]`.
  */
 import { execFileSync } from "node:child_process";

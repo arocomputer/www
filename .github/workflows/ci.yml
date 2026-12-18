@@ -1,6 +1,6 @@
 # Required through an organization workflow ruleset using trusted main definitions.
 # PR check names alone do not authenticate this gate; see SECURITY.md.
-name: CI
+name: ci
 
 on:
   pull_request:
@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   changes:
-    name: Select checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -45,7 +44,6 @@ jobs:
         run: python3 scripts/ci/changes.py
 
   quality:
-    name: Repository quality
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -65,7 +63,6 @@ jobs:
       - run: ./x infra
 
   site:
-    name: Site build and routes
     needs: changes
     if: fromJSON(needs.changes.outputs.plan).build
     runs-on: ubuntu-latest
@@ -105,7 +102,7 @@ jobs:
 
   build-test:
     # Branch rules require this exact check name.
-    name: Build and test
+    name: ci
     needs: [changes, quality, site]
     if: always()
     runs-on: ubuntu-latest

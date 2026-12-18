@@ -5,7 +5,7 @@ from unittest.mock import patch
 from report import report
 
 REPO = 'owner/site'
-RUN = {'name': 'Deploy', 'event': 'push', 'head_branch': 'main', 'head_repository': {'full_name': REPO},
+RUN = {'name': 'deploy', 'event': 'push', 'head_branch': 'main', 'head_repository': {'full_name': REPO},
        'conclusion': 'failure', 'head_sha': 'a'*40, 'id': 7, 'workflow_id': 10, 'run_attempt': 1,
        'run_number': 4, 'html_url': 'https://github.com/owner/site/actions/runs/7'}
 
@@ -20,7 +20,7 @@ def issue(state='open'):
 
 class ReporterTests(unittest.TestCase):
     def test_ignores_pr_fork_cancelled_and_other_workflows(self):
-        for change in ({'event': 'pull_request'}, {'head_repository': {'full_name': 'fork/site'}}, {'conclusion': 'cancelled'}, {'name': 'Security'}, {'head_branch': 'topic'}):
+        for change in ({'event': 'pull_request'}, {'head_repository': {'full_name': 'fork/site'}}, {'conclusion': 'cancelled'}, {'name': 'security'}, {'head_branch': 'topic'}):
             data = event(); data['workflow_run'].update(change)
             with patch('report.request') as api:
                 report(REPO, data)
@@ -54,7 +54,7 @@ class ReporterTests(unittest.TestCase):
         self.assertEqual(api.call_count, 2)
 
     def test_docs_sync_started_by_a_product_reports_too(self):
-        run = RUN | {'name': 'Sync docs', 'event': 'repository_dispatch'}
+        run = RUN | {'name': 'sync', 'event': 'repository_dispatch'}
         with patch('report.request', side_effect=[{'sha': 'a'*40}, {'workflow_runs': [run]}, {}]) as api, patch('report.pages', return_value=[[]]):
             report(REPO, event(run))
         self.assertEqual(api.call_args.args[1], 'POST')

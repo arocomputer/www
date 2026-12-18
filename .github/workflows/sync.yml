@@ -1,7 +1,7 @@
 # Sync guides and release notes from each product's main branch on a docs
 # dispatch or by hand. The bot merges its own sync PR only after CI
 # passes. Only main can use the Automations environment and its BOT_TOKEN.
-name: Sync docs
+name: sync
 
 on:
   repository_dispatch:
@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   sync:
-    name: Sync ${{ matrix.product }}
+    name: sync (${{ matrix.product }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
