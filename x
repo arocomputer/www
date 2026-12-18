@@ -9,7 +9,8 @@ Usage: ./x [setup|check|format|lint|typecheck|test|build|worker|workflows|infra|
 Defaults to check: formatting, workflow policy, infrastructure tests, lint,
 types, API and email tests, a dry-run Worker bundle, and Worker contract tests.
 All commands reject extra arguments. Run ./x setup once per checkout to install
-dependencies and prepare checksum-pinned workflow tools.
+dependencies, the pre-commit hook (Husky, through npm ci) and checksum-pinned
+workflow tools.
 Checks write generated build/type files, but never rewrite maintained source.
 Dependency audit is separate: npm audit --audit-level=high (network required).
 EOF
