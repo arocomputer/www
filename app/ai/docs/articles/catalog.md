@@ -92,14 +92,14 @@ to the criteria.
 model ID. It throws for missing entries and unsupported routes.
 
 For a repeatable check, use a reviewed snapshot like the
-[offline catalog example](https://github.com/arocomputer/ai/blob/main/test/consumer/catalog.ts). Treat endpoint URLs
+[offline catalog example](https://blob.aro.computer/ai/test/consumer/catalog.ts). Treat endpoint URLs
 and environment variable names as untrusted metadata. Choose trusted
 destinations and keys in your app. The provider determines account access.
 
 ## Find matching models
 
 To compare providers without a model request, run
-[models.ts](https://github.com/arocomputer/ai/blob/main/examples/models.ts) from the [source checkout](first.md#run-the-example).
+[models.ts](https://blob.aro.computer/ai/examples/models.ts) from the [source checkout](first.md#run-the-example).
 For example, `bun examples/models.ts google` estimates the cost of 1,000
 tool-enabled turns and lists the lowest priced matches.
 

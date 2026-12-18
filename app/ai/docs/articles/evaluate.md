@@ -66,12 +66,12 @@ counts are totals across the check when all turns reported usage.
 
 ## Compare models
 
-Run the [local evaluation suite](https://github.com/arocomputer/ai/blob/main/bench/README.md#evaluate-local-models)
-to repeat the checks. Compare [measured results](https://github.com/arocomputer/ai/blob/main/bench/results.md) for
+Run the [local evaluation suite](https://blob.aro.computer/ai/bench/README.md#evaluate-local-models)
+to repeat the checks. Compare [measured results](https://blob.aro.computer/ai/bench/results.md) for
 specific builds. Validate your application separately on representative
 inputs, including cases where the correct action is to do nothing.
 
-In a [local run](https://github.com/arocomputer/ai/blob/main/bench/results.md), Qwen3 8B passed all 21 checks
+In a [local run](https://blob.aro.computer/ai/bench/results.md), Qwen3 8B passed all 21 checks
 at the default settings, then missed the requested output format on a
 longer recall check. Repeat at the input lengths your application uses.
 The same 512 filler words produced 541 input tokens on Qwen3 4B and

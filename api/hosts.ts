@@ -1,15 +1,18 @@
 /**
  * Which part of Aro answers a request, decided by host: the API, the download
- * address (get.ts), the www redirect, or the website. `routeRequest` takes the website as a function so the Worker can
+ * address (get.ts), the code reader (blob.ts, which is website pages), the
+ * www redirect, or the website. `routeRequest` takes the website as a function so the Worker can
  * pass the Next.js handler and tests can pass a stand-in. Every answer carries
  * the security headers.
  */
+import { BLOB_HOSTS, BLOB_ROOT, blobPath, serveBlob } from "./blob.ts";
 import { diffuseResponse } from "./diffuse.ts";
 import { unsubscribeEndpoint } from "./email/endpoint.ts";
 import { getResponse } from "./get.ts";
 
 const API_HOSTS = new Set(["api.aro.computer", "api.localhost"]);
 const GET_HOSTS = new Set(["get.aro.computer", "get.localhost"]);
+const SITE = "https://aro.computer/";
 const HOST_REDIRECTS = new Map([["www.aro.computer", "aro.computer"]]);
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -84,11 +87,13 @@ async function apiRoute(request: Request, env: Env): Promise<Response> {
 /** Answers a website request; the Worker passes the Next.js handler. */
 export type Site = (request: Request) => Promise<Response>;
 
-/** Route one request by host: API, downloads, www redirect, or the website. */
+/** Route one request by host: API, downloads, blob, www redirect, or the website. */
 export async function routeRequest(
   request: Request,
   env: Env,
   site: Site,
+  /** The Worker's context, for keeping blob pages; left out, nothing is kept. */
+  ctx?: ExecutionContext,
 ): Promise<Response> {
   const url = new URL(request.url);
   const host =
@@ -105,6 +110,39 @@ export async function routeRequest(
   if (url.pathname === "/api/unsubscribe") {
     url.pathname = "/unsubscribe";
     return apiResponse(new Request(url, request), env);
+  }
+  if (BLOB_HOSTS.has(host)) {
+    // Each repository is its own front page; the bare host is the website's.
+    if (url.pathname === "/")
+      return withSecurityHeaders(Response.redirect(SITE, 302));
+    const inside = blobPath(url.pathname);
+    if (!inside) return withSecurityHeaders(await site(request));
+    const page = new Request(new URL(inside + url.search, url), request);
+    if (!ctx || request.method !== "GET" || typeof caches === "undefined")
+      return withSecurityHeaders(await site(page));
+    const visitor = request.headers.get("cf-connecting-ip") ?? "";
+    return withSecurityHeaders(
+      await serveBlob(
+        request,
+        {
+          cache: (caches as unknown as { default: Cache }).default,
+          later: (work) => ctx.waitUntil(work),
+          version: env.CF_VERSION_METADATA?.id ?? "dev",
+          allowed: async () =>
+            (await env.BLOB_PAGES?.limit({ key: visitor }))?.success ?? true,
+        },
+        () => site(page),
+      ),
+    );
+  }
+  // The blob pages have one address: their own host.
+  if (host === "aro.computer" && under(url.pathname, BLOB_ROOT)) {
+    const rest = url.pathname.slice(BLOB_ROOT.length);
+    if (!rest || rest === "/")
+      return withSecurityHeaders(Response.redirect(SITE, 302));
+    url.hostname = "blob.aro.computer";
+    url.pathname = rest;
+    return withSecurityHeaders(Response.redirect(url.toString(), 308));
   }
   const canonical = HOST_REDIRECTS.get(host);
   if (canonical) {

@@ -1,5 +1,5 @@
 import headings from "@/components/headings.module.css";
-import { Example } from "../components/example";
+import { Example } from "@/components/example";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/app/assets/icons/arrow";
 import { collections, guidePath } from "@/utils/guides";

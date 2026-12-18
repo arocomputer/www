@@ -2,10 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { CopyIcon } from "@/app/ask/components/copy";
-import styles from "../docs.module.css";
+import styles from "./example.module.css";
 
-/** Copy the original example, preserving its line breaks even on narrow screens. */
-export function Example({ code }: { code: string }) {
+/**
+ * A code block with a copy button over its top right, as the docs and
+ * blob's READMEs show their examples. It copies the original text,
+ * preserving its line breaks even on narrow screens. `html` is the code
+ * already coloured, as blob colours it, to show in place of the plain text.
+ */
+export function Example({ code, html }: { code: string; html?: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -26,7 +31,11 @@ export function Example({ code }: { code: string }) {
   return (
     <div className={styles.example}>
       <pre>
-        <code>{code}</code>
+        {html ? (
+          <code dangerouslySetInnerHTML={{ __html: html }} />
+        ) : (
+          <code>{code}</code>
+        )}
       </pre>
       <button
         type="button"

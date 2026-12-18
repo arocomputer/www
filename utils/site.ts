@@ -11,6 +11,9 @@ export function isExternal(href: string) {
 }
 
 export const GITHUB_URL = "https://github.com/arocomputer";
+
+/** Aro's code, read in Aro's design (api/blob.ts): link here for a file, and to GitHub for the project itself. */
+export const BLOB_URL = "https://blob.aro.computer";
 export const CONTACT_EMAIL = "contact@aro.computer";
 export const LEGAL_EMAIL = "legal@aro.computer";
 /** The legal operator the privacy policy names. */
@@ -30,6 +33,7 @@ export const PAGES: Record<string, string> = {
       guides.map(({ slug, title }) => [guidePath(product, slug), title]),
     ),
   ),
+  "/font": "Aro Font",
   "/manifesto": "Manifesto",
   "/papers": "Papers",
   "/papers/when-a-save-is-really-saved": "When a save is really saved",

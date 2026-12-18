@@ -4,6 +4,7 @@ import {
   type Box,
 } from "@/.agents/skills/isometric/scripts/isometric";
 import styles from "./still.module.css";
+import { Zoomable } from "./zoom";
 
 /**
  * A still technical drawing, drawn with the isometric skill's kernel
@@ -31,18 +32,20 @@ export function Still({
 }) {
   const fitted = fit(frame, { width: 560, height: 372, pad });
   return (
-    <figure className={styles.card}>
-      <svg
-        className={styles.drawing}
-        viewBox={`0 0 ${fitted.width} ${fitted.height}`}
-        role="img"
-        aria-label={label}
-      >
-        <g
-          className="iso"
-          dangerouslySetInnerHTML={{ __html: draw(createIso(fitted)) }}
-        />
-      </svg>
-    </figure>
+    <Zoomable>
+      <figure className={styles.card}>
+        <svg
+          className={styles.drawing}
+          viewBox={`0 0 ${fitted.width} ${fitted.height}`}
+          role="img"
+          aria-label={label}
+        >
+          <g
+            className="iso"
+            dangerouslySetInnerHTML={{ __html: draw(createIso(fitted)) }}
+          />
+        </svg>
+      </figure>
+    </Zoomable>
   );
 }

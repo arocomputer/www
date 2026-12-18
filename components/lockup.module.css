@@ -1,0 +1,19 @@
+/* A product's mark and name (lockup.tsx), sized in em from the text. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5333em;
+}
+
+.lockup .mark {
+  flex: none;
+  width: 1.0667em;
+  height: 1.0667em;
+  fill: none;
+  stroke: var(--mark, currentColor);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Centred on the name's capitals rather than its line, which sits lower. */
+  translate: 0 -0.06em;
+}

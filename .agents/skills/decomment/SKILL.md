@@ -17,16 +17,19 @@ working tree.
 ## 1. Run the reviewer
 
 Start a read-only Ask task with the brief below and the scope (a list of
-files, or "the diff against main, uncommitted changes included"):
+files, or "the diff against main, uncommitted changes included"), from the
+repository's root so it can read the files. Ask stops a task after 15 minutes
+unless told otherwise, and a large diff takes longer, so give it hours:
 
 ```sh
 ask <<'EOF'
-{"start": [{"prompt": "<the brief, then the scope>"}], "wait": 600}
+{"start": [{"prompt": "<the brief, then the scope>", "timeout": 14400}], "wait": 600}
 EOF
 ```
 
 While the task is `running`, send `{"collect": ["<id>"], "wait": 600}` until
-it finishes. If `ask` isn't installed or `ask doctor` fails, be the reviewer
+it finishes. If it fails for time anyway, resume it where it stopped with
+`{"continue": "<id>", "wait": 600}` rather than starting again. If `ask` isn't installed or `ask doctor` fails, be the reviewer
 yourself: reread only the scoped files, as if you had never seen them.
 
 ### The brief

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Nothing lives here" };
  */
 export default function NotFound() {
   return (
-    <Page back={false}>
+    <Page back={false} bare>
       <div className={styles.message}>
         <h1 className={styles.title}>Nothing lives here</h1>
         <p className={styles.note}>

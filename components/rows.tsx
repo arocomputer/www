@@ -1,5 +1,6 @@
 import { WebLink } from "./link";
 import { Arrow } from "@/app/assets/icons/arrow";
+import { Lockup } from "./lockup";
 import styles from "./rows.module.css";
 
 export type RowItem = {
@@ -8,7 +9,7 @@ export type RowItem = {
   /** Where the row leads. Without it the row is greyed out and inert, showing `status`. */
   href?: string;
   status?: string;
-  /** Drawn before the name, in `color`. */
+  /** Drawn before the name, in `color`, as a lockup (lockup.tsx). */
   icon?: React.ComponentType<{ className?: string }>;
   color?: string;
   /** A short fact set faint at the row's end, such as a paper's date. */
@@ -31,32 +32,25 @@ export function Rows({ title, items }: { title?: string; items: RowItem[] }) {
             const body = (
               <span>
                 <span className={styles.name}>
-                  {Icon && <Icon className={styles.icon} />}
-                  {name}
+                  {Icon ? (
+                    <Lockup icon={Icon} color={color}>
+                      {name}
+                    </Lockup>
+                  ) : (
+                    name
+                  )}
                 </span>
                 <span className={styles.description}>{description}</span>
               </span>
             );
-            const style = color
-              ? ({ "--icon-color": color } as React.CSSProperties)
-              : undefined;
             return href ? (
-              <WebLink
-                key={name}
-                className={styles.row}
-                href={href}
-                style={style}
-              >
+              <WebLink key={name} className={styles.row} href={href}>
                 {body}
                 <span className={styles.meta}>{meta}</span>
                 <Arrow className={styles.arrow} />
               </WebLink>
             ) : (
-              <div
-                key={name}
-                className={`${styles.row} ${styles.inert}`}
-                style={style}
-              >
+              <div key={name} className={`${styles.row} ${styles.inert}`}>
                 {body}
                 <span className={styles.status}>{status}</span>
               </div>

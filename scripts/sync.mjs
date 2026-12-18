@@ -15,7 +15,8 @@
  * Links are rewritten as they're copied. A link to a published guide stays
  * `name.md#section` (the docs page turns it into the guide's URL) and the
  * section must be one of its `## ` headings. A link to any other file in the
- * repository becomes a link to it on GitHub, and the file must exist. Links
+ * repository becomes a link to it on blob.aro.computer, Aro's own reader
+ * for its code (api/blob.ts), and the file must exist. Links
  * that start `https://`, `mailto:` or `#` are kept. Anything else stops the
  * sync, with every problem listed, and nothing is written.
  */
@@ -24,7 +25,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { join, posix } from "node:path";
@@ -151,9 +151,8 @@ export function publish(product, source) {
       return problem(
         `${from}: "${href}" points at ${target}, which doesn't exist.`,
       );
-    const kind = statSync(join(source, target)).isDirectory() ? "tree" : "blob";
     return (
-      `https://github.com/${config.repo}/${kind}/main/${target}` +
+      `https://blob.aro.computer/${config.repo.split("/")[1]}/${target}` +
       (fragment ? `#${fragment}` : "")
     );
   }

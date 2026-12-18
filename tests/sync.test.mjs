@@ -76,7 +76,7 @@ test("a link to another file in the product becomes a GitHub link, if the file e
   assert.deepEqual(problems, []);
   assert.match(
     files.get("app/ask/docs/articles/first.md"),
-    /\]\(https:\/\/github\.com\/arocomputer\/ask\/blob\/main\/install\.sh\)/,
+    /\]\(https:\/\/blob\.aro\.computer\/ask\/install\.sh\)/,
   );
 });
 
@@ -140,7 +140,7 @@ test("Ai syncs its changelog and rewrites links to guides and examples", () => {
   );
   assert.match(
     files.get("app/ai/docs/articles/overview.md"),
-    /https:\/\/github\.com\/arocomputer\/ai\/blob\/main\/examples\/turn\.ts/,
+    /https:\/\/blob\.aro\.computer\/ai\/examples\/turn\.ts/,
   );
   assert.equal(
     JSON.parse(files.get("app/ai/docs/articles/guides.json"))[0].slug,

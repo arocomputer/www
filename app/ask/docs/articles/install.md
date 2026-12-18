@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/arocomputer/ask/main/install.sh | s
 ```
 
 `ASK_INSTALL_DIR` and `ASK_VERSION` do the same as `--dir` and `--version`. The script is
-[`install.sh`](https://github.com/arocomputer/ask/blob/main/install.sh) in Ask’s repository. Run it again to update.
+[`install.sh`](https://blob.aro.computer/ask/install.sh) in Ask’s repository. Run it again to update.
 
 ## Set up
 

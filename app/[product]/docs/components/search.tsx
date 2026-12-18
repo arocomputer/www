@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { matches, type Entry } from "../search";
 import entrance from "@/components/entrance.module.css";
+import { moveSearch } from "@/components/search";
 import styles from "./search.module.css";
 
 /** A magnifier drawn on the same grid as the navigation icons. */
@@ -42,16 +43,6 @@ function Match({
       {text.slice(at + word.length, end)}
     </>
   );
-}
-
-/** Move the pill between the sidebar and the top layer when the browser supports it. */
-function moveSearch(change: () => void) {
-  if (
-    document.startViewTransition &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    document.startViewTransition(change);
-  } else change();
 }
 
 /** The native dialog handles focus containment, Escape and return. */
@@ -121,7 +112,7 @@ export function Search({
     <>
       <button
         type="button"
-        data-docs-search
+        data-search
         className={styles.trigger}
         aria-label="Search documentation"
         aria-keyshortcuts="Meta+k Control+k"
@@ -134,7 +125,7 @@ export function Search({
       </button>
       <dialog
         ref={dialog}
-        data-docs-search
+        data-search
         className={styles.dialog}
         aria-label={`Search ${name} documentation`}
         onCancel={(event) => {

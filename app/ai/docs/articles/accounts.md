@@ -55,7 +55,7 @@ attempt and once with `true` after a 401. Your application decides where
 to read the key and how to rotate it. An empty or malformed Go key fails
 before Ai sends the prompt.
 
-The [plan example](https://github.com/arocomputer/ai/blob/main/examples/plans.ts) reads `OPENCODE_API_KEY` by default.
+The [plan example](https://blob.aro.computer/ai/examples/plans.ts) reads `OPENCODE_API_KEY` by default.
 To use a file saved by `diffuse auth login` for the Go preset, run this
 from a trusted Ai checkout after building it.
 
@@ -68,13 +68,13 @@ The example reads only the `opencode-go` entry, formatted as
 `{"type":"api","key":"…"}` entries. Accounts with additional fields such
 as a custom base URL are refused to avoid sending a key to the wrong host.
  You can reuse the
-[key supplier](https://github.com/arocomputer/ai/blob/main/examples/key.ts) in your application by calling
+[key supplier](https://blob.aro.computer/ai/examples/key.ts) in your application by calling
 `keyFile(path, provider)` with the matching provider ID. A missing entry
 stops the request, even if another account is available. The process can
 read the whole file, so share it only with applications you trust.
 
 Adjust the path if you set `DIFFUSE_HOME`. Only give the example a trusted
-absolute path. The [file reader](https://github.com/arocomputer/ai/blob/main/examples/key.ts) checks ownership and
+absolute path. The [file reader](https://blob.aro.computer/ai/examples/key.ts) checks ownership and
 permissions on macOS and Linux. The file is unencrypted. Ai itself never
 searches your home directory or imports another application's credentials.
 
@@ -97,7 +97,7 @@ locally installed model when your application must stay offline.
 
 [OpenRouter’s PKCE flow](https://openrouter.ai/docs/use-cases/oauth-pkce)
 creates a user-controlled API key. In a terminal, run
-[openrouter.ts](https://github.com/arocomputer/ai/blob/main/examples/openrouter.ts) with `MODEL` set. Open the
+[openrouter.ts](https://blob.aro.computer/ai/examples/openrouter.ts) with `MODEL` set. Open the
 printed link and enter the single-use authorization code. The example
 makes one billable request and keeps the key in memory. Revoke the key
 in OpenRouter after the demo.

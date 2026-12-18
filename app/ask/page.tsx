@@ -13,6 +13,7 @@ import { Copyable } from "./components/copyable";
 import { Install } from "./components/install";
 import { Preview } from "./components/preview";
 import { Worktree } from "./components/worktree";
+import { Lockup } from "@/components/lockup";
 import styles from "@/components/product.module.css";
 
 export const metadata: Metadata = {
@@ -39,8 +40,9 @@ export default function AskPage() {
     <Page back>
       <header className={styles.header}>
         <h1 className={styles.name}>
-          <Ask className={styles.ask} />
-          Ask
+          <Lockup icon={Ask} color="var(--orange)">
+            Ask
+          </Lockup>
         </h1>
         <p className={styles.lede}>
           Subagents for your coding agent, on any model you choose. One request

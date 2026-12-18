@@ -4,7 +4,7 @@ Use `ai.stream()` when you want to display a reply as it arrives and
 inspect the outcome at the end. For an offline demo, run
 `bun test/consumer/stream.ts` in the [example checkout](first.md#run-the-example).
 It retries one 503, then prints `Preview port 4173`. To try follow-ups
-and cancellation with a local model, run the [chat example](https://github.com/arocomputer/ai/blob/main/examples/README.md#chat-with-memory).
+and cancellation with a local model, run the [chat example](https://blob.aro.computer/ai/examples/README.md#chat-with-memory).
 
 ## Display the text
 

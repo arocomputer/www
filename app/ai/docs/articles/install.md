@@ -48,5 +48,5 @@ checks the import without sending a request or reading a key.
 - **With a local server**, [connect to its API](providers.md#local-servers).
 - **Without a provider**, [run the offline example](first.md#run-the-example) in a separate checkout.
 
-For Go or Rust, the [bridge examples](https://github.com/arocomputer/ai/blob/main/examples/README.md#rust-and-go)
+For Go or Rust, the [bridge examples](https://blob.aro.computer/ai/examples/README.md#rust-and-go)
 run the TypeScript client in a Node process.
