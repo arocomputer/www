@@ -75,15 +75,16 @@ npm run preview    # build, then run the real Worker (site and API) locally
 
 Skills every coding agent can run live in `.agents/skills/<name>/`, one
 `SKILL.md` each, with any scripts beside it. Codex, OpenCode, Pi and Cursor
-read that folder; Claude Code reads only `.claude/skills/`, so that is a
-symlink to it. Pi loads project skills once you trust the project.
+read that folder. Claude Code reads skills only from `.claude/skills/`, which
+this repository doesn't keep, so it can't run them. Pi loads project skills
+once you trust the project.
 
 | Skill       | What it does                                                                |
 | ----------- | --------------------------------------------------------------------------- |
 | `isometric` | Draws a technical subject as an isometric line drawing, with its own kernel |
 | `decomment` | Cuts needless comments from the diff with a fresh reviewer                  |
 
-Both run only when you ask: `/name` in Claude Code, `/skill:name` in Pi,
+Both run only when you ask: `/skill:name` in Pi,
 `$name` in Codex, `@name` in OpenCode. To add one, make its folder with a
 `SKILL.md` whose `name` matches the folder. To keep it from running on its own,
 set `disable-model-invocation: true` in its frontmatter, and add
