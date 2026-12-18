@@ -59,7 +59,7 @@ us to.
 
 In detail:
 
-- The required checks are named `Build and test` and `Scan for secrets`; keep
+- The required checks are named `ci` and `secrets`; keep
   those names. CI picks and judges its checks with helpers from the base commit,
   apart from the runner that executes the candidate. It reads both sides of
   renames from the exact event commits, and failures, cancellations and
@@ -74,18 +74,18 @@ In detail:
   ignore file, and full history. `python3 scripts/ci/workflows.py --setup`
   installs the workflow tools with checksum verification; `./x infra` tests
   them.
-- Product docs publish without a human. `Sync docs` opens a pull request as
+- Product docs publish without a human. `sync` opens a pull request as
   the `thearobot` account and merges it once the required checks pass, with
   the exact commit it made. Its token (`BOT_TOKEN`) lives only in the
   `Automations` environment, which only `main` can use, and reaches only
   contents and pull requests on this repository and the product repositories.
   The account is a plain member: never make it an owner, since owners bypass
   the rulesets.
-- `Infrastructure report` runs trusted `main` tooling after CI health, deploy
+- `report` runs trusted `main` tooling after CI health, deploy
   and docs sync runs, never PR artifacts. On failure it opens one issue per workflow and
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
-- `Describe updates` rewrites the title and description of Dependabot's pull
+- `updates` rewrites the title and description of Dependabot's pull
   requests from this repository, so they say what they update, with the
   `updates` action from `arocomputer/actions`, pinned to a release's commit. Like the
   report, it reads only `main` and the pull request's metadata, and never checks

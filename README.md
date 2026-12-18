@@ -45,7 +45,7 @@ Pages keep their own pieces with them; only what's shared lives at the root.
 How each part works is in the comment at the top of its file.
 
 Merging a reviewed pull request into `main` is what ships; nobody deploys from
-their own machine. The one exception to review is product docs: `Sync docs`
+their own machine. The one exception to review is product docs: `sync`
 publishes them as each product's repository has them, once CI passes.
 
 ## License

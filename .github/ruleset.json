@@ -21,7 +21,7 @@
         "workflows": [
           {
             "repository_id": 1279117248,
-            "path": ".github/workflows/checks.yml",
+            "path": ".github/workflows/ci.yml",
             "ref": "refs/heads/main"
           },
           {

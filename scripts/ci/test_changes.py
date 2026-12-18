@@ -15,7 +15,7 @@ class SelectionTests(unittest.TestCase):
                                       '.github/workflows/triage.yml', '.github/labels.json']))
 
     def test_runtime_and_unknown_paths_build(self):
-        for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/checks.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
+        for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/ci.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 
@@ -35,7 +35,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_tests_and_site_content_are_allowed_but_check_policy_is_protected(self):
         check_policy(['worker.ts', 'app/page.tsx', 'components/Page.tsx', 'utils/site.ts', 'api/hosts.ts', 'SECURITY.md', 'tests/routing/hosts.test.mjs'])
-        for path in ('scripts/ci/changes.py', '.github/workflows/checks.yml', 'wrangler.jsonc', 'next.config.ts', 'package.json', 'application/x.ts'):
+        for path in ('scripts/ci/changes.py', '.github/workflows/ci.yml', 'wrangler.jsonc', 'next.config.ts', 'package.json', 'application/x.ts'):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
                     check_policy([path])
@@ -59,7 +59,7 @@ class SelectionTests(unittest.TestCase):
                        'dependabot/dependencies-abc123'):
             check_policy([
                 'package.json', 'package-lock.json',
-                '.github/workflows/checks.yml', '.github/workflows/deploy.yaml',
+                '.github/workflows/ci.yml', '.github/workflows/deploy.yaml',
             ], branch, True, author_login='dependabot[bot]')
 
     def test_dependabot_exception_rejects_other_branches(self):
@@ -76,10 +76,10 @@ class SelectionTests(unittest.TestCase):
         for path in (
             'scripts/ci/ready.py', 'worker.ts', '.github/dependabot.yml',
             'nested/package.json', 'nested/package-lock.json',
-            '.github/workflows/nested/checks.yml', '.github/workflows/../checks.yml',
-            '.github/workflows//checks.yml', '.github/workflows/.yml',
-            '.github/workflows/checks.yml/extra', '.github/workflows/checks.yml.bak',
-            '.github/workflows/checks.json', '.github/workflows\\checks.yml',
+            '.github/workflows/nested/ci.yml', '.github/workflows/../ci.yml',
+            '.github/workflows//ci.yml', '.github/workflows/.yml',
+            '.github/workflows/ci.yml/extra', '.github/workflows/ci.yml.bak',
+            '.github/workflows/checks.json', '.github/workflows\\ci.yml',
         ):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, 'Check policy change'):
@@ -123,7 +123,7 @@ class SelectionTests(unittest.TestCase):
                     'GITHUB_OUTPUT': str(output),
                     'GITHUB_STEP_SUMMARY': str(summary),
                 }
-                paths = ['package.json', 'package-lock.json', '.github/workflows/checks.yml']
+                paths = ['package.json', 'package-lock.json', '.github/workflows/ci.yml']
                 with patch.dict(os.environ, env), patch('changes.changed_paths', return_value=paths):
                     if should_pass:
                         main()

@@ -1,6 +1,6 @@
 # Require this trusted-main workflow by identity in the organization ruleset.
 # Scan candidate history with a pinned tool and built-in rules, never PR policy.
-name: Security
+name: security
 
 on:
   push:
@@ -19,9 +19,8 @@ permissions:
   contents: read
 
 jobs:
-  gitleaks:
+  secrets:
     # Branch rules require this exact check name.
-    name: Scan for secrets
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

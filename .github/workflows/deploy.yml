@@ -11,7 +11,7 @@
 # failure, and let a superseded one give way. To undo published code, merge a
 # revert; rerunning an old run can't get past the latest-commit check, and a
 # local deploy is never the fix.
-name: Deploy
+name: deploy
 
 on:
   push:
@@ -29,7 +29,6 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
