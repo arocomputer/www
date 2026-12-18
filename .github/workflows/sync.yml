@@ -15,7 +15,9 @@ jobs:
     name: Sync ${{ matrix.product }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: Automations
+    environment:
+      name: Automations
+      deployment: false
     permissions:
       contents: read
     strategy:
