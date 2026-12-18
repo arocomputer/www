@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, use, useEffect, useState } from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
+import { local } from "../address";
 import { List } from "./icons";
 import styles from "../blob.module.css";
 
@@ -10,6 +11,9 @@ const Sheet = createContext<{ open: boolean; toggle: () => void }>({
   toggle: () => {},
 });
 
+/** How long after a page arrives a click on a link is taken as the rest of a double-click. */
+const SETTLING = 400;
+
 /**
  * blob's screen, around a repository's pages (layout.tsx): the file list
  * down the left and the open folder or file beside it, filling the window
@@ -17,13 +21,18 @@ const Sheet = createContext<{ open: boolean; toggle: () => void }>({
  * (`home`) has the whole width and no file list. On a phone the
  * file list is a sheet that the Files button in a page's header opens, and
  * that closes again once you pick something.
+ *
+ * It also keeps the page steady to use: the second click of a double-click
+ * never follows a link, so it can't open whatever the new page put under
+ * the pointer, and Cmd/Ctrl+A selects the page's file, the element marked
+ * `data-all`, rather than the whole screen.
  */
 export function Frame({
   home,
   sidebar,
   children,
 }: {
-  /** The repository's front page, which goes without the file list. */
+  /** The repository's front page, which goes without the file list, as `address("", …)` writes it. */
   home: string;
   sidebar: React.ReactNode;
   children: React.ReactNode;
@@ -35,6 +44,38 @@ export function Frame({
     setShown(pathname);
     setOpen(false);
   }
+  const arrived = useRef(-Infinity);
+  const first = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== first.current) arrived.current = performance.now();
+  }, [pathname]);
+
+  useEffect(() => {
+    const all = (event: KeyboardEvent) => {
+      if (event.key !== "a" || !(event.metaKey || event.ctrlKey)) return;
+      if (event.shiftKey || event.altKey) return;
+      const focus = document.activeElement as HTMLElement | null;
+      if (focus?.closest("input, textarea, [contenteditable], dialog")) return;
+      const file = document.querySelector("main [data-all]");
+      if (!file) return;
+      event.preventDefault();
+      const range = document.createRange();
+      range.selectNodeContents(file);
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(range);
+    };
+    addEventListener("keydown", all);
+    return () => removeEventListener("keydown", all);
+  }, []);
+
+  const steady = (event: React.MouseEvent) => {
+    if (!(event.target as Element).closest("a[href]")) return;
+    if (event.detail > 1 || performance.now() - arrived.current < SETTLING) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => {
@@ -50,7 +91,8 @@ export function Frame({
         className={styles.app}
         data-bare
         data-open={open || undefined}
-        data-home={pathname === home || undefined}
+        data-home={local(pathname) === home || undefined}
+        onClickCapture={steady}
       >
         <aside className={styles.sidebar} id="blob-files">
           {sidebar}
