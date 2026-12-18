@@ -51,10 +51,15 @@
     "title": "Add ChatGPT sign-in"
   },
   {
+    "file": "evaluate",
+    "slug": "evaluate",
+    "title": "Probe a model",
+    "group": "Reliability and cost"
+  },
+  {
     "file": "catalog",
     "slug": "catalog",
-    "title": "Check models and costs",
-    "group": "Reliability and cost"
+    "title": "Check models and costs"
   },
   {
     "file": "limits",
