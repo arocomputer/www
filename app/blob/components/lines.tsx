@@ -66,6 +66,7 @@ export function Lines({ html }: { html: string }) {
     <div
       ref={table}
       className={styles.code}
+      data-all
       onClick={pick}
       dangerouslySetInnerHTML={{ __html: html }}
     />

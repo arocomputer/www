@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { address, place } from "../address";
 import { base } from "../base";
 import { commit, tree } from "../github";
 import { Frame } from "../components/frame";
+import { Go } from "../components/go";
 import { History } from "../components/history";
 import { Logos, Named } from "../components/icons";
 import { Tree } from "../components/tree";
@@ -34,13 +34,13 @@ export default async function Repository({
 
   return (
     <Frame
-      home={address(root, at)}
+      home={address("", at)}
       sidebar={
         <>
           <div className={styles.head}>
-            <Link href={address(root, at)} className={styles.repo}>
+            <Go href={address(root, at)} className={styles.repo}>
               <Named repo={at.repo} />
-            </Link>
+            </Go>
             <History />
           </div>
           <Logos paths={entries.map((e) => e.path)} />

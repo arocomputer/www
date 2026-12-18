@@ -1,4 +1,4 @@
-import { ORG, REPOS } from "@/api/blob";
+import { BLOB_ROOT, ORG, REPOS } from "@/api/blob";
 
 /**
  * blob's addresses, shared by its server pages and its client parts: reading
@@ -55,6 +55,19 @@ export function address(base: string, { repo, ref, path }: Place) {
     ? "/" + path.split("/").map(encodeURIComponent).join("/")
     : "";
   return `${base}/${head}${tail}`;
+}
+
+/**
+ * The open page's address as `address("", …)` writes it, from `usePathname()`.
+ * On the blob host the server renders a page at its path inside the website,
+ * under BLOB_ROOT (api/hosts.ts), while the browser shows it without, so
+ * compare this, not the raw path: then the server's render and the
+ * browser's agree.
+ */
+export function local(pathname: string) {
+  return pathname === BLOB_ROOT || pathname.startsWith(`${BLOB_ROOT}/`)
+    ? pathname.slice(BLOB_ROOT.length)
+    : pathname;
 }
 
 /** The same place on GitHub: the repository's front page, a folder, or a file. */

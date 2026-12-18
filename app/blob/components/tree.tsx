@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Chevron } from "@/app/assets/icons/chevron";
-import { address, type Place } from "../address";
+import { address, local, type Place } from "../address";
+import { Go } from "./go";
 import { FileMark, Folder, Symlink } from "./icons";
 import styles from "../blob.module.css";
 
@@ -54,8 +54,8 @@ export function Tree({
   paths: string[];
   links: Record<string, string>;
 }) {
-  const top = address(base, { ...repository, path: "" });
-  const pathname = usePathname();
+  const top = address("", { ...repository, path: "" });
+  const pathname = local(usePathname());
   const at = {
     ...repository,
     path: pathname
@@ -104,7 +104,8 @@ export function Tree({
               className={styles.row}
               style={{ "--depth": depth } as React.CSSProperties}
               aria-expanded={open.has(child.path)}
-              onClick={() => flip(child.path)}
+              // A double-click would open the folder and close it again.
+              onClick={(event) => event.detail < 2 && flip(child.path)}
             >
               <span
                 className={styles.twisty}
@@ -116,7 +117,7 @@ export function Tree({
               <span className={styles.name}>{child.name}</span>
             </button>
           ) : (
-            <Link
+            <Go
               href={address(base, {
                 ...at,
                 path: links[child.path]?.replace(/\/$/, "") ?? child.path,
@@ -136,7 +137,7 @@ export function Tree({
                 <FileMark path={child.path} />
               )}
               <span className={styles.name}>{child.name}</span>
-            </Link>
+            </Go>
           )}
         </li>
       );

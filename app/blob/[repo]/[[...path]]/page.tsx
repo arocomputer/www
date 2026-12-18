@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { address, named, PICTURES, place, type Place } from "../../address";
 import { base } from "../../base";
@@ -18,6 +17,7 @@ import { markdown, type Part } from "../../markdown";
 import { Example } from "@/components/example";
 import { Actions } from "../../components/actions";
 import { Files } from "../../components/frame";
+import { Go } from "../../components/go";
 import { File, FileMark, Folder, Named, Symlink } from "../../components/icons";
 import { Jump } from "../../components/jump";
 import { Lines } from "../../components/lines";
@@ -116,23 +116,23 @@ function Crumbs({ base, at, sha }: { base: string; at: Place; sha: string }) {
   const parts = at.path ? at.path.split("/") : [];
   return (
     <nav className={styles.crumbs} aria-label="Path">
-      <Link href={address(base, { ...at, path: "" })} className={styles.top}>
+      <Go href={address(base, { ...at, path: "" })} className={styles.top}>
         {at.path ? at.repo : <Named repo={at.repo} />}
-      </Link>
+      </Go>
       {parts.map((part, n) => (
         <span key={n} className={styles.crumb}>
           <span aria-hidden>/</span>
           {n === parts.length - 1 ? (
             <span aria-current="page">{part}</span>
           ) : (
-            <Link
+            <Go
               href={address(base, {
                 ...at,
                 path: parts.slice(0, n + 1).join("/"),
               })}
             >
               {part}
-            </Link>
+            </Go>
           )}
         </span>
       ))}
@@ -178,7 +178,7 @@ async function Listing({
       <ul className={styles.listing}>
         {at.path && (
           <li>
-            <Link
+            <Go
               href={address(base, {
                 ...at,
                 path: at.path.split("/").slice(0, -1).join("/"),
@@ -186,14 +186,14 @@ async function Listing({
             >
               <Folder />
               <span>..</span>
-            </Link>
+            </Go>
           </li>
         )}
         {inside.map((e) => {
           const name = e.path.slice(prefix.length);
           return (
             <li key={e.path}>
-              <Link href={address(base, { ...at, path: e.link ?? e.path })}>
+              <Go href={address(base, { ...at, path: e.link ?? e.path })}>
                 {e.link ? (
                   <Symlink folder={e.type === "tree"} />
                 ) : e.type === "tree" ? (
@@ -209,7 +209,7 @@ async function Listing({
                     <span className={styles.size}>{size(e.size)}</span>
                   )
                 )}
-              </Link>
+              </Go>
             </li>
           );
         })}
@@ -254,15 +254,15 @@ async function Viewer({
 
   const views = (svg || prose) && (
     <div className={styles.views} role="group" aria-label="Show as">
-      <Link href={address(base, at)} aria-current={!code ? "true" : undefined}>
+      <Go href={address(base, at)} aria-current={!code ? "true" : undefined}>
         {svg ? "Picture" : "Page"}
-      </Link>
-      <Link
+      </Go>
+      <Go
         href={`${address(base, at)}?view=code`}
         aria-current={code ? "true" : undefined}
       >
         Code
-      </Link>
+      </Go>
     </div>
   );
 
@@ -366,7 +366,7 @@ async function Markdown({ parts }: { parts: Part[] }) {
     ),
   );
   return (
-    <div className={styles.markdown}>
+    <div className={styles.markdown} data-all>
       {parts.map((part, n) =>
         "code" in part ? (
           <Example key={n} code={part.code} html={blocks[n]} />

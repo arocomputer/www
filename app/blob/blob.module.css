@@ -935,6 +935,13 @@
   }
 }
 
+/* A link whose page is still on its way (components/go.tsx) fades a little,
+   only once the wait is long enough to notice. */
+.app a:has(> [data-pending]) {
+  opacity: 0.5;
+  transition: opacity var(--quick) 120ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .scrim,
