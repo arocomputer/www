@@ -42,7 +42,7 @@
   padding: 7px 8px 7px 12px;
   border: 1px solid var(--rule);
   border-radius: 9px;
-  background: var(--raised);
+  background: var(--card);
   box-shadow: 0 12px 30px -14px color-mix(in srgb, #000 35%, transparent);
   color: var(--ink);
   white-space: nowrap;

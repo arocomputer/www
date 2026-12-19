@@ -23,6 +23,8 @@
   color-scheme: light dark;
   --bg: light-dark(#f5f5f7, #0f0f10);
   --raised: light-dark(#ffffff, #18181a);
+  /* What floats over a raised surface, so it stands out from it in the dark. */
+  --card: light-dark(#ffffff, #2a2a2d);
   --ink: light-dark(#1d1d1f, #ededee);
   --muted: color-mix(in srgb, var(--ink) 60%, transparent);
   --faint: color-mix(in srgb, var(--ink) 40%, transparent);

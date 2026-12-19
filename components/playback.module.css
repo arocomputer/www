@@ -12,21 +12,28 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 6px;
   color: var(--muted);
   background: transparent;
   cursor: pointer;
+  transition: color var(--quick);
 }
 .control:is(:hover, :focus-visible) {
   color: var(--ink);
-  background: var(--tint);
 }
 .control svg {
   width: 13px;
   height: 13px;
 }
-.play svg {
-  fill: currentColor;
+/* A thumb needs 44px; the icons stay where they were. */
+@media (pointer: coarse) {
+  .controls {
+    gap: 0;
+    margin: -6px;
+  }
+  .control {
+    width: 44px;
+    height: 44px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .play {
