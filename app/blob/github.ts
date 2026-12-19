@@ -1,13 +1,13 @@
 import "server-only";
 import { ORG } from "@/api/blob";
+import { keep } from "./cache";
 
 /**
  * Everything blob reads from GitHub: a branch or tag's commit, a commit's
  * whole tree, a file's bytes, and a repository's description.
  *
- * A commit never changes, so whatever is read by commit (a tree, a file) is
- * kept for good: in this server's memory, and at Cloudflare's edge through
- * the `cf` cache settings, which only the Worker reads. A branch moves, so
+ * The Worker keeps immutable trees and files in a bounded memory cache
+ * and asks Cloudflare to cache them at the edge for a year. A branch moves, so
  * which commit it names is asked again after a minute. Without a token
  * GitHub allows 60 API calls an hour from one address; set GITHUB_TOKEN on
  * the Worker (.env.example) for 5,000. Files come from
@@ -35,21 +35,6 @@ export const LARGEST = 1_000_000;
 
 const BRANCH_SECONDS = 60;
 const FOREVER = 60 * 60 * 24 * 365;
-
-const kept = new Map<string, Promise<unknown>>();
-const KEEP = 400;
-
-function keep<T>(key: string, ask: () => Promise<T>): Promise<T> {
-  const found = kept.get(key);
-  if (found) return found as Promise<T>;
-  const asked = ask().catch((error) => {
-    kept.delete(key);
-    throw error;
-  });
-  if (kept.size >= KEEP) kept.delete(kept.keys().next().value!);
-  kept.set(key, asked);
-  return asked;
-}
 
 function github(url: string, seconds: number, accept?: string) {
   const headers: Record<string, string> = { "User-Agent": "aro-blob" };
@@ -89,6 +74,8 @@ export async function commit(repo: string, ref: string) {
     throw new Error(`GitHub answered ${response?.status ?? "nothing"}`);
   }
   const sha = (await response.text()).trim();
+  if (named.size >= 400 && !named.has(key))
+    named.delete(named.keys().next().value!);
   named.set(key, sha);
   return sha;
 }

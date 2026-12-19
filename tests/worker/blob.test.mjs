@@ -57,11 +57,11 @@ function edge({ allowed = true } = {}) {
   const keeping = {
     cache: {
       async match(key) {
-        const kept = stored.get(key.url);
+        const kept = stored.get(key.url.split("#")[0]);
         return kept && new Response(kept.body, kept);
       },
       async put(key, response) {
-        stored.set(key.url, {
+        stored.set(key.url.split("#")[0], {
           body: await response.text(),
           status: response.status,
           headers: response.headers,
@@ -73,9 +73,9 @@ function edge({ allowed = true } = {}) {
     allowed: async () => allowed,
   };
   const site = { made: 0, answer: () => new Response("page " + site.made) };
-  const visit = async (path) => {
+  const visit = async (path, headers = {}) => {
     const response = await serveBlob(
-      new Request("https://blob.aro.computer" + path),
+      new Request("https://blob.aro.computer" + path, { headers }),
       keeping,
       async () => {
         site.made++;
@@ -120,4 +120,47 @@ test("a visitor over the limit is turned away from pages nobody has kept", async
   const { visit, site } = edge({ allowed: false });
   assert.equal((await visit("/ask@nope")).status, 429);
   assert.equal(site.made, 0);
+});
+
+test("HTML and React navigation requests keep distinct pages for the same URL", async () => {
+  const { visit, site } = edge();
+  assert.equal((await visit("/ask")).body, "page 1");
+  assert.equal((await visit("/ask", { rsc: "1" })).body, "page 2");
+  assert.equal((await visit("/ask")).body, "page 1");
+  assert.equal(site.made, 2);
+});
+
+test("overlapping stale reads share one refresh and release the key on failure", async () => {
+  const { visit, site, stored } = edge();
+  await visit("/ask");
+  for (const kept of stored.values()) kept.headers.set("x-blob-made", "0");
+  const refresh = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  site.answer = () => {
+    started.resolve();
+    return refresh.promise;
+  };
+  const first = visit("/ask");
+  await started.promise;
+  const other = await visit("/ask");
+  refresh.reject(new Error("offline"));
+  assert.equal((await first).body, other.body);
+  assert.equal(site.made, 2);
+  site.answer = () => new Response("fresh");
+  await visit("/ask");
+  assert.equal((await visit("/ask")).body, "fresh");
+});
+
+test("the retained text budget evicts old files without evicting recent reads", async () => {
+  const { keep } = await import("../../app/blob/cache.ts");
+  let reads = 0;
+  const file = async () => {
+    reads++;
+    return { kind: "text", text: "a".repeat(900_000) };
+  };
+  for (let i = 0; i < 5; i++) await keep("file " + i, file);
+  await keep("file 4", file);
+  assert.equal(reads, 5);
+  await keep("file 0", file);
+  assert.equal(reads, 6);
 });
