@@ -54,7 +54,7 @@
 }
 
 .lane {
-  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 25%, var(--bg));
 }
 
 .laneNew {
@@ -75,7 +75,7 @@
 .old path,
 .oldStill {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 35%, var(--bg));
 }
 
 .new path,
@@ -91,7 +91,7 @@
 /* Lines the interrupted write never reached. */
 .missing {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 22%, var(--bg));
   stroke-dasharray: 2 5;
 }
 

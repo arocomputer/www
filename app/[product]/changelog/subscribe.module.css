@@ -86,6 +86,7 @@
 }
 .subscribe dialog a:hover,
 .subscribe dialog button:hover {
+  transition-duration: 0s;
   background: var(--tint);
 }
 .subscribe dialog :focus-visible {
@@ -99,6 +100,7 @@
   margin-left: auto;
   width: 14px;
   height: 14px;
+  transition: translate var(--glide);
 }
 .watch:hover .external {
   translate: 1px -1px;

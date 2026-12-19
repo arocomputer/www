@@ -54,7 +54,7 @@ us to.
   artifacts.
 - **Every change is checked.** Required checks scan the full history for secrets,
   validate workflow syntax and security, and verify the source that changed. Full
-  builds audit the locked npm tree, and a weekly health run audits and builds even
+  builds audit the locked dependency tree, and a weekly health run audits and builds even
   when nothing changed. Review dependency advisories as they come in.
 
 In detail:
@@ -81,8 +81,9 @@ In detail:
   contents and pull requests on this repository and the product repositories.
   The account is a plain member: never make it an owner, since owners bypass
   the rulesets.
-- `report` runs trusted `main` tooling after CI health, deploy
-  and docs sync runs, never PR artifacts. On failure it opens one issue per workflow and
+- `report` runs the `report` action from `arocomputer/actions`, pinned to a
+  release's commit, after CI health, deploy and docs sync runs. It reads only
+  run metadata, never PR artifacts. On failure it opens one issue per workflow and
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
 - `updates` rewrites the title and description of Dependabot's pull

@@ -11,11 +11,11 @@ from changes import changed_paths, check_policy, main, needs_build
 
 class SelectionTests(unittest.TestCase):
     def test_prose_and_policy_skip_only_expensive_build(self):
-        self.assertFalse(needs_build(['README.md', 'SECURITY.md', 'scripts/ci/report.py', '.github/workflows/report.yml',
+        self.assertFalse(needs_build(['README.md', 'SECURITY.md', 'scripts/ci/ready.py', '.github/workflows/report.yml',
                                       '.github/workflows/triage.yml', '.github/labels.json']))
 
     def test_runtime_and_unknown_paths_build(self):
-        for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'package-lock.json', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/ci.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
+        for path in ('worker.ts', 'public/icon.svg', 'tests/routing/hosts.test.mjs', 'bun.lock', 'astro.config.mjs', 'scripts/preview.mjs', '.github/workflows/ci.yml', '.github/workflows/deploy.yml', 'new/input.dat'):
             with self.subTest(path=path):
                 self.assertTrue(needs_build([path]))
 
@@ -58,7 +58,7 @@ class SelectionTests(unittest.TestCase):
         for branch in ('dependabot/multi-ecosystem/dependencies-abc123',
                        'dependabot/dependencies-abc123'):
             check_policy([
-                'package.json', 'package-lock.json',
+                'package.json', 'bun.lock',
                 '.github/workflows/ci.yml', '.github/workflows/deploy.yaml',
             ], branch, True, author_login='dependabot[bot]')
 
@@ -75,7 +75,7 @@ class SelectionTests(unittest.TestCase):
     def test_dependabot_group_rejects_foreign_and_indirect_workflow_paths(self):
         for path in (
             'scripts/ci/ready.py', 'worker.ts', '.github/dependabot.yml',
-            'nested/package.json', 'nested/package-lock.json',
+            'nested/package.json', 'nested/bun.lock',
             '.github/workflows/nested/ci.yml', '.github/workflows/../ci.yml',
             '.github/workflows//ci.yml', '.github/workflows/.yml',
             '.github/workflows/ci.yml/extra', '.github/workflows/ci.yml.bak',
@@ -123,7 +123,7 @@ class SelectionTests(unittest.TestCase):
                     'GITHUB_OUTPUT': str(output),
                     'GITHUB_STEP_SUMMARY': str(summary),
                 }
-                paths = ['package.json', 'package-lock.json', '.github/workflows/ci.yml']
+                paths = ['package.json', 'bun.lock', '.github/workflows/ci.yml']
                 with patch.dict(os.environ, env), patch('changes.changed_paths', return_value=paths):
                     if should_pass:
                         main()

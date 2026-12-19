@@ -1,0 +1,16 @@
+/* Diffuse's session is 64 characters wide where Ask's is 84 (terminal.tsx), so
+   it is set larger to fill the same window, and its greys are stronger: most
+   of it is prose to read. */
+.block {
+  --muted: color-mix(in srgb, var(--ink) 80%, var(--raised));
+  --faint: color-mix(in srgb, var(--ink) 58%, var(--raised));
+  font-size: 17px;
+  line-height: 28px;
+}
+
+@media (max-width: 700px) {
+  .block {
+    font-size: 13px;
+    line-height: 22px;
+  }
+}

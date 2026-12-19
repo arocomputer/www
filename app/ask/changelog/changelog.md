@@ -2,7 +2,7 @@
 
 <!--
 Each release is a `## vX.Y.Z · YYYY-MM-DD` section, newest first; changes land under
-`## Unreleased` until `.github/release/release.sh` names the release. Inside a section:
+`## Unreleased` until the release's pull request names the version. Inside a section:
 
 - the first line is the release's title, a few words;
 - an optional paragraph after it says what the release is about;
@@ -15,16 +15,54 @@ each heading's colour, so keep to this shape.
 
 ## Unreleased
 
-Shared model clients
+Code Mode, faster reads and a tighter sandbox
+
+### New
+
+- Code Mode, off by default. Set `"codemode": true` in `config.json` and the model writes one
+  script over Ask's tools instead of calling them one at a time. In our tests it took fewer turns
+  and tokens on every model tried, though one model reviewed diffs less thoroughly.
+- A per-task `tools` list, to choose which tools Ask's own loop may use.
 
 ### Improved
 
-- Ask uses Aro AI for streamed requests and ChatGPT sign-in. Existing settings and accounts stay in Ask.
+- `read`, `list` and `grep` take under a millisecond after the first call in a turn, down from about 85.
+- Edits take less than half the time in a large project.
+- `grep` takes `(?i)` and a `limit`, and says what it searched when it finds nothing. `list` gives
+  paths that go straight to `read`.
+- The `git` tool also runs `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`, `merge-base`
+  and `cat-file`, and lists branches and tags. It still can't change anything.
+- A mistyped tool call fails with the right signature, and one the model cut off is repaired
+  when possible.
+- A model stuck repeating the same call is told so, then stopped after six in a row.
+- Subagents stop sooner when what they're looking for isn't there, and follow the answer format
+  you ask for, such as JSON only.
+- `ask install skill` supports OpenCode as well as Claude Code and Codex. Add `--prefer-ask` to
+  turn off their built-in subagents; `ask remove skill` undoes Ask's changes.
+- Ask no longer reads anything from the Go version. `ask legacy` is gone, and `max_cost`,
+  `worktree`, `worktrees` and `branches` in `config.json` are ignored. Your old files in
+  `~/.ask/agent` stay where they are.
+- Extension tools no longer get `models.large`, which nothing used.
+- Streaming and ChatGPT sign-in now run on Aro AI. Your settings and accounts stay in Ask.
+- Ask is now under the Apache License 2.0. Releases up to v0.1.0 stay under MIT.
 
 ### Fixed
 
-- Ask stops before running tools on broken streams or duplicate call IDs. It reports refusals and pauses separately and flags incomplete token counts in `ask show`.
-- `ask settings` links to Fireworks AI's API key page at its new address.
+- On Linux, confined commands can't read other programs' shared memory or your keyring.
+- Stopping a Claude Code or Codex task ends it even when it ignores the request.
+- A follow-up sent the moment a task finishes no longer fails with "still running".
+- Write tasks work in a repository cloned from a local folder.
+- `read` and `grep` open packages installed by Bun, pnpm and uv.
+- The `git` tool's `diff` and `blame` no longer show environment files or files outside the task's folder.
+- Ask stops before running tools from a broken stream, and reports refusals and incomplete token
+  counts clearly.
+- A Codex task keeps its answer after an error it recovered from, and no longer wrongly says
+  you're signed out.
+- A failed summary of a long conversation isn't retried, and paid for, on every step.
+- Continuing a stopped or failed task no longer gives a false warning, and later turns show the right steps.
+- A task timeout too long for a timer is refused instead of ending the task at once.
+- `fetch` reads pages with malformed character codes.
+- `ask settings` links to the right Fireworks AI key page.
 
 ## v0.1.0 · 2026-12-17
 

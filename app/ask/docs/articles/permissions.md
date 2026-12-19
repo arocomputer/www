@@ -59,9 +59,13 @@ worktrees. Keep any worktree you intend to use for a follow-up.
 ## Read and write
 
 Built-in read tasks can list, search and read files. They can inspect Git history
-and changes with `status`, `diff`, `log`, `show` and `blame`. They have no shell
+and changes with `status`, `diff`, `log`, `show` and `blame`, and look around the
+repository with `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`, `merge-base`,
+`cat-file`, and `branch` and `tag` to list. They have no shell
 or file editing tools. The file reader refuses `.env` and `.env.local`, and
-`grep` skips them. Example files such as `.env.example` remain readable.
+`grep` skips them. Example files such as `.env.example` remain readable. Both also
+pass over hard-linked files, which could be another name for one of those, except
+in installed packages (`node_modules`, `site-packages`).
 
 **Web access is separate.** Both kinds of tasks have `fetch` and `search`.
 Fetch reads text from public web addresses. Local services, private networks and
@@ -85,8 +89,11 @@ run in confined child processes by default. These restrictions apply to commands
   in files inside the task folder can still be accessible.**
 - Commands have no network access. Ask handles `fetch` and `search` separately.
 - Commands can’t signal or inspect other programs or gain privileges with `sudo`.
-- Git metadata stays read-only, including linked worktrees and nested repositories.
-  Ask refuses symlinked `.git` entries and hardlinked metadata files. Cleanup
+- On Linux, commands can’t reach other programs’ shared memory or the kernel’s keyrings.
+- Git metadata stays read-only, including linked worktrees and nested repositories,
+  except any inside `node_modules`.
+  Ask refuses symlinked `.git` entries and hardlinked metadata files, except the
+  objects a local clone shares. Cleanup
   leaves concurrent Git changes alone.
 
 ## Platform requirements
@@ -97,4 +104,5 @@ seccomp inside the mounts. Before Linux 7.1, commands can’t use Unix sockets,
 so use one worker for Python process pools. macOS uses Seatbelt.
 
 Run `ask doctor` to check availability. With confinement enabled, built-in tasks
-refuse to run if the required sandbox is unavailable.
+refuse to run if the required sandbox is unavailable. Code Mode scripts always need it,
+even with confinement disabled.

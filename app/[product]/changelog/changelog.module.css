@@ -103,7 +103,9 @@
   stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: translate var(--glide);
+  transition:
+    translate var(--glide),
+    color var(--quick);
   color: var(--faint);
 }
 .version:hover svg {
@@ -249,6 +251,7 @@
 }
 @media (hover: hover) {
   .options button:enabled:hover {
+    transition-duration: 0s;
     color: var(--ink);
   }
   .options button:enabled:hover:not([data-quiet]) {

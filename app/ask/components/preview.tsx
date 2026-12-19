@@ -1,14 +1,21 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Playback, usePlayback } from "@/components/playback";
-import { useZoom } from "@/components/zoom";
+import { usePlayback } from "@/components/playback";
+import { fold, paint } from "@/components/ansi";
+import { Cells } from "@/components/cells";
+import {
+  COLUMNS,
+  NARROW,
+  Terminal,
+  useNarrow,
+  type Camera,
+} from "@/components/terminal";
 import { Ask } from "@/app/assets/icons/ask";
-import styles from "./preview.module.css";
 
 /**
  * The top of Ask's page: a coding agent's terminal, tilted in 3D, playing one
- * session while a camera glides to whatever just happened. You ask; the agent
+ * session while a camera swings from side to side: one side as work goes out,
+ * the other as answers come back. You ask; the agent
  * hands Ask three tasks in one `start`; Ask's JSON comes back with the first
  * answer while two still run; `collect` brings the rest, the fix on its own
  * worktree branch. The requests and responses are as Ask's docs
@@ -26,13 +33,12 @@ type Line = {
   camera: Camera;
 };
 
-/** Tilt in degrees, and zoom; the camera always centres on the latest line. At the end it pulls BACK. */
-type Camera = { rx: number; ry: number; rz: number; zoom: number };
-
+/** The session's shots: work goes OUT, answers come IN, and at the end the camera pulls BACK. */
 const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 0.9 };
-const TILT: Camera = { rx: 22, ry: -18, rz: 6, zoom: 1.08 };
-const CLOSE: Camera = { rx: 26, ry: -12, rz: 4, zoom: 1.22 };
-const BACK: Camera = { rx: 14, ry: -24, rz: 8, zoom: 0.78 };
+const OUT: Camera = { rx: 20, ry: -22, rz: 7, zoom: 1.06 };
+const IN: Camera = { rx: 18, ry: 20, rz: -6, zoom: 1.1 };
+const BACK: Camera = { rx: 14, ry: -12, rz: 4, zoom: 0.94 };
+const SWING = "2200ms cubic-bezier(0.3, 0, 0.1, 1)";
 
 const START = `ask <<'EOF'
 {"start": [
@@ -54,9 +60,9 @@ const LINES: Line[] = [
   {
     kind: "agent",
     text: "I'll hand this to three subagents, each on its own model.",
-    camera: TILT,
+    camera: OUT,
   },
-  { kind: "command", text: START, camera: TILT },
+  { kind: "command", text: START, camera: OUT },
   {
     kind: "output",
     text: `{"tasks": [
@@ -65,27 +71,28 @@ const LINES: Line[] = [
   {"id": "p0q8zz", "state": "running", "activity": "edit src/pricing/lookup.ts"},
   {"id": "m7c1rd", "state": "running", "activity": "grep 'lookupPrice' src/cart"}
 ]}`,
-    camera: CLOSE,
+    camera: IN,
   },
   {
     kind: "agent",
     text: "The first answer is in: one query per item. Waiting on the fix.",
-    camera: TILT,
+    camera: IN,
   },
-  { kind: "command", text: COLLECT, camera: TILT },
+  { kind: "command", text: COLLECT, camera: OUT },
   {
     kind: "output",
     text: `{"tasks": [
   {"id": "p0q8zz", "state": "succeeded",
    "answer": "Prices now load in one query. The new test fails before the fix and passes after.",
    "worktree": {"path": "~/.ask/worktrees/checkout-prices", "branch": "ask/checkout-prices"},
-   "changes": [{"path": "src/checkout/total.ts", "change": "modified"},
-               {"path": "src/pricing/lookup.ts", "change": "modified"},
-               {"path": "test/checkout/prices.test.ts", "change": "added"}]},
+   "changes": [
+     {"path": "src/checkout/total.ts", "change": "modified"},
+     {"path": "src/pricing/lookup.ts", "change": "modified"},
+     {"path": "test/checkout/prices.test.ts", "change": "added"}]},
   {"id": "m7c1rd", "state": "succeeded",
    "answer": "Saved carts (src/cart/saved.ts:18) and quick-buy (src/cart/quick.ts:31) make the same per-item lookup."}
 ]}`,
-    camera: CLOSE,
+    camera: IN,
   },
   {
     kind: "agent",
@@ -94,18 +101,23 @@ const LINES: Line[] = [
   },
 ];
 
-const TYPING_MS = 14;
+/** You type at a person's pace; the agent's commands come faster. */
+const TYPING_MS: Partial<Record<Line["kind"], number>> = {
+  you: 24,
+  command: 14,
+};
 const HOLD_MS: Record<Line["kind"], number> = {
-  you: 1600,
+  you: 600,
   agent: 1400,
-  command: 900,
+  command: 1300,
   output: 2600,
 };
-const END_MS = 6000;
+const END_MS = 5000;
 
 const SCRIPT = LINES.map(({ kind, text }, i) => ({
   text,
-  speed: kind === "command" ? TYPING_MS : 0,
+  delay: kind in TYPING_MS ? 450 : 0,
+  speed: TYPING_MS[kind],
   hold: i === LINES.length - 1 ? END_MS : HOLD_MS[kind],
 }));
 
@@ -114,144 +126,70 @@ const TOKEN = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|\d+)\b/g;
 
 /** Colour JSON by role: keys recede, strings read, numbers and booleans pop. */
 function colour(text: string) {
-  const runs: React.ReactNode[] = [];
   let last = 0;
+  let out = "";
   for (const match of text.matchAll(TOKEN)) {
     const [whole, string, colon, literal] = match;
-    runs.push(text.slice(last, match.index));
-    const kind = literal ? styles.literal : colon ? styles.key : styles.string;
-    runs.push(
-      <span key={match.index} className={kind}>
-        {string ?? literal}
-      </span>,
-    );
-    if (colon) runs.push(colon);
+    out += paint.dim(text.slice(last, match.index));
+    if (literal) out += paint.accent(literal);
+    else out += (colon ? paint.dim : paint.bright)(string) + (colon ?? "");
     last = match.index + whole.length;
   }
-  runs.push(text.slice(last));
-  return runs;
+  return out + paint.dim(text.slice(last));
 }
 
-/** A partly typed shell command with a cursor at the insertion point. */
-function Typed({ text, complete }: { text: string; complete: string }) {
-  const program = complete.indexOf(" ");
-  return (
-    <>
-      <span className={styles.program}>{text.slice(0, program)}</span>
-      {colour(text.slice(program))}
-      {text !== complete && <span className={styles.cursor} />}
-    </>
-  );
+/** What each kind of line puts before its text. Output lines up with it. */
+const MARK: Record<Line["kind"], string> = {
+  you: paint.dim("›"),
+  agent: paint.accent("●"),
+  command: paint.dim("$"),
+  output: " ",
+};
+
+/** A line as the terminal receives it, with `text` as much of it as is typed. */
+function print({ kind, text: complete }: Line, text: string, columns: number) {
+  let body = text;
+  if (kind === "you") body = paint.bright(text);
+  if (kind === "output") body = colour(text);
+  if (kind === "command") {
+    const program = complete.indexOf(" ");
+    body = paint.bright(text.slice(0, program)) + colour(text.slice(program));
+  }
+  const lines = fold(body, columns - 2).replaceAll("\n", "\n  ");
+  return `${MARK[kind]} ${lines}`;
 }
 
 export function Preview() {
   const playback = usePlayback(SCRIPT);
-  const { stage: root, step, leaving } = playback;
-  const zoom = useZoom(root, playback.toggle);
-  const shown = step + 1;
-  const content = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number>();
-  const [focus, setFocus] = useState(0);
-  const [fit, setFit] = useState(1);
-
-  useEffect(() => {
-    const sized = new ResizeObserver(([entry]) =>
-      setFit(Math.min(1, entry.contentRect.width / 760)),
-    );
-    if (root.current) sized.observe(root.current);
-    return () => sized.disconnect();
-  }, [root]);
-
-  useLayoutEffect(() => {
-    const session = content.current;
-    if (!session) return;
-    const measure = () => {
-      setHeight(session.offsetHeight);
-      const lines = session.querySelectorAll<HTMLElement>("[data-line]");
-      const line = lines[lines.length - 1];
-      if (line) setFocus(line.offsetTop + line.offsetHeight / 2);
-    };
-    measure();
-    const sized = new ResizeObserver(measure);
-    sized.observe(session);
-    return () => sized.disconnect();
-  }, [shown]);
-
-  const camera = LINES[shown - 1].camera;
+  const { step } = playback;
+  const columns = useNarrow() ? NARROW : COLUMNS;
   return (
-    <div
-      ref={root}
-      {...zoom.props}
-      className={`${styles.stage} ${zoom.props.className}`}
-      data-leaving={leaving || undefined}
+    <Terminal
+      icon={Ask}
+      name="Ask"
+      tag="Subagents for your agent"
+      color="var(--orange)"
+      label="A coding agent's terminal: asked why checkout got slow, the agent sends Ask three tasks in one request. Ask returns the first answer while the other two run; a second request collects the fix, made on its own branch, and the other carts' matching bug."
+      playback={playback}
+      camera={LINES[step].camera}
+      move={SWING}
     >
-      <div className={styles.viewport}>
-        <div
-          className={styles.plane}
-          style={
-            {
-              "--rx": `${camera.rx}deg`,
-              "--ry": `${camera.ry}deg`,
-              "--rz": `${camera.rz}deg`,
-              "--zoom": camera.zoom * fit,
-              "--focus": `${-focus}px`,
-            } as React.CSSProperties
-          }
-        >
-          <div className={styles.titlebar}>
-            <span className={styles.dots}>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={styles.title}>
-              <Ask className={styles.icon} />
-              <span className={styles.name}>Ask</span>
-              <span className={styles.tag}>Subagents for your agent</span>
-            </span>
+      {LINES.slice(0, step + 1).map((line, n) => {
+        const latest = n === step;
+        const text = latest ? playback.text : line.text;
+        const typing = text !== line.text;
+        // Ask prints nothing until it answers, so the cursor waits below.
+        const waiting = latest && line.kind === "command" && !typing;
+        return (
+          <div key={n} data-line>
+            <Cells
+              output={print(line, text, columns) + (waiting ? "\n" : "")}
+              columns={columns}
+              cursor={typing || waiting}
+            />
           </div>
-          <div
-            className={styles.screen}
-            style={{ height }}
-            role="img"
-            aria-label="A coding agent's terminal: asked why checkout got slow, the agent sends Ask three tasks in one request. Ask returns the first answer while the other two run; a second request collects the fix, made on its own branch, and the other carts' matching bug."
-          >
-            <div ref={content} className={styles.session}>
-              {LINES.slice(0, shown).map((line, n) => (
-                <div
-                  key={`${n}-${line.kind}`}
-                  data-line
-                  className={`${styles.line} ${styles[line.kind]}`}
-                >
-                  {line.kind === "you" && (
-                    <span className={styles.mark}>›</span>
-                  )}
-                  {line.kind === "agent" && (
-                    <span className={styles.mark}>●</span>
-                  )}
-                  {line.kind === "command" && (
-                    <span className={styles.mark}>$</span>
-                  )}
-                  <span className={styles.text}>
-                    {line.kind === "command" ? (
-                      <Typed
-                        text={n === step ? playback.text : line.text}
-                        complete={line.text}
-                      />
-                    ) : line.kind === "output" ? (
-                      colour(line.text)
-                    ) : (
-                      line.text
-                    )}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      <Playback {...playback} zoom={zoom} />
-      {zoom.backdrop}
-    </div>
+        );
+      })}
+    </Terminal>
   );
 }

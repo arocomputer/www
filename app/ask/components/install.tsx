@@ -15,8 +15,8 @@ const HIDE_MS = 450;
  * itself in. If the pointer has gone, the icon slides away still showing the
  * checkmark and turns back only once hidden. Over the icon, a small
  * tip follows the cursor saying "Click to copy", then "Copied". On screens too
- * narrow for the icon beside the block, it sits in the block's corner and
- * shows only once copied.
+ * narrow for the icon beside the block, it sits in the block's corner, on its
+ * own small surface, and shows only once copied.
  */
 export function Install({ command }: { command: string }) {
   // `copied` picks the icon; `out` keeps it out beside the block after a

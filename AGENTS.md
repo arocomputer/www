@@ -8,7 +8,8 @@ Read the [README](README.md) first for setup and the layout. Everything else
 lives beside the code it describes, in the comment at the top of each file:
 
 - How a request is served: `worker.ts`, then `api/hosts.ts`, which sends each
-  host to the API, the download address (`api/get.ts`), the code reader
+  host to the API, the download address (`api/get.ts`), a Go import path
+  (`api/go.ts`), the code reader
   (`api/blob.ts`, whose pages are the website's `app/blob/`), or the website.
 - Email, campaigns and unsubscribing: `api/email/`. Variables: `.env.example`.
 - The separate `diffuse` Worker in `arocomputer/diffuse` owns the GitHub App endpoints.
@@ -30,14 +31,18 @@ it.
 | Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
 | Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
+| Change the picture a link shows   | `scripts/preview.mjs`, then run it as its comment says                                          |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
+| Change the site's typeface        | `scripts/inter.py`, which cuts Inter to what the site uses, then `app/layout.tsx`               |
 | Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
+| Add a Go module at aro.computer   | `MODULES` in `api/go.ts` (tested in `tests/worker/go.test.mjs`)                                 |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
-| Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                               |
+| Test a page in a browser          | `tests/browser/`, run by `./x browser` after `./x build`                                        |
+| Change how requests reach Next.js | `worker.ts`, then check it with `bun run preview`                                               |
 
 A page's folder holds everything only that page uses. Move something into
 `components/` or `utils/` only once a second page needs it. Import from the root
@@ -46,7 +51,7 @@ with `@/`, as in `@/components/page`.
 Images more than one page uses live in `app/assets/`: the block, wordmark and
 lockup in light and dark (`dark.svg` is the black one), the favicons, and the
 icons. Icons are components, so they take the text's colour; draw one rather
-than typing a character like "→", which the font's subset lacks. Product marks
+than typing a character like "→". Product marks
 are 16px outlines about 12.5 by 10 units with a 1.5 stroke, so they read as a
 set.
 
@@ -65,8 +70,8 @@ its entry in `utils/papers.tsx` so the homepage and `/papers` list it.
 ## Commands
 
 ```sh
-npm run dev        # the site with live reload; use it for design work
-npm run preview    # build, then run the real Worker (site and API) locally
+bun run dev        # the site with live reload; use it for design work
+bun run preview    # build, then run the real Worker (site and API) locally
 ./x check          # everything CI runs; do this before you call anything done
 ./x help           # the individual stages, when you only need one
 ```
@@ -189,8 +194,8 @@ These all cost someone real time. Read them before you touch the build or the
 Worker.
 
 - **The build can loop forever.** OpenNext builds Next.js by running
-  `npm run build`, and our `build` script runs OpenNext. `open-next.config.ts`
-  sets `buildCommand` to `npx next build` to break that loop. Leave it. Without
+  `bun run build`, and our `build` script runs OpenNext. `open-next.config.ts`
+  sets `buildCommand` to `bunx next build` to break that loop. Leave it. Without
   it, the build recurses until the machine runs out of memory.
 - **A POST must never touch the static files.** `worker.ts` only checks static
   assets for GET and HEAD. Checking a POST there uses up its body, and Next.js
@@ -200,9 +205,9 @@ Worker.
   the asset settings that sit beside it; don't change them.
 - **`wrangler dev` replaces the Host header**, so every request looks like the
   website. To act as the API host, build once, then run a second copy with
-  `npx wrangler dev --port 8788 --local-upstream api.localhost`.
-- **`npm run dev` isn't production.** It skips the Worker entirely. Anything
-  touching routing, headers, forms, or `worker.ts` needs `npm run preview`.
+  `bunx wrangler dev --port 8788 --local-upstream api.localhost`.
+- **`bun run dev` isn't production.** It skips the Worker entirely. Anything
+  touching routing, headers, forms, or `worker.ts` needs `bun run preview`.
 - **Opening the unsubscribe page must never unsubscribe anyone.** Email scanners
   open links. Only the form's POST changes consent.
 - **Next.js 16 isn't the Next.js you remember.** APIs and conventions have

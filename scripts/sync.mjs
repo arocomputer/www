@@ -53,6 +53,14 @@ export const PRODUCTS = {
     site: "https://aro.computer/ask/docs",
     slugs: { overview: "what-is-ask", first: "first-request" },
   },
+  diffuse: {
+    name: "Diffuse",
+    repo: "arocomputer/diffuse",
+    docs: "app/diffuse/docs/articles",
+    changelog: "app/diffuse/changelog/changelog.md",
+    site: "https://aro.computer/diffuse/docs",
+    slugs: { overview: "what-is-diffuse", first: "first-review" },
+  },
 };
 
 /** The guides docs/README.md links, in order, each with the group it starts. */

@@ -1,6 +1,12 @@
 import { Still } from "@/components/still";
 import type { Box } from "@/.agents/skills/isometric/scripts/isometric";
-import { etch, front, paint, side, type Part } from "@/components/parts";
+import {
+  etch,
+  front,
+  paint,
+  side,
+  type Part,
+} from "@/.agents/skills/isometric/scripts/parts";
 import { TASK } from "./tasks";
 
 /**

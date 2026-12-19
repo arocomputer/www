@@ -16,11 +16,11 @@
 export const ORG = "arocomputer";
 
 /** The repositories blob shows, as they're named on GitHub. */
-export const REPOS = ["ask", "ai"];
+export const REPOS = ["ask", "ai", "diffuse"];
 
 export const BLOB_HOSTS = new Set(["blob.aro.computer", "blob.localhost"]);
 
-/** Where the blob pages live inside the website, and where they're reached without the blob host (as under `npm run dev`). */
+/** Where the blob pages live inside the website, and where they're reached without the blob host (as under `bun run dev`). */
 export const BLOB_ROOT = "/blob";
 
 /**

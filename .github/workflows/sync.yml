@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [ask, ai]
+        product: [ask, ai, diffuse]
     concurrency:
       group: sync-${{ matrix.product }}
       cancel-in-progress: false
@@ -60,7 +60,6 @@ jobs:
           GH_TOKEN: ${{ secrets.BOT_TOKEN }}
           PRODUCT: ${{ matrix.product }}
           SOURCE_REPO: ${{ steps.product.outputs.repo }}
-          NAME: ${{ steps.product.outputs.name }}
         run: |
           set -euo pipefail
           branch="sync/$PRODUCT"
@@ -87,8 +86,9 @@ jobs:
             # on main to link everything that changed in between.
             previous=$(git log origin/main --format=%b --grep="^From $SOURCE_REPO@" -1 \
               | sed -n "s|^From $SOURCE_REPO@\([0-9a-f]\{40\}\)\.\$|\1|p" | head -1)
-            node scripts/describe.mjs "$PRODUCT" "$source_sha" "$previous" > "$RUNNER_TEMP/body.md"
-            title="docs: sync $NAME's docs from ${SOURCE_REPO#*/}@${source_sha:0:7}"
+            node scripts/describe.mjs "$PRODUCT" "$source_sha" "$previous" > "$RUNNER_TEMP/described.md"
+            title=$(head -1 "$RUNNER_TEMP/described.md")
+            tail -n +3 "$RUNNER_TEMP/described.md" > "$RUNNER_TEMP/body.md"
             git commit -qm "$title" -m "From $SOURCE_REPO@$source_sha."
             head=$(git rev-parse HEAD)
             git push -q --force "$remote" "HEAD:refs/heads/$branch"

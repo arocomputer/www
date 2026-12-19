@@ -7,13 +7,17 @@
  *   title is 28px and a section heading 18px, both in ink; labels and captions
  *   are 13px. Nothing is bold.
  * - Greys: ink for titles and what matters, --muted for running text and
- *   descriptions, --faint for labels and anything not ready yet, --tint for
- *   surfaces and hovers.
+ *   descriptions, --faint for labels and anything not ready yet, --rule for
+ *   lines, --tint for surfaces and hovers. All but --tint are solid: where two
+ *   see-through lines or an icon's strokes meet, the overlap shows as a dot.
  * - Colour: only as small accents from Aro's palette (app/assets/colors.css),
  *   like a product's mark. Ask is orange, Ai yellow and Diffuse blue. A product that
  *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
  * - Light or dark comes only from the device's appearance setting; there is no
  *   switch. Light is a soft off-white rather than pure white.
+ * - In a list, or a row of buttons, what's under the pointer lights up at once
+ *   (`transition-duration: 0s` on its hover) and fades once it's left. Fading
+ *   in too, each row a quick pointer crosses only half lights, and it flickers.
  *
  * How to use them well, in motion as in layout, is under "Design" in AGENTS.md.
  */
@@ -23,11 +27,15 @@
   color-scheme: light dark;
   --bg: light-dark(#f5f5f7, #0f0f10);
   --raised: light-dark(#ffffff, #18181a);
+  /* What floats over a raised surface, so it stands out from it in the dark. */
+  --card: light-dark(#ffffff, #2a2a2d);
   --ink: light-dark(#1d1d1f, #ededee);
-  --muted: color-mix(in srgb, var(--ink) 60%, transparent);
-  --faint: color-mix(in srgb, var(--ink) 40%, transparent);
-  --rule: color-mix(in srgb, var(--ink) 20%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 60%, var(--bg));
+  --faint: color-mix(in srgb, var(--ink) 40%, var(--bg));
+  --rule: color-mix(in srgb, var(--ink) 20%, var(--bg));
   --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  /* The rest of Inter comes first: it claims only its own characters (app/layout.tsx). */
+  --sans: var(--font-rest), var(--font-inter), system-ui, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
   --column: 576px;
   --quick: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -54,10 +62,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    420 15px/1.5 var(--font-inter),
-    system-ui,
-    sans-serif;
+  font: 420 15px/1.5 var(--sans);
   letter-spacing: -0.016em;
   -webkit-font-smoothing: antialiased;
   /* Inter's open digits (ss01) and single-storey a (cv11). */
@@ -86,6 +91,12 @@ code {
   background: var(--tint);
   font-size: 0.85em;
   overflow-wrap: anywhere;
+  /* Whole on one line unless it's longer than the line, so a flag never breaks
+     after its dashes. */
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-indent: 0;
 }
 
 a {

@@ -1,4 +1,5 @@
 import {
+  compact,
   createIso,
   fit,
   type Box,
@@ -31,6 +32,7 @@ export function Still({
   pad?: number;
 }) {
   const fitted = fit(frame, { width: 560, height: 372, pad });
+  const svg = compact(draw(createIso(fitted)));
   return (
     <Zoomable>
       <figure className={styles.card}>
@@ -40,10 +42,7 @@ export function Still({
           role="img"
           aria-label={label}
         >
-          <g
-            className="iso"
-            dangerouslySetInnerHTML={{ __html: draw(createIso(fitted)) }}
-          />
+          <g className="iso" dangerouslySetInnerHTML={{ __html: svg }} />
         </svg>
       </figure>
     </Zoomable>

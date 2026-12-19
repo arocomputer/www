@@ -1,11 +1,21 @@
 import { Still } from "@/components/still";
-import { etch, front, paint, side, type Part } from "@/components/parts";
+import {
+  etch,
+  front,
+  grip,
+  line,
+  paint,
+  rows,
+  screw,
+  side,
+  type Part,
+} from "@/.agents/skills/isometric/scripts/parts";
 import { COLOURS } from "./colours";
 
 /**
  * Probe a model first: a board in a test fixture, a gantry over it holding
- * three probes down on its test pads, and a light on the fixture's front for
- * each: the checks Ai runs before your app depends on a model, each in its
+ * three probes down on its test pads, each clamped to the bar, and a light
+ * on the fixture's front for each: the checks Ai runs before your app depends on a model, each in its
  * own colour, in the order the paragraph names them: the stream, the tool
  * call and the recovery.
  *
@@ -61,9 +71,26 @@ export function Bench() {
             r: 1.5,
             detail:
               lights +
-              face(front(D, 4, 14, 1.4, 3.6)) +
-              ring("left", [20, D, 2.5], 1) +
-              face(side(W, 6, 34, 1.4, 3.6)),
+              PROBES.map((_, n) =>
+                face(front(D, 33.4 + n * 5, 36.6 + n * 5, 1.4, 3.6)),
+              ).join("") +
+              face(front(D, 4, 16, 1.4, 3.6)) +
+              line(iso, [5.2, D, 2.5], [12, D, 2.5]) +
+              ring("left", [21, D, 2.5], 1) +
+              ring("left", [25, D, 2.5], 1) +
+              face(front(D, 52, 59, 1.4, 3.6)) +
+              line(iso, [55.5, D, 1.4], [55.5, D, 3.6]) +
+              Array.from({ length: 16 }, (_, n) =>
+                line(iso, [W, 6 + n * 1.5, 1.4], [W, 6 + n * 1.5, 3.6]),
+              ).join("") +
+              [
+                [3, 3],
+                [W - 3, 3],
+                [3, D - 3],
+                [W - 3, D - 3],
+              ]
+                .map(([x, y]) => screw(iso, "top", [x, y, BASE], 0.9))
+                .join(""),
           }),
         });
 
@@ -134,15 +161,72 @@ export function Bench() {
               ) + iso.ring("top", [CHIP.x + 1.6, CHIP.y + 1.6, TOP + 1], 0.5),
           }),
         });
-        for (const [x, y] of [
-          [23.8, 12],
-          [31.5, 12.5],
-        ]) {
+        // Memory beside the chip, a socket at the board's end, and a row of
+        // small parts between the traces.
+        for (const x of [27.4, 36.4]) {
+          const ram = { x, y: 11, z: TOP, w: 6, d: 3.6, h: 0.8 };
           parts.push({
-            box: { x: x - 1.2, y: y - 1.2, z: TOP, w: 2.4, d: 2.4, h: 2.6 },
-            svg: cylinder({ x, y, z: TOP, radius: 1.2, h: 2.6 }),
+            box: ram,
+            svg: slab({
+              ...ram,
+              detail:
+                etch(
+                  iso,
+                  TOP,
+                  [0, 1, 2, 3, 4].map((n) => [
+                    x + 1 + n,
+                    ram.y + ram.d,
+                    x + 1 + n,
+                    ram.y + ram.d + 0.6,
+                  ]),
+                ) + ring("top", [x + 1.1, ram.y + 1.1, TOP + 0.8], 0.4),
+            }),
           });
         }
+        const socket = { x: 48, y: 11.6, z: TOP, w: 4.6, d: 12, h: 2.4 };
+        parts.push({
+          box: socket,
+          svg: slab({
+            ...socket,
+            detail:
+              quad(49, 12.6, 2.6, 10, TOP + 2.4) +
+              etch(
+                iso,
+                TOP + 2.4,
+                [0, 1, 2, 3, 4, 5, 6].map((n) => [
+                  49.6,
+                  13.6 + n * 1.35,
+                  51,
+                  13.6 + n * 1.35,
+                ]),
+              ),
+          }),
+        });
+        for (const x of [22.4, 28.4, 31.4, 37.4, 40.4, 46.4]) {
+          const small = { x, y: 26, z: TOP, w: 1.2, d: 2.2, h: 0.5 };
+          parts.push({
+            box: small,
+            svg: slab({
+              ...small,
+              detail: etch(iso, TOP + 0.5, [
+                [x, 26.6, x + 1.2, 26.6],
+                [x, 27.6, x + 1.2, 27.6],
+              ]),
+            }),
+          });
+        }
+        const can = { x: 24, y: 12.4, z: TOP, radius: 1.2, h: 2.6 };
+        parts.push({
+          box: {
+            x: can.x - 1.2,
+            y: can.y - 1.2,
+            z: TOP,
+            w: 2.4,
+            d: 2.4,
+            h: 2.6,
+          },
+          svg: cylinder(can),
+        });
 
         // The gantry: posts at both ends and the bar across.
         for (const x of [4, W - 8]) {
@@ -154,16 +238,51 @@ export function Bench() {
             d: BAR.d,
             h: BAR.z - BASE,
           };
-          parts.push({ box: post, svg: slab(post) });
+          const plate = { x: x - 1, y: BAR.y - 3, z: BASE, w: 6, d: 11, h: 1 };
+          const foot = BASE + plate.h;
+          parts.push(
+            {
+              box: plate,
+              svg: slab({
+                ...plate,
+                r: 0.8,
+                detail: [BAR.y - 1.5, BAR.y + 6.5]
+                  .map((y) => screw(iso, "top", [x + 2, y, foot], 0.8))
+                  .join(""),
+              }),
+            },
+            {
+              box: { ...post, z: foot, h: post.h - plate.h },
+              svg: slab({
+                ...post,
+                z: foot,
+                h: post.h - plate.h,
+                detail: face(
+                  side(x + 4, BAR.y + 1.4, BAR.y + BAR.d - 1.4, 9, BAR.z - 3),
+                ),
+              }),
+            },
+          );
         }
         const bar = { x: 4, y: BAR.y, z: BAR.z, w: W - 8, d: BAR.d, h: BAR.h };
         parts.push({
           box: bar,
           svg: slab({
             ...bar,
-            detail: PROBES.map((x) =>
-              ring("top", [x, PROBE_Y, BAR.z + BAR.h], 1.6),
-            ).join(""),
+            // A scale along its front, and the bolts that hold it to its posts.
+            detail:
+              rows(
+                iso,
+                [10, BAR.y + BAR.d, BAR.z + BAR.h],
+                [10, BAR.y + BAR.d, BAR.z + BAR.h - 1.4],
+                [1, 0, 0],
+                45,
+                5,
+              ) +
+              [6, W - 6]
+                .map((x) => screw(iso, "top", [x, PROBE_Y, BAR.z + BAR.h], 1))
+                .join("") +
+              screw(iso, "right", [W - 4, PROBE_Y, BAR.z + BAR.h / 2], 0.9),
           }),
         });
 
@@ -186,8 +305,72 @@ export function Bench() {
               radius: 1.5,
               h: BAR.z - 14,
               accent: COLOURS[n],
+              detail: grip(iso, {
+                x,
+                y: PROBE_Y,
+                z: 14,
+                axis: "z",
+                radius: 1.5,
+                from: 1,
+                to: 4.4,
+                count: 7,
+              }),
             }),
           });
+          // The clamp that holds it to the bar, its screw, and its cable's plug.
+          const clamp = {
+            x: x - 2.4,
+            y: BAR.y + BAR.d,
+            z: BAR.z - 0.6,
+            w: 4.8,
+            d: 1.2,
+            h: BAR.h - 0.6,
+          };
+          const near = clamp.y + clamp.d;
+          parts.push(
+            { box: clamp, svg: slab({ ...clamp, r: 0.3 }) },
+            {
+              box: {
+                x: x - 1.1,
+                y: near,
+                z: BAR.z,
+                w: 2.2,
+                d: 1.6,
+                h: 2.2,
+              },
+              svg: iso.barrel({
+                x,
+                y: near,
+                z: BAR.z + 1.1,
+                axis: "y",
+                radius: 1.1,
+                length: 1.6,
+                detail: ring("left", [x, near + 1.6, BAR.z + 1.1], 0.5),
+              }),
+            },
+          );
+          for (const [z, radius, h] of [
+            [BAR.z + BAR.h, 1.9, 0.8],
+            [BAR.z + BAR.h + 0.8, 1.1, 2.6],
+          ])
+            parts.push({
+              box: {
+                x: x - radius,
+                y: PROBE_Y - radius,
+                z,
+                w: radius * 2,
+                d: radius * 2,
+                h,
+              },
+              svg: cylinder({
+                x,
+                y: PROBE_Y,
+                z,
+                radius,
+                h,
+                accent: COLOURS[n],
+              }),
+            });
           const tip = {
             x: x - 0.4,
             y: PROBE_Y - 0.4,

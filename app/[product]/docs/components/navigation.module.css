@@ -79,6 +79,9 @@
 .contents a[aria-current] {
   color: var(--ink);
 }
+.contents a:hover {
+  transition-duration: 0s;
+}
 .group {
   margin: 28px 0 9px;
   color: var(--faint);

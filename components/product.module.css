@@ -19,6 +19,11 @@
   color: var(--faint);
 }
 
+/* A command is short enough to keep whole. */
+.note code {
+  white-space: nowrap;
+}
+
 .center {
   text-align: center;
 }

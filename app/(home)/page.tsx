@@ -28,7 +28,7 @@ export default function Home() {
       <Page>
         <Logo />
         <div className={styles.lede}>
-          <p>We build software for all your creations.</p>
+          <h1>We build software for all your creations.</h1>
           <p className={styles.sub}>
             Aro makes tools for people who work alongside coding agents.
           </p>

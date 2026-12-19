@@ -9,7 +9,10 @@ Streaming, model discovery and more ways to connect
 - [Check provider access in Go](https://blob.aro.computer/ai/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
-- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for streaming Responses, without a Node process.
+- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for Responses, Chat Completions and Anthropic Messages, without a Node process. Connect by provider, renew keys, set deadlines and byte limits, and opt into retries, as in TypeScript.
+- [Stream with a Go iterator](https://blob.aro.computer/ai/go/README.md#stream-parse-and-probe), parse structured answers and typed tool batches, and probe a model from Go.
+- [Choose a model in Go](https://blob.aro.computer/ai/go/README.md#choose-a-model) with the models.dev catalog, cost estimates, token budgets and server discovery.
+- [Connect an account in Go](https://blob.aro.computer/ai/go/README.md#connect-an-account) with OpenCode Go usage, OpenRouter PKCE and ChatGPT plan sign-in.
 - [Run llama.cpp locally](https://aro.computer/ai/docs/providers#local-servers) with the `llama.cpp` preset. Choose Chat Completions, Responses or Messages and override the API root for your server.
 - [Choose tools](https://aro.computer/ai/docs/tools#choose-a-tool) per turn. Require a call, select a named function or disable calls.
 - [Stream a reply](https://aro.computer/ai/docs/stream) with an async iterator. Set deadlines and retry limits directly on the client.
@@ -19,6 +22,7 @@ Streaming, model discovery and more ways to connect
 
 ### Improved
 
+- Go applications no longer need the Node bridge example. It remains for Rust.
 - Read saved `api_key` entries in the plan example and reject endpoint overrides.
 - [Check OpenCode Go usage](https://aro.computer/ai/docs/accounts#reuse-a-saved-key) with the same credential function you use for turns. Missing or malformed Go keys fail locally. The plan example can select the Go key from a private multi-provider `auth.json` file.
 - Measure request sizes without allocating a second UTF-8 copy of the conversation.
@@ -29,7 +33,9 @@ Streaming, model discovery and more ways to connect
 
 ### Fixed
 
+- Ignore an Anthropic `effort` that isn't a known level, such as `constructor`, instead of sending an invalid output budget.
 - Reject incomplete or contradictory tool batches before returning calls to the application.
+- Reject a completed Responses turn that streamed text but returned none, instead of succeeding with an empty message.
 - Stop retrying exhausted quotas. Distinguish context overflow from field-length errors.
 - Check that output-only token budgets fit the model's context window.
 - Handle premature stream endings consistently across providers. Stop automatic retries after delivering text.

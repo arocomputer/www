@@ -9,6 +9,8 @@ import styles from "./example.module.css";
  * blob's READMEs show their examples. It copies the original text,
  * preserving its line breaks even on narrow screens. `html` is the code
  * already coloured, as blob colours it, to show in place of the plain text.
+ * In plain text, a line that wraps keeps its indent, so printed output still
+ * reads as columns on a phone.
  */
 export function Example({ code, html }: { code: string; html?: string }) {
   const [copied, setCopied] = useState(false);
@@ -34,7 +36,21 @@ export function Example({ code, html }: { code: string; html?: string }) {
         {html ? (
           <code dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <code>{code}</code>
+          <code>
+            {code.split(/(?<=\n)/).map((line, n) => (
+              <span
+                key={n}
+                className={styles.line}
+                style={
+                  {
+                    "--indent": `${line.search(/[^ ]|$/)}ch`,
+                  } as React.CSSProperties
+                }
+              >
+                {line}
+              </span>
+            ))}
+          </code>
         )}
       </pre>
       <button

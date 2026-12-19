@@ -40,6 +40,7 @@
 }
 
 .row:hover::before {
+  transition-duration: 0s;
   opacity: 1;
 }
 

@@ -2,7 +2,7 @@
   margin-top: 28px;
 }
 
-.lede > p:first-child {
+.lede > h1 {
   margin-bottom: 8px;
   color: var(--ink);
   font-size: 28px;

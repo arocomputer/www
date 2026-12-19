@@ -14,16 +14,17 @@
     "format:check": "bun fmt --check",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:worker": "node --experimental-strip-types --test tests/worker/*.test.mjs",
+    "test:browser": "playwright test",
     "workflows": "python3 scripts/ci/workflows.py",
     "test:infra": "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "bun": "1.5.0",
     "husky": "9.1.7",
     "typescript": "^7.1.2",
     "wrangler": "4.175.0"

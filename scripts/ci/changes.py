@@ -39,14 +39,14 @@ def check_policy(paths, head_ref='', same_repository=False, author_association='
     or invited collaborator per GitHub's author_association) may change policy
     files: those authors can already push to main, so the pull request gate
     adds no protection there. Dependabot's native multi-ecosystem groups may
-    update only npm manifests and direct workflow YAML files. The author
+    update only package manifests and direct workflow YAML files. The author
     login must come from GitHub's PR payload, never a branch or commit identity.
     """
     changed = set(paths)
     if (same_repository and author_login == 'dependabot[bot]'
             and re.fullmatch(r'dependabot/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', head_ref)
             and changed and all(
-                path in {'package.json', 'package-lock.json'}
+                path in {'package.json', 'bun.lock'}
                 or re.fullmatch(r'\.github/workflows/[^/\\]+\.ya?ml', path)
                 for path in changed
             )):
