@@ -30,6 +30,10 @@ export const privacySections: {
       ],
       ["Ask can search the web.", "Those searches go to a search engine."],
       [
+        "Diffuse can read a second project.",
+        "Only one you’ve approved, and only for the AI models you chose.",
+      ],
+      [
         "Posted reviews go to GitHub.",
         "Anyone who can see the pull request can read them.",
       ],
@@ -40,6 +44,7 @@ export const privacySections: {
       "<strong>Ai</strong> is a library that developers build into their own apps. It sends what the app gives it, such as messages and tool results, to the AI provider the app chooses. It sends nothing to Aro and doesn’t store conversations. The app’s developer decides what to keep, and their privacy policy applies. Ai can also download the list from models.dev when an app asks it to.",
       "<strong>Diffuse</strong> runs on your computer, or in the continuous integration system you choose. It keeps its settings, the provider keys you enter, and its reviews there. Reviews quote the code they mention. It sends no telemetry or reviews to Aro.",
       "To review a change, Diffuse sends your AI provider the change, other files from the same code, your rules and instructions, and earlier findings. If you turn on browser checks, it also sends text from your test site’s pages. It holds back some files that often contain passwords or keys, but it can miss them. It downloads the list from models.dev when you refresh it, and contacts GitHub when you update it or use it with pull requests.",
+      "<strong>Linked repositories.</strong> A project can ask Diffuse to look at a related one, such as the app that uses its API. Diffuse reads it only if you’ve approved that copy on your computer, the project asking, and each AI model that may see it. It then treats the linked code like the rest: files can go to those models, and some are held back. A review can describe what it found there, so if you post it, people who can see the pull request may learn about the linked code. Removing your approval stops future reviews from reading it, but doesn’t change reviews you’ve already made.",
       "If you have Diffuse post a review, the review goes to GitHub. If you post through the Diffuse GitHub App, our service first checks that you’re allowed to, then gives Diffuse a temporary GitHub token for that repository. That check doesn’t send us your code, findings, provider keys, or personal GitHub tokens.",
       'AI providers, and other services you connect, handle what they receive under their own terms, including how long they keep it and whether they train on it. This policy doesn’t cover them. The <a target="_blank" rel="noopener noreferrer" href="https://github.com/arocomputer/ask/tree/main/docs">Ask</a> and <a href="/diffuse/docs/privacy">Diffuse</a> docs explain what each feature sends, where files are kept, and how to delete them.',
     ],
