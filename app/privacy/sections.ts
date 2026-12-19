@@ -1,178 +1,153 @@
 /**
  * The privacy policy, section by section. Body paragraphs are trusted HTML
  * written here. `simple` is the section "in simple terms": a few plain points,
- * each a bold lead and a sentence. They summarize the body and must never say
- * more than it does; when the body changes, check them too.
+ * each a bold lead and a sentence, answering what a reader would ask. They
+ * summarize the body, including the parts people may not like, and must never
+ * say more than it does; when the body changes, check them too. A section that
+ * is already that short has none.
  */
 export const privacySections: {
   id: string;
   heading: string;
-  simple: [string, string][];
+  simple?: [string, string][];
   body: string[];
 }[] = [
   {
-    id: "about",
-    heading: "About this policy",
-    simple: [
-      [
-        "What it covers.",
-        "Our websites, our products, and anything you send us.",
-      ],
-      [
-        "Not other companies’ services.",
-        "Model providers and services you connect have their own policies.",
-      ],
-    ],
+    id: "short",
+    heading: "The short version",
     body: [
-      "This policy applies to aro.computer and its subdomains, our products, and communications with us. It explains how Aro handles personal information in connection with those activities.",
-      "Independent model providers, connected services, and extension developers have their own privacy practices. This policy does not govern information they receive independently of Aro.",
-    ],
-  },
-  {
-    id: "collection",
-    heading: "Information we collect",
-    simple: [
-      [
-        "Only what you send, and what the site needs.",
-        "Messages you send us, basic details from visiting the site, and your email address if you’re on our mailing list.",
-      ],
-      [
-        "Who may post, if you use Diffuse’s GitHub App.",
-        "The repository, the machine or workflow, and the GitHub account that approved it.",
-      ],
-      [
-        "No signup forms.",
-        "The site doesn’t currently have signup or contact forms.",
-      ],
-    ],
-    body: [
-      "<strong>Information you provide.</strong> When you contact us or submit a support or bug report, we receive your contact details, message, and any attachments you include. These may contain logs, screenshots, code, or other personal information. The people handling your request can read this material, so remove credentials and unrelated private information before sending it.",
-      "<strong>Website information.</strong> Our hosting and security infrastructure receives information needed to deliver and protect our websites, including IP addresses, requested URLs, browser information, and request times. Operational logs may contain this information.",
-      "<strong>Email preferences.</strong> If you are on our mailing list, we hold your email address, any name you provided, and subscription preferences. Our websites do not currently offer subscriber signup or contact forms.",
-      "<strong>Diffuse’s GitHub App.</strong> If you connect a repository to the Diffuse GitHub App, our service receives what it needs to confirm that a review may be posted there. That is the repository’s name and identifiers, your IP address, and either a signed request from your machine, with its public key and the GitHub username, account identifier, and public signing key of the administrator who approved it, or the identity token GitHub issues to a workflow, which describes the repository, the workflow run, and the account that started it. GitHub may also send the service notifications about activity in connected repositories, which can include pull request titles, descriptions, and comments.",
-    ],
-  },
-  {
-    id: "use",
-    heading: "How we use information",
-    simple: [
-      [
-        "To run the site and answer you.",
-        "We don’t use it for unrelated purposes.",
-      ],
-      [
-        "You choose what you send.",
-        "We may need some details to look into a problem you report.",
-      ],
-    ],
-    body: [
-      "We use personal information to operate and secure our websites and services, confirm that a Diffuse review may be posted to a repository, investigate technical problems, respond to requests, send updates you requested, honor communication preferences, and meet legal obligations. We do not use it for unrelated purposes without an appropriate legal basis and any required notice or consent.",
-      "Where European or similar data-protection law applies, we rely on our legitimate interests in operating secure, reliable services and supporting users, unless those interests are overridden by your rights. We rely on performance of a contract where processing is necessary to fulfill an agreement with you, consent where required for requested marketing, and legal obligations where records must be retained or disclosed by law.",
-      "You choose what to include in a message to us. We may be unable to resolve a request without the information needed to investigate it.",
+      "Ask, Ai and Diffuse don’t send your code or prompts to Aro. They go to the AI provider you choose, or the one chosen by the app you’re using. We don’t track you on this site, sell your information, or train AI on what you send us.",
+      "We do get basic visit logs, the emails you send us and, if you use Diffuse’s GitHub App, details of who is posting a review and where.",
     ],
   },
   {
     id: "software",
-    heading: "Our software and model providers",
+    heading: "Your code and prompts",
     simple: [
       [
-        "Ask and Diffuse run on your computer.",
-        "They send no telemetry, session content, or reviews to Aro.",
+        "We don’t see them.",
+        "Your AI provider does, and its rules decide what happens next.",
       ],
+      ["Ask can search the web.", "Those searches go to a search engine."],
       [
-        "Ai is part of other people’s apps.",
-        "It sends what the app gives it to the provider the app chooses, and nothing to Aro.",
-      ],
-      [
-        "Your model provider sees your work.",
-        "Prompts, files, and the code under review go to the provider you choose, under its own terms.",
-      ],
-      [
-        "Posting to GitHub is up to you.",
-        "With our GitHub App, our service checks permission to post. It isn’t sent your code or findings to do that.",
+        "Posted reviews go to GitHub.",
+        "Anyone who can see the pull request can read them.",
       ],
     ],
     body: [
-      "Ask runs on your computer. It stores its settings, the provider keys you enter, session transcripts, and the checkouts its tasks work in on your computer. It does not send telemetry or session content to Aro. We receive session content or diagnostics only if you choose to send that material to us, for example in a support request.",
-      "Ask sends tasks to the model provider you choose. A request can include prompts, source files, images, command output, and other tool results. Running Ask on your computer does not mean the model runs locally; a remote provider processes requests under its own terms and retention and training policies. If you run tasks through another program you installed, such as Claude Code or Codex, that program handles them under its own terms. Ask also downloads a public model catalog from models.dev, and its web search sends your search queries to DuckDuckGo and, if DuckDuckGo returns nothing, to Mwmbl and then Wikipedia. Tools and extensions may send information to services you connect.",
-      'You control local files, exports, and backups. Deleting one copy does not delete copies held by another device, a provider, or someone you shared it with. The <a target="_blank" rel="noopener noreferrer" href="https://github.com/arocomputer/ask/tree/main/docs">Ask documentation</a> explains where Ask keeps its records and how to manage them.',
-      "Ai is a library that developers build into their own applications. It runs inside those applications and sends what they give it, such as messages and tool results, to the model provider each application chooses. It does not send telemetry or content to Aro, and it does not store conversations. The application’s developer decides what to keep and which providers to use, and that developer’s privacy policy applies to your use of the application. Ai can also download the public model catalog from models.dev when an application asks it to.",
-      "Diffuse, our code reviewer, runs on your computer or in a continuous integration system you choose. It stores its settings, the provider keys you enter, and its reviews, which quote the code they mention, where it runs. It does not send telemetry or reviews to Aro.",
-      "Diffuse sends code to the model provider you choose. A request can include the change under review, other files from the same code, your rules and instructions, earlier findings, and, if you turn on browser checks, text from the pages of your test site. By default it holds back some files that commonly contain credentials, but it is not a secret scanner and can miss them. Your provider processes requests under its own terms and retention and training policies. Diffuse also downloads the public model catalog from models.dev when you refresh it, and contacts GitHub when you update it or use it with pull requests.",
-      "When you have Diffuse post a review, the review goes to GitHub, where anyone who can see the pull request can read it. If you post through the Diffuse GitHub App, our service first checks with GitHub that the repository is connected and that the machine or workflow is allowed to post, then returns a temporary GitHub token limited to that repository. Diffuse then posts to GitHub directly. Your source code, findings, provider keys, and personal GitHub tokens are not sent to our service for this check.",
-      'The <a target="_blank" rel="noopener noreferrer" href="/diffuse/docs/privacy">Diffuse documentation</a> lists what each feature sends, where Diffuse keeps its records, and how to delete them.',
+      "<strong>Ask</strong> runs on your computer. It keeps its settings, the provider keys you enter, your sessions, and the copies of code its tasks work in there. It sends no telemetry or session content to Aro.",
+      "To do its work, Ask sends your prompts and whatever the task needs, such as source files, images, and command output, to the AI provider you choose. If you run a task through another program, such as Claude Code or Codex, that program handles it under its own terms. Web searches go to DuckDuckGo and, if it returns nothing, to Mwmbl and then Wikipedia. Ask also downloads a public list of models from models.dev. Tools and extensions you add may send information to the services they connect to.",
+      "<strong>Ai</strong> is a library that developers build into their own apps. It sends what the app gives it, such as messages and tool results, to the AI provider the app chooses. It sends nothing to Aro and doesn’t store conversations. The app’s developer decides what to keep, and their privacy policy applies. Ai can also download the list from models.dev when an app asks it to.",
+      "<strong>Diffuse</strong> runs on your computer, or in the continuous integration system you choose. It keeps its settings, the provider keys you enter, and its reviews there. Reviews quote the code they mention. It sends no telemetry or reviews to Aro.",
+      "To review a change, Diffuse sends your AI provider the change, other files from the same code, your rules and instructions, and earlier findings. If you turn on browser checks, it also sends text from your test site’s pages. It holds back some files that often contain passwords or keys, but it can miss them. It downloads the list from models.dev when you refresh it, and contacts GitHub when you update it or use it with pull requests.",
+      "If you have Diffuse post a review, the review goes to GitHub. If you post through the Diffuse GitHub App, our service first checks that you’re allowed to, then gives Diffuse a temporary GitHub token for that repository. That check doesn’t send us your code, findings, provider keys, or personal GitHub tokens.",
+      'AI providers, and other services you connect, handle what they receive under their own terms, including how long they keep it and whether they train on it. This policy doesn’t cover them. The <a target="_blank" rel="noopener noreferrer" href="https://github.com/arocomputer/ask/tree/main/docs">Ask</a> and <a href="/diffuse/docs/privacy">Diffuse</a> docs explain what each feature sends, where files are kept, and how to delete them.',
     ],
   },
   {
-    id: "ai",
-    heading: "AI training",
+    id: "collection",
+    heading: "What we receive",
     simple: [
+      ["Visit logs.", "Such as your IP address and the page you asked for."],
+      ["What you email us.", "Including anything you attach."],
       [
-        "No training on your content.",
-        "If that ever changes, we’ll ask you to opt in first.",
+        "More if you use Diffuse’s GitHub App.",
+        "The repository, your IP address, and the GitHub account involved. GitHub can also send us pull request text, which we don’t keep.",
       ],
     ],
     body: [
-      "We do not currently use content you submit to Aro, including code and diagnostic material, to train or improve AI models. Before any such use begins, we will ask for your affirmative opt-in consent. Declining will not affect your access.",
-      "This commitment applies to Aro. A model provider or connected service you use independently processes information according to its own policies and your agreement with it.",
+      "<strong>When you visit.</strong> Our host receives what it needs to deliver and protect our sites: your IP address, the address you asked for, your browser’s details, and the time. Our download address, get.aro.computer, sends you on to GitHub, so GitHub receives that request too. In our code reader, blob.aro.computer, pictures and downloads can come straight from GitHub or another site the file points to.",
+      "<strong>When you write to us.</strong> We receive your contact details, your message, and anything you attach. The people handling your request can read all of it, so take out passwords, keys, and anything private we don’t need. You choose what to include, though we may not be able to help without enough detail.",
+      "<strong>If you’re on our mailing list.</strong> We hold your email address, your name if you gave it, and whether you’re subscribed. This site has no signup or contact forms at the moment.",
+      "<strong>If you use Diffuse’s GitHub App.</strong> To confirm that a review may be posted, our service receives the repository’s name and identifiers and your IP address. A machine also sends a signed request with its public key, and the GitHub username, account number, and public signing key of the administrator who approved it. A workflow instead sends GitHub’s identity token, which describes the repository, the run, and the account that started it. GitHub can also notify us about activity in connected repositories, which may include pull request titles, descriptions, and comments.",
+    ],
+  },
+  {
+    id: "use",
+    heading: "How we use it",
+    simple: [
+      ["To run things and reply to you.", "And to send updates you asked for."],
+      [
+        "We don’t train AI on it.",
+        "We’d ask you first if that ever changed, and you could say no.",
+      ],
+    ],
+    body: [
+      "We use this information to run and protect our sites and services, confirm that Diffuse reviews may be posted, fix problems, answer you, send updates you asked for, respect your email choices, and meet legal duties. We don’t use it for anything unrelated unless the law allows it and we’ve given any notice or got any consent it requires. We don’t use it to make automated decisions about you.",
+      "<strong>AI training.</strong> We don’t use what you send us, including code and logs, to train or improve AI models. If we ever want to, we’ll ask you to opt in first. Saying no won’t affect your access.",
+      "<strong>Legal bases.</strong> Where European or similar law applies, we rely on our legitimate interests in running secure, reliable services and helping the people who use them, unless your rights outweigh those interests. We rely on a contract where we need the information to keep an agreement with you, on your consent for marketing where it’s required, and on legal obligation where the law makes us keep or disclose records.",
     ],
   },
   {
     id: "cookies",
-    heading: "Cookies and analytics",
+    heading: "Tracking and cookies",
     simple: [
       [
-        "No tracking.",
-        "No analytics, ad pixels, session recording, or tracking cookies.",
+        "None.",
+        "No analytics, ads, or tracking cookies, here or in our emails.",
       ],
     ],
     body: [
-      "Our websites do not currently use product analytics, advertising pixels, or session recording. Our website application does not set analytics or advertising cookies or store identifiers to track visitors. Hosting and security providers may use technical cookies needed to deliver or protect the websites.",
-      "If we introduce optional tracking, we will update this policy and obtain consent where required before enabling it.",
+      "Our sites have no analytics, advertising, or session recording, and set no cookies to track you. No other company tracks visitors through them. Because we don’t track you across sites, a “Do Not Track” signal changes nothing. Our emails don’t record whether you open them or what you click.",
+      "The homepage remembers that you’ve seen its opening animation until you close the tab. That note stays in your browser. Our host may set technical cookies needed to deliver or protect the sites.",
+      "If we ever add optional tracking, we’ll update this policy first and ask for consent where it’s required.",
     ],
   },
   {
     id: "sharing",
-    heading: "How we share information",
+    heading: "Who else sees it",
     simple: [
       [
-        "Two main providers.",
-        "Cloudflare hosts the site and our services, and Resend handles our email.",
+        "Cloudflare, Resend, and GitHub.",
+        "For hosting, email, and Diffuse’s App.",
       ],
       [
-        "GitHub, for Diffuse’s App.",
-        "We check with GitHub that a review may be posted.",
+        "Others only when needed.",
+        "Such as when the law requires it, or if the business changes hands.",
       ],
-      [
-        "Never sold.",
-        "We don’t sell personal information or share it for advertising.",
-      ],
+      ["Never sold.", "And never shared for advertising."],
     ],
     body: [
-      'We use service providers to operate our websites, services, and communications. <a target="_blank" rel="noopener noreferrer" href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> provides hosting and security infrastructure, and <a target="_blank" rel="noopener noreferrer" href="https://resend.com/legal/privacy-policy">Resend</a> manages mailing-list records, email delivery, and unsubscribe updates. Correspondence also passes through the email providers used by the sender and recipient. Providers acting on our behalf are subject to applicable contractual and data-protection obligations.',
-      'If you use the Diffuse GitHub App, our service sends <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> the repository and, for a machine an administrator approved, that administrator’s username, to confirm that the review may be posted. GitHub handles this under its own terms.',
-      "We may disclose relevant information to professional advisers, to comply with applicable law or valid legal process, to address fraud or security incidents, to protect rights and safety, or to establish or defend legal claims. Information may also be disclosed in a merger, acquisition, or other business transfer, subject to applicable privacy obligations.",
-      "We do not sell personal information or share it for cross-context behavioral advertising. Model providers and extensions you use independently are not Aro’s subprocessors merely because our software supports them.",
+      '<a target="_blank" rel="noopener noreferrer" href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> hosts and protects our sites and services. <a target="_blank" rel="noopener noreferrer" href="https://resend.com/legal/privacy-policy">Resend</a> keeps our mailing list, sends our email, and handles unsubscribes. Messages between us also pass through your email provider and ours. Companies that work for us are bound by contract and data-protection law.',
+      'If you use Diffuse’s GitHub App, we send <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> the repository and, for a machine an administrator approved, that administrator’s username, to confirm the review may be posted. GitHub handles this under its own terms.',
+      "We may also share relevant information with professional advisers, to follow the law or a valid legal request, to deal with fraud or security incidents, to protect people’s rights and safety, or to make or defend legal claims. If the business is merged, sold, or transferred, information may move with it, subject to privacy law.",
+      "We don’t sell personal information or share it for cross-context behavioral advertising, which means ads based on what you do across different sites.",
     ],
   },
   {
     id: "retention",
-    heading: "Retention and deletion",
+    heading: "How long we keep it",
     simple: [
       [
-        "Kept only while needed.",
-        "Then deleted or anonymized, unless the law requires us to keep it.",
+        "Our site logs: up to 7 days.",
+        "Cloudflare may keep its own for longer.",
       ],
-      [
-        "Your device, your copies.",
-        "What Ask and Diffuse store on your computer is yours to manage.",
-      ],
+      ["Your emails: 2 years.", "Counted from the last message."],
+      ["What’s on your computer: up to you.", "It stays until you delete it."],
     ],
     body: [
-      "We retain personal information for the purposes described in this policy and delete or anonymize it when it is no longer needed. Retention depends on the type of record, the request or service involved, security needs, and applicable legal obligations.",
-      "Support correspondence is retained while needed to resolve and follow up on a request. Operational records are retained for security and troubleshooting under the provider’s configured retention. Mailing-list details are retained while needed to send requested updates, and limited suppression records while needed to honor opt-outs. Legal obligations or claims may require us to retain particular records longer.",
-      "Diffuse’s service does not keep the requests it receives to post a review or the notifications GitHub sends it. It keeps a single-use identifier for each request for about ten minutes, so the request cannot be used twice. If you ask us to approve a machine ourselves, we keep the repository and owner identifiers and the machine’s public key until that approval is removed. Operational logs are handled as described above.",
-      "You can contact us about information we hold. Information stored only on your device is managed through your local files and backup controls. For information a provider holds independently, use that provider’s deletion controls or contact it directly.",
+      "<strong>Logs.</strong> Our request logs are kept for up to 7 days. Cloudflare may keep its own security records for longer, under its policy.",
+      "<strong>Emails you send us.</strong> We delete them 2 years after the last message in the conversation.",
+      "<strong>Mailing list.</strong> We keep your details while you’re subscribed. If you unsubscribe, we keep only what we need to make sure we don’t email you again.",
+      "<strong>Diffuse’s GitHub App.</strong> We don’t keep requests to post a review or the notifications GitHub sends. We keep a single-use identifier for each request for about ten minutes, so it can’t be used twice. If you ask us to approve a machine ourselves, we keep the repository’s and owner’s identifiers and the machine’s public key until that approval is removed.",
+      "We may keep a particular record for longer if the law or a legal claim requires it. Files on your computer are yours to manage. Deleting them doesn’t delete copies held by an AI provider, in a backup, or by anyone you shared them with.",
+    ],
+  },
+  {
+    id: "rights",
+    heading: "Your choices and rights",
+    simple: [
+      [
+        "Ask to see, fix, or delete it.",
+        "Anyone can, wherever you live. Email legal@aro.computer.",
+      ],
+      ["Unsubscribe any time.", "Every marketing email has a link."],
+    ],
+    body: [
+      'Wherever you live, you can ask us what we hold about you, get a copy, correct it, or have it deleted. Email <a href="mailto:legal@aro.computer">legal@aro.computer</a> and tell us how you’ve been in touch with us, so we can find it. Don’t send passwords or keys. We may need to check that it’s really you, or that someone acting for you has your permission. If the law means we can’t do all of what you ask, we’ll tell you why.',
+      "Depending on where you live, you may also have the right to limit or object to how we use your information, receive it in a portable form, withdraw consent, or appeal our answer. To appeal, reply with the details of your request. Withdrawing consent doesn’t undo what was lawful before. We answer within the time the law sets, and we won’t treat you worse for asking. You can also complain to your local data-protection authority.",
+      "Where the California Consumer Privacy Act applies, California residents have the right to know about, access, correct, delete, and receive a portable copy of their information, and to opt out of its sale or sharing. We do neither.",
+      "You can unsubscribe from marketing with the link in any message or by writing to us. We may still reply to your requests and send necessary service or legal messages.",
     ],
   },
   {
@@ -180,85 +155,39 @@ export const privacySections: {
     heading: "Security",
     simple: [
       [
-        "HTTPS, and limited access.",
-        "Only the people and providers who need your information can reach it.",
+        "Don’t send us passwords or keys.",
+        "Take them out of logs and screenshots first.",
       ],
-      ["Report issues privately.", "Email security@aro.computer."],
+      ["Found a security problem?", "Email security@aro.computer."],
     ],
     body: [
-      "Our websites use HTTPS. Access to personal information we hold is restricted to the people and providers who need it for the purposes described in this policy. No method of transmission or storage is completely secure.",
-      "The security of local software and records also depends on your device, connected accounts, and backups. Ask runs tools with your user permissions; use appropriate isolation when working with untrusted code.",
-      'If you discover a security issue, report it privately to <a href="mailto:security@aro.computer">security@aro.computer</a>. Do not include credentials or other sensitive information in a public issue.',
+      "Our sites use HTTPS, and only the people and companies who need your information can reach it. No way of sending or storing information is completely secure.",
+      "What’s on your computer is as safe as your device, accounts, and backups. Ask runs tools with your own permissions, so isolate it when you work with code you don’t trust.",
+      'If you find a security problem, tell us privately at <a href="mailto:security@aro.computer">security@aro.computer</a>. Don’t put passwords, keys, or other sensitive details in a public issue.',
     ],
   },
   {
-    id: "international",
-    heading: "International processing",
+    id: "more",
+    heading: "Children, countries, and changes",
     simple: [
+      ["Not for children under 13.", "Tell us if one has written to us."],
       [
-        "Processed in other countries.",
-        "Our providers may handle information in the United States and elsewhere, with the safeguards the law requires.",
+        "Handled in the US and elsewhere.",
+        "With the protections the law requires.",
       ],
+      ["Changes are public.", "You can see every edit."],
     ],
     body: [
-      "Our service providers may process information in the United States and other countries where they operate. Where applicable law restricts a transfer, we use the safeguards required by that law. Contact us for information about the countries and transfer safeguards applicable to your information and how to obtain a copy where available.",
-      "Information sent to a model provider or service you select independently is governed by your arrangement with that provider.",
-    ],
-  },
-  {
-    id: "rights",
-    heading: "Your rights and choices",
-    simple: [
-      [
-        "See, fix, copy, or delete.",
-        "Where the law gives you these rights, email legal@aro.computer.",
-      ],
-      ["Unsubscribe any time.", "Every marketing email has a link to do it."],
-    ],
-    body: [
-      'Depending on the law that applies, you may have rights to learn about, access, correct, copy, or delete your personal information; restrict or object to processing; and withdraw consent. You may also complain to your local data-protection authority. To make a request, email <a href="mailto:legal@aro.computer">legal@aro.computer</a> with enough context to identify your interaction with us. Do not send passwords or API keys.',
-      "We may need to verify your identity or an authorized agent’s authority. We respond within the applicable legal period and explain any lawful limitation or extension. Where you have a right to appeal our response, contact us with the details of your original request. We do not unlawfully discriminate against people for exercising their rights.",
-      "Where the California Consumer Privacy Act applies, California residents have the rights it provides, including rights to know, access, correct, delete, obtain a portable copy, and opt out of sale or sharing. We do not sell personal information or share it for cross-context behavioral advertising.",
-      "You can unsubscribe from marketing using a message’s link or by contacting us. We may keep a limited suppression record to honor your choice. Unsubscribing does not prevent replies to support requests or necessary service or legal communications. Withdrawing consent applies to future processing and does not affect the lawfulness of earlier processing.",
-    ],
-  },
-  {
-    id: "children",
-    heading: "Children’s privacy",
-    simple: [
-      [
-        "Not for children under 13.",
-        "Tell us if a child has sent us information, and we’ll remove it as appropriate.",
-      ],
-    ],
-    body: [
-      "Our websites and support services are not directed to children under 13. We do not knowingly collect their personal information without authorization required by law. If you believe a child has provided us personal information, contact us so we can investigate and remove it as appropriate. Additional requirements may apply under local law or an independent provider’s terms.",
-    ],
-  },
-  {
-    id: "changes",
-    heading: "Changes to this policy",
-    simple: [
-      [
-        "Dated versions.",
-        "Where required, we’ll give notice of material changes before they take effect.",
-      ],
-    ],
-    body: [
-      "We update this policy when our practices or applicable requirements change. The date above identifies the current version. We provide notice of material changes through the website or another appropriate channel before they take effect where required. If a change requires consent, we obtain it; continued use is not a substitute for that consent.",
+      "<strong>Children.</strong> Our sites and support aren’t meant for children under 13, and we don’t knowingly collect their information without the permission the law requires. If you think a child has sent us some, tell us and we’ll look into it and remove it as appropriate.",
+      "<strong>Other countries.</strong> The companies we use may handle information in the United States and other countries. Where the law limits that, we use the safeguards it requires. Ask us which countries and safeguards apply to your information, and how to get a copy of them.",
+      '<strong>Changes.</strong> When what we do changes, we update this policy and its date. If a change is important, we’ll post a notice on this site, or tell you another suitable way, before it takes effect where that’s required. If it needs your consent, we’ll ask; carrying on using our products doesn’t count as a yes. You can see <a target="_blank" rel="noopener noreferrer" href="https://github.com/arocomputer/www/commits/main/app/privacy/sections.ts">how this policy has changed</a>.',
     ],
   },
   {
     id: "questions",
     heading: "Contact",
-    simple: [
-      [
-        "One address.",
-        "Privacy questions, requests, and complaints go to legal@aro.computer.",
-      ],
-    ],
     body: [
-      'For privacy questions, requests, or complaints, contact <a href="mailto:legal@aro.computer">legal@aro.computer</a>. Include enough information to help us identify the interaction or records your request concerns.',
+      'For privacy questions, requests, or complaints, email <a href="mailto:legal@aro.computer">legal@aro.computer</a>.',
     ],
   },
 ];
