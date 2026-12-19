@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseChangelog } from "../app/[product]/changelog/releases.ts";
+import {
+  parseChangelog,
+  releaseTag,
+} from "../app/[product]/changelog/releases.ts";
 import { rss } from "../app/[product]/changelog.xml/feed.ts";
 
 for (const product of ["ask", "ai", "diffuse"])
@@ -14,6 +17,12 @@ for (const product of ["ask", "ai", "diffuse"])
     const dates = releases.filter((r) => r.date).map((r) => r.date);
     assert.deepEqual(dates, [...dates].sort().reverse());
   });
+
+test("Ai's releases after v0.1.0 are tagged under ts/, the others by version", () => {
+  assert.equal(releaseTag("ai", "v0.2.0"), "ts/v0.2.0");
+  assert.equal(releaseTag("ai", "v0.1.0"), "v0.1.0");
+  assert.equal(releaseTag("ask", "v0.2.0"), "v0.2.0");
+});
 
 test("a list other than New, Improved or Fixed fails instead of vanishing", () => {
   const source =
