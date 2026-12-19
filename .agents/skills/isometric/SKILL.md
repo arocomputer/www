@@ -217,15 +217,15 @@ file in.
 `scripts/parts.ts` has the details. Each takes the `iso` from `createIso` first,
 and returns etched markup to pass as a solid's `detail`:
 
-| Function                                                | For                                                                                            |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `screw(iso, plane, at, radius)`                         | a screw's head                                                                                 |
-| `grip(iso, { x, y, z, axis, radius, from, to, count })` | the grip round a knob, a ring or a wheel: pass the barrel's or cylinder's own place and radius |
-| `rows(iso, from, to, step, count, long)`                | vents, fins and louvres; with `long`, a scale whose every `long`th mark is full length         |
-| `line(iso, from, to)`                                   | a line between two world points: text on a label, a seam, a pointer                            |
-| `etch(iso, z, lines)`                                   | lines on a top                                                                                 |
-| `front(y, x0, x1, z0, z1)`, `side(x, y0, y1, z0, z1)`   | a rectangle on a left or right face, for `face`: a nameplate, a screen, a port                 |
-| `paint(parts)`                                          | the parts' markup in `depthSort` order, each `{ box, svg }`                                    |
+| Function                                                | For                                                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `screw(iso, plane, at, radius)`                         | a screw's head                                                                                          |
+| `grip(iso, { x, y, z, axis, radius, from, to, count })` | the grip round a knob, a ring or a wheel: pass the barrel's or cylinder's own place and radius          |
+| `rows(iso, from, to, step, count, long)`                | vents, fins and louvres; with `long`, a scale whose every `long`th mark is full length                  |
+| `line(iso, from, to)`                                   | a line between two world points: text on a label, a seam, a pointer                                     |
+| `etch(iso, z, lines)`                                   | lines on a top                                                                                          |
+| `front(y, x0, x1, z0, z1)`, `side(x, y0, y1, z0, z1)`   | a rectangle on a left or right face, for `face`: a nameplate, a screen, a port                          |
+| `paint(parts)`                                          | the parts' markup in `depthSort` order, each `{ box, svg }`; it throws when two pass through each other |
 
 A gripped knob, on a wall facing +x:
 
@@ -241,7 +241,7 @@ const svg = barrel({
 ```
 
 Keep the drawing light: it's sent with the page. Draw circles with `ring`, which
-is one arc, not a polygon.
+is one arc, not a polygon, and pass the finished markup through `compact`, which makes it about a quarter shorter and changes nothing you can see.
 
 The kernel's tests are in `tests/isometric.test.mjs`.
 

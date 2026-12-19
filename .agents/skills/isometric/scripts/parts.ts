@@ -14,11 +14,28 @@ import {
 /** A part of a drawing: the box that orders it, and its markup, detail included. */
 export type Part = { box: Box; svg: string };
 
-/** The parts' markup, back to front. */
-export const paint = (parts: Part[]) =>
-  depthSort(parts, (p) => p.box)
+/**
+ * The parts' markup, back to front. Parts may touch, but two that pass through
+ * each other have no right order, so it refuses them and says which.
+ */
+export function paint(parts: Part[]) {
+  const shared = (from: number, size: number, other: number, length: number) =>
+    Math.min(from + size, other + length) - Math.max(from, other);
+  parts.forEach(({ box: a }, n) => {
+    for (const { box: b } of parts.slice(n + 1))
+      if (
+        shared(a.x, a.w, b.x, b.w) > 1e-6 &&
+        shared(a.y, a.d, b.y, b.d) > 1e-6 &&
+        shared(a.z ?? 0, a.h, b.z ?? 0, b.h) > 1e-6
+      )
+        throw new Error(
+          `These parts pass through each other: ${JSON.stringify(a)} and ${JSON.stringify(b)}`,
+        );
+  });
+  return depthSort(parts, (p) => p.box)
     .map((p) => p.svg)
     .join("");
+}
 
 type Iso = ReturnType<typeof createIso>;
 

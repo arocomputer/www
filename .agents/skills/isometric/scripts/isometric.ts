@@ -53,6 +53,47 @@ const pieces = (px: number) => 8 * Math.max(2, Math.ceil(Math.sqrt(px)));
 const chain = (d: string) => d.replace(/L([^LMZ]+)M\1(?=L)/g, "L$1");
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
+/**
+ * A finished drawing's markup, about a quarter shorter and exactly the
+ * same picture: neighbouring etched lines become one path, and every outline steps
+ * from point to point instead of giving each one's place. Do it last.
+ */
+export function compact(svg: string) {
+  const short = (hundredths: number) =>
+    String(hundredths / 100).replace(/^(-?)0\./, "$1.");
+  const relative = (d: string) =>
+    d.replace(
+      /M([^MLaZ]+)((?:L[^MLaZ]+)+)/g,
+      (_, from: string, rest: string) => {
+        // Whole hundredths, so the steps add up with no rounding.
+        const at = (p: string) => p.split(" ").map((v) => Math.round(+v * 100));
+        let [x, y] = at(from);
+        const steps = rest
+          .slice(1)
+          .split("L")
+          .flatMap((p) => {
+            const [nx, ny] = at(p);
+            const step = [short(nx - x), short(ny - y)];
+            [x, y] = [nx, ny];
+            return step;
+          });
+        return `M${from}l${steps.join(" ").replaceAll(" -", "-")}`;
+      },
+    );
+  return svg
+    .replace(
+      /<polygon class="([^"]*)" points="([^"]*)"\/>/g,
+      (_, cls: string, points: string) =>
+        `<path class="${cls}" d="M${points.replace(/( \S+) /g, "$1L")}Z"/>`,
+    )
+    .replace(
+      /(<path class="iso-etch" d="[^"]*"\/>){2,}/g,
+      (run) =>
+        `<path class="iso-etch" d="${run.replace(/<path class="iso-etch" d="|"\/>/g, "")}"/>`,
+    )
+    .replace(/ d="([^"]*)"/g, (_, d: string) => ` d="${relative(d)}"`);
+}
+
 /** A world point on screen at scale 1, origin 0. */
 function project(x: number, y: number, z: number): Screen {
   return [(x - y) * COS, (x + y) * SIN - z];

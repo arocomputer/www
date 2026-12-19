@@ -52,7 +52,7 @@ async function drawings(url, colorScheme) {
         tall: percent(box.height / height),
         right: Math.round(box.x + box.width / 2 - width / 2),
         down: Math.round(box.y + box.height / 2 - height / 2),
-        lines: [...el.querySelectorAll("path")]
+        lines: [...el.querySelectorAll(".iso-edge, .iso-etch")]
           .map((path) => path.getAttribute("d").split("M").length - 1)
           .reduce((sum, n) => sum + n, 0),
       };
