@@ -17,16 +17,20 @@ import styles from "./session.module.css";
  * shortened; the conversation around it is written here.
  */
 
-const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 1 };
-const TILT: Camera = { rx: 18, ry: -14, rz: 4, zoom: 1.08 };
-const CLOSE: Camera = { rx: 16, ry: -8, rz: 2, zoom: 1.02 };
-const TURN: Camera = { rx: 16, ry: 12, rz: -3, zoom: 1.08 };
-const BACK: Camera = { rx: 12, ry: -16, rz: 5, zoom: 0.94 };
+/** The camera reads down the report, nearly straight on, and goes in only for the line that broke. */
+const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 0.96 };
+const READ: Camera = { rx: 10, ry: -7, rz: 1.5, zoom: 1.04 };
+const LINE: Camera = { rx: 5, ry: -4, rz: 0.5, zoom: 1.42, x: -165 };
+const AGAIN: Camera = { rx: 10, ry: 7, rz: -1.5, zoom: 1.04 };
+const DONE: Camera = { rx: 4, ry: 0, rz: 0, zoom: 1 };
+const STEADY = "1500ms cubic-bezier(0.4, 0, 0.2, 1)";
+/** Down a whole report, evenly enough to read on the way. */
+const SCROLL = "1800ms cubic-bezier(0.4, 0, 0.5, 1)";
 
 type Step = {
   camera: Camera;
-  /** Read down to it over this many ms, rather than going straight there. */
-  glide?: number;
+  /** How the camera gets there, if not at its usual pace. */
+  move?: string;
   hold: number;
   /** Starts a new block. The steps after it without one print into the same block. */
   kind?: "you" | "agent" | "command" | "edit";
@@ -89,46 +93,47 @@ const steps = ({ columns, review, recheck }: typeof WIDE): Step[] => [
   {
     kind: "agent",
     text: "Tag search is in. I'll have Diffuse review it before I commit.",
-    camera: TILT,
+    camera: READ,
     hold: 1400,
   },
   {
     kind: "command",
     text: "diffuse review --working",
-    camera: TILT,
+    camera: READ,
     hold: 250,
   },
-  ...run(review, 10, TILT, "Changes recommended"),
-  { look: ["See ", "Next"], camera: CLOSE, glide: 1800, hold: 4600 },
+  ...run(review, 10, READ, "Changes recommended"),
+  { look: ["// Search", "Next"], camera: READ, move: SCROLL, hold: 3200 },
+  { look: ["┇", "▌"], camera: LINE, hold: 3000 },
   {
     kind: "agent",
     text: "It's right: with no matches, search now returns null, and the web client expects a list. Fixing that line.",
-    camera: TURN,
+    camera: AGAIN,
     hold: 2000,
   },
   {
     kind: "edit",
     text: `store/search.go\n${edit(columns - 2)}`,
-    camera: TURN,
+    camera: AGAIN,
     hold: 1700,
   },
   {
     kind: "command",
     text: "diffuse recheck",
-    camera: TURN,
+    camera: AGAIN,
     hold: 250,
   },
-  ...run(recheck, 11, TURN, "Finding resolved"),
+  ...run(recheck, 11, AGAIN, "Finding resolved"),
   {
-    look: ["Finding resolved", "Review"],
-    camera: CLOSE,
-    glide: 1500,
+    look: ["Previous", "Review"],
+    camera: AGAIN,
+    move: SCROLL,
     hold: 3200,
   },
   {
     kind: "agent",
     text: "Fixed, and nothing new came up. Ready to commit.",
-    camera: BACK,
+    camera: DONE,
     hold: 5000,
   },
 ];
@@ -220,7 +225,7 @@ export function Session() {
       label="A coding agent is asked to let people search their notes by tag. It writes the change and runs Diffuse before committing. Diffuse finds that a search with no matches now breaks the web client, because of line 12 of store/search.go. The agent fixes the line, and a recheck reports it fixed, with no new findings."
       playback={playback}
       camera={now.camera}
-      glide={now.glide}
+      move={now.move ?? STEADY}
     >
       {shown.map((output, n) => {
         const latest = n === shown.length - 1;

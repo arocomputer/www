@@ -46,7 +46,7 @@ export const useNarrow = () =>
  */
 const REACH = 150;
 
-/** A shot on a phone: less of a tilt, and never so close that a line leaves the screen. */
+/** A shot on a phone: less of a tilt, and never so close, or so far across, that a line leaves the screen. */
 const gentle = ({ rx, ry, rz, zoom }: Camera): Camera => ({
   rx: rx * 0.6,
   ry: ry * 0.4,
@@ -54,18 +54,32 @@ const gentle = ({ rx, ry, rz, zoom }: Camera): Camera => ({
   zoom: Math.min(0.98, Math.max(0.9, zoom)),
 });
 
-/** Tilt in degrees, and zoom; what it centres on is up to the session. */
-export type Camera = { rx: number; ry: number; rz: number; zoom: number };
+/**
+ * Tilt in degrees, zoom, and how many px right of the window's middle to look.
+ * How high it looks is up to the session.
+ */
+export type Camera = {
+  rx: number;
+  ry: number;
+  rz: number;
+  zoom: number;
+  x?: number;
+};
 
 /**
- * A terminal window tilted in 3D, for the top of a product's page: Ask's and
- * Diffuse's. It plays a session while its camera glides to whatever just
- * happened. The page gives the `playback` (from `usePlayback`), the `camera`
- * for the current step, and the session as children: blocks marked `data-line`,
+ * A window tilted in 3D, for the top of each product's page. It plays a
+ * session while its camera goes to whatever just happened. The page gives the
+ * `playback` (from `usePlayback`), the `camera` for the current step, how it
+ * should `move` there, and the session as children: blocks marked `data-line`,
  * a blank row apart, each holding `Cells` (cells.tsx) up to `COLUMNS` wide, or
- * `NARROW` when `useNarrow` says so. The
+ * `NARROW` when `useNarrow` says so. Ai fills it with an editor instead. The
  * window grows to hold them. The camera follows the last block, or the rows
- * marked `data-focus` when there are any, but never past the window's end.
+ * marked `data-focus` when there are any, but never past the window's end; and
+ * across to anything marked `data-aim`.
+ *
+ * Every product shares the window but films it its own way: Ask's camera swings
+ * wide from side to side, Diffuse's reads steadily down, nearly straight on,
+ * and Ai's stays close over the code. Keep them apart when changing one.
  */
 export function Terminal({
   icon: Icon,
@@ -76,7 +90,8 @@ export function Terminal({
   label,
   playback,
   camera: shot,
-  glide,
+  move,
+  whole,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
@@ -91,15 +106,17 @@ export function Terminal({
   label: string;
   playback: ReturnType<typeof usePlayback>;
   camera: Camera;
-  /** Move there over this many ms at an even pace, to read along. Otherwise it eases in quickly. */
-  glide?: number;
+  /** How the camera gets there: a CSS duration and easing. */
+  move: string;
+  /** Under reduced motion, show all of a short session, flat, rather than its last shot. */
+  whole?: boolean;
   children: ReactNode;
 }) {
   const { stage: root, step, leaving } = playback;
   const zoom = useZoom(root, playback.toggle);
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocus] = useState<{ y: number; x?: number }>({ y: 0 });
   const [room, setRoom] = useState(WIDTH.wide);
   const narrow = useNarrow();
   const camera = narrow ? gentle(shot) : shot;
@@ -117,14 +134,14 @@ export function Terminal({
     const session = content.current;
     if (!session) return;
     // A block that animates in becomes its rows' offset parent, so add it up.
-    const top = (element: HTMLElement) => {
-      let y = 0;
+    const from = (element: HTMLElement, side: "offsetTop" | "offsetLeft") => {
+      let sum = 0;
       let at: Element | null = element;
       while (at instanceof HTMLElement && session.contains(at)) {
-        y += at.offsetTop;
+        sum += at[side];
         at = at.offsetParent;
       }
-      return y;
+      return sum;
     };
     const measure = () => {
       setHeight(session.offsetHeight);
@@ -133,10 +150,21 @@ export function Terminal({
       const last = marked[marked.length - 1] ?? lines[lines.length - 1];
       const first = marked[0] ?? last;
       if (!last) return;
-      const bar = session.parentElement!.offsetTop;
-      const end = bar + session.offsetHeight;
-      const middle = bar + (top(first) + top(last) + last.offsetHeight) / 2;
-      setFocus(Math.min(middle, Math.max(end / 2, end - REACH)));
+      const end = session.parentElement!.offsetTop + session.offsetHeight;
+      const middle =
+        (from(first, "offsetTop") +
+          from(last, "offsetTop") +
+          last.offsetHeight) /
+        2;
+      const aim = session.querySelector<HTMLElement>("[data-aim]");
+      setFocus({
+        y: Math.min(middle, Math.max(end / 2, end - REACH)),
+        x:
+          aim && !narrow
+            ? from(aim, "offsetLeft") +
+              (aim.offsetWidth - session.offsetWidth) / 2
+            : undefined,
+      });
     };
     measure();
     const sized = new ResizeObserver(measure);
@@ -151,7 +179,7 @@ export function Terminal({
       className={`${styles.stage} ${zoom.props.className}`}
       data-leaving={leaving || undefined}
       data-start={step === 0 || undefined}
-      data-glide={glide ? true : undefined}
+      data-whole={whole || undefined}
     >
       <div className={styles.viewport}>
         <div
@@ -164,8 +192,9 @@ export function Terminal({
               "--ry": `${camera.ry}deg`,
               "--rz": `${camera.rz}deg`,
               "--zoom": camera.zoom * fit,
-              "--focus": `${-focus}px`,
-              "--glide-time": glide && `${glide}ms`,
+              "--x": `${-(focus.x ?? camera.x ?? 0)}px`,
+              "--y": `${-focus.y}px`,
+              "--move": move,
             } as React.CSSProperties
           }
         >
