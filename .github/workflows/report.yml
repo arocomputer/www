@@ -1,7 +1,10 @@
 name: report
+
+# Keeps one issue open while a workflow below is failing on main, and closes it once
+# that workflow passes again: https://github.com/arocomputer/actions/tree/main/report
+# Add a workflow here when it should be watched.
 on:
-  # Execute trusted default-branch tooling; never read triggering artifacts/code.
-  workflow_run: # zizmor: ignore[dangerous-triggers] -- only trusted main code and API metadata
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- runs trusted default-branch code and reads only run metadata
     workflows: [ci, deploy, sync]
     types: [completed]
 permissions: {}
@@ -18,11 +21,6 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: arocomputer/actions/report@860b11243c170685194822817efba96756577196 # report/v1.2.0
         with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Reconcile production or health failure
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci/report.py
+          token: ${{ github.token }}

@@ -81,8 +81,9 @@ In detail:
   contents and pull requests on this repository and the product repositories.
   The account is a plain member: never make it an owner, since owners bypass
   the rulesets.
-- `report` runs trusted `main` tooling after CI health, deploy
-  and docs sync runs, never PR artifacts. On failure it opens one issue per workflow and
+- `report` runs the `report` action from `arocomputer/actions`, pinned to a
+  release's commit, after CI health, deploy and docs sync runs. It reads only
+  run metadata, never PR artifacts. On failure it opens one issue per workflow and
   closes it on recovery; forks, PR runs, cancelled and superseded runs change
   nothing.
 - `updates` rewrites the title and description of Dependabot's pull
