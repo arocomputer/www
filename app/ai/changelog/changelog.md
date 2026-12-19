@@ -9,7 +9,7 @@ Streaming, model discovery and more ways to connect
 - [Check provider access in Go](https://blob.aro.computer/ai/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
-- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for streaming Responses, without a Node process.
+- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for streaming Responses, without a Node process. Connect by provider, renew keys, set deadlines and byte limits, and opt into retries, as in TypeScript.
 - [Run llama.cpp locally](https://aro.computer/ai/docs/providers#local-servers) with the `llama.cpp` preset. Choose Chat Completions, Responses or Messages and override the API root for your server.
 - [Choose tools](https://aro.computer/ai/docs/tools#choose-a-tool) per turn. Require a call, select a named function or disable calls.
 - [Stream a reply](https://aro.computer/ai/docs/stream) with an async iterator. Set deadlines and retry limits directly on the client.
