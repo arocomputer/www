@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <Page title="Aro Privacy Policy">
-      <p className={styles.updated}>Last updated: December 17, 2026</p>
+      <p className={styles.updated}>Last updated: December 19, 2026</p>
       <div className={styles.policy}>
         <Contents sections={privacySections} />
         <p className={styles.intro}>
