@@ -30,6 +30,7 @@ test("the blob host's own scripts and unknown repositories go to the site unchan
     "/_next/static/a.js",
   );
   assert.equal((await visit("blob.localhost", "/secret")).body, "/secret");
+  assert.equal((await visit("blob.localhost", "/%ZZ")).body, "/%ZZ");
 });
 
 test("the blob pages on the main site redirect to the blob host", async () => {
