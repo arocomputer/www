@@ -3,8 +3,8 @@
 Diffuse runs on macOS and Linux, on Intel and ARM. Reviews need Git and
 [Bun](https://bun.sh) 1.4.5 in an absolute directory on your `PATH`.
 
-**Diffuse hasn't had its first release yet.** Until it does, [build it from source](#from-source).
-Homebrew and the release archives will work once it's published.
+Check [GitHub Releases](https://github.com/arocomputer/diffuse/releases) for published
+versions. If the version you want is still in development, [build it from source](#from-source).
 
 ## From source
 
@@ -29,7 +29,7 @@ Once that passes, [run your first review](first.md).
 
 ## Homebrew
 
-After the first release, install Diffuse from
+Install a published version from
 [Aro’s Homebrew tap](https://github.com/arocomputer/homebrew-tap).
 
 ```sh
@@ -38,23 +38,27 @@ brew install arocomputer/tap/diffuse
 
 ## Release archives
 
-Each release will have an archive for `linux` and `darwin`, on `amd64` and `arm64`.
+Each release includes an archive for `linux` and `darwin`, on `amd64` and `arm64`.
 Check the archive before you install it. This example uses `v0.1.0` on an Apple silicon Mac.
 
 ```sh
+(
+set -e
 version=v0.1.0
 archive="diffuse_${version}_darwin_arm64.tar.gz"
 gh release download "$version" --repo arocomputer/diffuse -p "$archive" -p SHA256SUMS
-gh attestation verify "$archive" --repo arocomputer/diffuse
-grep -F "  $archive" SHA256SUMS | sha256sum --check --strict
+gh attestation verify "$archive" --repo arocomputer/diffuse \
+  --signer-workflow arocomputer/diffuse/.github/workflows/release.yml \
+  --source-ref "refs/tags/$version"
+grep -F "  $archive" SHA256SUMS | shasum -a 256 -c -
 tar -xzf "$archive"
 mkdir -p "$HOME/.local/bin"
 install -m 755 "${archive%.tar.gz}/diffuse" "$HOME/.local/bin/diffuse"
+)
 ```
 
 The attestation shows that Diffuse's release workflow built the archive. The checksum
-shows that it's the file the release lists. Stop if either check fails. On macOS,
-`sha256sum` comes with GNU coreutils.
+shows that it's the file the release lists. Stop if either check fails.
 
 ## Updating
 
@@ -66,8 +70,9 @@ It only replaces a copy you installed from a release archive, after checking its
 checksum. It doesn't verify the attestation. For Homebrew, Go or a source build it
 leaves the program alone and tells you how to update it.
 
-If this machine [reviews pull requests](machine.md), run `diffuse down` and then
-`diffuse up` after an update.
+If this machine [reviews pull requests](machine.md), finish active reviews
+and run `diffuse down` before updating. [Upgrade local data](settings.md#upgrading)
+and check `diffuse doctor` before restarting with `diffuse up`.
 
 ## Uninstalling
 

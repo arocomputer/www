@@ -70,8 +70,9 @@ export default function DiffusePage() {
         <p>
           Use your ChatGPT plan, an API key, or a model on your own computer.
           Private keys and <code>.env</code> files are held back by default, and{" "}
-          <code>--dry-run</code> shows which files would be sent, and where,
-          before anything is. Diffuse sends no telemetry.
+          <code>--dry-run</code> shows what&apos;s in the review, what&apos;s
+          held back and where it would go, before anything is sent. Diffuse
+          sends no telemetry.
         </p>
       </section>
 

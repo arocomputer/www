@@ -24,27 +24,8 @@ edits you haven't committed, add `--working`.
 diffuse review
 ```
 
-While it works, you'll see the last few things it read or searched for. That view is
-temporary. The result replaces it, and might look like this.
-
-```text
-  Return a nil slice when no names match
-
-  The search handler now sends null for an empty result.
-
-  Findings (1)
-
-    [P1] Empty searches return null
-    search.go:7
-    When no names match, the handler encodes a nil slice as null. Clients
-    expect an array. Initialize hits to an empty slice.
-
-    7 │ var hits []string
-
-  Coverage   1 of 1 file reviewed
-  Review     main…HEAD · deepseek-v4.1-flash · 34s
-  Reopen     diffuse review show 0123456789abcdef
-```
+The terminal shows recent activity while Diffuse reads the change. When the
+review finishes, the report appears below it.
 
 ## Read the result
 
@@ -64,14 +45,15 @@ a warning that explains what's missing.
 
 ## Fix it and check again
 
-Change the code, then ask about the earlier findings. Use the ID from your own review.
+After committing the fix on the same branch, run `diffuse recheck`. If the fix is
+still in your working tree, include it with `--working`.
 
 ```sh
-diffuse review --working --recheck 0123456789abcdef
+diffuse recheck --working
 ```
 
-Diffuse looks at the current code and marks each earlier finding as fixed or still there.
-It also reviews your new change.
+Diffuse checks the earlier findings against the current code and reviews the new
+change. If it cannot tell whether a fix worked, the review is partial.
 
 From here, [tell Diffuse about your project](guidance.md), learn
 [what else a review can do](reviews.md) or [review pull requests](machine.md).
