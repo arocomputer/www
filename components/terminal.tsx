@@ -39,6 +39,13 @@ export const useNarrow = () =>
     () => false,
   );
 
+/**
+ * How far the window's end may rise above the bottom of the shot: to this many
+ * px below its middle. A longer session then fills the view, as a terminal's
+ * does, instead of leaving it half empty under the latest line.
+ */
+const REACH = 150;
+
 /** A shot on a phone: less of a tilt, and never so close that a line leaves the screen. */
 const gentle = ({ rx, ry, rz, zoom }: Camera): Camera => ({
   rx: rx * 0.6,
@@ -47,7 +54,7 @@ const gentle = ({ rx, ry, rz, zoom }: Camera): Camera => ({
   zoom: Math.min(0.98, Math.max(0.9, zoom)),
 });
 
-/** Tilt in degrees, and zoom; the camera always centres on the latest line. */
+/** Tilt in degrees, and zoom; what it centres on is up to the session. */
 export type Camera = { rx: number; ry: number; rz: number; zoom: number };
 
 /**
@@ -58,7 +65,7 @@ export type Camera = { rx: number; ry: number; rz: number; zoom: number };
  * a blank row apart, each holding `Cells` (cells.tsx) up to `COLUMNS` wide, or
  * `NARROW` when `useNarrow` says so. The
  * window grows to hold them. The camera follows the last block, or the rows
- * marked `data-focus` when there are any.
+ * marked `data-focus` when there are any, but never past the window's end.
  */
 export function Terminal({
   icon: Icon,
@@ -69,6 +76,7 @@ export function Terminal({
   label,
   playback,
   camera: shot,
+  glide,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
@@ -83,6 +91,8 @@ export function Terminal({
   label: string;
   playback: ReturnType<typeof usePlayback>;
   camera: Camera;
+  /** Move there over this many ms at an even pace, to read along. Otherwise it eases in quickly. */
+  glide?: number;
   children: ReactNode;
 }) {
   const { stage: root, step, leaving } = playback;
@@ -122,7 +132,11 @@ export function Terminal({
       const lines = session.querySelectorAll<HTMLElement>("[data-line]");
       const last = marked[marked.length - 1] ?? lines[lines.length - 1];
       const first = marked[0] ?? last;
-      if (last) setFocus((top(first) + top(last) + last.offsetHeight) / 2);
+      if (!last) return;
+      const bar = session.parentElement!.offsetTop;
+      const end = bar + session.offsetHeight;
+      const middle = bar + (top(first) + top(last) + last.offsetHeight) / 2;
+      setFocus(Math.min(middle, Math.max(end / 2, end - REACH)));
     };
     measure();
     const sized = new ResizeObserver(measure);
@@ -136,6 +150,8 @@ export function Terminal({
       {...zoom.props}
       className={`${styles.stage} ${zoom.props.className}`}
       data-leaving={leaving || undefined}
+      data-start={step === 0 || undefined}
+      data-glide={glide ? true : undefined}
     >
       <div className={styles.viewport}>
         <div
@@ -149,6 +165,7 @@ export function Terminal({
               "--rz": `${camera.rz}deg`,
               "--zoom": camera.zoom * fit,
               "--focus": `${-focus}px`,
+              "--glide-time": glide && `${glide}ms`,
             } as React.CSSProperties
           }
         >

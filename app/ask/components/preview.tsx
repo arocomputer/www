@@ -36,7 +36,7 @@ type Line = {
 const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 0.9 };
 const TILT: Camera = { rx: 22, ry: -18, rz: 6, zoom: 1.08 };
 const CLOSE: Camera = { rx: 26, ry: -12, rz: 4, zoom: 1.22 };
-const BACK: Camera = { rx: 14, ry: -24, rz: 8, zoom: 0.78 };
+const BACK: Camera = { rx: 14, ry: -24, rz: 7, zoom: 0.96 };
 
 const START = `ask <<'EOF'
 {"start": [
@@ -83,9 +83,10 @@ const LINES: Line[] = [
   {"id": "p0q8zz", "state": "succeeded",
    "answer": "Prices now load in one query. The new test fails before the fix and passes after.",
    "worktree": {"path": "~/.ask/worktrees/checkout-prices", "branch": "ask/checkout-prices"},
-   "changes": [{"path": "src/checkout/total.ts", "change": "modified"},
-               {"path": "src/pricing/lookup.ts", "change": "modified"},
-               {"path": "test/checkout/prices.test.ts", "change": "added"}]},
+   "changes": [
+     {"path": "src/checkout/total.ts", "change": "modified"},
+     {"path": "src/pricing/lookup.ts", "change": "modified"},
+     {"path": "test/checkout/prices.test.ts", "change": "added"}]},
   {"id": "m7c1rd", "state": "succeeded",
    "answer": "Saved carts (src/cart/saved.ts:18) and quick-buy (src/cart/quick.ts:31) make the same per-item lookup."}
 ]}`,
@@ -109,6 +110,7 @@ const END_MS = 6000;
 
 const SCRIPT = LINES.map(({ kind, text }, i) => ({
   text,
+  delay: kind === "command" ? 450 : 0,
   speed: kind === "command" ? TYPING_MS : 0,
   hold: i === LINES.length - 1 ? END_MS : HOLD_MS[kind],
 }));

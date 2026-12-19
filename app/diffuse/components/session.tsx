@@ -4,13 +4,8 @@ import { Diffuse } from "@/app/assets/icons/diffuse";
 import { fold, paint, play } from "@/components/ansi";
 import { Cells } from "@/components/cells";
 import { usePlayback } from "@/components/playback";
-import {
-  NARROW,
-  Terminal,
-  useNarrow,
-  type Camera,
-} from "@/components/terminal";
-import { header, RECHECK, REVIEW, squeeze, type Run } from "./recording";
+import { Terminal, useNarrow, type Camera } from "@/components/terminal";
+import { header, NARROW, WIDE, type Run } from "./recording";
 import styles from "./session.module.css";
 
 /**
@@ -22,9 +17,6 @@ import styles from "./session.module.css";
  * shortened; the conversation around it is written here.
  */
 
-/** As wide as the recordings on a laptop; a phone gets `NARROW`. */
-const WIDE = 64;
-
 const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 1 };
 const TILT: Camera = { rx: 18, ry: -14, rz: 4, zoom: 1.08 };
 const CLOSE: Camera = { rx: 16, ry: -8, rz: 2, zoom: 1.02 };
@@ -33,6 +25,8 @@ const BACK: Camera = { rx: 12, ry: -16, rz: 5, zoom: 0.94 };
 
 type Step = {
   camera: Camera;
+  /** Read down to it over this many ms, rather than going straight there. */
+  glide?: number;
   hold: number;
   /** Starts a new block. The steps after it without one print into the same block. */
   kind?: "you" | "agent" | "command" | "edit";
@@ -46,77 +40,91 @@ type Step = {
   look?: readonly [from: string, to: string];
 };
 
-/** A run of Diffuse, from its first line to its report, its clock ending near `seconds`. */
+/** The agent's fix to the line, drawn as Diffuse draws a change, `columns` wide. */
+function edit(columns: number) {
+  const space = " ".repeat(columns);
+  const row = (bar: string, colour: number, code: string, length: number) =>
+    `\x1b[${colour};${colour + 10}m${bar} 12\x1b[97m      ${code}${space.slice(length + 10)}\x1b[m`;
+  return [
+    row("┇", 31, "\x1b[101mvar\x1b[41m found []Note", 16),
+    row("▌", 32, "found \x1b[102m:=\x1b[42m []Note\x1b[102m{}\x1b[42m", 17),
+  ].join("\n");
+}
+
+/**
+ * A run of Diffuse, from its first line to its report, its clock ending near
+ * `seconds`. The camera then reads down to the `verdict`.
+ */
 function run(
-  { intro, reads, report, narrow }: Run,
+  { intro, reads, report }: Run,
   seconds: number,
   camera: Camera,
-  columns: number,
+  verdict: string,
 ): Step[] {
   return [
     ...reads.map((read, n) => ({
-      print:
-        (n ? "" : `\n${intro}`) + (columns === WIDE ? read : squeeze(read)),
+      print: (n ? "" : `\n${intro}`) + read,
       from: Math.round((n * seconds) / reads.length),
       look: ["Analyzing", "╰"] as const,
       camera,
       hold: 0,
     })),
     {
-      print: columns === WIDE ? report : narrow,
-      look: ["Extend", "web client"],
+      print: report,
+      look: ["Extend", verdict],
       camera,
-      hold: 1500,
+      hold: 1900,
     },
   ];
 }
 
-/** The session in a terminal `columns` wide. */
-const steps = (columns: number): Step[] => [
+/** The session, around one recording of Diffuse. */
+const steps = ({ columns, review, recheck }: typeof WIDE): Step[] => [
   {
     kind: "you",
     text: "Let people search their notes by tag.",
     camera: FLAT,
-    hold: 700,
+    hold: 500,
   },
   {
     kind: "agent",
     text: "Tag search is in. I'll have Diffuse review it before I commit.",
     camera: TILT,
-    hold: 1800,
+    hold: 1400,
   },
   {
     kind: "command",
     text: "diffuse review --working",
     camera: TILT,
-    hold: 400,
+    hold: 250,
   },
-  ...run(REVIEW, 12, TILT, columns),
-  { look: ["● P1", "14 │"], camera: CLOSE, hold: 6000 },
+  ...run(review, 10, TILT, "Changes recommended"),
+  { look: ["See ", "Next"], camera: CLOSE, glide: 1800, hold: 4600 },
   {
     kind: "agent",
     text: "It's right: with no matches, search now returns null, and the web client expects a list. Fixing that line.",
     camera: TURN,
-    hold: 2600,
+    hold: 2000,
   },
   {
     kind: "edit",
-    text: [
-      "store/search.go",
-      paint.red("14 - var found []Note"),
-      paint.green("14 + found := []Note{}"),
-    ].join("\n"),
+    text: `store/search.go\n${edit(columns - 2)}`,
     camera: TURN,
-    hold: 2400,
+    hold: 1700,
   },
   {
     kind: "command",
-    text: "diffuse review --working --recheck 020abf15c7de51ed",
+    text: "diffuse recheck",
     camera: TURN,
-    hold: 400,
+    hold: 250,
   },
-  ...run(RECHECK, 11, TURN, columns),
-  { look: ["No findings", "notes.map"], camera: CLOSE, hold: 4200 },
+  ...run(recheck, 11, TURN, "Finding resolved"),
+  {
+    look: ["Finding resolved", "Review"],
+    camera: CLOSE,
+    glide: 1500,
+    hold: 3200,
+  },
   {
     kind: "agent",
     text: "Fixed, and nothing new came up. Ready to commit.",
@@ -127,22 +135,23 @@ const steps = (columns: number): Step[] => [
 
 /** While Diffuse reads, the spinner turns this often, this many times a step. */
 const TICK = 110;
-const TICKS = 16;
+const TICKS = 8;
 
 const typed = ({ kind }: Step) => kind === "you" || kind === "command";
 
 const script = (list: Step[]) =>
   list.map((step) => {
-    const { text = "", from, hold } = step;
+    const { text = "", from, kind, hold } = step;
     if (from !== undefined)
       return { text: ".".repeat(TICKS), speed: TICK, hold };
-    return { text, speed: typed(step) ? 30 : 0, hold };
+    if (!typed(step)) return { text, hold };
+    return { text, delay: kind === "you" ? 600 : 350, speed: 24, hold };
   });
 
 /** The session at each width, with the script that plays it. */
-const at = (columns: number) => {
-  const list = steps(columns);
-  return { columns, steps: list, script: script(list) };
+const at = (recording: typeof WIDE) => {
+  const list = steps(recording);
+  return { columns: recording.columns, steps: list, script: script(list) };
 };
 const SESSION = { wide: at(WIDE), narrow: at(NARROW) };
 type Session = typeof SESSION.wide;
@@ -167,8 +176,7 @@ function print(
   }
   if (from === undefined) return print;
   const seconds = from + Math.floor((text.length * TICK) / 500);
-  const line = header(text.length, seconds);
-  return print + (columns === WIDE ? line : squeeze(line));
+  return print + header(text.length, seconds, columns);
 }
 
 /** Everything printed up to `step`, in blocks. */
@@ -209,9 +217,10 @@ export function Session() {
       tag="A code reviewer you run yourself"
       color="var(--blue)"
       text="light-dark(var(--blue), color-mix(in oklab, var(--blue), #fff 50%))"
-      label="A coding agent is asked to let people search their notes by tag. It writes the change and runs Diffuse before committing. Diffuse finds that a search with no matches now breaks the web client, because of line 14 of store/search.go. The agent fixes the line, and a recheck reports it fixed, with no new findings."
+      label="A coding agent is asked to let people search their notes by tag. It writes the change and runs Diffuse before committing. Diffuse finds that a search with no matches now breaks the web client, because of line 12 of store/search.go. The agent fixes the line, and a recheck reports it fixed, with no new findings."
       playback={playback}
       camera={now.camera}
+      glide={now.glide}
     >
       {shown.map((output, n) => {
         const latest = n === shown.length - 1;
@@ -220,6 +229,7 @@ export function Session() {
             <Cells
               output={output}
               columns={session.columns}
+              settle
               cursor={latest && typed(now) && text !== now.text}
               focus={
                 latest && now.look

@@ -55,9 +55,11 @@ export function usePlayback(script: readonly Cue[]) {
   useLayoutEffect(() => {
     if (still) return;
     if (!playing) {
-      const animations =
-        stage.current?.firstElementChild?.getAnimations({ subtree: true }) ??
-        [];
+      // Only what's still moving: a finished fade is listed too, and playing
+      // it again would start it over, so the text would flicker.
+      const animations = (
+        stage.current?.firstElementChild?.getAnimations({ subtree: true }) ?? []
+      ).filter((animation) => animation.playState === "running");
       for (const animation of animations) animation.pause();
       return () => {
         for (const animation of animations) animation.play();

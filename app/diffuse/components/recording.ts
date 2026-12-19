@@ -1,154 +1,256 @@
 /**
- * Two real Diffuse reviews, as the bytes it sent to a terminal 64 columns wide:
- * uncommitted work that hides a bug, then a recheck once it's fixed. Recorded with
- * `script` on 19 December 2026 (Diffuse 7dd729b, gpt-6.3-astra), in a sample
- * project whose .diffuse/rules.md asks for short findings. Record a new session
- * rather than editing the words.
+ * A real Diffuse review of uncommitted work that hides a bug, then a recheck
+ * once it's fixed, as the bytes Diffuse sent to a terminal 64 columns wide, and
+ * again to one 48 wide for phones. Recorded with `script` on 19 December 2026
+ * (Diffuse a00cb54, gpt-6.3-astra), in a sample project whose .diffuse/AGENTS.md
+ * asks for short findings; the diff is the same review reopened with cd2c1ad,
+ * which draws it this way. Record a new session rather than editing the words.
  *
  * `intro` is printed first. Each of `reads` redraws the live view as Diffuse
  * looks at something new, and `report` replaces it. The redraws in between,
  * which only turn the spinner and count the seconds, are left out: session.tsx
  * makes those with `header`.
- *
- * `narrow` is the same report for a phone, as `diffuse review show` laid it out
- * on a terminal 48 columns wide, without the log's path, and with its "Working
- * tree" as the live report says it. The live view is the same at either width
- * but for the gap before its clock (`squeeze`).
  */
-export type Run = {
-  intro: string;
-  reads: string[];
-  report: string;
-  narrow: string;
-};
+export type Run = { intro: string; reads: string[]; report: string };
 
-/** The live view in a terminal 48 columns wide: its clock sits 16 columns nearer. */
-export const squeeze = (read: string) => read.replace(" ".repeat(16), "");
-
-/** The live view's first line, redrawn in place as Diffuse does it. */
-export function header(turn: number, seconds: number) {
+/** The live view's first line in a terminal `columns` wide, redrawn in place as Diffuse does it. */
+export function header(turn: number, seconds: number, columns: number) {
   const clock = `${seconds}s`;
-  const space = " ".repeat(41 - clock.length);
+  const space = " ".repeat(columns - 23 - clock.length);
   return `\r  \x1b[38;2;52;102;216m${"◐◓◑◒"[turn % 4]}\x1b[m  \x1b[1mAnalyzing changes\x1b[m${space}\x1b[2m${clock}\x1b[m\x1b[K`;
 }
 
-export const REVIEW: Run = {
-  intro: "Guidance: .diffuse/rules.md\n",
-  reads: [
-    "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m0s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[mstore/search.go\x1b[J\x1b[2A\r",
-    "\r  \x1b[38;2;52;102;216m◒\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m3s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m├  Read     web/search.js:1–5\x1b[m\x1b[K\n  \x1b[2m├  Read     .diffuse/rules.md:1–4\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mgo.mod:1–3\x1b[J\x1b[4A\r",
-    "\r  \x1b[38;2;52;102;216m◑\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m9s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m├  Read     .diffuse/rules.md:1–4\x1b[m\x1b[K\n  \x1b[2m├  Read     go.mod:1–3\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mSearch   \x1b[m2 matching files\x1b[J\x1b[4A\r",
-  ],
-  report: [
-    "\r\x1b[J",
-    "\x1b[1m  Extend note search to match tags\x1b[m",
-    "",
-    "  Users can now find notes by matching part of a tag, but",
-    "  searches with no matches return null and break the web client.",
-    "",
-    "  \x1b[1mFindings (1)\x1b[m",
-    "",
-    "    \x1b[33m●\x1b[m \x1b[33mP1\x1b[m \x1b[1mSearches with no matches break the web client\x1b[m",
-    "\x1b[38;2;52;102;216m    store/search.go:14\x1b[m",
-    "    When nothing matches, the API encodes the nil slice as",
-    "    `null`, so the web client throws on `notes.map` instead of",
-    "    returning an empty list. Initialize `found := []Note{}` to",
-    "    preserve the JSON array response.",
-    "",
-    "    See api/search.go:15.",
-    "",
-    "    \x1b[2m14 │\x1b[m var found []Note",
-    "",
-    "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
-    "  \x1b[2mReview     \x1b[mWorking tree · gpt-6.3-astra · 12s",
-    "  \x1b[2mTokens     \x1b[m12489 in · 362 out",
-    "  \x1b[2mReopen     \x1b[m\x1b[38;2;52;102;216mdiffuse review show 020abf15c7de51ed\x1b[m",
-  ].join("\n"),
-  narrow: [
-    "\r\x1b[J",
-    "\x1b[1m  Extend note search to match tags\x1b[m",
-    "",
-    "  Users can now find notes by matching part of a",
-    "  tag, but searches with no matches return null",
-    "  and break the web client.",
-    "",
-    "  \x1b[1mFindings (1)\x1b[m",
-    "",
-    "    \x1b[33m●\x1b[m \x1b[33mP1\x1b[m \x1b[1mSearches with no matches break the web\x1b[m",
-    "\x1b[1m         client\x1b[m",
-    "\x1b[38;2;52;102;216m    store/search.go:14\x1b[m",
-    "    When nothing matches, the API encodes the",
-    "    nil slice as `null`, so the web client",
-    "    throws on `notes.map` instead of returning",
-    "    an empty list. Initialize `found :=",
-    "    []Note{}` to preserve the JSON array",
-    "    response.",
-    "",
-    "    See api/search.go:15.",
-    "",
-    "    \x1b[2m14 │\x1b[m var found []Note",
-    "",
-    "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
-    "  \x1b[2mReview     \x1b[mWorking tree · gpt-6.3-astra · 12s",
-    "  \x1b[2mTokens     \x1b[m12489 in · 362 out",
-    "  \x1b[2mReopen\x1b[m",
-    "\x1b[38;2;52;102;216m    diffuse review show 020abf15c7de51ed\x1b[m",
-  ].join("\n"),
-};
+export const WIDE = {
+  columns: 64,
+  review: {
+    intro: "Guidance: .diffuse/AGENTS.md\n",
+    reads: [
+      [
+        "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m0s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[m2 files\x1b[J\x1b[3A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◒\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m3s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     api/search.go:1–17\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     store/search.go:16–19\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mstore/search.go:1–8\x1b[J\x1b[5A\r",
+      ].join("\n"),
+    ],
+    report: [
+      "\r\x1b[J  \x1b[38;2;52;102;216m✓\x1b[m  Analyzed changes                                        \x1b[2m10s\x1b[m",
+      "  \x1b[2m│  gpt-6.3-astra\x1b[m",
+      "  \x1b[2m├  Read     api/search.go:1–17\x1b[m",
+      "  \x1b[2m├  Read     store/search.go:16–19\x1b[m",
+      "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mstore/search.go:1–8",
+      "",
+      "  \x1b[2m──────────────────────────────────────────────────────────────\x1b[m",
+      "",
+      "\x1b[1m  Extend note search to match tags\x1b[m",
+      "",
+      "  Users can now find notes by partial tag matches, but searches",
+      "  with no matches return JSON null instead of an empty array.",
+      "",
+      "\x1b[1m  Changes recommended · 1 issue (1 P1)\x1b[m",
+      "",
+      "  \x1b[2m1.\x1b[m \x1b[33m●\x1b[m \x1b[33mP1\x1b[m \x1b[1mSearch returns JSON null instead of an empty array for\x1b[m",
+      "\x1b[1m          no matches\x1b[m",
+      "    \x1b[38;2;52;102;216mstore/search.go:12\x1b[m",
+      "    When no notes match, `found` stays nil and `/search` returns",
+      "    `null` instead of the promised JSON array. Initialize",
+      "    `found` with `[]Note{}` so empty results encode as `[]`.",
+      "",
+      "    See api/search.go:15.",
+      "",
+      "      \x1b[2m10\x1b[m  // Search returns the notes that match query.",
+      "      \x1b[2m11\x1b[m  func Search(notes []Note, query string) []Note {",
+      "    \x1b[38;2;244;127;120;48;2;57;36;38m┇ 12\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m  \x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m    found \x1b[m\x1b[38;2;232;232;232;48;2;99;54;56m:=\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m []Note\x1b[m\x1b[38;2;232;232;232;48;2;99;54;56m{}\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m                                 \x1b[m",
+      "    \x1b[1;38;2;127;214;155;48;2;34;52;43m▌ 12\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m  \x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m    \x1b[m\x1b[38;2;232;232;232;48;2;55;86;65mvar\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m found []Note\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m                                  \x1b[m",
+      "      \x1b[2m13\x1b[m      for _, note := range notes {",
+      "      \x1b[2m14\x1b[m          if note.matches(query) {",
+      "      \x1b[2m15\x1b[m              found = append(found, note)",
+      "",
+      "  \x1b[2mCoverage   \x1b[m2 of 2 files reviewed",
+      "  \x1b[2mReview     \x1b[mWorking tree",
+      "  \x1b[2mNext       \x1b[m\x1b[38;2;52;102;216mdiffuse recheck\x1b[m",
+    ].join("\n"),
+  },
+  recheck: {
+    intro: "Previously reported: 1 finding(s)\nGuidance: .diffuse/AGENTS.md\n",
+    reads: [
+      [
+        "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m0s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[mstore/match.go\x1b[J\x1b[3A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◓\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m2s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Diff     store/match.go\x1b[m\x1b[K",
+        "  \x1b[2m├  Search   6 matching files\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mstore/search.go:1–19\x1b[J\x1b[5A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m6s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     api/search.go:1–17\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     web/search.js:1–5\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[m.diffuse/AGENTS.md:1–4\x1b[J\x1b[5A\r",
+      ].join("\n"),
+    ],
+    report: [
+      "\r\x1b[J  \x1b[38;2;52;102;216m✓\x1b[m  Analyzed changes                                        \x1b[2m11s\x1b[m",
+      "  \x1b[2m│  gpt-6.3-astra\x1b[m",
+      "  \x1b[2m├  Read     api/search.go:1–17\x1b[m",
+      "  \x1b[2m├  Read     web/search.js:1–5\x1b[m",
+      "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[m.diffuse/AGENTS.md:1–4",
+      "",
+      "  \x1b[2m──────────────────────────────────────────────────────────────\x1b[m",
+      "",
+      "\x1b[1m  Extend note search to match tags\x1b[m",
+      "",
+      "  Users can now find a note by typing part of a tag even when",
+      "  the query appears in neither the title nor the body.",
+      "",
+      "\x1b[1m  Finding resolved\x1b[m",
+      "",
+      "  \x1b[1mPrevious findings\x1b[m",
+      "",
+      "    \x1b[1mfixed\x1b[m  store/search.go:12 Search returns JSON null instead",
+      "           of an empty array for no matches",
+      "\x1b[38;2;52;102;216m    store/search.go:12\x1b[m",
+      "    When no notes match, Search returns a non-nil empty slice.",
+      "    The handler encodes it as [], so the web client can safely",
+      "    call map.",
+      "",
+      "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
+      "  \x1b[2mReview     \x1b[mWorking tree",
+    ].join("\n"),
+  },
+} satisfies { columns: number; review: Run; recheck: Run };
 
-export const RECHECK: Run = {
-  intro: "Previously reported: 1 finding(s)\nGuidance: .diffuse/rules.md\n",
-  reads: [
-    "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m0s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[mstore/search.go\x1b[J\x1b[2A\r",
-    "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m4s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m├  Read     web/search.js:1–5\x1b[m\x1b[K\n  \x1b[2m├  Read     .diffuse/rules.md:1–4\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mgo.mod:1–3\x1b[J\x1b[4A\r",
-    "\r  \x1b[38;2;52;102;216m◓\x1b[m  \x1b[1mAnalyzing changes\x1b[m                                       \x1b[2m9s\x1b[m\x1b[K\n  \x1b[2m│\x1b[m\x1b[K\n  \x1b[2m├  Read     .diffuse/rules.md:1–4\x1b[m\x1b[K\n  \x1b[2m├  Read     go.mod:1–3\x1b[m\x1b[K\n  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mSearch   \x1b[m2 matching files\x1b[J\x1b[4A\r",
-  ],
-  report: [
-    "\r\x1b[J",
-    "\x1b[1m  Extend note search to match tags\x1b[m",
-    "",
-    "  Users can now find notes by entering part of a tag, even when",
-    "  the title and body don’t match.",
-    "",
-    "\x1b[1m  No findings recorded\x1b[m",
-    "",
-    "  \x1b[1mPrevious findings\x1b[m",
-    "",
-    "    \x1b[1mfixed\x1b[m  store/search.go:14 Searches with no matches break the",
-    "           web client",
-    "\x1b[38;2;52;102;216m    store/search.go:14\x1b[m",
-    "    When no note matches, Search returns a non-nil empty slice.",
-    "    The handler encodes it as [], so the web client can safely",
-    "    call notes.map.",
-    "",
-    "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
-    "  \x1b[2mReview     \x1b[mWorking tree · gpt-6.3-astra · 11s",
-    "  \x1b[2mTokens     \x1b[m12943 in · 356 out",
-    "  \x1b[2mReopen     \x1b[m\x1b[38;2;52;102;216mdiffuse review show d2302d7dcd95e07d\x1b[m",
-  ].join("\n"),
-  narrow: [
-    "\r\x1b[J",
-    "\x1b[1m  Extend note search to match tags\x1b[m",
-    "",
-    "  Users can now find notes by entering part of a",
-    "  tag, even when the title and body don’t match.",
-    "",
-    "\x1b[1m  No findings recorded\x1b[m",
-    "",
-    "  \x1b[1mPrevious findings\x1b[m",
-    "",
-    "    \x1b[1mfixed\x1b[m  store/search.go:14 Searches with no",
-    "           matches break the web client",
-    "\x1b[38;2;52;102;216m    store/search.go:14\x1b[m",
-    "    When no note matches, Search returns a",
-    "    non-nil empty slice. The handler encodes it",
-    "    as [], so the web client can safely call",
-    "    notes.map.",
-    "",
-    "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
-    "  \x1b[2mReview     \x1b[mWorking tree · gpt-6.3-astra · 11s",
-    "  \x1b[2mTokens     \x1b[m12943 in · 356 out",
-    "  \x1b[2mReopen\x1b[m",
-    "\x1b[38;2;52;102;216m    diffuse review show d2302d7dcd95e07d\x1b[m",
-  ].join("\n"),
-};
+export const NARROW = {
+  columns: 48,
+  review: {
+    intro: "Guidance: .diffuse/AGENTS.md\n",
+    reads: [
+      [
+        "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                       \x1b[2m0s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[m2 files\x1b[J\x1b[3A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◑\x1b[m  \x1b[1mAnalyzing changes\x1b[m                       \x1b[2m3s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     api/search.go:1–17\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     store/search.go:16–19\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mstore/search.go:1–8\x1b[J\x1b[5A\r",
+      ].join("\n"),
+    ],
+    report: [
+      "\r\x1b[J  \x1b[38;2;52;102;216m✓\x1b[m  Analyzed changes                         \x1b[2m9s\x1b[m",
+      "  \x1b[2m│  gpt-6.3-astra\x1b[m",
+      "  \x1b[2m├  Read     api/search.go:1–17\x1b[m",
+      "  \x1b[2m├  Read     store/search.go:16–19\x1b[m",
+      "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[mstore/search.go:1–8",
+      "",
+      "  \x1b[2m──────────────────────────────────────────────\x1b[m",
+      "",
+      "\x1b[1m  Extend note search to match tags\x1b[m",
+      "",
+      "  Users can find notes by partial tag matches,",
+      "  but searches with no matches now return JSON",
+      "  null instead of an empty array.",
+      "",
+      "\x1b[1m  Changes recommended · 1 issue (1 P1)\x1b[m",
+      "",
+      "  \x1b[2m1.\x1b[m \x1b[33m●\x1b[m \x1b[33mP1\x1b[m \x1b[1mSearch returns null instead of an\x1b[m",
+      "\x1b[1m          empty JSON array when nothing matches\x1b[m",
+      "    \x1b[38;2;52;102;216mstore/search.go:12\x1b[m",
+      "    When no notes match, `/search` encodes the",
+      "    nil slice as `null` instead of the promised",
+      "    `[]`. Restore `found := []Note{}` so the",
+      "    result is an array even without any appends.",
+      "",
+      "    See api/search.go:15.",
+      "",
+      "      \x1b[2m10\x1b[m  // Search returns the notes that matc…",
+      "      \x1b[2m11\x1b[m  func Search(notes []Note, query strin…",
+      "    \x1b[38;2;244;127;120;48;2;57;36;38m┇ 12\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m  \x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m    found \x1b[m\x1b[38;2;232;232;232;48;2;99;54;56m:=\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m []Note\x1b[m\x1b[38;2;232;232;232;48;2;99;54;56m{}\x1b[m\x1b[38;2;232;232;232;48;2;57;36;38m                 \x1b[m",
+      "    \x1b[1;38;2;127;214;155;48;2;34;52;43m▌ 12\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m  \x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m    \x1b[m\x1b[38;2;232;232;232;48;2;55;86;65mvar\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m found []Note\x1b[m\x1b[38;2;232;232;232;48;2;34;52;43m                  \x1b[m",
+      "      \x1b[2m13\x1b[m      for _, note := range notes {",
+      "      \x1b[2m14\x1b[m          if note.matches(query) {",
+      "      \x1b[2m15\x1b[m              found = append(found, not…",
+      "",
+      "  \x1b[2mCoverage   \x1b[m2 of 2 files reviewed",
+      "  \x1b[2mReview     \x1b[mWorking tree",
+      "  \x1b[2mNext       \x1b[m\x1b[38;2;52;102;216mdiffuse recheck\x1b[m",
+    ].join("\n"),
+  },
+  recheck: {
+    intro: "Previously reported: 1 finding(s)\nGuidance: .diffuse/AGENTS.md\n",
+    reads: [
+      [
+        "\r  \x1b[38;2;52;102;216m◐\x1b[m  \x1b[1mAnalyzing changes\x1b[m                       \x1b[2m0s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mDiff     \x1b[mstore/match.go\x1b[J\x1b[3A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◓\x1b[m  \x1b[1mAnalyzing changes\x1b[m                       \x1b[2m3s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Diff     store/match.go\x1b[m\x1b[K",
+        "  \x1b[2m├  Search   6 matching files\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mSearch   \x1b[m3 matching files\x1b[J\x1b[5A\r",
+      ].join("\n"),
+      [
+        "\r  \x1b[38;2;52;102;216m◑\x1b[m  \x1b[1mAnalyzing changes\x1b[m                       \x1b[2m7s\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m  \x1b[2mgpt-6.3-astra\x1b[m\x1b[K",
+        "  \x1b[2m│\x1b[m\x1b[K",
+        "  \x1b[2m├  Search   3 matching files\x1b[m\x1b[K",
+        "  \x1b[2m├  Read     web/search.js:1–5\x1b[m\x1b[K",
+        "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[m.diffuse/AGENTS.md:1–4\x1b[J\x1b[5A\r",
+      ].join("\n"),
+    ],
+    report: [
+      "\r\x1b[J  \x1b[38;2;52;102;216m✓\x1b[m  Analyzed changes                        \x1b[2m12s\x1b[m",
+      "  \x1b[2m│  gpt-6.3-astra\x1b[m",
+      "  \x1b[2m├  Search   3 matching files\x1b[m",
+      "  \x1b[2m├  Read     web/search.js:1–5\x1b[m",
+      "  \x1b[2m╰\x1b[m  \x1b[38;2;52;102;216mRead     \x1b[m.diffuse/AGENTS.md:1–4",
+      "",
+      "  \x1b[2m──────────────────────────────────────────────\x1b[m",
+      "",
+      "\x1b[1m  Extend note search to include tags\x1b[m",
+      "",
+      "  Users can now find a note by typing part of a",
+      "  tag even when the query appears nowhere in its",
+      "  title or body.",
+      "",
+      "\x1b[1m  Finding resolved\x1b[m",
+      "",
+      "  \x1b[1mPrevious findings\x1b[m",
+      "",
+      "    \x1b[1mfixed\x1b[m  store/search.go:12 Search returns",
+      "           null instead of an empty JSON array",
+      "           when nothing matches",
+      "\x1b[38;2;52;102;216m    store/search.go:12\x1b[m",
+      "    When no note matches, Search returns the",
+      "    non-nil empty slice unchanged. The handler",
+      "    encodes it as [], so the web client can call",
+      "    map.",
+      "",
+      "  \x1b[2mCoverage   \x1b[m1 of 1 file reviewed",
+      "  \x1b[2mReview     \x1b[mWorking tree",
+    ].join("\n"),
+  },
+} satisfies { columns: number; review: Run; recheck: Run };
