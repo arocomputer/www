@@ -20,6 +20,7 @@ Shared model clients
 ### Improved
 
 - Ask uses Aro AI for streamed requests and ChatGPT sign-in. Existing settings and accounts stay in Ask.
+- Ask is licensed under the Apache License 2.0, as Ai and Diffuse are. Releases up to v0.1.0 stay under MIT.
 
 ### Fixed
 
