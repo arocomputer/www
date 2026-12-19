@@ -90,6 +90,15 @@ export function parseChangelog(source: string): Release[] {
   });
 }
 
+/**
+ * The git tag of a product's release, which names its GitHub release page. Ai
+ * ships a TypeScript and a Go client in one version, tagged ts/vX.Y.Z and
+ * go/vX.Y.Z; its GitHub release is on the ts/ tag. v0.1.0 came before that.
+ */
+export function releaseTag(product: string, version: string): string {
+  return product === "ai" && version !== "v0.1.0" ? `ts/${version}` : version;
+}
+
 /** Inline markup supported by the product changelogs, without accepting raw HTML. */
 export function inline(text: string) {
   return text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part) => {

@@ -4,7 +4,14 @@ import { WebLink } from "@/components/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { glide } from "@/utils/glide";
 import headings from "@/components/headings.module.css";
-import { inline, KINDS, label, type Kind, type Release } from "./releases";
+import {
+  inline,
+  KINDS,
+  label,
+  releaseTag,
+  type Kind,
+  type Release,
+} from "./releases";
 import styles from "./changelog.module.css";
 
 const dates = new Intl.DateTimeFormat("en-US", {
@@ -185,7 +192,7 @@ export function Timeline({
                     className={styles.version}
                     href={
                       inline(title).find((part) => part.href)?.href ??
-                      `${github}/tag/${version}`
+                      `${github}/tag/${encodeURIComponent(releaseTag(product, version))}`
                     }
                   >
                     {version}
