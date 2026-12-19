@@ -7,8 +7,9 @@
  *   title is 28px and a section heading 18px, both in ink; labels and captions
  *   are 13px. Nothing is bold.
  * - Greys: ink for titles and what matters, --muted for running text and
- *   descriptions, --faint for labels and anything not ready yet, --tint for
- *   surfaces and hovers.
+ *   descriptions, --faint for labels and anything not ready yet, --rule for
+ *   lines, --tint for surfaces and hovers. All but --tint are solid: where two
+ *   see-through lines or an icon's strokes meet, the overlap shows as a dot.
  * - Colour: only as small accents from Aro's palette (app/assets/colors.css),
  *   like a product's mark. Ask is orange, Ai yellow and Diffuse blue. A product that
  *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
@@ -29,9 +30,9 @@
   /* What floats over a raised surface, so it stands out from it in the dark. */
   --card: light-dark(#ffffff, #2a2a2d);
   --ink: light-dark(#1d1d1f, #ededee);
-  --muted: color-mix(in srgb, var(--ink) 60%, transparent);
-  --faint: color-mix(in srgb, var(--ink) 40%, transparent);
-  --rule: color-mix(in srgb, var(--ink) 20%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 60%, var(--bg));
+  --faint: color-mix(in srgb, var(--ink) 40%, var(--bg));
+  --rule: color-mix(in srgb, var(--ink) 20%, var(--bg));
   --tint: color-mix(in srgb, var(--ink) 5%, transparent);
   /* The rest of Inter comes first: it claims only its own characters (app/layout.tsx). */
   --sans: var(--font-rest), var(--font-inter), system-ui, sans-serif;
@@ -90,6 +91,12 @@ code {
   background: var(--tint);
   font-size: 0.85em;
   overflow-wrap: anywhere;
+  /* Whole on one line unless it's longer than the line, so a flag never breaks
+     after its dashes. */
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-indent: 0;
 }
 
 a {

@@ -116,7 +116,10 @@ export function SaveSequence() {
         role="img"
         aria-label="The original keeps its name while a temporary file is written and synced. Replace moves the name to the new file; the directory is synced after."
       >
-        <path className={styles.track} d={`M${P_TRACK} 40V450`} />
+        <path
+          className={styles.track}
+          d={`M${P_TRACK} ${P_STAGES[0].at}V450`}
+        />
         <path
           className={styles.span}
           d={`M${P_TRACK} ${P_STAGES[0].at}V${P_STAGES[0].to}`}

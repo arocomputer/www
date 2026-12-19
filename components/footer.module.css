@@ -41,7 +41,7 @@
 }
 
 .wordmark :global(#footer-hatch-lit) line {
-  stroke: color-mix(in srgb, var(--lit) 45%, transparent);
+  stroke: color-mix(in srgb, var(--lit) 45%, var(--bg));
 }
 
 .letter {
