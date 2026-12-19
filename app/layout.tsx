@@ -10,15 +10,31 @@ import { SITE_URL } from "@/utils/site";
 import "./globals.css";
 
 /**
- * Inter is the site's only face, served from the site itself. It's the full
- * variable font from rsms/inter (app/assets/fonts, OFL), not Google's copy,
- * because Google's strips the alternates globals.css turns on: open digits
- * (ss01) and the single-storey a (cv11).
+ * Inter is the site's only face, served from the site itself. It's cut from
+ * rsms/inter's variable font (app/assets/fonts, OFL; scripts/inter.py), not
+ * Google's copy, because Google's strips the alternates globals.css turns on:
+ * open digits (ss01) and the single-storey a (cv11).
  */
 const inter = localFont({
   src: "./assets/fonts/inter.woff2",
-  weight: "100 900",
+  weight: "400 700",
   variable: "--font-inter",
+});
+
+/** Inter's Greek, Cyrillic, Vietnamese and symbols, which a browser fetches only for a page that shows one: the range is all that scripts/inter.py leaves out of the file above. */
+const rest = localFont({
+  src: "./assets/fonts/rest.woff2",
+  weight: "400 700",
+  variable: "--font-rest",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+2C7-2D9, U+2DB, U+2DD-1FFF, U+2070-20AB, U+20AD-2121, U+2123-218F, U+2194-2211, U+2213-2214, U+2216-2317, U+2319-24FF, U+25A0-2BFF, U+2C60-2E7F, U+A640-A7FF, U+AB30-AB6F, U+FB00-FB06, U+1F100-1F1FF, U+1F800-1F8FF",
+    },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -59,7 +75,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${rest.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
       </head>

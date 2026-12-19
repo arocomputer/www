@@ -32,6 +32,7 @@ it.
 | Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
+| Change the site's typeface        | `scripts/inter.py`, which cuts Inter to what the site uses, then `app/layout.tsx`               |
 | Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
@@ -47,7 +48,7 @@ with `@/`, as in `@/components/page`.
 Images more than one page uses live in `app/assets/`: the block, wordmark and
 lockup in light and dark (`dark.svg` is the black one), the favicons, and the
 icons. Icons are components, so they take the text's colour; draw one rather
-than typing a character like "→", which the font's subset lacks. Product marks
+than typing a character like "→". Product marks
 are 16px outlines about 12.5 by 10 units with a 1.5 stroke, so they read as a
 set.
 

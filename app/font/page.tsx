@@ -12,12 +12,14 @@ export const metadata: Metadata = {
 /**
  * The specimen font: every printable character drawn as one of the
  * wordmark's three letters (scripts/font.py builds it). It blocks rather
- * than swaps so the stage never shows the fallback face.
+ * than swaps so the stage never shows the fallback face. Next.js would
+ * otherwise preload it on every page of the site.
  */
 const specimen = localFont({
   src: "./specimen.woff2",
   weight: "400 700",
   display: "block",
+  preload: false,
 });
 
 /**
