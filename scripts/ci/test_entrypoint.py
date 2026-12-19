@@ -16,7 +16,7 @@ class EntrypointTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         shutil.copy2(ROOT / 'x', self.root / 'x')
-        for tool in ('bun', 'node', 'python3'):
+        for tool in ('bun', 'bunx', 'node', 'python3'):
             stub = self.root / tool
             stub.write_text('#!/bin/sh\n'
                             'printf "%s %s\\n" "${0##*/}" "$*" >> "$COMMAND_LOG"\n'
@@ -44,13 +44,15 @@ class EntrypointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.log.read_text().splitlines(), [
             'bun install --frozen-lockfile',
+            'bunx playwright install chromium-headless-shell',
             'python3 scripts/ci/workflows.py --setup',
         ])
 
     def test_default_and_explicit_check_preserve_coverage(self):
         expected = ['bun run format:check', 'bun run workflows', 'bun run test:infra',
                     'bun run lint', 'bun run typecheck', 'bun run test',
-                    'bun run build', 'bun run test:worker']
+                    'bun run build', 'bun run test:worker',
+                    'bun run test:browser']
         for args in ((), ('check',)):
             with self.subTest(args=args):
                 if self.log.exists():

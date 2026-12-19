@@ -35,7 +35,7 @@ Pages keep their own pieces with them; only what's shared lives at the root.
 | `utils/`         | Small shared facts and helpers.                                  |
 | `api/`           | Host routing, the API, the code reader and email.                |
 | `worker.ts`      | The Worker: sends each request to the site or the API.           |
-| `tests/`         | The API, email, drawing and page logic worth pinning.            |
+| `tests/`         | The API, email, drawings and pages; `browser/` opens the site.   |
 | `scripts/`       | Syncing products' docs, building Aro Font, and CI's tooling.     |
 | `.agents/skills` | Skills every coding agent can run.                               |
 
