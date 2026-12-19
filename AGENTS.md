@@ -88,8 +88,13 @@ once you trust the project.
 | ----------- | --------------------------------------------------------------------------- |
 | `isometric` | Draws a technical subject as an isometric line drawing, with its own kernel |
 | `decomment` | Cuts needless comments from the diff with a fresh reviewer                  |
+| `writings`  | Writes or rewrites prose with a human voice, then runs `unslop`             |
+| `unslop`    | Cuts AI tells from any writing; from pstack, kept unchanged                 |
 
-Both run only when you ask: `/skill:name` in Pi,
+`decomment`, `writings` and `unslop` are the same in every Aro repository,
+apart from the last section of `decomment`: change them everywhere together.
+
+All run only when you ask: `/skill:name` in Pi,
 `$name` in Codex, `@name` in OpenCode. To add one, make its folder with a
 `SKILL.md` whose `name` matches the folder. To keep it from running on its own,
 set `disable-model-invocation: true` in its frontmatter, and add

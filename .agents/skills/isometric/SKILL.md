@@ -1,19 +1,44 @@
 ---
 name: isometric
-description: Draw a technical subject (a machine, a device, an enclosure, a board) as an isometric line drawing in SVG, every point computed from world coordinates by this skill's kernel. Use for a page's drawing or diagram, or when asked for an isometric or technical drawing.
+description: Draw a machine, a device, an enclosure or a board as an isometric line drawing in SVG, with every point computed by this skill's kernel. Use for /isometric, for a page's drawing or diagram, or when asked for an isometric or technical drawing.
 disable-model-invocation: true
 ---
 
 # Isometric drawing
 
-Draw one real object as quiet line art: light faces, hairline edges, and colour
-only on the part the surrounding text is about. The kernel,
-[scripts/isometric.ts](scripts/isometric.ts), computes every point, and
-[scripts/parts.ts](scripts/parts.ts) draws the details real objects have; the
+Draw one real object as quiet line art. Faces are light, edges are hairlines,
+and colour goes only on the part the surrounding text is about.
+
+The kernel, [scripts/isometric.ts](scripts/isometric.ts), computes every point.
+[scripts/parts.ts](scripts/parts.ts) draws the details real objects have. The
 project supplies the colours.
 
-The usual failure is a drawing that's correct and empty: bare boxes on a bare
+The usual failure is a drawing that's correct and empty, bare boxes on a bare
 base. Aim for a machine someone could take a screwdriver to, drawn calmly.
+
+## Draw it
+
+1. **Choose the object**, as in [Choose the object](#choose-the-object). Most
+   bad drawings were the wrong object, and no detail saves one.
+2. **List its real parts**, as in [List its real parts](#list-its-real-parts),
+   before you draw any of them.
+3. **Name the parts and the accent.** Say in one sentence what the accent marks, such as "the three heatsinks, one
+   per task". If data drives the drawing, map a count to a count of parts and
+   a state to a position.
+4. **Block it out in boxes**, `{ x, y, z, w, d, h }`, before any detail, and
+   render that. Proportions are cheap now and dear later.
+5. **Frame it.** Pass the main parts as boxes, at every place they can be,
+   to `fit` with a fixed `width` and `height`. It centres the object by where
+   its weight sits, a little above the middle, so a thin part sticking out
+   doesn't pull it off centre. Size the SVG from what it returns.
+6. **Paint** the solids in `depthSort` order, inside an element with the
+   `iso` class, with `STYLE` (or the project's own version of it) in scope.
+7. **Curate the bare forms**, as in [Curate](#curate). If they aren't handsome with no detail,
+   change them now.
+8. **Add everything on your [parts list](#list-its-real-parts)**: whole parts
+   first, then the detail on their faces, and curate again.
+9. **Keep curating** until a pass finds nothing, then
+   [check it's right](#then-check-its-right).
 
 ## Rules
 
@@ -37,18 +62,9 @@ base. Aim for a machine someone could take a screwdriver to, drawn calmly.
    neighbours and improve it at least twice, as in [Curate](#curate), before
    anyone sees it.
 
-## Let the text explain
-
-A drawing beside a paragraph carries no labels, callouts, legends or numbered
-pointers: the paragraph says what it shows. Leave out the floor grid and
-shadows too. The object sits alone in a card as wide as the text, with room
-round it. Add labels only when a drawing stands on its own;
-then see [Labels](#labels).
-
 ## Choose the object
 
-Most bad drawings were the wrong object, and no detail saves one. Decide this
-before drawing.
+Decide this before drawing.
 
 1. **See the neighbours.** Put every drawing already on the site in one
    [sheet](#curate). Say what family each page's objects belong to.
@@ -65,41 +81,6 @@ before drawing.
 5. **Compare before you commit.** Block out at least two objects for any idea
    you aren't sure of, look at both, and keep one. Throwing one away costs
    minutes.
-
-## What clean looks like
-
-- **One body.** A single large, simple form holds the drawing together, and
-  everything else stands on it or hangs from it.
-- **Calm faces.** Gather a face's detail in one or two places, where the real
-  object has it, and leave room round it.
-- **Real parts, not bare boxes.** An empty box looks unfinished. Give each part
-  what the real one has, from your [parts list](#list-its-real-parts). Every
-  detail does a job you could name.
-- **Soft corners.** Round what's moulded or machined (`r` on a slab). Keep hard
-  corners for glass, sheet metal and paper. Use `cylinder` and `barrel`: a
-  drawing made only of boxes looks like packing.
-- **Colour with room round it.** Lit parts don't overlap each other or hide
-  behind anything. They're alike in size, evenly spaced, and read first.
-- **Clear joins.** Nothing floats, and you can see what holds each part up: if a
-  wide part hides its support, put a block or post under it where it shows.
-- **Built, not propped.** Hold a part the way the real object does, such as in a
-  slot in one solid stand (`barrel`'s `floor`), never between loose blocks. Show
-  the opening: a `hollow` face larger than the part, so a dark gap rings it. What
-  is one piece has no line across it (`extrude`'s `onto`).
-- **Flush or clearly apart.** Where two parts meet, give them the same outline
-  and the same corner radius, or step one in by enough to see. Nearly the same
-  leaves a sliver that looks like a mistake. A plate lying on a body does this
-  when it's about as tall as its inset: its far edges land on the body's. Keep
-  it under half as tall as its inset. A part behind another is hidden
-  fully or shown properly, never by a scrap.
-- **Round things share a centre.** A tube, the ring under it and the rounded
-  end it stands on are about one axis, set once as a constant. Two lengths of
-  one tube are one width.
-- **Lines that don't collide.** An etched line never runs into an edge or along
-  one, or the face reads as folded. Two edges never run side by side a hair
-  apart, two shapes never just touch, and a line never ends at another part's
-  corner. Lines along x fall together on screen when their `y - z` is the
-  same, and lines along y when their `x - z` is: move one of them.
 
 ## List its real parts
 
@@ -141,25 +122,6 @@ its left face (facing +y) and its right face (facing +x).
 
 Use the object's real proportions, in units where its longest side is 100 to 200. Turn its long side along x, and put the face with the most to read
 (ports, bays, a panel) on the left face.
-
-## Draw it
-
-1. **Name the parts and the accent**, for the object you
-   [chose](#choose-the-object). Say in one sentence what the accent marks, such as "the three heatsinks, one
-   per task". If data drives the drawing, map a count to a count of parts and
-   a state to a position.
-2. **Block it out in boxes**, `{ x, y, z, w, d, h }`, before any detail, and
-   render that. Proportions are cheap now and dear later.
-3. **Frame it.** Pass the main parts as boxes, at every place they can be,
-   to `fit` with a fixed `width` and `height`. It centres the object by where
-   its weight sits, a little above the middle, so a thin part sticking out
-   doesn't pull it off centre. Size the SVG from what it returns.
-4. **Paint** the solids in `depthSort` order, inside an element with the
-   `iso` class, with `STYLE` (or the project's own version of it) in scope.
-5. **Curate the bare forms**, as below. If they aren't handsome with no detail,
-   change them now.
-6. **Add everything on your [parts list](#list-its-real-parts)**: whole parts
-   first, then the detail on their faces, and curate again.
 
 ## Kernel
 
@@ -271,6 +233,49 @@ pass through them.
 An exploded view lifts layers along z with gaps. A layer floating over
 another of the same footprint hides all of it but a strip along its two front
 edges, so put the lower layer's detail there, or keep the gap small.
+
+## What clean looks like
+
+- **One body.** A single large, simple form holds the drawing together, and
+  everything else stands on it or hangs from it.
+- **Calm faces.** Gather a face's detail in one or two places, where the real
+  object has it, and leave room round it.
+- **Real parts, not bare boxes.** An empty box looks unfinished. Give each part
+  what the real one has, from your [parts list](#list-its-real-parts). Every
+  detail does a job you could name.
+- **Soft corners.** Round what's moulded or machined (`r` on a slab). Keep hard
+  corners for glass, sheet metal and paper. Use `cylinder` and `barrel`: a
+  drawing made only of boxes looks like packing.
+- **Colour with room round it.** Lit parts don't overlap each other or hide
+  behind anything. They're alike in size, evenly spaced, and read first.
+- **Clear joins.** Nothing floats, and you can see what holds each part up: if a
+  wide part hides its support, put a block or post under it where it shows.
+- **Built, not propped.** Hold a part the way the real object does, such as in a
+  slot in one solid stand (`barrel`'s `floor`), never between loose blocks. Show
+  the opening: a `hollow` face larger than the part, so a dark gap rings it. What
+  is one piece has no line across it (`extrude`'s `onto`).
+- **Flush or clearly apart.** Where two parts meet, give them the same outline
+  and the same corner radius, or step one in by enough to see. Nearly the same
+  leaves a sliver that looks like a mistake. A plate lying on a body does this
+  when it's about as tall as its inset: its far edges land on the body's. Keep
+  it under half as tall as its inset. A part behind another is hidden
+  fully or shown properly, never by a scrap.
+- **Round things share a centre.** A tube, the ring under it and the rounded
+  end it stands on are about one axis, set once as a constant. Two lengths of
+  one tube are one width.
+- **Lines that don't collide.** An etched line never runs into an edge or along
+  one, or the face reads as folded. Two edges never run side by side a hair
+  apart, two shapes never just touch, and a line never ends at another part's
+  corner. Lines along x fall together on screen when their `y - z` is the
+  same, and lines along y when their `x - z` is: move one of them.
+
+## Let the text explain
+
+A drawing beside a paragraph carries no labels, callouts, legends or numbered
+pointers: the paragraph says what it shows. Leave out the floor grid and
+shadows too. The object sits alone in a card as wide as the text, with room
+round it. Add labels only when a drawing stands on its own;
+then see [Labels](#labels).
 
 ## Labels
 

@@ -14,3 +14,7 @@ app/diffuse/docs/articles/
 app/ask/changelog/changelog.md
 app/ai/changelog/changelog.md
 app/diffuse/changelog/changelog.md
+
+# pstack's skill, kept unchanged: formatting would renumber its rules, which are
+# stable ids other skills cite.
+.agents/skills/unslop/SKILL.md
