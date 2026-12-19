@@ -1,13 +1,14 @@
 /**
  * Which part of Aro answers a request, decided by host: the API, the download
  * address (get.ts), the code reader (blob.ts, which is website pages), the
- * www redirect, or the website. `routeRequest` takes the website as a function so the Worker can
+ * www redirect, a Go import path (go.ts), or the website. `routeRequest` takes the website as a function so the Worker can
  * pass the Next.js handler and tests can pass a stand-in. Every answer carries
  * the security headers.
  */
 import { BLOB_HOSTS, BLOB_ROOT, blobPath, serveBlob } from "./blob.ts";
 import { unsubscribeEndpoint } from "./email/endpoint.ts";
 import { getResponse } from "./get.ts";
+import { goImport } from "./go.ts";
 
 const API_HOSTS = new Set(["api.aro.computer", "api.localhost"]);
 const GET_HOSTS = new Set(["get.aro.computer", "get.localhost"]);
@@ -151,5 +152,7 @@ export async function routeRequest(
     url.hostname = canonical;
     return withSecurityHeaders(Response.redirect(url.toString(), 308));
   }
+  const forGo = host === "aro.computer" && goImport(url);
+  if (forGo) return withSecurityHeaders(forGo);
   return withSecurityHeaders(await site(request));
 }
