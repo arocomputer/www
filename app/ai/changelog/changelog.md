@@ -9,7 +9,7 @@ Streaming, model discovery and more ways to connect
 - [Check provider access in Go](https://blob.aro.computer/ai/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
-- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for Responses, Chat Completions and Anthropic Messages, without a Node process. Connect by provider, renew keys, set deadlines and byte limits, and opt into retries, as in TypeScript.
+- [Use the native Go client](https://blob.aro.computer/ai/go/README.md) for Responses, Chat Completions and Anthropic Messages, without a Node process. Install it as `aro.computer/ai`. Connect by provider, renew keys, set deadlines and byte limits, and opt into retries, as in TypeScript.
 - [Stream with a Go iterator](https://blob.aro.computer/ai/go/README.md#stream-parse-and-probe), parse structured answers and typed tool batches, and probe a model from Go.
 - [Choose a model in Go](https://blob.aro.computer/ai/go/README.md#choose-a-model) with the models.dev catalog, cost estimates, token budgets and server discovery.
 - [Connect an account in Go](https://blob.aro.computer/ai/go/README.md#connect-an-account) with OpenCode Go usage, OpenRouter PKCE and ChatGPT plan sign-in.
