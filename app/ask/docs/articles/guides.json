@@ -55,10 +55,5 @@
     "file": "extensions",
     "slug": "extensions",
     "title": "Extensions"
-  },
-  {
-    "file": "migration",
-    "slug": "migration",
-    "title": "Upgrading from the Go version"
   }
 ]
