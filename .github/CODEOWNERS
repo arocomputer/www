@@ -11,4 +11,5 @@
 /scripts/             @fschrhunt
 /tests/               @fschrhunt
 /package.json         @fschrhunt
-/package-lock.json    @fschrhunt
+/bun.lock             @fschrhunt
+/.bun-version         @fschrhunt

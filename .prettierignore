@@ -5,7 +5,6 @@ dist/
 .wrangler/
 next-env.d.ts
 worker-configuration.d.ts
-package-lock.json
 LICENSE
 
 # Verbatim Markdown from the product repositories (scripts/sync.mjs).

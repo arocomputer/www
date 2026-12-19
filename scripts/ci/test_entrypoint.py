@@ -16,7 +16,7 @@ class EntrypointTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         shutil.copy2(ROOT / 'x', self.root / 'x')
-        for tool in ('npm', 'node', 'python3'):
+        for tool in ('bun', 'node', 'python3'):
             stub = self.root / tool
             stub.write_text('#!/bin/sh\n'
                             'printf "%s %s\\n" "${0##*/}" "$*" >> "$COMMAND_LOG"\n'
@@ -43,14 +43,14 @@ class EntrypointTests(unittest.TestCase):
         result = self.run_x('setup')
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.log.read_text().splitlines(), [
-            'npm ci',
+            'bun install --frozen-lockfile',
             'python3 scripts/ci/workflows.py --setup',
         ])
 
     def test_default_and_explicit_check_preserve_coverage(self):
-        expected = ['npm run format:check', 'npm run workflows', 'npm run test:infra',
-                    'npm run lint', 'npm run typecheck', 'npm test',
-                    'npm run build', 'npm run test:worker']
+        expected = ['bun run format:check', 'bun run workflows', 'bun run test:infra',
+                    'bun run lint', 'bun run typecheck', 'bun run test',
+                    'bun run build', 'bun run test:worker']
         for args in ((), ('check',)):
             with self.subTest(args=args):
                 if self.log.exists():
@@ -62,8 +62,8 @@ class EntrypointTests(unittest.TestCase):
         self.env['FAIL_COMMAND'] = 'run lint'
         self.assertEqual(self.run_x('check').returncode, 17)
         self.assertEqual(self.log.read_text().splitlines(),
-                         ['npm run format:check', 'npm run workflows',
-                          'npm run test:infra', 'npm run lint'])
+                         ['bun run format:check', 'bun run workflows',
+                          'bun run test:infra', 'bun run lint'])
 
 
 if __name__ == '__main__':

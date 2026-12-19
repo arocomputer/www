@@ -9,10 +9,10 @@ Usage: ./x [setup|check|format|lint|typecheck|test|build|worker|workflows|infra|
 Defaults to check: formatting, workflow policy, infrastructure tests, lint,
 types, API and email tests, a dry-run Worker bundle, and Worker contract tests.
 All commands reject extra arguments. Run ./x setup once per checkout to install
-dependencies, the pre-commit hook (Husky, through npm ci) and checksum-pinned
+dependencies, the pre-commit hook (Husky, through bun install) and checksum-pinned
 workflow tools.
 Checks write generated build/type files, but never rewrite maintained source.
-Dependency audit is separate: npm audit --audit-level=high (network required).
+Dependency audit is separate: bun audit --audit-level=high (network required).
 EOF
 }
 
@@ -20,7 +20,7 @@ EOF
 action=${1-check}
 case "$action" in
     setup)
-        npm ci
+        bun install --frozen-lockfile
         python3 scripts/ci/workflows.py --setup
         ;;
     check)
@@ -33,15 +33,15 @@ case "$action" in
         ./x build
         ./x worker
         ;;
-    format) npm run format:check ;;
-    lint) npm run lint ;;
+    format) bun run format:check ;;
+    lint) bun run lint ;;
     typecheck|build)
-        npm run "$action"
+        bun run "$action"
         ;;
-    test) npm test ;;
-    worker) npm run test:worker ;;
-    workflows) npm run workflows ;;
-    infra) npm run test:infra ;;
+    test) bun run test ;;
+    worker) bun run test:worker ;;
+    workflows) bun run workflows ;;
+    infra) bun run test:infra ;;
     help|-h|--help) usage ;;
     *) usage >&2; exit 2 ;;
 esac

@@ -54,7 +54,7 @@ us to.
   artifacts.
 - **Every change is checked.** Required checks scan the full history for secrets,
   validate workflow syntax and security, and verify the source that changed. Full
-  builds audit the locked npm tree, and a weekly health run audits and builds even
+  builds audit the locked dependency tree, and a weekly health run audits and builds even
   when nothing changed. Review dependency advisories as they come in.
 
 In detail:
