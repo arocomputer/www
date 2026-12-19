@@ -63,6 +63,10 @@ export function useZoom<T extends HTMLElement>(
       return;
     }
     setLifted(true);
+    // An entrance still playing would hold the transform, so the zoom would jump
+    // and, with no transition to end, never finish zooming out.
+    for (const animation of el.getAnimations())
+      if (animation instanceof CSSAnimation) animation.cancel();
     const { box, turn, scale } = measure(el);
     const x = innerWidth / 2 - (box.left + box.width / 2);
     const y = innerHeight / 2 - (box.top + box.height / 2);

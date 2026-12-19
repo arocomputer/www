@@ -37,6 +37,7 @@ it.
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
+| Test a page in a browser          | `tests/browser/`, run by `./x browser` after `./x build`                                        |
 | Change how requests reach Next.js | `worker.ts`, then check it with `bun run preview`                                               |
 
 A page's folder holds everything only that page uses. Move something into

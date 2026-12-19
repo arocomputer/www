@@ -33,6 +33,7 @@
     "components/**/*",
     "utils/**/*",
     "api/**/*",
+    "tests/browser/**/*",
     "*.config.ts",
     "worker-configuration.d.ts",
     ".next/types/**/*.ts",

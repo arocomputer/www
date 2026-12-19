@@ -106,6 +106,12 @@ jobs:
       - name: Worker routing
         run: ./x worker
 
+      - name: Install the browser
+        run: bunx playwright install chromium-headless-shell
+
+      - name: Browser tests
+        run: ./x browser
+
   build-test:
     # Branch rules require this exact check name.
     name: ci
