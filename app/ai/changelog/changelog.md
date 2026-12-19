@@ -19,6 +19,7 @@ more ways to connect.
 - [Stream with a Go iterator](https://blob.aro.computer/ai/go/README.md#stream-parse-and-probe), parse structured answers and typed tool batches, and probe a model from Go.
 - [Choose a model in Go](https://blob.aro.computer/ai/go/README.md#choose-a-model) with the models.dev catalog, cost estimates, token budgets and server discovery.
 - [Connect an account in Go](https://blob.aro.computer/ai/go/README.md#connect-an-account) with OpenCode Go usage, OpenRouter PKCE and ChatGPT plan sign-in.
+- [Send ChatGPT sign-in through your own HTTP client](https://blob.aro.computer/ai/go/README.md#connect-an-account) in Go with `chatgpt.WithHTTPClient`, for example to control proxies.
 - [Check provider access in Go](https://blob.aro.computer/ai/go/README.md#check-a-provider-key) without making a model call.
 - [Probe a model](https://aro.computer/ai/docs/evaluate) for streaming, instruction following, structured replies, tool choice, replay, recovery and context recall.
 - [Discover served models and plan a token budget](https://aro.computer/ai/docs/catalog) alongside models.dev metadata.
