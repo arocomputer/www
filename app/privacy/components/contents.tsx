@@ -137,7 +137,7 @@ export function Contents({
     addEventListener("wheel", byHand, { passive: true });
     addEventListener("touchstart", byHand, { passive: true });
     addEventListener("keydown", byHand);
-    document.fonts.ready.then(schedule);
+    void document.fonts.ready.then(schedule);
     schedule();
     return () => {
       cancelAnimationFrame(frame);

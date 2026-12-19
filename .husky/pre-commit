@@ -14,5 +14,5 @@ if [ -n "$markers" ]; then
   exit 1
 fi
 
-# Stop staged files Prettier would reformat.
-git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r prettier --check --ignore-unknown --log-level warn
+# Stop staged files bun fmt would reformat.
+bun fmt --check --staged

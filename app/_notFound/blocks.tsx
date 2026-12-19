@@ -100,7 +100,7 @@ export function Blocks() {
       return;
     }
 
-    (async () => {
+    void (async () => {
       const Matter = await import("matter-js");
       if (cancelled) return;
       const {

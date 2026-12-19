@@ -359,9 +359,9 @@ function Info({
 /** Markdown read as a page, its code blocks coloured and copyable as the docs' are. */
 async function Markdown({ parts }: { parts: Part[] }) {
   const blocks = await Promise.all(
-    parts.map((part) =>
+    parts.map(async (part) =>
       "code" in part && part.lang
-        ? highlightBlock(part.lang, part.code).then((lines) => lines.join("\n"))
+        ? (await highlightBlock(part.lang, part.code)).join("\n")
         : undefined,
     ),
   );

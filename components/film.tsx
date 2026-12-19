@@ -117,7 +117,6 @@ export function Film({
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const figure = useRef<HTMLElement>(null);
-  const zoom = useZoom(figure, () => toggle());
   const [paused, setPaused] = useState(false);
   const still = useRef(false);
   const pausedRef = useRef(false);
@@ -180,13 +179,16 @@ export function Film({
     motion.addEventListener("change", settle);
     // Only Chromium tells a page about the battery; elsewhere the film plays
     // whatever the charge.
-    navigator.getBattery?.().then((found) => {
+    let gone = false;
+    void navigator.getBattery?.().then((found) => {
+      if (gone) return;
       battery = found;
       battery.addEventListener("chargingchange", power);
       battery.addEventListener("levelchange", power);
       power();
     });
     return () => {
+      gone = true;
       watch.disconnect();
       motion.removeEventListener("change", settle);
       battery?.removeEventListener("chargingchange", power);
@@ -201,6 +203,7 @@ export function Film({
     setPaused(pausedRef.current);
     run.current();
   };
+  const zoom = useZoom(figure, toggle);
 
   const first = frame(start);
 
