@@ -6,7 +6,6 @@
  * the security headers.
  */
 import { BLOB_HOSTS, BLOB_ROOT, blobPath, serveBlob } from "./blob.ts";
-import { diffuseResponse } from "./diffuse.ts";
 import { unsubscribeEndpoint } from "./email/endpoint.ts";
 import { getResponse } from "./get.ts";
 
@@ -46,15 +45,12 @@ function under(pathname: string, prefix: string): boolean {
 
 /**
  * Serve an API-host request: the JSON identity, a robots policy that excludes all
- * crawlers, the Diffuse hub under `/diffuse`, one-click unsubscribe, and a JSON
+ * crawlers, the Diffuse health fallback, one-click unsubscribe, and a JSON
  * 404 for everything else. Every answer gets the API and security headers, and
  * HEAD answers drop their body.
  */
-export async function apiResponse(
-  request: Request,
-  env: Env,
-): Promise<Response> {
-  const response = await apiRoute(request, env);
+async function apiResponse(request: Request): Promise<Response> {
+  const response = await apiRoute(request);
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(API_HEADERS))
     headers.set(name, value);
@@ -67,7 +63,7 @@ export async function apiResponse(
 }
 
 /** Route one API request to its handler; `apiResponse` finishes the headers. */
-async function apiRoute(request: Request, env: Env): Promise<Response> {
+async function apiRoute(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const read = ["GET", "HEAD"].includes(request.method);
   if (url.pathname === "/robots.txt" && read) {
@@ -75,8 +71,14 @@ async function apiRoute(request: Request, env: Env): Promise<Response> {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
-  if (under(url.pathname, "/diffuse"))
-    return diffuseResponse(request, env.DIFFUSE_WEBHOOK_SECRET);
+  // Cloudflare's exact /diffuse route misses URLs with a query string.
+  if (url.pathname === "/diffuse")
+    return read
+      ? Response.json({ status: "ok" })
+      : Response.json(
+          { error: "Method not allowed" },
+          { status: 405, headers: { Allow: "GET, HEAD" } },
+        );
   if (url.pathname === "/unsubscribe") return unsubscribeEndpoint(request);
   const root = url.pathname === "/" && read;
   return Response.json(root ? { name: "Aro API" } : { error: "Not found" }, {
@@ -98,7 +100,7 @@ export async function routeRequest(
   const url = new URL(request.url);
   const host =
     request.headers.get("host")?.split(":")[0].toLowerCase() ?? url.hostname;
-  if (API_HOSTS.has(host)) return apiResponse(request, env);
+  if (API_HOSTS.has(host)) return apiResponse(request);
   if (GET_HOSTS.has(host)) {
     const response = getResponse(request);
     return withSecurityHeaders(
@@ -109,7 +111,7 @@ export async function routeRequest(
   // website's host; keep them working by answering as the API host does.
   if (url.pathname === "/api/unsubscribe") {
     url.pathname = "/unsubscribe";
-    return apiResponse(new Request(url, request), env);
+    return apiResponse(new Request(url, request));
   }
   if (BLOB_HOSTS.has(host)) {
     // Each repository is its own front page; the bare host is the website's.

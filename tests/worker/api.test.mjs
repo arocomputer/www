@@ -155,29 +155,16 @@ test("older emails' one-click links on the website host reach the endpoint, not 
   assertBaselineHeaders(response, "POST aro.computer/api/unsubscribe");
 });
 
-test("the Diffuse hub is mounted under /diffuse with the shared headers", async () => {
-  const { response, body } = await page("/diffuse/health", API);
+test("query strings on the Diffuse root still reach a health check", async () => {
+  const path = "/diffuse?check=1";
+  const { response, body } = await page(path, API);
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(body), { status: "ok" });
-  assertBaselineHeaders(response, "GET /diffuse/health");
-  const head = await page("/diffuse/health", API, "HEAD");
-  assert.equal(head.response.statusCode, 200);
-  assert.equal(head.body, "");
-
-  const webhook = await request(
-    "/diffuse/github/webhook",
-    API,
-    "POST",
-    '{"zen":"Keep it logically awesome."}',
-    { "X-GitHub-Event": "ping" },
-  );
-  assert.ok([401, 503].includes(webhook.statusCode));
-  assertBaselineHeaders(webhook, "POST /diffuse/github/webhook");
-
-  const setup = await request("/diffuse/github/setup?code=oauth-code", API);
-  assert.equal(setup.statusCode, 302);
-  assert.equal(setup.headers.location, "https://diffuse.aro.computer/");
-  assertBaselineHeaders(setup, "GET /diffuse/github/setup");
+  assertBaselineHeaders(response, "GET " + path);
+  assert.equal((await page(path, API, "HEAD")).body, "");
+  const write = await request(path, API, "POST");
+  assert.equal(write.statusCode, 405);
+  assert.equal(write.headers.allow, "GET, HEAD");
 });
 
 test("www redirects to the apex; every other host is the website", async () => {

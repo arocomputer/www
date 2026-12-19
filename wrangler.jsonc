@@ -1,8 +1,8 @@
 // The one Worker behind aro.computer (the Next.js site, built by OpenNext),
 // Aro's API at api.aro.computer, the download address get.aro.computer, and
 // the code reader blob.aro.computer;
-// api/hosts.ts routes between them. Secrets (.env.example), including the
-// Diffuse webhook secret, live on the Worker: `wrangler secret put NAME`.
+// api/hosts.ts routes between them. The separate diffuse Worker owns
+// api.aro.computer/diffuse and api.aro.computer/diffuse/*.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aro",
