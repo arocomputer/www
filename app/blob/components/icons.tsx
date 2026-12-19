@@ -1,5 +1,6 @@
 import { Ai } from "@/app/assets/icons/ai";
 import { Ask } from "@/app/assets/icons/ask";
+import { Diffuse } from "@/app/assets/icons/diffuse";
 import { Lockup } from "@/components/lockup";
 import { named, PICTURES } from "../address";
 import { kind, shade } from "../languages";
@@ -149,6 +150,7 @@ const PRODUCTS: Record<
 > = {
   ask: { icon: Ask, color: "var(--orange)" },
   ai: { icon: Ai, color: "var(--yellow)" },
+  diffuse: { icon: Diffuse, color: "var(--blue)" },
 };
 
 /** A repository's mark and name, as the homepage lists the products. */

@@ -108,12 +108,18 @@
 }
 
 /* Too narrow for the icon beside the block, or no hover to reveal it: a
-   smaller one sits in the block's corner instead and shows only once copied. */
+   smaller one sits in the block's corner instead and shows only once copied.
+   The command can run under it, so it stands on a surface of its own. */
 @media (max-width: 860px), (hover: none) {
   .badge {
-    top: 4px;
-    right: 4px;
+    top: 8px;
+    right: 8px;
     left: auto;
+    padding: 7px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
     translate: 0 -4px;
   }
 

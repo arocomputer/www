@@ -87,6 +87,7 @@
   background: none;
   border: 0;
   color: inherit;
+  transition: color var(--quick);
 }
 .field kbd {
   font: inherit;

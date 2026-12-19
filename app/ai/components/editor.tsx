@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
 import { Ai } from "@/app/assets/icons/ai";
-import { Playback, usePlayback } from "@/components/playback";
-import { useZoom } from "@/components/zoom";
+import { usePlayback } from "@/components/playback";
+import { fold, paint } from "@/components/ansi";
+import { Cells } from "@/components/cells";
+import { Terminal, type Camera } from "@/components/terminal";
 import styles from "./editor.module.css";
 
 const SOURCE = `import { connect } from "@arocomputer/ai"
@@ -44,7 +45,7 @@ function run({ question, reply }: typeof OPENAI) {
   return [
     { action: "command", text: COMMAND, delay: 260, speed: 39, hold: 240 },
     { action: "question", text: question, delay: 180, speed: 25, hold: 410 },
-    { action: "reply", text: reply, delay: 410, speed: 18, hold: 3400 },
+    { action: "reply", text: reply, delay: 410, speed: 18, hold: 2800 },
   ] as const;
 }
 
@@ -55,8 +56,31 @@ const SCRIPT = [
   { action: "select", text: "openai", hold: 850 },
   { action: "replace", text: "anthropic", speed: 70, hold: 680 },
   ...run(ANTHROPIC),
-  { action: "finish", text: "", hold: 6000 },
+  { action: "finish", text: "", hold: 4500 },
 ] as const;
+
+/**
+ * Where the camera is for each part. It stays low and close over whatever is
+ * being typed, goes in tight on the one word that changes, and ends far enough
+ * back to see it all but still read it.
+ */
+const WRITE: Camera = { rx: 27, ry: 11, rz: -5, zoom: 1.3, x: -110 };
+const RUN: Camera = { rx: 16, ry: 9, rz: -3, zoom: 1.28, x: -105 };
+const WORD: Camera = { rx: 20, ry: 5, rz: -2, zoom: 2 };
+const SHOTS: Record<(typeof SCRIPT)[number]["action"], Camera> = {
+  open: { rx: 0, ry: 0, rz: 0, zoom: 0.92 },
+  write: WRITE,
+  command: RUN,
+  question: RUN,
+  reply: RUN,
+  select: WORD,
+  replace: WORD,
+  finish: { rx: 10, ry: 8, rz: -2, zoom: 0.8 },
+};
+const QUICK = "1200ms cubic-bezier(0.22, 1, 0.36, 1)";
+
+/** The terminal's width in characters: as many as fit across a phone. */
+const COLUMNS = 47;
 
 const SWITCH = SCRIPT.findIndex((cue) => cue.action === "replace");
 
@@ -76,8 +100,7 @@ function highlight(line: string) {
 /** Start with an empty file, run it and edit just the provider for the second run. */
 export function Editor() {
   const playback = usePlayback(SCRIPT);
-  const { stage, step, text, leaving } = playback;
-  const zoom = useZoom(stage, playback.toggle);
+  const { step, text } = playback;
   const action = SCRIPT[step].action;
   const writing = action === "open" || action === "write";
   const editing = action === "select" || action === "replace";
@@ -89,104 +112,84 @@ export function Editor() {
   const lines = (writing ? text : SOURCE.replace("openai", provider)).split(
     "\n",
   );
+  // What the shell, then the program (SOURCE), have printed so far.
+  const output = [
+    paint.dim("$ ") + (command ? text : COMMAND),
+    !command &&
+      paint.yellow("› ") +
+        fold(question ? text : example.question, COLUMNS - 2).replaceAll(
+          "\n",
+          "\n  ",
+        ),
+    !command &&
+      !question &&
+      paint.dim("  ● ") +
+        fold(action === "reply" ? text : example.reply, COLUMNS - 4).replaceAll(
+          "\n",
+          "\n    ",
+        ),
+  ]
+    .filter((line) => line !== false)
+    .join("\n");
+  const typing =
+    (command && text !== COMMAND) || (question && text !== example.question);
   const cursor = <i className={styles.cursor} />;
-  const content = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number>();
-
-  useLayoutEffect(() => {
-    const el = content.current;
-    if (!el) return;
-    const measure = () => setHeight(el.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const finish = action === "finish";
 
   return (
-    <div
-      ref={stage}
-      {...zoom.props}
-      className={`${styles.stage} ${zoom.props.className}`}
-      data-shot={action}
-      data-leaving={leaving || undefined}
-    >
-      <div className={styles.viewport}>
-        <div className={styles.window}>
-          <div className={styles.bar}>
-            <span className={styles.dots} aria-hidden>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={styles.title}>
-              <Ai className={styles.icon} />
-              Ai
-              <span className={styles.tag}>The building blocks for AI</span>
-            </span>
-          </div>
-          <div
-            className={styles.screen}
-            style={{ height }}
-            role="img"
-            aria-label={`A developer runs ${COMMAND} with two providers. OpenAI example. ${OPENAI.question} ${OPENAI.reply} Anthropic example. ${ANTHROPIC.question} ${ANTHROPIC.reply}`}
-          >
-            <div ref={content}>
-              <div className={styles.code}>
-                {lines.map((line, i) => (
-                  <div key={i}>
-                    {editing && line.startsWith("const ai") ? (
-                      <>
-                        <span>const</span> ai = connect(models.
-                        {action === "select" ? (
-                          <mark>{provider}</mark>
-                        ) : (
-                          <>
-                            {provider}
-                            {cursor}
-                          </>
-                        )}
-                        )
-                      </>
-                    ) : (
-                      highlight(line)
-                    )}
-                    {writing && i === lines.length - 1 && cursor}
-                  </div>
-                ))}
-              </div>
-              {!writing && (
-                <div className={styles.terminal}>
-                  <div className={styles.command}>
-                    <span>$</span>
-                    <div>
-                      {command ? text : COMMAND}
-                      {command && cursor}
-                    </div>
-                  </div>
-                  {!command && (
-                    <div className={styles.question}>
-                      <span>›</span>
-                      <div>
-                        {question ? text : example.question}
-                        {question && cursor}
-                      </div>
-                    </div>
+    <div className={styles.stage}>
+      <Terminal
+        icon={Ai}
+        name="Ai"
+        tag="The building blocks for AI"
+        color="var(--yellow)"
+        label={`A developer runs ${COMMAND} with two providers. OpenAI example. ${OPENAI.question} ${OPENAI.reply} Anthropic example. ${ANTHROPIC.question} ${ANTHROPIC.reply}`}
+        playback={playback}
+        camera={SHOTS[action]}
+        move={QUICK}
+        whole
+      >
+        <div className={styles.editor}>
+          <div className={styles.code}>
+            {lines.map((line, i) => {
+              const last = writing && i === lines.length - 1;
+              const provided = line.startsWith("const ai");
+              const edited = editing && provided;
+              return (
+                <div
+                  key={i}
+                  data-focus={
+                    last || edited || (finish && provided) || undefined
+                  }
+                >
+                  {edited ? (
+                    <>
+                      <span>const</span> ai = connect(models.
+                      {action === "select" ? (
+                        <mark data-aim>{provider}</mark>
+                      ) : (
+                        <b data-aim>
+                          {provider}
+                          {cursor}
+                        </b>
+                      )}
+                      )
+                    </>
+                  ) : (
+                    highlight(line)
                   )}
-                  {!command && !question && (
-                    <div className={styles.reply}>
-                      <span>●</span>
-                      <div>{action === "reply" ? text : example.reply}</div>
-                    </div>
-                  )}
+                  {last && cursor}
                 </div>
-              )}
-            </div>
+              );
+            })}
           </div>
+          {!writing && (
+            <div className={styles.terminal} data-focus={!editing || undefined}>
+              <Cells output={output} columns={COLUMNS} cursor={typing} />
+            </div>
+          )}
         </div>
-      </div>
-      <Playback {...playback} zoom={zoom} />
-      {zoom.backdrop}
+      </Terminal>
     </div>
   );
 }

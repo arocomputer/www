@@ -1,9 +1,16 @@
-/** Pause: two solid rounded bars. Pair with `Play`. */
+/** Pause: two bars in the same rounded line as `Zoom`, which it sits beside. Pair with `Play`. */
 export function Pause({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 12 12" aria-hidden>
-      <rect x="2" y="1.5" width="2.75" height="9" rx="0.75" />
-      <rect x="7.25" y="1.5" width="2.75" height="9" rx="0.75" />
+    <svg
+      className={className}
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <path d="M4 2.25v7.5M8 2.25v7.5" />
     </svg>
   );
 }

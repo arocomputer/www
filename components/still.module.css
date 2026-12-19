@@ -1,7 +1,8 @@
 /*
  * A still drawing (still.tsx): the isometric kernel's shading roles in the
- * page's colours. Tops are lightest, left faces a step darker, right faces
- * another, with light grey hairline edges and fainter etched detail. A lit
+ * page's colours. Every face has one even tone, with no shading: a darker side
+ * reads as a shadow, above all where it starts halfway round a curve. Light
+ * grey hairline edges give the form, and etched detail is fainter. A lit
  * part takes its colour from the palette (data-accent) as a tint and as
  * its edges.
  */
@@ -20,9 +21,7 @@
   --iso-surface: var(--bg);
   --iso-ink: var(--ink);
   --iso-accent: var(--ink);
-  --top: 0%;
-  --left: 3%;
-  --right: 7%;
+  --tone: 0%;
   --edge: 30%;
   --etch: 17%;
   stroke-linejoin: round;
@@ -31,29 +30,20 @@
 
 @media (prefers-color-scheme: dark) {
   .drawing {
-    --top: 9%;
-    --left: 5.5%;
-    --right: 2.5%;
+    --tone: 6%;
     --edge: 34%;
     --etch: 22%;
   }
 }
 
-.drawing :global(.iso-top) {
-  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--top));
-}
-.drawing :global(.iso-left) {
-  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--left));
-}
-.drawing :global(.iso-right) {
-  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--right));
-}
 .drawing :global(.iso-top),
 .drawing :global(.iso-left),
 .drawing :global(.iso-right) {
+  --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) var(--tone));
   fill: var(--fill);
   stroke: var(--fill);
-  stroke-width: 0.5;
+  /* Wide enough to close the gaps between a curve's strips. */
+  stroke-width: 1;
 }
 
 .drawing :global(.iso-edge) {
@@ -68,9 +58,7 @@
 }
 
 .drawing :global(.iso-on) {
-  --top: 7%;
-  --left: 13%;
-  --right: 21%;
+  --tone: 11%;
   --iso-ink: var(--iso-accent);
 }
 .drawing :global(.iso-on .iso-edge) {
@@ -90,14 +78,22 @@
 }
 @media (prefers-color-scheme: dark) {
   .drawing :global(.iso-on) {
-    --top: 24%;
-    --left: 17%;
-    --right: 11%;
+    --tone: 18%;
     --iso-ink: color-mix(in oklab, var(--iso-accent), #fff 30%);
   }
   .drawing :global(.iso-on .iso-edge) {
     stroke: color-mix(in oklab, var(--iso-accent), #fff 30%);
   }
+}
+
+/* The inside of a slot or a hole: a step darker than the faces round it, in
+   the dark the page's own colour. */
+.drawing :global(.iso-hollow) {
+  fill: light-dark(
+    color-mix(in oklab, var(--iso-surface), var(--iso-ink) 8%),
+    var(--iso-surface)
+  );
+  stroke: none;
 }
 
 .drawing :global(.iso-light) {

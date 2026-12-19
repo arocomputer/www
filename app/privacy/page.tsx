@@ -17,13 +17,13 @@ const accentOf = (index: number) => ACCENTS[index % ACCENTS.length];
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Aro collects, uses, and protects personal information, and how to exercise your privacy rights.",
+    "What Aro receives, what it never sees, how long it keeps it, and how to have it deleted.",
   alternates: { canonical: "/privacy" },
 };
 
 /**
  * The privacy policy: its contents in the left margin, and each section's
- * points "in simple terms" in the right one, each section in one of Aro's
+ * points "in simple terms", if it has any, in the right one, each section in one of Aro's
  * accents in turn, joined to the heading by a dashed
  * line (under the heading on narrower screens). Change the date whenever the
  * text changes.
@@ -31,14 +31,13 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <Page title="Aro Privacy Policy">
-      <p className={styles.updated}>Last updated: December 17, 2026</p>
+      <p className={styles.updated}>Last updated: December 19, 2026</p>
       <div className={styles.policy}>
         <Contents sections={privacySections} />
         <p className={styles.intro}>
-          {LEGAL_ENTITY} (“Aro,” “we,” “us,” or “our”) provides the websites and
-          products described in this policy. This policy explains how we
-          collect, use, and disclose personal information, and the choices
-          available to you.
+          This policy is from {LEGAL_ENTITY} (“Aro,” “we,” or “us”). It covers
+          aro.computer and its subdomains, our products, and anything you send
+          us.
         </p>
         {privacySections.map((section, i) => (
           <section
@@ -49,14 +48,16 @@ export default function Privacy() {
             <h2 id={section.id} className={styles.heading}>
               {section.heading}
             </h2>
-            <aside className={styles.simple}>
-              <p className={styles.label}>In simple terms</p>
-              {section.simple.map(([lead, text]) => (
-                <p key={lead}>
-                  <strong>{lead}</strong> {text}
-                </p>
-              ))}
-            </aside>
+            {section.simple && (
+              <aside className={styles.simple}>
+                <p className={styles.label}>In simple terms</p>
+                {section.simple.map(([lead, text]) => (
+                  <p key={lead}>
+                    <strong>{lead}</strong> {text}
+                  </p>
+                ))}
+              </aside>
+            )}
             {section.body.map((paragraph) => (
               <p
                 key={paragraph}

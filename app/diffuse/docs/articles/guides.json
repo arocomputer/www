@@ -1,0 +1,75 @@
+[
+  {
+    "file": "overview",
+    "slug": "what-is-diffuse",
+    "title": "What is Diffuse?"
+  },
+  {
+    "file": "install",
+    "slug": "install",
+    "title": "Install Diffuse"
+  },
+  {
+    "file": "first",
+    "slug": "first-review",
+    "title": "Your first review"
+  },
+  {
+    "file": "providers",
+    "slug": "providers",
+    "title": "Connect a provider",
+    "group": "Using Diffuse"
+  },
+  {
+    "file": "reviews",
+    "slug": "reviews",
+    "title": "Review local changes"
+  },
+  {
+    "file": "guidance",
+    "slug": "guidance",
+    "title": "Guide the reviewer"
+  },
+  {
+    "file": "models",
+    "slug": "models",
+    "title": "Choose review models"
+  },
+  {
+    "file": "browser",
+    "slug": "browser",
+    "title": "Reproduce a UI bug"
+  },
+  {
+    "file": "machine",
+    "slug": "machine",
+    "title": "Review on your machine",
+    "group": "Pull requests"
+  },
+  {
+    "file": "ci",
+    "slug": "ci",
+    "title": "Review in CI"
+  },
+  {
+    "file": "comments",
+    "slug": "comments",
+    "title": "What Diffuse posts"
+  },
+  {
+    "file": "commands",
+    "slug": "commands",
+    "title": "Commands",
+    "group": "Reference"
+  },
+  {
+    "file": "settings",
+    "slug": "settings",
+    "title": "Settings"
+  },
+  {
+    "file": "privacy",
+    "slug": "privacy",
+    "title": "What leaves your machine"
+  }
+]

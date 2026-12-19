@@ -39,6 +39,10 @@
   color: var(--ink);
 }
 
+.list a:hover {
+  transition-duration: 0s;
+}
+
 .ticks {
   position: absolute;
   top: 17px;

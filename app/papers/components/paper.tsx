@@ -23,6 +23,7 @@ export function paperMetadata(slug: string): Metadata {
       description,
       publishedTime: published,
       section: category,
+      images: { url: "/opengraph-image.png", width: 1200, height: 630 },
     },
   };
 }

@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [ask, ai]
+        product: [ask, ai, diffuse]
     concurrency:
       group: sync-${{ matrix.product }}
       cancel-in-progress: false
