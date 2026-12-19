@@ -1,6 +1,6 @@
 /**
  * A small isometric kernel: it projects world points to the screen and
- * draws solids as SVG markup, each face carrying its shading role as a
+ * draws solids as SVG markup, each face carrying its role as a
  * class. It has no dependencies and uses only erasable TypeScript, so
  * Node 22.18+ runs it as is, and a bundler imports it like any module.
  *
@@ -15,6 +15,8 @@
 
 /** A world point. */
 export type Point = [number, number, number];
+/** A line between two world points. */
+type Line = [Point, Point];
 /** A screen point, in px. */
 export type Screen = [number, number];
 /** An axis-aligned box: its least corner, then its size along x, y and z. */
@@ -26,8 +28,8 @@ export type Box = {
   d: number;
   h: number;
 };
-/** A face's shading role. */
-export type Role = "top" | "left" | "right" | "etch" | "light";
+/** What a face is, for styling: which way it looks, or its detail. */
+export type Role = "top" | "left" | "right" | "etch" | "light" | "hollow";
 /**
  * A solid's options. `accent` paints it in the accent, for the parts the
  * data or text is about: `true` for `--iso-accent`, or a name the host's
@@ -45,6 +47,10 @@ export type Plane = "top" | "left" | "right";
 
 const COS = Math.cos(Math.PI / 6);
 const SIN = 0.5;
+/** How many straight pieces make a circle `px` in radius: enough to stay round when a drawing is zoomed, and no more. A multiple of 8, for `barrel`. */
+const pieces = (px: number) => 8 * Math.max(2, Math.ceil(Math.sqrt(px)));
+/** Path data with lines that meet end to end joined into one. */
+const chain = (d: string) => d.replace(/L([^LMZ]+)M\1(?=L)/g, "L$1");
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** A world point on screen at scale 1, origin 0. */
@@ -200,30 +206,27 @@ export function depthSort<T>(
   return order;
 }
 
-/** The roles' look, as CSS: set --iso-surface, --iso-ink and --iso-accent from the host's tokens. */
+/** The roles' look, as CSS, every face one even tone: set --iso-surface, --iso-ink and --iso-accent from the host's tokens. */
 export const STYLE = `
 .iso { --iso-surface: #fff; --iso-ink: #111; --iso-accent: var(--iso-ink); stroke-linejoin: round; stroke-linecap: round; }
-.iso-top { --fill: var(--iso-surface); }
-.iso-left { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) 3%); }
-.iso-right { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) 7%); }
-.iso-on .iso-top { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-accent) 8%); }
-.iso-on .iso-left { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-accent) 16%); }
-.iso-on .iso-right { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-accent) 26%); }
-.iso-top, .iso-left, .iso-right { fill: var(--fill); stroke: var(--fill); stroke-width: 0.5; }
+.iso-top, .iso-left, .iso-right { --fill: var(--iso-surface); fill: var(--fill); stroke: var(--fill); stroke-width: 1; }
+.iso-on :is(.iso-top, .iso-left, .iso-right) { --fill: color-mix(in oklab, var(--iso-surface), var(--iso-accent) 12%); }
 .iso-edge { fill: none; stroke: color-mix(in oklab, var(--iso-surface), var(--iso-ink) 32%); stroke-width: 1; }
 .iso-on .iso-edge { stroke: var(--iso-accent); }
 .iso-etch { fill: none; stroke: color-mix(in oklab, var(--iso-surface), var(--iso-ink) 16%); stroke-width: 1; }
 .iso-on .iso-etch { stroke: color-mix(in oklab, var(--iso-surface), var(--iso-accent) 60%); }
 .iso-light { fill: var(--iso-accent); stroke: none; }
+.iso-hollow { fill: color-mix(in oklab, var(--iso-surface), var(--iso-ink) 8%); stroke: none; }
 `;
 
-/** A closed outline in the x–y plane, counter-clockwise, its corners rounded to `r`. */
-function rectangle(
+/** A closed outline in the x–y plane, counter-clockwise, its corners rounded to `r`, each in `steps` pieces. */
+export function rectangle(
   x: number,
   y: number,
   w: number,
   d: number,
   r = 0,
+  steps = 12,
 ): [number, number][] {
   r = Math.min(r, w / 2, d / 2);
   if (r <= 0)
@@ -241,9 +244,13 @@ function rectangle(
     [x + r, y + r, 180],
   ];
   for (const [cx, cy, from] of arcs)
-    for (let k = 0; k <= 6; k++) {
-      const a = ((from + k * 15) * Math.PI) / 180;
-      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    for (let k = 0; k <= steps; k++) {
+      const a = ((from + (k * 90) / steps) * Math.PI) / 180;
+      const [px, py] = [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      // Two corners that meet, as on a round end, share a point.
+      const last = out.at(-1);
+      if (!last || Math.hypot(px - last[0], py - last[1]) > 1e-6)
+        out.push([px, py]);
     }
   return out;
 }
@@ -265,6 +272,33 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
   const outline = (points: Point[], closed = false) =>
     `M${points.map(at).join("L")}${closed ? "Z" : ""}`;
 
+  /**
+   * The sides of a curved or cornered solid: `strips` in order, each from one
+   * line to the next. Neighbours in one role are drawn as one face, as seams
+   * between strips would show.
+   */
+  const band = (strips: { role: string; from: Line; to: Line }[]) => {
+    const runs: { role: string; lines: Line[] }[] = [];
+    for (const { role, from, to } of strips) {
+      const run = runs.at(-1);
+      const [x, y, z] = run?.lines.at(-1)?.[0] ?? [];
+      const meets = x === from[0][0] && y === from[0][1] && z === from[0][2];
+      if (run?.role === role && meets) run.lines.push(to);
+      else runs.push({ role, lines: [from, to] });
+    }
+    return runs
+      .map(({ role, lines }) =>
+        poly(
+          [
+            ...lines.map(([near]) => near),
+            ...lines.map(([, far]) => far).reverse(),
+          ],
+          role,
+        ),
+      )
+      .join("");
+  };
+
   /** Whether a polygon, its corners counter-clockwise from outside, faces the eye at +x, +y, +z. */
   const facesEye = ([a, b, c]: Point[]) => {
     const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -282,8 +316,14 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
     points: [number, number][],
     z: number,
     h: number,
-    { accent, detail = "" }: Lit = {},
+    { accent, detail = "", onto }: Lit & { onto?: Box } = {},
   ) {
+    const joined = (x: number, y: number) =>
+      onto &&
+      x >= onto.x &&
+      x <= onto.x + onto.w &&
+      y >= onto.y &&
+      y <= onto.y + onto.d;
     let area = 0;
     points.forEach(([x, y], i) => {
       const [qx, qy] = points[(i + 1) % points.length];
@@ -301,27 +341,30 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
       const [nx, ny] = normal(i);
       return nx + ny > 1e-9;
     });
-    let sides = "";
+    const strips: Parameters<typeof band>[0] = [];
     const edges: string[] = [];
     ring.forEach(([px, py], i) => {
       if (!faces[i]) return;
       const [qx, qy] = ring[(i + 1) % count];
       const [nx, ny] = normal(i);
-      sides += poly(
-        [
+      strips.push({
+        role: ny >= nx ? "iso-left" : "iso-right",
+        from: [
           [px, py, z],
-          [qx, qy, z],
-          [qx, qy, z + h],
           [px, py, z + h],
         ],
-        ny >= nx ? "iso-left" : "iso-right",
-      );
-      edges.push(
-        outline([
-          [px, py, z],
+        to: [
           [qx, qy, z],
-        ]),
-      );
+          [qx, qy, z + h],
+        ],
+      });
+      if (!joined((px + qx) / 2, (py + qy) / 2))
+        edges.push(
+          outline([
+            [px, py, z],
+            [qx, qy, z],
+          ]),
+        );
     });
     ring.forEach(([px, py], i) => {
       const before = (i - 1 + count) % count;
@@ -330,17 +373,18 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
       const silhouette = faces[before] !== faces[i];
       const sharp =
         faces[before] && faces[i] && ax * bx + ay * by < Math.cos(Math.PI / 7);
+      // Where it's joined, the line runs on into the part below, with no nick.
       if (silhouette || sharp)
         edges.push(
           outline([
-            [px, py, z],
+            [px, py, joined(px, py) && silhouette ? z - 1 : z],
             [px, py, z + h],
           ]),
         );
     });
     const top = ring.map(([x, y]): Point => [x, y, z + h]);
     edges.push(outline(top, true));
-    return `<g ${group(accent)}>${sides}${poly(top, "iso-top")}<path class="iso-edge" d="${edges.join("")}"/>${detail}</g>`;
+    return `<g ${group(accent)}>${band(strips)}${poly(top, "iso-top")}<path class="iso-edge" d="${chain(edges.join(""))}"/>${detail}</g>`;
   }
 
   /** A solid box, its corners rounded in plan by `r`. */
@@ -350,10 +394,12 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
     detail,
     ...box
   }: Box & Lit & { r?: number }) =>
-    prism(rectangle(box.x, box.y, box.w, box.d, r), box.z ?? 0, box.h, {
-      accent,
-      detail,
-    });
+    prism(
+      rectangle(box.x, box.y, box.w, box.d, r, pieces(r * scale) / 4),
+      box.z ?? 0,
+      box.h,
+      { accent, detail },
+    );
 
   /** An upright cylinder: a disk, a platter, a post, a database. Fit and sort it by its bounding box. */
   const cylinder = ({
@@ -363,26 +409,86 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
     radius,
     h,
     ...lit
-  }: { x: number; y: number; z?: number; radius: number; h: number } & Lit) =>
-    prism(
-      Array.from({ length: 48 }, (_, k): [number, number] => {
-        const a = (k / 48) * Math.PI * 2;
-        return [x + radius * Math.cos(a), y + radius * Math.sin(a)];
-      }),
-      z,
-      h,
-      lit,
-    );
+  }: { x: number; y: number; z?: number; radius: number; h: number } & Lit) => {
+    const count = pieces(radius * scale);
+    const circle = Array.from({ length: count }, (_, k): [number, number] => {
+      const a = (k / count) * Math.PI * 2;
+      return [x + radius * Math.cos(a), y + radius * Math.sin(a)];
+    });
+    return prism(circle, z, h, lit);
+  };
+
+  /**
+   * A cylinder lying along x or y: a lens, a knob, a wheel standing on edge.
+   * `x`, `y`, `z` is the middle of its far end, and `length` runs toward the
+   * eye, so its near end shows: the right face along x, the left along y. Fit
+   * and sort it by its bounding box. Draw on its near end with `ring`. With
+   * `floor`, it's sunk into a slot: its near end stops at that height.
+   */
+  function barrel({
+    x,
+    y,
+    z,
+    axis,
+    radius,
+    length,
+    floor = -Infinity,
+    accent,
+    detail = "",
+  }: {
+    x: number;
+    y: number;
+    z: number;
+    axis: "x" | "y";
+    radius: number;
+    length: number;
+    floor?: number;
+  } & Lit) {
+    const count = pieces(radius * scale);
+    const on = (k: number, along: number): Point => {
+      const a = (k / count) * Math.PI * 2;
+      const [across, up] = [radius * Math.cos(a), radius * Math.sin(a)];
+      return axis === "x"
+        ? [x + along, y + across, z + up]
+        : [x + across, y + along, z + up];
+    };
+    // From the silhouette's lower side, over the top, to its upper side.
+    const seen = Array.from({ length: count / 2 }, (_, i) => i - count / 8);
+    const strips = seen.map((k) => {
+      const a = ((k + 0.5) / count) * Math.PI * 2;
+      const side = axis === "x" ? "iso-left" : "iso-right";
+      return {
+        role: Math.sin(a) > Math.cos(a) ? "iso-top" : side,
+        from: [on(k, 0), on(k, length)] as Line,
+        to: [on(k + 1, 0), on(k + 1, length)] as Line,
+      };
+    });
+    const end = Array.from({ length: count }, (_, k): Point => {
+      const [ex, ey, ez] = on(k, length);
+      return [ex, ey, Math.max(ez, floor)];
+    });
+    const [low, high] = [seen[0], seen[0] + count / 2];
+    const far = [...seen, high].map((k) => on(k, 0));
+    const edges =
+      outline(end, true) +
+      outline(far) +
+      outline([on(low, 0), on(low, length)]) +
+      outline([on(high, 0), on(high, length)]);
+    return `<g ${group(accent)}>${band(strips)}${poly(end, axis === "x" ? "iso-right" : "iso-left")}<path class="iso-edge" d="${edges}"/>${detail}</g>`;
+  }
 
   /**
    * A raised convex outline, such as a key. A concave one, such as an L-shaped
    * bracket, can't be drawn as one solid: split it into convex parts.
+   * To make the upper part one piece with the lower, pass the lower one's box
+   * as `onto`: no line is drawn where they join. Give the outline a point
+   * where it leaves that box.
    */
   function extrude(
     points: [number, number][],
     z: number,
     h: number,
-    lit: Lit = {},
+    lit: Lit & { onto?: Box } = {},
   ) {
     const turns = points.map(([ax, ay], i) => {
       const [bx, by] = points[(i + 1) % points.length];
@@ -500,7 +606,7 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
   /**
    * Any flat polygon, in world points: detail on a face (`etch`, the
    * default), a small status light filled with its solid's accent
-   * (`light`), or a face of its own. Give its corners counter-clockwise as
+   * (`light`), the dark of an opening (`hollow`), or a face of its own. Give its corners counter-clockwise as
    * seen from outside the solid it lies on: a polygon turned away from the
    * eye draws nothing, as the face under it doesn't.
    */
@@ -559,17 +665,22 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
     radius: number,
     cls = "iso-etch",
   ) {
-    const [u, v] = AXES[plane];
-    const points = Array.from({ length: 40 }, (_, k): Point => {
-      const a = (k / 40) * Math.PI * 2;
-      const [cu, cv] = [Math.cos(a) * radius, Math.sin(a) * radius];
-      return [
-        cx + u[0] * cu + v[0] * cv,
-        cy + u[1] * cu + v[1] * cv,
-        cz + u[2] * cu + v[2] * cv,
-      ];
-    });
-    return `<path class="${cls}" d="${outline(points, true)}"/>`;
+    const [u] = AXES[plane];
+    const [fx, fy] = iso(
+      cx - u[0] * radius,
+      cy - u[1] * radius,
+      cz - u[2] * radius,
+    );
+    const [tx, ty] = iso(
+      cx + u[0] * radius,
+      cy + u[1] * radius,
+      cz + u[2] * radius,
+    );
+    // A circle on any of the three faces looks like the same ellipse, turned.
+    const turn = { top: 0, left: 60, right: -60 }[plane];
+    const arc = `a${r2(radius * scale * Math.sqrt(1.5))} ${r2(radius * scale * Math.SQRT1_2)} ${turn} 1 0 `;
+    const [dx, dy] = [r2(tx - fx), r2(ty - fy)];
+    return `<path class="${cls}" d="M${fx} ${fy}${arc}${dx} ${dy}${arc}${-dx} ${-dy}"/>`;
   }
 
   /**
@@ -589,6 +700,7 @@ export function createIso({ scale = 1, origin = [0, 0] as Screen } = {}) {
     iso,
     slab,
     cylinder,
+    barrel,
     extrude,
     openBox,
     face,

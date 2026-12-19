@@ -2,18 +2,21 @@
 .lockup {
   display: inline-flex;
   align-items: center;
-  gap: 0.5333em;
+  gap: 0.2844em;
 }
 
 .lockup .mark {
   flex: none;
-  width: 1.0667em;
-  height: 1.0667em;
+  width: 1.2656em;
+  height: 1.2656em;
+  /* Taller than the line it sits on, so it must not stretch it. Its drawing
+     starts a sixteenth in from its box; this lines it up with the text below. */
+  margin: -0.3em 0 -0.3em -0.0791em;
+  /* A touch above the centre of the capitals, where it looks level. */
+  translate: 0 -0.0582em;
   fill: none;
   stroke: var(--mark, currentColor);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* Centred on the name's capitals rather than its line, which sits lower. */
-  translate: 0 -0.06em;
 }

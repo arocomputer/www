@@ -3,6 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Ai } from "@/app/assets/icons/ai";
 import { Playback, usePlayback } from "@/components/playback";
+import { fold, paint } from "@/components/ansi";
+import { Cells } from "@/components/cells";
 import { useZoom } from "@/components/zoom";
 import styles from "./editor.module.css";
 
@@ -58,6 +60,9 @@ const SCRIPT = [
   { action: "finish", text: "", hold: 6000 },
 ] as const;
 
+/** The terminal's width in characters: as many as fit across a phone. */
+const COLUMNS = 47;
+
 const SWITCH = SCRIPT.findIndex((cue) => cue.action === "replace");
 
 function highlight(line: string) {
@@ -89,6 +94,27 @@ export function Editor() {
   const lines = (writing ? text : SOURCE.replace("openai", provider)).split(
     "\n",
   );
+  // What the shell, then the program (SOURCE), have printed so far.
+  const output = [
+    paint.dim("$ ") + (command ? text : COMMAND),
+    !command &&
+      paint.yellow("› ") +
+        fold(question ? text : example.question, COLUMNS - 2).replaceAll(
+          "\n",
+          "\n  ",
+        ),
+    !command &&
+      !question &&
+      paint.dim("  ● ") +
+        fold(action === "reply" ? text : example.reply, COLUMNS - 4).replaceAll(
+          "\n",
+          "\n    ",
+        ),
+  ]
+    .filter((line) => line !== false)
+    .join("\n");
+  const typing =
+    (command && text !== COMMAND) || (question && text !== example.question);
   const cursor = <i className={styles.cursor} />;
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
@@ -157,28 +183,7 @@ export function Editor() {
               </div>
               {!writing && (
                 <div className={styles.terminal}>
-                  <div className={styles.command}>
-                    <span>$</span>
-                    <div>
-                      {command ? text : COMMAND}
-                      {command && cursor}
-                    </div>
-                  </div>
-                  {!command && (
-                    <div className={styles.question}>
-                      <span>›</span>
-                      <div>
-                        {question ? text : example.question}
-                        {question && cursor}
-                      </div>
-                    </div>
-                  )}
-                  {!command && !question && (
-                    <div className={styles.reply}>
-                      <span>●</span>
-                      <div>{action === "reply" ? text : example.reply}</div>
-                    </div>
-                  )}
+                  <Cells output={output} columns={COLUMNS} cursor={typing} />
                 </div>
               )}
             </div>

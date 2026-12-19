@@ -16,7 +16,7 @@
 export const ORG = "arocomputer";
 
 /** The repositories blob shows, as they're named on GitHub. */
-export const REPOS = ["ask", "ai"];
+export const REPOS = ["ask", "ai", "diffuse"];
 
 export const BLOB_HOSTS = new Set(["blob.aro.computer", "blob.localhost"]);
 

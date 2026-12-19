@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { parseChangelog } from "../app/[product]/changelog/releases.ts";
 import { rss } from "../app/[product]/changelog.xml/feed.ts";
 
-for (const product of ["ask", "ai"])
+for (const product of ["ask", "ai", "diffuse"])
   test(`${product} runs newest first, only the top undated`, () => {
     const releases = parseChangelog(
       readFileSync(`app/${product}/changelog/changelog.md`, "utf8"),

@@ -21,7 +21,7 @@ export const PRODUCTS: Record<string, { repo: string; page: string }> = {
   ask: { repo: "arocomputer/ask", page: "https://aro.computer/ask" },
   diffuse: {
     repo: "arocomputer/diffuse",
-    page: "https://github.com/arocomputer/diffuse",
+    page: "https://aro.computer/diffuse",
   },
 };
 

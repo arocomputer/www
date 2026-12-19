@@ -26,8 +26,10 @@ export const PAGES: Record<string, string> = {
   "/": "Home",
   "/ask": "Ask",
   "/ai": "Ai",
+  "/diffuse": "Diffuse",
   "/ai/changelog": "Changelog",
   "/ask/changelog": "Changelog",
+  "/diffuse/changelog": "Changelog",
   ...Object.fromEntries(
     collections.flatMap(({ product, guides }) =>
       guides.map(({ slug, title }) => [guidePath(product, slug), title]),

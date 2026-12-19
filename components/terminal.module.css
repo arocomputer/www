@@ -1,5 +1,5 @@
 /*
- * The 3D terminal at the top of Ask's page (preview.tsx). The stage is a
+ * The 3D terminal at the top of a product's page (terminal.tsx). The stage is a
  * window wider than the column, with perspective; the plane is the terminal,
  * drawn at one size. Its origin sits at the stage's centre, so moving it by
  * --focus brings the latest line there, and the tilt and zoom turn about it.
@@ -79,7 +79,7 @@
   width: 15px;
   height: 15px;
   fill: none;
-  stroke: var(--orange);
+  stroke: var(--accent);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -92,7 +92,7 @@
   color: var(--faint);
 }
 
-/* The window eases to the session's height (measured in preview.tsx), so new
+/* The window eases to the session's height (measured in terminal.tsx), so new
    lines open it smoothly; the session sits inside at its natural height. */
 .screen {
   overflow: hidden;
@@ -101,17 +101,15 @@
 
 .session {
   padding: 18px 22px 26px;
-  font: 13px/1.7 var(--mono);
+  font: 13px/22px var(--mono);
 }
 
-.line {
-  display: flex;
-  gap: 10px;
+.session > [data-line] {
   animation: appear 500ms ease-out both;
 }
 
-.line + .line {
-  margin-top: 14px;
+.session > [data-line] + [data-line] {
+  margin-top: 1lh;
 }
 
 @keyframes appear {
@@ -119,66 +117,6 @@
     opacity: 0;
     translate: 0 6px;
   }
-}
-
-.mark {
-  flex: none;
-  width: 1ch;
-  color: var(--faint);
-}
-
-.text {
-  min-width: 0;
-  white-space: pre-wrap;
-}
-
-.you .text {
-  color: var(--ink);
-}
-
-.agent .text {
-  color: var(--muted);
-}
-
-.agent .mark {
-  color: var(--orange);
-}
-
-.command .text,
-.output .text {
-  color: var(--faint);
-}
-
-.output {
-  padding-left: calc(1ch + 10px);
-}
-
-.output .mark {
-  display: none;
-}
-
-.program {
-  color: var(--ink);
-}
-
-.key {
-  color: var(--faint);
-}
-
-.string {
-  color: var(--ink);
-}
-
-.literal {
-  color: var(--orange);
-}
-
-.cursor {
-  display: inline-block;
-  width: 0.6em;
-  height: 1.2em;
-  margin-bottom: -0.25em;
-  background: var(--muted);
 }
 
 @media (max-width: 560px) {
@@ -193,7 +131,7 @@
     transition: none;
   }
 
-  .line {
+  .session > [data-line] {
     animation: none;
   }
 }

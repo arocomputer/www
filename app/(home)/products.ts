@@ -25,7 +25,7 @@ export const products: RowItem[] = [
   {
     name: "Diffuse",
     description: "A code reviewer you run yourself",
-    status: "Soon",
+    href: "/diffuse",
     icon: Diffuse,
     color: "var(--blue)",
   },

@@ -22,13 +22,19 @@ function destination({ product, guides }: Collection, href: string) {
   return guidePath(product, guide.slug) + (fragment ? `#${fragment}` : "");
 }
 
+/** Each product's guides by filename. The bundler needs every folder written out. */
+const read = {
+  ask: (file: string) => import(`../../ask/docs/articles/${file}.md`),
+  ai: (file: string) => import(`../../ai/docs/articles/${file}.md`),
+  diffuse: (file: string) => import(`../../diffuse/docs/articles/${file}.md`),
+};
+
 /** Split at plain level-two headings so search and navigation land on the same section. */
 export const readGuide = cache(
   async (docs: Collection, guide: Collection["guides"][number]) => {
-    const { default: source }: { default: string } =
-      docs.product === "ai"
-        ? await import(`../../ai/docs/articles/${guide.file}.md`)
-        : await import(`../../ask/docs/articles/${guide.file}.md`);
+    const { default: source }: { default: string } = await read[docs.product](
+      guide.file,
+    );
     const markdown = new Marked({
       renderer: {
         html() {

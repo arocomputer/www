@@ -9,7 +9,7 @@ const spots = new Map<string, number>();
 /** Returning to an earlier page restores its parent. Guides lead back through their product. */
 export function arrived(path: string) {
   if (path === "/") trail.length = 0;
-  path = path.replace(/^\/(ask|ai)\/docs(?:\/.*)?$/, "/$1");
+  path = path.replace(/^\/(ask|ai|diffuse)\/docs(?:\/.*)?$/, "/$1");
   const index = trail.indexOf(path);
   if (index < 0) trail.push(path);
   else trail.length = index + 1;
