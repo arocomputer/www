@@ -1,9 +1,19 @@
 /** Release notes shared by the changelog pages, feeds and product sync. */
 export type Kind = "new" | "improved" | "fixed";
 
+export type Client = "ts" | "go";
+
+/** The clients a product releases on their own, in the order the filter lists them. */
+export const CLIENTS: { client: Client; label: string }[] = [
+  { client: "ts", label: "TypeScript" },
+  { client: "go", label: "Go" },
+];
+
 export type Release = {
-  /** The tag, or "Next" for the Unreleased section. */
+  /** The git tag, such as v0.1.0 or go/v0.1.0, or "Next" for the Unreleased section. */
   version: string;
+  /** The client a tag like go/v0.1.0 releases; none when the release is the whole product. */
+  client?: Client;
   /** ISO date, as CHANGELOG.md gives it; none while in development. */
   date?: string;
   title: string;
@@ -39,13 +49,16 @@ export function parseChangelog(source: string): Release[] {
     const [heading, ...rest] = section.split("\n");
     const body = rest.join("\n").trim();
     let version = "Next";
+    let client: Client | undefined;
     let date: string | undefined;
     if (heading.trim() !== "Unreleased") {
       const tag = heading.match(
-        /^(v\d+\.\d+\.\d+(?:-rc\.\d+)?) · (\d{4}-\d{2}-\d{2})$/,
+        /^((?:(ts|go)\/)?v\d+\.\d+\.\d+(?:-rc\.\d+)?) · (\d{4}-\d{2}-\d{2})$/,
       );
       if (!tag) throw new Error(`Unexpected changelog heading: ## ${heading}`);
-      [, version, date] = tag;
+      version = tag[1];
+      client = tag[2] as Client | undefined;
+      date = tag[3];
       const day = Date.parse(date);
       if (
         !Number.isFinite(day) ||
@@ -81,6 +94,7 @@ export function parseChangelog(source: string): Release[] {
     return [
       {
         version,
+        client,
         date,
         title: title.trim(),
         summary: summary.join(" ").replace(/\s+/g, " ").trim() || undefined,
@@ -90,13 +104,9 @@ export function parseChangelog(source: string): Release[] {
   });
 }
 
-/**
- * The git tag of a product's release, which names its GitHub release page. Ai
- * ships a TypeScript and a Go client in one version, tagged ts/vX.Y.Z and
- * go/vX.Y.Z; its GitHub release is on the ts/ tag. v0.1.0 came before that.
- */
-export function releaseTag(product: string, version: string): string {
-  return product === "ai" && version !== "v0.1.0" ? `ts/${version}` : version;
+/** A release's version number without its client: v0.1.0 for go/v0.1.0. */
+export function number(version: string): string {
+  return version.slice(version.indexOf("/") + 1);
 }
 
 /** Inline markup supported by the product changelogs, without accepting raw HTML. */
