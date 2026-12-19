@@ -8,7 +8,8 @@ Read the [README](README.md) first for setup and the layout. Everything else
 lives beside the code it describes, in the comment at the top of each file:
 
 - How a request is served: `worker.ts`, then `api/hosts.ts`, which sends each
-  host to the API, the download address (`api/get.ts`), the code reader
+  host to the API, the download address (`api/get.ts`), a Go import path
+  (`api/go.ts`), the code reader
   (`api/blob.ts`, whose pages are the website's `app/blob/`), or the website.
 - Email, campaigns and unsubscribing: `api/email/`. Variables: `.env.example`.
 - The separate `diffuse` Worker in `arocomputer/diffuse` owns the GitHub App endpoints.
@@ -37,6 +38,7 @@ it.
 | Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
+| Add a Go module at aro.computer   | `MODULES` in `api/go.ts` (tested in `tests/worker/go.test.mjs`)                                 |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
 | Test a page in a browser          | `tests/browser/`, run by `./x browser` after `./x build`                                        |
