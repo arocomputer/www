@@ -21,32 +21,53 @@ export type Contact = { email: string; firstName?: string; lastName?: string };
 /** Wait between requests to keep campaign throughput below the provider limit. */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Return only contacts whose provider record explicitly permits marketing. */
+type ContactPage = {
+  has_more?: boolean;
+  data?: {
+    id?: string;
+    email?: string;
+    first_name?: string;
+    firstName?: string;
+    last_name?: string;
+    lastName?: string;
+    unsubscribed?: boolean;
+  }[];
+};
+
+/**
+ * Return only contacts whose provider record explicitly permits marketing.
+ * Resend lists at most 100 at a time, so this reads page after page; a page
+ * that fails stops it, rather than leaving a campaign with part of the list.
+ */
 export async function listSubscribedContacts(): Promise<Contact[]> {
   if (!LIST_API_KEY)
     throw new Error("RESEND_CONTACTS_API_KEY / RESEND_API_KEY is not set");
 
-  const res = await fetch("https://api.resend.com/contacts", {
-    headers: { Authorization: `Bearer ${LIST_API_KEY}` },
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    throw new Error(`Resend contacts list failed: ${res.status}`);
+  const contacts: NonNullable<ContactPage["data"]> = [];
+  let after = "";
+  for (;;) {
+    const res = await fetch(
+      `https://api.resend.com/contacts?limit=100${after}`,
+      {
+        headers: { Authorization: `Bearer ${LIST_API_KEY}` },
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`Resend contacts list failed: ${res.status}`);
+    }
+    const page = (await res.json()) as ContactPage;
+    contacts.push(...(page.data ?? []));
+    if (!page.has_more) break;
+
+    const last = page.data?.at(-1)?.id;
+    if (!last) throw new Error("Resend contacts list has no next page to read");
+    after = `&after=${encodeURIComponent(last)}`;
+    await sleep(SEND_INTERVAL_MS);
   }
 
-  const body = (await res.json()) as {
-    data?: {
-      email?: string;
-      first_name?: string;
-      firstName?: string;
-      last_name?: string;
-      lastName?: string;
-      unsubscribed?: boolean;
-    }[];
-  };
-
   return (
-    (body.data ?? [])
+    contacts
       // Treat anything not explicitly false as unsubscribed. If the field is ever
       // missing or renamed, the safe failure is sending to nobody, not everybody.
       .filter((c) => c.unsubscribed === false && typeof c.email === "string")
