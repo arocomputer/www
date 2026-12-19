@@ -11,7 +11,7 @@ production data.
 ## What's in scope
 
 - `aro.computer` and `diffuse.aro.computer`: the website.
-- `api.aro.computer`: the API, including the Diffuse hub and unsubscribe.
+- `api.aro.computer`: the API, including the separate Diffuse Worker and unsubscribe.
 - This repository, and Aro-maintained software such as Ask and Diffuse.
 
 Anything else, including other `aro.computer` hostnames that aren't listed here,

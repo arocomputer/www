@@ -10,8 +10,8 @@ lives beside the code it describes, in the comment at the top of each file:
 - How a request is served: `worker.ts`, then `api/hosts.ts`, which sends each
   host to the API, the download address (`api/get.ts`), the code reader
   (`api/blob.ts`, whose pages are the website's `app/blob/`), or the website.
-- Email, campaigns and unsubscribing: `api/email/`. The Diffuse hub:
-  `api/diffuse.ts`. Their variables: `.env.example`.
+- Email, campaigns and unsubscribing: `api/email/`. Variables: `.env.example`.
+- The separate `diffuse` Worker in `arocomputer/diffuse` owns the GitHub App endpoints.
 - Deploys, CI and the docs sync: `.github/workflows/`. What protects the
   repository: [SECURITY.md](SECURITY.md#how-the-repository-protects-itself).
 - How things look and move: [Design](#design) below, then the tokens and their

@@ -33,7 +33,7 @@ Pages keep their own pieces with them; only what's shared lives at the root.
 | `app/assets/`    | Shared images and brand: the block logo, the icons, the palette. |
 | `components/`    | What every page shares, one component per file.                  |
 | `utils/`         | Small shared facts and helpers.                                  |
-| `api/`           | Host routing, the API, the code reader, the Diffuse hub, email.  |
+| `api/`           | Host routing, the API, the code reader and email.                |
 | `worker.ts`      | The Worker: sends each request to the site or the API.           |
 | `tests/`         | The API, email, drawing and page logic worth pinning.            |
 | `scripts/`       | Syncing products' docs, building Aro Font, and CI's tooling.     |
