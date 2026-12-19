@@ -1,13 +1,13 @@
 /**
- * Play: a triangle in the same rounded line as `Zoom`, which it sits beside,
- * and over the same square. Pair with `Pause`.
+ * Play: a solid triangle, its corners rounded like the lines of `Zoom`, which
+ * it sits beside, and over the same square. Pair with `Pause`.
  */
 export function Play({ className }: { className?: string }) {
   return (
     <svg
       className={className}
       viewBox="0 0 12 12"
-      fill="none"
+      fill="currentColor"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
