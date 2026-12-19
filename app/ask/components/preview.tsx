@@ -3,7 +3,13 @@
 import { usePlayback } from "@/components/playback";
 import { fold, paint } from "@/components/ansi";
 import { Cells } from "@/components/cells";
-import { COLUMNS, Terminal, type Camera } from "@/components/terminal";
+import {
+  COLUMNS,
+  NARROW,
+  Terminal,
+  useNarrow,
+  type Camera,
+} from "@/components/terminal";
 import { Ask } from "@/app/assets/icons/ask";
 
 /**
@@ -133,7 +139,7 @@ const MARK: Record<Line["kind"], string> = {
 };
 
 /** A line as the terminal receives it, with `text` as much of it as is typed. */
-function print({ kind, text: complete }: Line, text: string) {
+function print({ kind, text: complete }: Line, text: string, columns: number) {
   let body = text;
   if (kind === "you") body = paint.bright(text);
   if (kind === "output") body = colour(text);
@@ -141,13 +147,14 @@ function print({ kind, text: complete }: Line, text: string) {
     const program = complete.indexOf(" ");
     body = paint.bright(text.slice(0, program)) + colour(text.slice(program));
   }
-  const lines = fold(body, COLUMNS - 2).replaceAll("\n", "\n  ");
+  const lines = fold(body, columns - 2).replaceAll("\n", "\n  ");
   return `${MARK[kind]} ${lines}`;
 }
 
 export function Preview() {
   const playback = usePlayback(SCRIPT);
   const { step } = playback;
+  const columns = useNarrow() ? NARROW : COLUMNS;
   return (
     <Terminal
       icon={Ask}
@@ -163,8 +170,8 @@ export function Preview() {
         return (
           <div key={n} data-line>
             <Cells
-              output={print(line, text)}
-              columns={COLUMNS}
+              output={print(line, text, columns)}
+              columns={columns}
               cursor={text !== line.text}
             />
           </div>

@@ -119,9 +119,22 @@
   }
 }
 
-@media (max-width: 560px) {
+/* A phone's window (useNarrow in terminal.tsx): narrower, so its text stays
+   large, and below the buttons, which would otherwise cover it. */
+@media (max-width: 700px) {
   .stage {
-    height: 340px;
+    height: 450px;
+  }
+
+  .viewport {
+    top: 36px;
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  }
+
+  .plane {
+    width: 424px;
   }
 }
 

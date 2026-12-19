@@ -4,8 +4,13 @@ import { Diffuse } from "@/app/assets/icons/diffuse";
 import { fold, paint, play } from "@/components/ansi";
 import { Cells } from "@/components/cells";
 import { usePlayback } from "@/components/playback";
-import { Terminal, type Camera } from "@/components/terminal";
-import { header, RECHECK, REVIEW, type Run } from "./recording";
+import {
+  NARROW,
+  Terminal,
+  useNarrow,
+  type Camera,
+} from "@/components/terminal";
+import { header, RECHECK, REVIEW, squeeze, type Run } from "./recording";
 import styles from "./session.module.css";
 
 /**
@@ -17,8 +22,8 @@ import styles from "./session.module.css";
  * shortened; the conversation around it is written here.
  */
 
-/** As wide as the recordings. */
-const COLUMNS = 64;
+/** As wide as the recordings on a laptop; a phone gets `NARROW`. */
+const WIDE = 64;
 
 const FLAT: Camera = { rx: 0, ry: 0, rz: 0, zoom: 1 };
 const TILT: Camera = { rx: 18, ry: -14, rz: 4, zoom: 1.08 };
@@ -43,23 +48,31 @@ type Step = {
 
 /** A run of Diffuse, from its first line to its report, its clock ending near `seconds`. */
 function run(
-  { intro, reads, report }: Run,
+  { intro, reads, report, narrow }: Run,
   seconds: number,
   camera: Camera,
+  columns: number,
 ): Step[] {
   return [
     ...reads.map((read, n) => ({
-      print: (n ? "" : `\n${intro}`) + read,
+      print:
+        (n ? "" : `\n${intro}`) + (columns === WIDE ? read : squeeze(read)),
       from: Math.round((n * seconds) / reads.length),
       look: ["Analyzing", "╰"] as const,
       camera,
       hold: 0,
     })),
-    { print: report, look: ["Extend", "web client"], camera, hold: 1500 },
+    {
+      print: columns === WIDE ? report : narrow,
+      look: ["Extend", "web client"],
+      camera,
+      hold: 1500,
+    },
   ];
 }
 
-const STEPS: Step[] = [
+/** The session in a terminal `columns` wide. */
+const steps = (columns: number): Step[] => [
   {
     kind: "you",
     text: "Let people search their notes by tag.",
@@ -78,7 +91,7 @@ const STEPS: Step[] = [
     camera: TILT,
     hold: 400,
   },
-  ...run(REVIEW, 12, TILT),
+  ...run(REVIEW, 12, TILT, columns),
   { look: ["● P1", "14 │"], camera: CLOSE, hold: 6000 },
   {
     kind: "agent",
@@ -102,8 +115,8 @@ const STEPS: Step[] = [
     camera: TURN,
     hold: 400,
   },
-  ...run(RECHECK, 11, TURN),
-  { look: ["No findings", "call notes.map"], camera: CLOSE, hold: 4200 },
+  ...run(RECHECK, 11, TURN, columns),
+  { look: ["No findings", "notes.map"], camera: CLOSE, hold: 4200 },
   {
     kind: "agent",
     text: "Fixed, and nothing new came up. Ready to commit.",
@@ -118,11 +131,21 @@ const TICKS = 16;
 
 const typed = ({ kind }: Step) => kind === "you" || kind === "command";
 
-const SCRIPT = STEPS.map((step) => {
-  const { text = "", from, hold } = step;
-  if (from !== undefined) return { text: ".".repeat(TICKS), speed: TICK, hold };
-  return { text, speed: typed(step) ? 30 : 0, hold };
-});
+const script = (list: Step[]) =>
+  list.map((step) => {
+    const { text = "", from, hold } = step;
+    if (from !== undefined)
+      return { text: ".".repeat(TICKS), speed: TICK, hold };
+    return { text, speed: typed(step) ? 30 : 0, hold };
+  });
+
+/** The session at each width, with the script that plays it. */
+const at = (columns: number) => {
+  const list = steps(columns);
+  return { columns, steps: list, script: script(list) };
+};
+const SESSION = { wide: at(WIDE), narrow: at(NARROW) };
+type Session = typeof SESSION.wide;
 
 /** What each kind of block puts before its text. */
 const MARK = {
@@ -133,21 +156,26 @@ const MARK = {
 };
 
 /** What a step prints, of which `text` has been typed, or ticked by the spinner. */
-function print({ kind, print = "", from }: Step, text: string) {
+function print(
+  { kind, print = "", from }: Step,
+  text: string,
+  columns: number,
+) {
   if (kind) {
     const body = kind === "edit" ? text : paint.bright(text);
-    return `${MARK[kind]} ${fold(body, COLUMNS - 2).replaceAll("\n", "\n  ")}`;
+    return `${MARK[kind]} ${fold(body, columns - 2).replaceAll("\n", "\n  ")}`;
   }
   if (from === undefined) return print;
   const seconds = from + Math.floor((text.length * TICK) / 500);
-  return print + header(text.length, seconds);
+  const line = header(text.length, seconds);
+  return print + (columns === WIDE ? line : squeeze(line));
 }
 
 /** Everything printed up to `step`, in blocks. */
-function blocks(step: number, text: string) {
+function blocks({ steps, columns }: Session, step: number, text: string) {
   const list: string[] = [];
-  STEPS.slice(0, step + 1).forEach((at, n) => {
-    const output = print(at, n === step ? text : (at.text ?? ""));
+  steps.slice(0, step + 1).forEach((at, n) => {
+    const output = print(at, n === step ? text : (at.text ?? ""), columns);
     if (at.kind) list.push(output);
     else list[list.length - 1] += output;
   });
@@ -155,8 +183,12 @@ function blocks(step: number, text: string) {
 }
 
 /** The rows of a block that hold the words a step looks at. */
-function rows(output: string, [from, to]: NonNullable<Step["look"]>) {
-  const lines = play(output, COLUMNS).map((row) =>
+function rows(
+  output: string,
+  [from, to]: NonNullable<Step["look"]>,
+  columns: number,
+) {
+  const lines = play(output, columns).map((row) =>
     row.map((cell) => cell.char).join(""),
   );
   const first = lines.findIndex((line) => line.includes(from));
@@ -165,10 +197,11 @@ function rows(output: string, [from, to]: NonNullable<Step["look"]>) {
 }
 
 export function Session() {
-  const playback = usePlayback(SCRIPT);
+  const session = useNarrow() ? SESSION.narrow : SESSION.wide;
+  const playback = usePlayback(session.script);
   const { step, text } = playback;
-  const now = STEPS[step];
-  const shown = blocks(step, text);
+  const now = session.steps[step];
+  const shown = blocks(session, step, text);
   return (
     <Terminal
       icon={Diffuse}
@@ -186,9 +219,13 @@ export function Session() {
           <div key={n} className={styles.block} data-line>
             <Cells
               output={output}
-              columns={COLUMNS}
+              columns={session.columns}
               cursor={latest && typed(now) && text !== now.text}
-              focus={latest && now.look ? rows(output, now.look) : undefined}
+              focus={
+                latest && now.look
+                  ? rows(output, now.look, session.columns)
+                  : undefined
+              }
             />
           </div>
         );

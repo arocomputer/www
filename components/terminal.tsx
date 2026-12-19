@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentType,
   type ReactNode,
 } from "react";
@@ -12,8 +13,39 @@ import { Playback, type usePlayback } from "./playback";
 import styles from "./terminal.module.css";
 import { useZoom } from "./zoom";
 
-/** How many characters fit across the window at its own text size. */
+/** How many characters fit across the window at its own text size, and across the narrower one a phone gets. */
 export const COLUMNS = 84;
+export const NARROW = 48;
+
+/** The window's width in each, in px. */
+const WIDTH = { wide: 760, narrow: 424 };
+
+const PHONE = "(max-width: 700px)";
+const watch = (change: () => void) => {
+  const query = matchMedia(PHONE);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+
+/**
+ * Whether the screen is a phone's. A session then prints itself `NARROW`
+ * characters wide, as a program does in a narrower window, so its text is
+ * large enough to read instead of shrinking with the window.
+ */
+export const useNarrow = () =>
+  useSyncExternalStore(
+    watch,
+    () => matchMedia(PHONE).matches,
+    () => false,
+  );
+
+/** A shot on a phone: less of a tilt, and never so close that a line leaves the screen. */
+const gentle = ({ rx, ry, rz, zoom }: Camera): Camera => ({
+  rx: rx * 0.6,
+  ry: ry * 0.4,
+  rz: rz * 0.35,
+  zoom: Math.min(0.98, Math.max(0.9, zoom)),
+});
 
 /** Tilt in degrees, and zoom; the camera always centres on the latest line. */
 export type Camera = { rx: number; ry: number; rz: number; zoom: number };
@@ -23,7 +55,8 @@ export type Camera = { rx: number; ry: number; rz: number; zoom: number };
  * Diffuse's. It plays a session while its camera glides to whatever just
  * happened. The page gives the `playback` (from `usePlayback`), the `camera`
  * for the current step, and the session as children: blocks marked `data-line`,
- * a blank row apart, each holding `Cells` (cells.tsx) up to `COLUMNS` wide. The
+ * a blank row apart, each holding `Cells` (cells.tsx) up to `COLUMNS` wide, or
+ * `NARROW` when `useNarrow` says so. The
  * window grows to hold them. The camera follows the last block, or the rows
  * marked `data-focus` when there are any.
  */
@@ -35,7 +68,7 @@ export function Terminal({
   text = color,
   label,
   playback,
-  camera,
+  camera: shot,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
@@ -57,11 +90,14 @@ export function Terminal({
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
   const [focus, setFocus] = useState(0);
-  const [fit, setFit] = useState(1);
+  const [room, setRoom] = useState(WIDTH.wide);
+  const narrow = useNarrow();
+  const camera = narrow ? gentle(shot) : shot;
+  const fit = Math.min(1, room / (narrow ? WIDTH.narrow : WIDTH.wide));
 
   useEffect(() => {
     const sized = new ResizeObserver(([entry]) =>
-      setFit(Math.min(1, entry.contentRect.width / 760)),
+      setRoom(entry.contentRect.width),
     );
     if (root.current) sized.observe(root.current);
     return () => sized.disconnect();
@@ -92,7 +128,7 @@ export function Terminal({
     const sized = new ResizeObserver(measure);
     sized.observe(session);
     return () => sized.disconnect();
-  }, [step]);
+  }, [step, narrow]);
 
   return (
     <div
