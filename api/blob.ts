@@ -43,6 +43,7 @@ export type Keeping = {
   allowed: () => Promise<boolean>;
 };
 
+const refreshing = new Set<string>();
 const FRESH_SECONDS = 60;
 const KEPT_SECONDS = 60 * 60 * 24 * 7;
 const FOREVER_SECONDS = 60 * 60 * 24 * 365;
@@ -64,13 +65,26 @@ export async function serveBlob(
   make: () => Promise<Response>,
 ): Promise<Response> {
   const url = new URL(request.url);
-  // React asks for a page's data rather than its HTML with these headers;
-  // they're part of what's kept, as the deploy is.
-  const variant = ["rsc", "next-router-prefetch", "next-router-state-tree"]
-    .map((name) => request.headers.get(name) ?? "")
-    .join("|");
+  // The Cache API can discard fragments. Keep the rendering inputs in the
+  // key's path, hashed so even large Next.js router headers fit.
+  const variant = [
+    "rsc",
+    "next-router-prefetch",
+    "next-router-segment-prefetch",
+    "next-router-state-tree",
+    "next-url",
+  ].map((name) => request.headers.get(name));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(
+      JSON.stringify([url.pathname, url.search, ...variant]),
+    ),
+  );
+  const hash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
   const key = new Request(
-    `https://blob.cache/${encodeURIComponent(keeping.version)}${url.pathname}${url.search}#${encodeURIComponent(variant)}`,
+    `${url.origin}/_blob/${encodeURIComponent(keeping.version)}/${hash}`,
   );
   const kept = await keeping.cache.match(key);
   const pinned = PINNED.test(url.pathname);
@@ -91,13 +105,16 @@ export async function serveBlob(
 
   if (kept) {
     const age = (Date.now() - Number(kept.headers.get("x-blob-made"))) / 1000;
-    if (!pinned && !(age < FRESH_SECONDS))
+    if (!pinned && !(age < FRESH_SECONDS) && !refreshing.has(key.url)) {
+      refreshing.add(key.url);
       keeping.later(
-        make().then(
-          (fresh) => store(fresh),
-          () => {},
-        ),
+        Promise.resolve()
+          .then(make)
+          .then(store)
+          .catch(() => {})
+          .finally(() => refreshing.delete(key.url)),
       );
+    }
     return shown(kept);
   }
 
