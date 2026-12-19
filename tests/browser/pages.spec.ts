@@ -31,3 +31,20 @@ for (const [screen, viewport] of Object.entries(SCREENS))
         expect(errors).toEqual([]);
       });
   });
+
+for (const [path, picture] of [
+  ["/", "/opengraph-image.png"],
+  ["/ask", "/ask/opengraph-image.png"],
+  ["/ask/docs", "/ask/opengraph-image.png"],
+  ["/papers/when-a-save-is-really-saved", "/opengraph-image.png"],
+])
+  test(`a link to ${path} shows its picture`, async ({ page, request }) => {
+    await page.goto(path);
+    const address = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    const { pathname, search } = new URL(address!);
+    expect(pathname).toBe(picture);
+    const response = await request.get(pathname + search);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  });

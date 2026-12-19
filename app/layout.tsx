@@ -55,7 +55,9 @@ export const metadata: Metadata = {
     ],
     apple: { url: appleIcon.src, sizes: "180x180" },
   },
+  // Its picture is opengraph-image.png, beside this file (scripts/preview.mjs).
   openGraph: { siteName: "Aro", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

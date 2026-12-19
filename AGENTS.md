@@ -30,6 +30,7 @@ it.
 | Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
 | Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
+| Change the picture a link shows   | `scripts/preview.mjs`, then run it as its comment says                                          |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
 | Change the site's typeface        | `scripts/inter.py`, which cuts Inter to what the site uses, then `app/layout.tsx`               |
