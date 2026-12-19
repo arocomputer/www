@@ -40,5 +40,8 @@
     "react-dom": "19.3.1",
     "shiki": "3.23.0",
     "simple-icons": "16.41.0"
+  },
+  "overrides": {
+    "terser": "5.51.4"
   }
 }
