@@ -29,8 +29,12 @@ export const BLOB_ROOT = "/blob";
  * which the blob pages load from their own host.
  */
 export function blobPath(pathname: string): string | null {
-  const repo = decodeURIComponent(pathname.split("/")[1]).split("@")[0];
-  return REPOS.includes(repo) ? BLOB_ROOT + pathname : null;
+  try {
+    const repo = decodeURIComponent(pathname.split("/")[1]).split("@")[0];
+    return REPOS.includes(repo) ? BLOB_ROOT + pathname : null;
+  } catch {
+    return null; // Not valid percent-encoding, such as /%ZZ, so no repository.
+  }
 }
 
 /** What `serveBlob` keeps pages in and runs work after a response with: the Worker's cache and context. */

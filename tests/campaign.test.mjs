@@ -26,11 +26,30 @@ test("campaign preview reads subscribed recipients without sending a probe email
   });
   const report = await sendCampaign({ subject: "Update", text, dryRun: true });
   assert.deepEqual(requests, [
-    { url: "https://api.resend.com/contacts", method: "GET" },
+    { url: "https://api.resend.com/contacts?limit=100", method: "GET" },
   ]);
   assert.deepEqual(report.recipients, ["reader@example.invalid"]);
   assert.equal(report.sent, 0);
   assert.deepEqual(report.failed, []);
+});
+
+test("a campaign reaches contacts beyond the first page of the list", async (t) => {
+  const pages = {
+    "https://api.resend.com/contacts?limit=100": {
+      has_more: true,
+      data: [{ id: "one", email: "one@example.invalid", unsubscribed: false }],
+    },
+    "https://api.resend.com/contacts?limit=100&after=one": {
+      has_more: false,
+      data: [{ id: "two", email: "two@example.invalid", unsubscribed: false }],
+    },
+  };
+  t.mock.method(globalThis, "fetch", async (url) => Response.json(pages[url]));
+  const report = await sendCampaign({ subject: "Update", text, dryRun: true });
+  assert.deepEqual(report.recipients, [
+    "one@example.invalid",
+    "two@example.invalid",
+  ]);
 });
 
 test("every supplied message body must retain both required placeholders", (t) => {
