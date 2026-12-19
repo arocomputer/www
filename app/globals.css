@@ -14,6 +14,9 @@
  *   isn't out yet goes grey with "Soon", but its mark keeps its colour.
  * - Light or dark comes only from the device's appearance setting; there is no
  *   switch. Light is a soft off-white rather than pure white.
+ * - In a list, or a row of buttons, what's under the pointer lights up at once
+ *   (`transition-duration: 0s` on its hover) and fades once it's left. Fading
+ *   in too, each row a quick pointer crosses only half lights, and it flickers.
  *
  * How to use them well, in motion as in layout, is under "Design" in AGENTS.md.
  */
