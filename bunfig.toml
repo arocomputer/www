@@ -1,0 +1,26 @@
+# bun lint: Bun's defaults, which include React's hooks rules, plus its
+# correctness rules for Next.js, accessibility and unhandled promises.
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"no-empty" = ["error", { allowEmptyCatch = true }]
+
+# Clicks on a container are for the real links inside it, and a dialog closes
+# from a click on its backdrop; both already work from the keyboard.
+"jsx-a11y/click-events-have-key-events" = "off"
+"jsx-a11y/no-static-element-interactions" = "off"
+"jsx-a11y/no-noninteractive-element-interactions" = "off"
+"jsx-a11y/no-noninteractive-element-to-interactive-role" = "off"
+# Drawings are inline SVGs with role="img", and status text is role="status".
+"jsx-a11y/prefer-tag-over-role" = "off"
+# Images are served as they are, not through Next.js's optimizer.
+"@next/next/no-img-element" = "off"
+# Effects read what only the browser knows (platform, layout, reduced motion).
+"react-hooks/set-state-in-effect" = "off"
+# void el.offsetWidth restarts a transition.
+"@typescript-eslint/no-meaningless-void-operator" = "off"
+# A file sent as the unsubscribe token reads as text no token matches.
+"@typescript-eslint/no-base-to-string" = "off"
+# The tests build requests whose method and body vary.
+"unicorn/no-invalid-fetch-options" = "off"

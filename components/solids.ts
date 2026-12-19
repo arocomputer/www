@@ -434,7 +434,7 @@ export function draw(solids: Solid[], camera: Lens): Shape[] {
     return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   });
   const after: number[][] = solids.map(() => []);
-  const waiting = new Array<number>(n).fill(0);
+  const waiting = Array.from({ length: n }, () => 0);
   for (let i = 0; i < n; i++)
     for (let j = i + 1; j < n; j++) {
       const [a, b] = [box[i], box[j]];
