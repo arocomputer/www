@@ -37,7 +37,7 @@ it.
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
-| Change how requests reach Next.js | `worker.ts`, then check it with `npm run preview`                                               |
+| Change how requests reach Next.js | `worker.ts`, then check it with `bun run preview`                                               |
 
 A page's folder holds everything only that page uses. Move something into
 `components/` or `utils/` only once a second page needs it. Import from the root
@@ -65,8 +65,8 @@ its entry in `utils/papers.tsx` so the homepage and `/papers` list it.
 ## Commands
 
 ```sh
-npm run dev        # the site with live reload; use it for design work
-npm run preview    # build, then run the real Worker (site and API) locally
+bun run dev        # the site with live reload; use it for design work
+bun run preview    # build, then run the real Worker (site and API) locally
 ./x check          # everything CI runs; do this before you call anything done
 ./x help           # the individual stages, when you only need one
 ```
@@ -189,8 +189,8 @@ These all cost someone real time. Read them before you touch the build or the
 Worker.
 
 - **The build can loop forever.** OpenNext builds Next.js by running
-  `npm run build`, and our `build` script runs OpenNext. `open-next.config.ts`
-  sets `buildCommand` to `npx next build` to break that loop. Leave it. Without
+  `bun run build`, and our `build` script runs OpenNext. `open-next.config.ts`
+  sets `buildCommand` to `bunx next build` to break that loop. Leave it. Without
   it, the build recurses until the machine runs out of memory.
 - **A POST must never touch the static files.** `worker.ts` only checks static
   assets for GET and HEAD. Checking a POST there uses up its body, and Next.js
@@ -200,9 +200,9 @@ Worker.
   the asset settings that sit beside it; don't change them.
 - **`wrangler dev` replaces the Host header**, so every request looks like the
   website. To act as the API host, build once, then run a second copy with
-  `npx wrangler dev --port 8788 --local-upstream api.localhost`.
-- **`npm run dev` isn't production.** It skips the Worker entirely. Anything
-  touching routing, headers, forms, or `worker.ts` needs `npm run preview`.
+  `bunx wrangler dev --port 8788 --local-upstream api.localhost`.
+- **`bun run dev` isn't production.** It skips the Worker entirely. Anything
+  touching routing, headers, forms, or `worker.ts` needs `bun run preview`.
 - **Opening the unsubscribe page must never unsubscribe anyone.** Email scanners
   open links. Only the form's POST changes consent.
 - **Next.js 16 isn't the Next.js you remember.** APIs and conventions have

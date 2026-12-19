@@ -13,13 +13,13 @@ website and its API, served together by one Cloudflare Worker.
 
 ## Get going
 
-You need Node.js 22.23.4 or newer, npm, and Python 3. Nothing needs secrets to
-build or run locally.
+You need Node.js 22.23.4 or newer, Bun 1.5, and Python 3. Nothing needs secrets
+to build or run locally.
 
 ```sh
 ./x setup          # dependencies, the pre-commit hook and the pinned CI tools, once
-npm run dev        # the site at localhost:3000, reloading as you edit
-npm run preview    # the real Worker, site and API, at localhost:8787
+bun run dev        # the site at localhost:3000, reloading as you edit
+bun run preview    # the real Worker, site and API, at localhost:8787
 ./x check          # everything CI runs; ./x help lists the stages
 ```
 

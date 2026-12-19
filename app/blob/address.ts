@@ -45,7 +45,7 @@ export function place(segments: string[]): Place | null {
 
 /**
  * The blob address of a place. `base` is "" on the blob host and "/blob"
- * where the pages are reached inside the website (`npm run dev`). The
+ * where the pages are reached inside the website (`bun run dev`). The
  * default branch is left out, so everyday links stay short.
  */
 export function address(base: string, { repo, ref, path }: Place) {
