@@ -21,41 +21,30 @@ Save it as `tools.mts` in [your project](install.md). Choose a model with
 makes up to two billable requests.
 
 ```ts
-import { connect, type Message } from "@arocomputer/ai"
+import { answer, connect, user, type Message } from "@arocomputer/ai"
 
-const ai = connect({
-  provider: "openai",
-  model: process.env.MODEL!,
-  apiKey: process.env.OPENAI_API_KEY!,
-})
+const ai = connect(`openai/${process.env.MODEL}`, { key: process.env.OPENAI_API_KEY! })
 const preview = { port: 4173 }
-const messages: Message[] = [
-  { role: "user", text: "Use preview_port to find my preview port." },
-]
+const messages: Message[] = [user("Use preview_port to find my preview port.")]
 const tools = [{
   name: "preview_port",
   description: "Read the current preview port for this project.",
-  parameters: { type: "object", properties: {}, additionalProperties: false },
+  schema: { type: "object", properties: {}, additionalProperties: false },
 }]
 const signal = AbortSignal.timeout(30_000)
-const first = await ai.complete({ messages, tools, toolChoice: { name: "preview_port" }, signal })
-if (first.outcome !== "tools" || first.message.calls.length !== 1)
+const first = await ai.generate({ messages, tools, choice: { name: "preview_port" }, signal })
+if (first.outcome !== "tools" || first.calls.length !== 1)
   throw new Error("Expected exactly one tool call")
 
-const [call] = first.message.calls
+const [call] = first.calls
 if (call.name !== "preview_port" || Object.keys(JSON.parse(call.arguments)).length)
   throw new Error("Unexpected tool or arguments")
 
-messages.push(first.message, {
-  role: "tool",
-  id: call.id,
-  name: call.name,
-  output: String(preview.port),
-})
+messages.push(first.message, answer(call, String(preview.port)))
 
-const next = await ai.complete({ messages, tools, toolChoice: "none", signal })
+const next = await ai.generate({ messages, tools, choice: "none", signal })
 if (next.outcome !== "text") throw new Error("Expected a final answer")
-console.log(next.message.text)
+console.log(next.text)
 ```
 
 Run `bun tools.mts` or `node tools.mts`. Expect a reply mentioning `4173`.
@@ -67,8 +56,7 @@ error. Both requests share a 30-second deadline.
 
 ## Choose a tool
 
-Set `toolChoice` for each turn of `complete` or `stream` in the current
-source build. For a reviewer that must read a file or submit a report, use
+Set `choice` for each turn of `generate` or `stream`. For a reviewer that must read a file or submit a report, use
 `"required"`. Switch to `"none"` for the final answer.
 
 | Choice | Allowed on a completed turn |
@@ -84,8 +72,8 @@ If a completed reply violates an explicit choice, Ai rejects it with
 exposes no calls. Always check the outcome before running a tool.
 
 Give every tool a unique name. Required and named choices need matching
-definitions. When you enable manual extended thinking, the Messages API
-allows only automatic or disabled tool use.
+definitions. Some Claude models reject a required or named choice. Others
+answer it without thinking first.
 
 For a named choice on the Responses API, Ai offers only the selected
 function and requires a call when you use a namespace or the `llama.cpp`
@@ -94,39 +82,32 @@ with a weaker choice.
 
 ## Parse a typed batch
 
-In the current source build, define a parser alongside the schema. The
-schema tells the model what to send. Your synchronous parser checks the
-actual value and determines the TypeScript type of `args`.
+Wrap a tool in `tool` to have its arguments checked and typed. With a
+schema from [Zod or a similar library](structured.md#choose-a-validator), one
+definition tells the model what to send, checks what came back and gives
+`args` its type.
 
 ```ts
-import { tool, parseCalls, type Call } from "@arocomputer/ai"
+import { decode, tool, type Call } from "@arocomputer/ai"
+import { z } from "zod"
 
 const lookup = tool({
   name: "preview_port",
   description: "Read a project’s preview port.",
-  parameters: {
-    type: "object",
-    properties: { project: { type: "string" } },
-    required: ["project"],
-    additionalProperties: false,
-  },
-  parse(value) {
-    if (!value || typeof value !== "object" || Object.keys(value).length !== 1 ||
-        !("project" in value) || typeof value.project !== "string" || !value.project.trim())
-      throw new Error("Expected a project name")
-    return value.project
-  },
+  schema: z.object({ project: z.string().min(1) }),
 })
 
 export function projects(calls: Call[]) {
-  return parseCalls(calls, [lookup]).map(call => call.args)
+  return decode(calls, [lookup]).map(call => call.args.project)
 }
 ```
 
-Pass `tools: [lookup]` to `complete`. For a tools outcome, pass
-`turn.message.calls` to `projects`. The result is a string array.
-`parseCalls` throws on duplicate JSON keys, duplicate call IDs, unknown
-tools or parser errors. Keep parsers free of side effects. Authorize each
+Pass `tools: [lookup]` to `generate`. For a tools outcome, pass
+`reply.calls` to `projects`. The result is a string array.
+`decode` throws on duplicate JSON keys, duplicate call IDs, unknown
+tools or arguments that fail the schema. Validation must be synchronous and
+free of side effects. With plain JSON Schema, add a `parse` function that
+returns the arguments or throws. Authorize each
 project before running any tool. The [offline example](https://blob.aro.computer/ai/test/consumer/tools.ts)
 uses the same helpers with a tool that takes no arguments.
 The [order lookup example](https://blob.aro.computer/ai/examples/orders.ts) shows how to restrict
@@ -147,7 +128,7 @@ Limit the number of turns and the time the exchange can take.
 Each request includes the history you pass in. For long sessions, keep large
 compiler logs in your app and return a short diagnostic with the relevant
 file and line. When you summarize older turns, keep each remaining call
-together with its result. Track `requestBytes` in `onDiagnostics` to see
+together with its result. Track `sent` in `onStats` to see
 how much history you send.
 
 Only act on completed calls. A partial stream can fail or end in a

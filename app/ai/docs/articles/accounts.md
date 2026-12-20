@@ -15,7 +15,7 @@ separate from prompts, transcripts and logs.
 
 [Go supports other coding agents](https://opencode.ai/docs/go/) that
 send typical coding requests. Use your own app name and version for
-`userAgent`. Generate an opaque `session` ID once per conversation and
+`app`. Generate an opaque `session` ID once per conversation and
 reuse it across turns. Ai sends it as `x-opencode-session`. Choose the
 bare ID of an available text model. The preset defaults to Chat Completions.
 For [other supported routes](https://opencode.ai/docs/console/harnesses/#base-urls),
@@ -23,34 +23,33 @@ pass `protocol: "responses"` or `protocol: "anthropic"`. Ai uses the Go
 endpoint for the selected protocol.
 
 ```ts
-import { connect, openCodeGoUsage } from "@arocomputer/ai"
+import { connect, user } from "@arocomputer/ai"
+import * as opencode from "@arocomputer/ai/opencode"
 
-const apiKey = process.env.OPENCODE_API_KEY
-if (!apiKey) throw new Error("Set OPENCODE_API_KEY or supply a credential function")
-const ai = connect({
-  provider: "opencode-go",
-  userAgent: "preview-reviewer/1.0",
-  model: process.env.MODEL!,
-  apiKey,
+const key = process.env.OPENCODE_API_KEY
+if (!key) throw new Error("Set OPENCODE_API_KEY or supply a credential function")
+const ai = connect(`opencode-go/${process.env.MODEL}`, {
+  key,
+  app: "preview-reviewer/1.0",
   timeout: 30_000,
 })
 
-const { rolling, weekly, monthly } = await openCodeGoUsage(apiKey)
+const { rolling, weekly, monthly } = await opencode.usage(key)
 if ([rolling, weekly, monthly].some(m => m.status === "rate-limited"))
   throw new Error("Check Go usage before continuing")
 
 const session = crypto.randomUUID()
-const reply = await ai.complete({
+const reply = await ai.generate({
   session,
-  messages: [{ role: "user", text: "Explain why JSON.stringify({ port: undefined }) drops the port." }],
+  messages: [user("Explain why JSON.stringify({ port: undefined }) drops the port.")],
 })
-if (reply.outcome === "text") console.log(reply.message.text)
+if (reply.outcome === "text") console.log(reply.text)
 ```
 
 ## Reuse a saved key
 
 Supply the same [credential function](providers.md#renew-a-credential)
-to `connect` and `openCodeGoUsage`. Ai calls it with `false` for the first
+to `connect` and `opencode.usage`. Ai calls it with `false` for the first
 attempt and once with `true` after a 401. Your application decides where
 to read the key and how to rotate it. An empty or malformed Go key fails
 before Ai sends the prompt.
@@ -87,7 +86,7 @@ before sending code. Never redistribute a key or resell account access.
 
 ## Use Ollama Cloud
 
-Set `provider: "ollama-cloud"`, an [Ollama API key](https://docs.ollama.com/cloud)
+Connect to `ollama-cloud/MODEL` with an [Ollama API key](https://docs.ollama.com/cloud)
 and a cloud model ID. The [cloud endpoint](https://docs.ollama.com/openai)
 is separate from the local `ollama` preset. Check [plan credits and
 billing](https://ollama.com/pricing) before enabling automatic retries.
@@ -108,18 +107,19 @@ For a browser callback, create one attempt per user session. Open
 `finish` on the same attempt.
 
 ```ts
-import { beginOpenRouter, connect } from "@arocomputer/ai"
+import { connect } from "@arocomputer/ai"
+import * as openrouter from "@arocomputer/ai/openrouter"
 
 export async function authorize(
   redirect: (url: string) => Promise<string>,
   model: string,
 ) {
-  const attempt = beginOpenRouter({
+  const attempt = openrouter.begin({
     callbackURL: "https://example.com/auth/openrouter",
     label: "Preview",
   })
   const key = await attempt.finish(await redirect(attempt.url))
-  return connect({ provider: "openrouter", apiKey: key, model })
+  return connect(`openrouter/${model}`, { key })
 }
 ```
 
