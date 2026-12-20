@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseChangelog } from "../app/[product]/changelog/releases.ts";
+import {
+  inline,
+  label,
+  parseChangelog,
+} from "../app/[product]/changelog/releases.ts";
 import { rss } from "../app/[product]/changelog.xml/feed.ts";
 
 for (const product of ["ask", "ai", "diffuse"])
@@ -12,18 +16,67 @@ for (const product of ["ask", "ai", "diffuse"])
     assert.ok(releases.some((release) => release.date));
   });
 
-test("two clients' sections, kept apart in the file, run by date with the unreleased on top", () => {
+test("two clients' sections, kept apart in the file, run by date", () => {
   const entry = (heading) => `## ${heading}\n\nTitle\n### New\n- One.\n`;
   const releases = parseChangelog(
     entry("go/v0.1.1 · 2027-01-04") +
-      entry("ts/Unreleased") +
       entry("ts/v0.1.2 · 2027-01-09") +
       entry("ts/v0.1.1 · 2027-01-04"),
   );
   assert.deepEqual(
     releases.map((release) => release.version),
-    ["ts/Next", "ts/v0.1.2", "go/v0.1.1", "ts/v0.1.1"],
+    ["ts/v0.1.2", "go/v0.1.1", "ts/v0.1.1"],
   );
+});
+
+test("releases of the same day run from the highest version down", () => {
+  const entry = (tag) => `## ${tag} · 2027-01-04\n\nTitle\n### New\n- One.\n`;
+  const releases = parseChangelog(
+    [
+      "go/v0.1.2",
+      "go/v0.1.1",
+      "ts/v0.1.10",
+      "ts/v0.1.2",
+      "ts/v0.1.1-rc.1",
+      "ts/v0.1.1",
+    ]
+      .map(entry)
+      .join(""),
+  );
+  assert.deepEqual(
+    releases.map((release) => release.version),
+    [
+      "ts/v0.1.10",
+      "go/v0.1.2",
+      "ts/v0.1.2",
+      "go/v0.1.1",
+      "ts/v0.1.1",
+      "ts/v0.1.1-rc.1",
+    ],
+  );
+});
+
+test("bold text and code inside a link keep their markup, and the words stand alone", () => {
+  const text = "**Breaking:** use [`effort`](https://example.org/) now";
+  assert.deepEqual(inline(text), [
+    { text: "Breaking:", href: undefined, parts: [{ text: "Breaking:" }] },
+    { text: " use " },
+    {
+      text: "effort",
+      href: "https://example.org/",
+      parts: [{ text: "effort", code: true }],
+    },
+    { text: " now" },
+  ]);
+  assert.equal(label(text), "Breaking: use effort now");
+});
+
+test("Markdown the changelog can't show stops the sync", () => {
+  const entry = (text) =>
+    `## v0.1.0 · 2027-01-04\n\nTitle\n### New\n- ${text}\n`;
+  for (const text of ["An *aside*.", "**Unclosed.", "An `unclosed tick."])
+    assert.throws(() => parseChangelog(entry(text)), /can't show/);
+  assert.ok(parseChangelog(entry("Globs like `**/*.ts` work.")));
 });
 
 test("a client's release keeps its tag, so two clients can share a number", () => {
@@ -40,33 +93,18 @@ test("a client's release keeps its tag, so two clients can share a number", () =
   assert.throws(() => parseChangelog(entry("rust/v0.1.0")), /Unexpected/);
 });
 
-test("each client keeps its own unreleased section", () => {
-  const releases = parseChangelog(
-    "## go/Unreleased\n\nGo next\n### New\n- One\n\n## ts/Unreleased\n\n" +
-      "## Unreleased\n\nShared\n### Fixed\n- Two\n",
-  );
-  assert.deepEqual(
-    releases.map(({ version, client, date }) => [version, client, date]),
-    [
-      ["go/Next", "go", undefined],
-      ["Next", undefined, undefined],
-    ],
-  );
-});
-
 test("a list other than New, Improved or Fixed fails instead of vanishing", () => {
   const source =
     "## v0.1.0 · 2027-01-04\n\nTitle\n\n### Changed\n\n- Something.\n";
   assert.throws(() => parseChangelog(source), /unknown list/);
 });
 
-test("release feeds skip drafts and keep the version permalink across edits", () => {
+test("release feeds link each version and escape its notes", () => {
   const url = "https://aro.computer/ai/changelog";
   const releases = parseChangelog(
-    "## Unreleased\n\nDraft\n### New\n- Later\n\n## v0.1.0 · 2026-12-17\n\nA & B\n### New\n- Read [guide](https://example.org/?x=1&y=2) or `<tag>`.",
+    "## v0.1.0 · 2026-12-17\n\nA & B\n### New\n- Read [guide](https://example.org/?x=1&y=2) or `<tag>`.",
   );
   const feed = rss({ name: "Ai", url, feed: url + ".xml", releases });
-  assert.doesNotMatch(feed, /Draft|Later|Unreleased/);
   assert.ok(feed.includes(`<guid isPermaLink="true">${url}#v0.1.0</guid>`));
   assert.match(feed, /A &amp; B/);
   assert.match(feed, /&amp;lt;tag&amp;gt;/);

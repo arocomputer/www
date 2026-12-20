@@ -87,9 +87,9 @@ export default function AskPage() {
         <p>
           With <code>wait</code>, <code>start</code> can return the first answer
           while the other tasks keep running. Your agent uses{" "}
-          <code>collect</code>
-          to pick up the remaining answers. Each subagent saves its progress
-          after every step, so one stopped partway picks up where it left off.
+          <code>collect</code> to pick up the remaining answers. Each subagent
+          saves its progress after every step, so one stopped partway picks up
+          where it left off.
         </p>
       </section>
 

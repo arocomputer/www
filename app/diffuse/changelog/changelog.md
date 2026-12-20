@@ -13,28 +13,6 @@ The section becomes the GitHub release's notes, and aro.computer/diffuse/changel
 each heading's colour, so keep to this shape.
 -->
 
-## Unreleased
-
-Shorter follow-up reviews
-
-### New
-
-- Review with Claude Code and the account it's signed in to. Run `diffuse login claude`. It works
-  for reviews you start yourself, and Claude can use only Diffuse's review tools.
-
-### Improved
-
-- Reviews no longer need Bun. Git is the only other program to install, and a review starts without
-  launching a second one.
-- Reviews now have ten minutes to finish by default instead of five, for models that think longer.
-  Change it with `diffuse settings`.
-- Follow-up reviews on GitHub list each earlier finding once with its location. They explain only the ones that aren't fixed.
-
-### Fixed
-
-- Gemini gets its own reasoning signatures back with each tool result, so it can continue its earlier
-  thinking instead of starting over.
-
 ## v0.1.0 · 2026-12-19
 
 The first release

@@ -15,6 +15,13 @@ test("search opens, finds a guide and goes to it from the keyboard", async ({
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
+test("search text leaves out the lines that rule tables", async ({
+  request,
+}) => {
+  const index = await request.get("/ask/docs/search");
+  expect(await index.text()).not.toContain("--- ---");
+});
+
 test("Escape closes search", async ({ page }) => {
   await page.goto("/ask/docs/what-is-ask", { waitUntil: "networkidle" });
   await page.keyboard.press("Control+k");

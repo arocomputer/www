@@ -113,6 +113,26 @@ test("a changelog link to a guide becomes its full URL on aro.computer", () => {
   );
 });
 
+test("unreleased changes stay out of the site, whichever client they're for", () => {
+  const draft = (name) =>
+    `## ${name}\n\nDraft\n\n### New\n\n- [Later](gone.md).\n\n`;
+  const { files, problems } = guide("first", {
+    files: {
+      "CHANGELOG.md":
+        "# Releases\n\n" +
+        draft("Unreleased") +
+        draft("go/Unreleased") +
+        CHANGELOG +
+        "\n## ts/Unreleased\n",
+    },
+  });
+  assert.deepEqual(problems, []);
+  assert.equal(
+    files.get("app/ask/changelog/changelog.md"),
+    "# Releases\n\n" + CHANGELOG + "\n",
+  );
+});
+
 test("a guide the README links but the product lacks stops the sync", () => {
   const { problems } = guide("first", {
     readme: "[First](first.md) [Gone](gone.md)",

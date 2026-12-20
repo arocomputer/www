@@ -74,7 +74,10 @@ export const readGuide = cache(
           t.type === "list",
       );
       const text = [...prose, ...tokens.filter((t) => !prose.includes(t))]
-        .map((token) => token.raw)
+        .map((token) =>
+          // A table's second row only draws the line under its headings.
+          token.type === "table" ? token.raw.replace(/\n.*/, "") : token.raw,
+        )
         .join(" ")
         .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
         .replace(/```\w*|[`*|>]/g, "")

@@ -13,7 +13,9 @@ import { raw } from "./github";
  * for the page to colour and show with a copy button
  * (components/example.tsx); everything between them comes back as HTML.
  * Front matter (the `---` block of settings atop a skill or a page) comes
- * first, as a table of its keys and values, as GitHub shows it.
+ * first, as a table of its keys and values, as GitHub shows it. Two more
+ * things work as they do there: a heading used twice gets a numbered id
+ * (`new`, `new-1`), and a quote marked `[!NOTE]` is titled "Note".
  */
 const ALLOWED: Record<string, string[]> = Object.fromEntries([
   ...["p", "div", "h1", "h2", "h3", "h4"].map((t) => [t, ["align"]]),
@@ -103,9 +105,21 @@ export function markdown(
         return `<${name}${attributes}${name === "img" ? ' loading="lazy"' : ""}>`;
       });
   renderer.html = ({ text }) => clean(text);
+  const used = new Map<string, number>();
   renderer.heading = function ({ tokens, depth, text }) {
-    const id = anchor(text);
+    const name = anchor(text);
+    const times = used.get(name) ?? 0;
+    used.set(name, times + 1);
+    const id = times ? `${name}-${times}` : name;
     return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>`;
+  };
+  renderer.blockquote = function ({ tokens, text }) {
+    const body = this.parser.parse(tokens);
+    const kind = ALERT.exec(text)?.[1];
+    if (!kind) return `<blockquote>${body}</blockquote>`;
+    const title = kind[0] + kind.slice(1).toLowerCase();
+    const rest = body.replace(`[!${kind}]`, "").replace(/<p>\s*<\/p>/, "");
+    return `<blockquote data-alert><p>${title}</p>${rest}</blockquote>`;
   };
   renderer.link = function ({ href: link, title, tokens }) {
     const target = point(link, false);
@@ -142,6 +156,7 @@ export function markdown(
   return parts;
 }
 
+const ALERT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\n|$)/;
 const FRONT = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/;
 
 function settings(yaml: string, escape: (text: string) => string) {

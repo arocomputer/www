@@ -11,17 +11,17 @@ const SOURCE = `import { connect } from "@arocomputer/ai"
 import { styleText } from "node:util"
 import { models } from "./models"
 
-const ai = connect(models.openai)
+const ai = connect(...models.openai)
 const chevron = styleText("yellow", "›")
 const text = prompt(chevron)
 if (!text) process.exit()
 
 const out = process.stdout
 out.write(styleText("gray", "  ● "))
-await ai.complete({
+const stream = ai.stream({
   messages: [{ role: "user", text }],
-  onText: t => out.write(t),
 })
+for await (const t of stream) out.write(t)
 console.log()`;
 
 const COMMAND = "bun run chat.ts";
@@ -86,7 +86,7 @@ const SWITCH = SCRIPT.findIndex((cue) => cue.action === "replace");
 
 function highlight(line: string) {
   return line
-    .split(/("[^"]*"?|\b(?:import|from|await|const|if)\b)/)
+    .split(/("[^"]*"?|\b(?:import|from|for|await|of|const|if)\b)/)
     .map((token, index) => {
       if (index % 2 === 0) return token;
       return token.startsWith('"') ? (
@@ -164,7 +164,7 @@ export function Editor() {
                 >
                   {edited ? (
                     <>
-                      <span>const</span> ai = connect(models.
+                      <span>const</span> ai = connect(...models.
                       {action === "select" ? (
                         <mark data-aim>{provider}</mark>
                       ) : (

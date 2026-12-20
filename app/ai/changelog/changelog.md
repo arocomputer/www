@@ -1,7 +1,5 @@
 # Ai releases
 
-## go/Unreleased
-
 ## go/v0.1.2 · 2026-12-20
 
 Test your AI app without a model
@@ -62,8 +60,6 @@ as the TypeScript client does.
 ### Improved
 
 - Go applications no longer need the Node bridge example. It remains for Rust.
-
-## ts/Unreleased
 
 ## ts/v0.1.2 · 2026-12-20
 

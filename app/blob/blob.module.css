@@ -777,6 +777,15 @@
   color: var(--faint);
 }
 
+.markdown blockquote[data-alert] {
+  color: inherit;
+}
+
+.markdown blockquote[data-alert] > p:first-child {
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
 .markdown hr {
   margin: 28px 0;
   border: 0;
