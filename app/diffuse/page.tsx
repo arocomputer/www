@@ -89,7 +89,7 @@ export default function DiffusePage() {
 
       <footer className={styles.close}>
         <p>
-          Diffuse runs on macOS and Linux, and needs Git and Bun.{" "}
+          Diffuse runs on macOS and Linux, and needs Git.{" "}
           <Link href="/diffuse/docs/what-is-diffuse">
             <Book />
             Documentation
