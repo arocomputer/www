@@ -5,12 +5,13 @@ import { parseChangelog } from "../app/[product]/changelog/releases.ts";
 import { rss } from "../app/[product]/changelog.xml/feed.ts";
 
 for (const product of ["ask", "ai", "diffuse"])
-  test(`${product} runs newest first, only the top undated`, () => {
+  test(`${product} runs newest first, the undated ones on top`, () => {
     const releases = parseChangelog(
       readFileSync(`app/${product}/changelog/changelog.md`, "utf8"),
     );
     assert.ok(releases.length);
-    assert.ok(releases.slice(1).every((release) => release.date));
+    const released = releases.findIndex((release) => release.date);
+    assert.ok(releases.slice(released).every((release) => release.date));
     const dates = releases.filter((r) => r.date).map((r) => r.date);
     assert.deepEqual(dates, [...dates].sort().reverse());
   });
@@ -27,6 +28,20 @@ test("a client's release keeps its tag, so two clients can share a number", () =
   );
   assert.equal(parseChangelog(entry("v0.1.0"))[0].client, undefined);
   assert.throws(() => parseChangelog(entry("rust/v0.1.0")), /Unexpected/);
+});
+
+test("each client keeps its own unreleased section", () => {
+  const releases = parseChangelog(
+    "## go/Unreleased\n\nGo next\n### New\n- One\n\n## ts/Unreleased\n\n" +
+      "## Unreleased\n\nShared\n### Fixed\n- Two\n",
+  );
+  assert.deepEqual(
+    releases.map(({ version, client, date }) => [version, client, date]),
+    [
+      ["go/Next", "go", undefined],
+      ["Next", undefined, undefined],
+    ],
+  );
 });
 
 test("a list other than New, Improved or Fixed fails instead of vanishing", () => {
