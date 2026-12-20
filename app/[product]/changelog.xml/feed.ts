@@ -4,6 +4,7 @@ import {
   KINDS,
   label,
   number,
+  type Part,
   type Release,
 } from "../changelog/releases.ts";
 
@@ -16,17 +17,19 @@ function escape(text: string) {
     .replaceAll('"', "&quot;");
 }
 
-function html(text: string) {
-  return inline(text)
-    .map((part) => {
-      const value = escape(part.text);
-      if (part.href) return `<a href="${escape(part.href)}">${value}</a>`;
-      return part.code ? `<code>${value}</code>` : value;
+function html(parts: Part[]): string {
+  return parts
+    .map(({ text, code, href, parts: inside }) => {
+      if (code) return `<code>${escape(text)}</code>`;
+      if (!inside) return escape(text);
+      return href
+        ? `<a href="${escape(href)}">${html(inside)}</a>`
+        : `<strong>${html(inside)}</strong>`;
     })
     .join("");
 }
 
-/** Publish dated releases only. Corrections keep the same permalink and GUID. */
+/** Corrections keep the same permalink and GUID. */
 export function rss({
   name,
   url,
@@ -40,18 +43,17 @@ export function rss({
 }) {
   const items = releases
     .map(({ version, client, date, title, summary, changes }) => {
-      if (!date) return "";
       const lang = CLIENTS.find((c) => c.client === client);
       const named = [name, lang?.label, number(version)].filter(Boolean);
       const link = escape(url + "#" + version);
       const body = KINDS.map(({ kind, label }) => {
         const entries = changes
           .filter((c) => c.kind === kind)
-          .map((c) => `<li>${html(c.text)}</li>`)
+          .map((c) => `<li>${html(inline(c.text))}</li>`)
           .join("");
         return entries ? `<h3>${label}</h3><ul>${entries}</ul>` : "";
       }).join("");
-      const intro = summary ? `<p>${html(summary)}</p>` : "";
+      const intro = summary ? `<p>${html(inline(summary))}</p>` : "";
       return `<item>
 <title>${escape(named.join(" ") + " — " + label(title))}</title>
 <link>${link}</link>

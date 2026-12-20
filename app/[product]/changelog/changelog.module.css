@@ -77,12 +77,6 @@
   background: var(--accent);
   box-shadow: 0 0 0 4px var(--bg);
 }
-.pending .meta::before {
-  background: var(--bg);
-  box-shadow:
-    inset 0 0 0 1px var(--accent),
-    0 0 0 4px var(--bg);
-}
 .meta::after {
   content: "";
   grid-column: 3;
@@ -130,6 +124,10 @@
 .entries {
   overflow-wrap: anywhere;
 }
+.entries strong {
+  color: var(--ink);
+  font-weight: inherit;
+}
 .entries h2 {
   font-size: 20px;
   line-height: 28px;
@@ -143,6 +141,87 @@
 }
 .entries :is(h2, h3) {
   scroll-margin-top: 48px;
+}
+/* Names run through every note here, so code is set apart by its type alone. */
+.entries code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--ink) 80%, var(--bg));
+}
+.entries a code {
+  color: inherit;
+}
+.entries details {
+  margin-top: 18px;
+  interpolate-size: allow-keywords;
+}
+.entries details + details {
+  margin-top: 6px;
+}
+.entries summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+}
+.entries summary::-webkit-details-marker {
+  display: none;
+}
+.entries summary h3 {
+  margin: 0;
+}
+.count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.entries summary svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--faint);
+  transition:
+    rotate var(--glide),
+    color var(--quick);
+}
+.entries summary:hover svg {
+  color: var(--ink);
+}
+.entries details[open] > summary svg {
+  rotate: 90deg;
+}
+.entries details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--glide),
+    opacity var(--glide),
+    content-visibility var(--glide) allow-discrete;
+}
+.entries details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entries summary svg,
+  .entries details::details-content {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .entries summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 .entries p + p {
   margin-top: 16px;

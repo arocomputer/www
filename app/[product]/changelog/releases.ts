@@ -10,15 +10,12 @@ export const CLIENTS: { client: Client; label: string }[] = [
 ];
 
 export type Release = {
-  /**
-   * The git tag, such as v0.1.0 or go/v0.1.0. An Unreleased section is "Next",
-   * or "go/Next" when it is one client's ("## go/Unreleased").
-   */
+  /** The git tag, such as v0.1.0 or go/v0.1.0. */
   version: string;
   /** The client a tag like go/v0.1.0 releases; none when the release is the whole product. */
   client?: Client;
-  /** ISO date, as CHANGELOG.md gives it; none while in development. */
-  date?: string;
+  /** ISO date, as CHANGELOG.md gives it. */
+  date: string;
   title: string;
   summary?: string;
   changes: { kind: Kind; text: string }[];
@@ -37,12 +34,12 @@ const HEADINGS: Record<string, Kind> = {
 };
 
 /**
- * The releases in a product's CHANGELOG.md: unreleased sections first, then
- * the releases, newest first. A product with two clients keeps each client's
- * sections together in the file, so the order here is by date and the file's
- * only between releases of the same day. An empty Unreleased section is left
- * out. Anything off the shape throws, so a sync that would drop or misfile a
- * change fails its checks instead.
+ * The releases in a product's changelog as scripts/sync.mjs publishes it,
+ * without its Unreleased sections, newest first. Releases of the same day run
+ * from the highest version down, whichever client they're for, and keep the
+ * file's order when two clients share a version. Anything off the shape
+ * throws, including Markdown that `inline` can't show, so a sync that would
+ * drop, misfile or garble a change fails its checks instead.
  */
 export function parseChangelog(source: string): Release[] {
   const sections = source
@@ -51,28 +48,21 @@ export function parseChangelog(source: string): Release[] {
     .split(/^## /m)
     .slice(1);
   const seen = new Set<string>();
-  const releases = sections.flatMap((section): Release[] => {
+  const releases = sections.map((section): Release => {
     const [heading, ...rest] = section.split("\n");
     const body = rest.join("\n").trim();
-    const next = heading.trim().match(/^(?:(ts|go)\/)?Unreleased$/);
-    let client = next?.[1] as Client | undefined;
-    let version = client ? `${client}/Next` : "Next";
-    let date: string | undefined;
-    if (!next) {
-      const tag = heading.match(
-        /^((?:(ts|go)\/)?v\d+\.\d+\.\d+(?:-rc\.\d+)?) · (\d{4}-\d{2}-\d{2})$/,
-      );
-      if (!tag) throw new Error(`Unexpected changelog heading: ## ${heading}`);
-      version = tag[1];
-      client = tag[2] as Client | undefined;
-      date = tag[3];
-      const day = Date.parse(date);
-      if (
-        !Number.isFinite(day) ||
-        new Date(day).toISOString().slice(0, 10) !== date
-      )
-        throw new Error(`${version}: invalid release date ${date}`);
-    } else if (!body) return [];
+    const tag = heading.match(
+      /^((?:(ts|go)\/)?v\d+\.\d+\.\d+(?:-rc\.\d+)?) · (\d{4}-\d{2}-\d{2})$/,
+    );
+    if (!tag) throw new Error(`Unexpected changelog heading: ## ${heading}`);
+    const [, version, , date] = tag;
+    const client = tag[2] as Client | undefined;
+    const day = Date.parse(date);
+    if (
+      !Number.isFinite(day) ||
+      new Date(day).toISOString().slice(0, 10) !== date
+    )
+      throw new Error(`${version}: invalid release date ${date}`);
 
     if (seen.has(version)) throw new Error(`Duplicate release: ${version}`);
     seen.add(version);
@@ -92,25 +82,38 @@ export function parseChangelog(source: string): Release[] {
       }
       return items.map((text) => ({ kind, text }));
     });
-    const text = [title, ...summary, ...changes.map((c) => c.text)].join(" ");
+    const texts = [title, summary.join(" "), ...changes.map((c) => c.text)];
+    for (const text of texts) {
+      const stray = leftover(inline(text));
+      if (stray)
+        throw new Error(`${version}: Markdown the site can't show: ${stray}`);
+    }
+    const text = texts.join(" ");
     for (const [, href] of text.matchAll(/\]\(([^)]+)\)/g))
       if (!href.startsWith("https://"))
         throw new Error(`${version}: link to a full https:// URL: ${href}`);
     if (!title || !changes.length)
       throw new Error(`${version}: needs a title and at least one change`);
-    return [
-      {
-        version,
-        client,
-        date,
-        title: title.trim(),
-        summary: summary.join(" ").replace(/\s+/g, " ").trim() || undefined,
-        changes,
-      },
-    ];
+    return {
+      version,
+      client,
+      date,
+      title: title.trim(),
+      summary: summary.join(" ").replace(/\s+/g, " ").trim() || undefined,
+      changes,
+    };
   });
-  // An undated section sorts above every date; Array.prototype.sort is stable.
-  return releases.sort((a, b) => (b.date ?? "9").localeCompare(a.date ?? "9"));
+  return releases.sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) ||
+      rank(b.version).localeCompare(rank(a.version), "en", { numeric: true }),
+  );
+}
+
+/** A version as text that sorts in release order: v0.2.0 comes after v0.2.0-rc.1. */
+function rank(version: string) {
+  const own = number(version);
+  return own.includes("-") ? own : `${own}-z`;
 }
 
 /** A release's version number without its client: v0.1.0 for go/v0.1.0. */
@@ -118,15 +121,45 @@ export function number(version: string): string {
   return version.slice(version.indexOf("/") + 1);
 }
 
+/**
+ * A run of a line: plain text, code, or a link or bold text, whose `parts` are
+ * what's inside it. `text` is always the words alone, without markup.
+ */
+export type Part = {
+  text: string;
+  code?: boolean;
+  href?: string;
+  parts?: Part[];
+};
+
 /** Inline markup supported by the product changelogs, without accepting raw HTML. */
-export function inline(text: string) {
-  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part) => {
-    const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/);
-    if (link) return { text: link[1], href: link[2] };
-    if (part.startsWith("`") && part.endsWith("`"))
-      return { text: part.slice(1, -1), code: true };
-    return { text: part };
-  });
+export function inline(text: string): Part[] {
+  return text
+    .split(/(`[^`]+`|\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/)
+    .filter(Boolean)
+    .map((part) => {
+      const code = part.match(/^`([^`]+)`$/);
+      if (code) return { text: code[1], code: true };
+      const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/);
+      const inside = link?.[1] ?? part.match(/^\*\*(.+)\*\*$/)?.[1];
+      if (!inside) return { text: part };
+      return { text: label(inside), href: link?.[2], parts: inline(inside) };
+    });
+}
+
+/** The first plain text still holding Markdown, which a reader would see as typed. */
+function leftover(parts: Part[]): string | undefined {
+  for (const { text, code, parts: inside } of parts) {
+    const stray = inside
+      ? leftover(inside)
+      : !code && /[*`]|\]\(/.test(text) && text;
+    if (stray) return stray;
+  }
+}
+
+/** Whether a change opens with a bold "Breaking:", so a reader must see it before upgrading. */
+export function breaking(text: string) {
+  return text.startsWith("**Breaking:**");
 }
 
 /** A heading links to its own section. Keep its label free of Markdown. */

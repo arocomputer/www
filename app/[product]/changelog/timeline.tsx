@@ -1,10 +1,12 @@
 "use client";
 
+import { Chevron } from "@/app/assets/icons/chevron";
 import { WebLink } from "@/components/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { glide } from "@/utils/glide";
 import headings from "@/components/headings.module.css";
 import {
+  breaking,
   CLIENTS,
   inline,
   KINDS,
@@ -12,6 +14,7 @@ import {
   number,
   type Client,
   type Kind,
+  type Part,
   type Release,
 } from "./releases";
 import styles from "./changelog.module.css";
@@ -23,18 +26,27 @@ const dates = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-function Inline({ text }: { text: string }) {
-  return inline(text).map((part, i) =>
-    part.code ? (
-      <code key={i}>{part.text}</code>
-    ) : part.href ? (
-      <WebLink key={i} href={part.href}>
-        {part.text}
+function Inline({ parts }: { parts: Part[] }) {
+  return parts.map(({ text, code, href, parts: inside }, i) => {
+    if (code) return <code key={i}>{text}</code>;
+    if (!inside) return text;
+    const content = <Inline parts={inside} />;
+    return href ? (
+      <WebLink key={i} href={href}>
+        {content}
       </WebLink>
     ) : (
-      part.text
-    ),
-  );
+      <strong key={i}>{content}</strong>
+    );
+  });
+}
+
+function Notes({ notes }: { notes: Release["changes"] }) {
+  return notes.map((note, i) => (
+    <p key={i}>
+      <Inline parts={inline(note.text)} />
+    </p>
+  ));
 }
 
 type Option = { value: string; label: string; long?: string; off?: boolean };
@@ -90,6 +102,11 @@ function Options({
  * Keep filter URLs shareable without including unavailable categories. A
  * product that releases its clients separately also gets a filter by client,
  * and each of those releases carries its client's name and colour.
+ *
+ * A release opens on what's new. Its improvements and fixes fold behind their
+ * counts, except breaking changes, which always show, under the summary. A
+ * release with nothing new has nothing to fold behind, so it shows everything.
+ * Picking a filter, or following a link to a folded list, opens it.
  */
 export function Timeline({
   product,
@@ -141,8 +158,11 @@ export function Timeline({
       setShown(named(kinds, "show") as Kind | "all");
       setClient(named(clients, "client") as Client | "all");
       const heading = document.getElementById(location.hash.slice(1));
-      if (heading && entries.current?.contains(heading))
+      if (heading && entries.current?.contains(heading)) {
         heading.dataset.arrived = "";
+        const fold = heading.closest("details");
+        if (fold) fold.open = true;
+      }
     };
     restore();
     window.addEventListener("popstate", restore);
@@ -260,44 +280,25 @@ export function Timeline({
         }
       >
         {visible.map(({ version, client, date, title, summary, changes }) => (
-          <section
-            key={version}
-            className={date ? undefined : styles.pending}
-            data-client={client}
-          >
+          <section key={version} data-client={client}>
             <div className={styles.meta}>
-              {date ? (
-                <>
-                  <WebLink
-                    className={styles.version}
-                    href={
-                      inline(title).find((part) => part.href)?.href ??
-                      `${github}/tag/${encodeURIComponent(version)}`
-                    }
-                  >
-                    {number(version)}
-                    <svg viewBox="0 0 16 16" aria-hidden>
-                      <path d="M4 12 12 4M5 4h7v7" />
-                    </svg>
-                  </WebLink>
-                  <time dateTime={date}>{dates.format(new Date(date))}</time>
-                  {client && (
-                    <span className={styles.client}>
-                      {CLIENTS.find((c) => c.client === client)?.label}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <a className={styles.version} href={`#${version}`}>
-                    Unreleased
-                  </a>
-                  {client && (
-                    <span className={styles.client}>
-                      {CLIENTS.find((c) => c.client === client)?.label}
-                    </span>
-                  )}
-                </>
+              <WebLink
+                className={styles.version}
+                href={
+                  inline(title).find((part) => part.href)?.href ??
+                  `${github}/tag/${encodeURIComponent(version)}`
+                }
+              >
+                {number(version)}
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M4 12 12 4M5 4h7v7" />
+                </svg>
+              </WebLink>
+              <time dateTime={date}>{dates.format(new Date(date))}</time>
+              {client && (
+                <span className={styles.client}>
+                  {CLIENTS.find((c) => c.client === client)?.label}
+                </span>
               )}
             </div>
             <h2 id={version}>
@@ -305,24 +306,37 @@ export function Timeline({
             </h2>
             {summary && shown === "all" && (
               <p>
-                <Inline text={summary} />
+                <Inline parts={inline(summary)} />
               </p>
             )}
+            {shown === "all" && (
+              <Notes notes={changes.filter((c) => breaking(c.text))} />
+            )}
             {KINDS.map(({ kind, label }) => {
-              const notes = changes.filter((c) => c.kind === kind);
+              const notes = changes.filter(
+                (c) =>
+                  c.kind === kind && (shown !== "all" || !breaking(c.text)),
+              );
               if (!notes.length || (shown !== "all" && kind !== shown))
                 return null;
               const id = `${version}-${kind}`;
+              if (kind !== "new" && changes.some((c) => c.kind === "new"))
+                return (
+                  <details key={kind} open={kind === shown}>
+                    <summary>
+                      <h3 id={id}>{label}</h3>
+                      <span className={styles.count}>{notes.length}</span>
+                      <Chevron />
+                    </summary>
+                    <Notes notes={notes} />
+                  </details>
+                );
               return (
                 <div key={kind}>
                   <h3 id={id}>
                     <a href={`#${id}`}>{label}</a>
                   </h3>
-                  {notes.map((note, i) => (
-                    <p key={i}>
-                      <Inline text={note.text} />
-                    </p>
-                  ))}
+                  <Notes notes={notes} />
                 </div>
               );
             })}

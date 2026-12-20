@@ -9,8 +9,9 @@
  * - docs/README.md links each public guide (`name.md`) in reading order. A
  *   `## ` heading there starts a group in the contents at the next guide.
  * - Each guide's first line, `# Title`, is its title.
- * - CHANGELOG.md must match the format
- *   read by parseChangelog in app/[product]/changelog/releases.ts.
+ * - CHANGELOG.md's releases must match the format
+ *   read by parseChangelog in app/[product]/changelog/releases.ts. Its
+ *   Unreleased sections stay in the product's repository until they ship.
  *
  * Links are rewritten as they're copied. A link to a published guide stays
  * `name.md#section` (the docs page turns it into the guide's URL) and the
@@ -84,6 +85,15 @@ export function contents(readme) {
 /** A line with its inline code blanked, so links inside code are left alone. */
 function outsideCode(line) {
   return line.replace(/(`+)[\s\S]*?\1/g, (code) => " ".repeat(code.length));
+}
+
+/** A changelog without its `## Unreleased` sections, including a client's own (`## go/Unreleased`). */
+export function released(changelog) {
+  return changelog
+    .replaceAll("\r\n", "\n")
+    .split(/^(?=## )/m)
+    .filter((section) => !/^## (?:\w+\/)?Unreleased\s*(?:\n|$)/.test(section))
+    .join("");
 }
 
 /**
@@ -184,7 +194,7 @@ export function publish(product, source) {
     JSON.stringify(guides, null, 2) + "\n",
   );
 
-  const changelog = rewrite(read("CHANGELOG.md"), (href) =>
+  const changelog = rewrite(released(read("CHANGELOG.md")), (href) =>
     resolve(
       href,
       "CHANGELOG.md",
