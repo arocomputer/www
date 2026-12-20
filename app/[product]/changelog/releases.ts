@@ -10,7 +10,10 @@ export const CLIENTS: { client: Client; label: string }[] = [
 ];
 
 export type Release = {
-  /** The git tag, such as v0.1.0 or go/v0.1.0, or "Next" for the Unreleased section. */
+  /**
+   * The git tag, such as v0.1.0 or go/v0.1.0. An Unreleased section is "Next",
+   * or "go/Next" when it is one client's ("## go/Unreleased").
+   */
   version: string;
   /** The client a tag like go/v0.1.0 releases; none when the release is the whole product. */
   client?: Client;
@@ -48,10 +51,11 @@ export function parseChangelog(source: string): Release[] {
   return sections.flatMap((section) => {
     const [heading, ...rest] = section.split("\n");
     const body = rest.join("\n").trim();
-    let version = "Next";
-    let client: Client | undefined;
+    const next = heading.trim().match(/^(?:(ts|go)\/)?Unreleased$/);
+    let client = next?.[1] as Client | undefined;
+    let version = client ? `${client}/Next` : "Next";
     let date: string | undefined;
-    if (heading.trim() !== "Unreleased") {
+    if (!next) {
       const tag = heading.match(
         /^((?:(ts|go)\/)?v\d+\.\d+\.\d+(?:-rc\.\d+)?) · (\d{4}-\d{2}-\d{2})$/,
       );

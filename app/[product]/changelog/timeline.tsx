@@ -288,9 +288,16 @@ export function Timeline({
                   )}
                 </>
               ) : (
-                <a className={styles.version} href="#Next">
-                  Unreleased
-                </a>
+                <>
+                  <a className={styles.version} href={`#${version}`}>
+                    Unreleased
+                  </a>
+                  {client && (
+                    <span className={styles.client}>
+                      {CLIENTS.find((c) => c.client === client)?.label}
+                    </span>
+                  )}
+                </>
               )}
             </div>
             <h2 id={version}>
