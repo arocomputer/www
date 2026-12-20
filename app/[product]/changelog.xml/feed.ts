@@ -42,7 +42,7 @@ export function rss({
   releases: Release[];
 }) {
   const items = releases
-    .map(({ version, client, date, title, summary, changes }) => {
+    .map(({ version, client, date, title, summary, highlights, changes }) => {
       const lang = CLIENTS.find((c) => c.client === client);
       const named = [name, lang?.label, number(version)].filter(Boolean);
       const link = escape(url + "#" + version);
@@ -53,7 +53,14 @@ export function rss({
           .join("");
         return entries ? `<h3>${label}</h3><ul>${entries}</ul>` : "";
       }).join("");
-      const intro = summary ? `<p>${html(inline(summary))}</p>` : "";
+      const intro =
+        (summary ? `<p>${html(inline(summary))}</p>` : "") +
+        highlights
+          .map(
+            ({ title, text }) =>
+              `<h3>${html(inline(title))}</h3><p>${html(inline(text))}</p>`,
+          )
+          .join("");
       return `<item>
 <title>${escape(named.join(" ") + " — " + label(title))}</title>
 <link>${link}</link>

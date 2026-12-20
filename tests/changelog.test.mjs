@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  has,
   inline,
   label,
   parseChangelog,
@@ -69,6 +70,25 @@ test("bold text and code inside a link keep their markup, and the words stand al
     { text: " now" },
   ]);
   assert.equal(label(text), "Breaking: use effort now");
+});
+
+test("highlights are titled, count as new and reach the feed", () => {
+  const entry = (text) =>
+    `## v0.2.0 · 2027-01-04\n\nTitle\n### Highlights\n- ${text}\n### Fixed\n- One.\n`;
+  const releases = parseChangelog(entry("**Short title.** The `rest`."));
+  assert.deepEqual(releases[0].highlights, [
+    { title: "Short title", text: "The `rest`." },
+  ]);
+  assert.ok(has(releases[0], "new"));
+  assert.deepEqual(releases[0].changes, [{ kind: "fixed", text: "One." }]);
+  const url = "https://aro.computer/ai/changelog";
+  assert.match(
+    rss({ name: "Ai", url, feed: url + ".xml", releases }),
+    /h3&gt;Short title&lt;\/h3/,
+  );
+  // A breaking change here would lose the label readers scan for.
+  for (const text of ["Untitled.", "**Breaking:** you reconnect."])
+    assert.throws(() => parseChangelog(entry(text)), /start a highlight/);
 });
 
 test("Markdown the changelog can't show stops the sync", () => {
