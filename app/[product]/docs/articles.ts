@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { guidePath, collections, type Collection } from "@/utils/guides";
 import { isExternal } from "@/utils/site";
 import { anchor } from "@/utils/anchor";
+import { pair } from "./samples";
 
 /** Only registered products can resolve Markdown files or generate a search index. */
 export function collection(product: string) {
@@ -83,13 +84,15 @@ export const readGuide = cache(
         .replace(/```\w*|[`*|>]/g, "")
         .replace(/\s+/g, " ")
         .trim();
-      const blocks = tokens
-        .filter((t) => t.type !== "space")
-        .map((token) =>
-          token.type === "code"
-            ? { code: token.text as string }
-            : { html: markdown.parser([token]) },
-        );
+      const blocks = pair(
+        tokens
+          .filter((t) => t.type !== "space")
+          .map((token) =>
+            token.type === "code"
+              ? { code: token.text as string, lang: token.lang as string }
+              : { html: markdown.parser([token]) },
+          ),
+      );
       return { id, heading, text, blocks };
     });
   },

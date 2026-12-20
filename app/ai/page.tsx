@@ -19,7 +19,7 @@ import styles from "@/components/product.module.css";
 export const metadata: Metadata = {
   title: "Ai - The building blocks for AI",
   description:
-    "A TypeScript toolkit for streaming text, calling tools and getting structured answers from language models. Runs on Bun and Node.js.",
+    "A toolkit for streaming text, calling tools and getting structured answers from language models, in TypeScript and Go.",
 };
 
 const REPO = `${GITHUB_URL}/ai`;
@@ -40,10 +40,10 @@ export default function AiPage() {
           </Lockup>
         </h1>
         <p className={styles.lede}>
-          The building blocks for AI. A TypeScript toolkit for streaming text,
-          calling tools and getting structured answers from language models,
-          through OpenAI, Anthropic, Gemini, OpenRouter, Azure, Bedrock or a
-          server on your own machine.
+          The building blocks for AI. A toolkit in TypeScript and Go for
+          streaming text, calling tools and getting structured answers from
+          language models, through OpenAI, Anthropic, Gemini, OpenRouter, Azure,
+          Bedrock or a server on your own machine.
         </p>
       </header>
 
@@ -51,7 +51,8 @@ export default function AiPage() {
       <Install command="bun add @arocomputer/ai" />
       <p className={`${styles.note} ${styles.center}`}>
         Or install with{" "}
-        <Copyable command="npm install @arocomputer/ai">npm</Copyable>.
+        <Copyable command="npm install @arocomputer/ai">npm</Copyable>, or for{" "}
+        <Copyable command="go get aro.computer/ai">Go</Copyable>.
       </p>
 
       <section className={styles.idea}>
@@ -94,7 +95,7 @@ export default function AiPage() {
 
       <footer className={styles.close}>
         <p>
-          Ai runs on Bun and Node.js 24+ with no runtime dependencies.{" "}
+          Ai runs on Bun, Node.js 24+ and Go 1.27+ with no runtime dependencies.{" "}
           <Link href="/ai/docs/what-is-ai">
             <Book />
             Documentation

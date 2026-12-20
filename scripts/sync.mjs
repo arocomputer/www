@@ -9,6 +9,8 @@
  * - docs/README.md links each public guide (`name.md`) in reading order. A
  *   `## ` heading there starts a group in the contents at the next guide.
  * - Each guide's first line, `# Title`, is its title.
+ * - A `go` sample directly after a `ts` one shows as one sample with a switch
+ *   (app/[product]/docs/samples.ts).
  * - CHANGELOG.md's releases must match the format
  *   read by parseChangelog in app/[product]/changelog/releases.ts. Its
  *   Unreleased sections stay in the product's repository until they ship.
