@@ -11,9 +11,9 @@
  *   /NAME/FILE                 FILE from the latest release
  *
  * Every answer is a redirect to the product's GitHub repository (installers
- * from main, files from its releases), so nothing is stored here. That only
- * works for a public repository: a private one's release files can't be
- * fetched anonymously. Add a product to PRODUCTS.
+ * from its default branch, files from its releases), so nothing is stored
+ * here. That only works for a public repository: a private one's release files
+ * can't be fetched anonymously. Add a product to PRODUCTS.
  */
 
 /** Every product with an installer: its repository and the page that describes it. */
@@ -25,7 +25,7 @@ export const PRODUCTS: Record<string, { repo: string; page: string }> = {
   },
 };
 
-/** Files that come from the repository's main branch rather than a release. */
+/** Files that come from the repository's default branch rather than a release. */
 const INSTALLERS = new Set(["install.sh", "install.ps1", "uninstall.sh"]);
 
 /** A file or tag name: no slashes, and not a dot-only name. */
@@ -64,7 +64,7 @@ export function getResponse(request: Request): Response {
   if (rest.length === 0) return redirect(product.page);
   if (rest.length === 1 && INSTALLERS.has(first))
     return redirect(
-      `https://raw.githubusercontent.com/${product.repo}/main/${first}`,
+      `https://raw.githubusercontent.com/${product.repo}/HEAD/${first}`,
     );
   if (rest.length === 1 && first === "latest")
     return redirect(`${repo}/releases/latest`);
