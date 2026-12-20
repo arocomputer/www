@@ -88,10 +88,10 @@ once you trust the project.
 | ----------- | --------------------------------------------------------------------------- |
 | `isometric` | Draws a technical subject as an isometric line drawing, with its own kernel |
 | `decomment` | Cuts needless comments from the diff with a fresh reviewer                  |
-| `writings`  | Writes or rewrites prose with a human voice, then runs `unslop`             |
+| `writing`   | Writes or rewrites prose with a human voice, then runs `unslop`             |
 | `unslop`    | Cuts AI tells from any writing; from pstack, kept unchanged                 |
 
-`decomment`, `writings` and `unslop` are the same in every Aro repository,
+`decomment`, `writing` and `unslop` are the same in every Aro repository,
 apart from the last section of `decomment`: change them everywhere together.
 
 All run only when you ask: `/skill:name` in Pi,
