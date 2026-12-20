@@ -15,10 +15,15 @@
     "title": "Your first request"
   },
   {
+    "file": "providers",
+    "slug": "providers",
+    "title": "Connect a provider",
+    "group": "Using Ask"
+  },
+  {
     "file": "models",
     "slug": "models",
-    "title": "Models and providers",
-    "group": "Using Ask"
+    "title": "Models and providers"
   },
   {
     "file": "sessions",
