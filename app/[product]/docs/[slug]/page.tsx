@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/app/assets/icons/arrow";
 import { collections, guidePath } from "@/utils/guides";
 import { collection, readGuide } from "../articles";
+import { Samples } from "../components/samples";
 import Link from "next/link";
 import entrance from "@/components/entrance.module.css";
 import styles from "../docs.module.css";
@@ -45,6 +46,9 @@ export default async function GuidePage({ params }: Props) {
   const next = guides[index + 1];
   return (
     <main className={`${styles.article} ${headings.headings}`}>
+      <noscript>
+        <style>{"[data-sample][hidden] { display: block }"}</style>
+      </noscript>
       <article className={entrance.cascade}>
         <h1>{guide.title}</h1>
         {sections.map(({ heading, id, blocks }) => (
@@ -55,7 +59,9 @@ export default async function GuidePage({ params }: Props) {
               </h2>
             )}
             {blocks.map((block, i) =>
-              block.code !== undefined ? (
+              "samples" in block ? (
+                <Samples key={i} samples={block.samples} />
+              ) : "code" in block ? (
                 <Example key={i} code={block.code} />
               ) : (
                 <div key={i} dangerouslySetInnerHTML={{ __html: block.html }} />

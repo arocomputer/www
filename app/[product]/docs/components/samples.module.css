@@ -1,0 +1,46 @@
+/* The switch sits on the code's left edge, over the block it changes. Margins
+   stay inside, so the block's height is all that moves when it switches. */
+.samples {
+  display: flow-root;
+}
+.switch {
+  display: flex;
+  gap: 14px;
+  margin: 18px 0 -10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color var(--quick);
+}
+.switch button:hover,
+.switch button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.switch button:hover {
+  transition-duration: 0s;
+}
+.switch button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--docs-accent);
+  text-underline-offset: 5px;
+}
+@media (pointer: coarse) {
+  .switch {
+    gap: 0;
+    margin: 6px 0 -18px -12px;
+  }
+  .switch button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
