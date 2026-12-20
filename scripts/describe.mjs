@@ -98,9 +98,7 @@ function releases(before, after) {
   const old = new Map(read(before).map((r) => [r.version, JSON.stringify(r)]));
   return read(after)
     .filter((r) => old.get(r.version) !== JSON.stringify(r))
-    .map(
-      (r) => `${r.version === "Next" ? "Unreleased" : r.version}, ${r.title}`,
-    )
+    .map((r) => `${r.version.replace("Next", "Unreleased")}, ${r.title}`)
     .join("; ");
 }
 

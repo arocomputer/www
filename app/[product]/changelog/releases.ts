@@ -37,9 +37,12 @@ const HEADINGS: Record<string, Kind> = {
 };
 
 /**
- * The releases in a product's CHANGELOG.md, newest first, as the file lists them. An
- * empty Unreleased section is left out. Anything off the shape throws, so a
- * sync that would drop or misfile a change fails its checks instead.
+ * The releases in a product's CHANGELOG.md: unreleased sections first, then
+ * the releases, newest first. A product with two clients keeps each client's
+ * sections together in the file, so the order here is by date and the file's
+ * only between releases of the same day. An empty Unreleased section is left
+ * out. Anything off the shape throws, so a sync that would drop or misfile a
+ * change fails its checks instead.
  */
 export function parseChangelog(source: string): Release[] {
   const sections = source
@@ -48,7 +51,7 @@ export function parseChangelog(source: string): Release[] {
     .split(/^## /m)
     .slice(1);
   const seen = new Set<string>();
-  return sections.flatMap((section) => {
+  const releases = sections.flatMap((section): Release[] => {
     const [heading, ...rest] = section.split("\n");
     const body = rest.join("\n").trim();
     const next = heading.trim().match(/^(?:(ts|go)\/)?Unreleased$/);
@@ -106,6 +109,8 @@ export function parseChangelog(source: string): Release[] {
       },
     ];
   });
+  // An undated section sorts above every date; Array.prototype.sort is stable.
+  return releases.sort((a, b) => (b.date ?? "9").localeCompare(a.date ?? "9"));
 }
 
 /** A release's version number without its client: v0.1.0 for go/v0.1.0. */
