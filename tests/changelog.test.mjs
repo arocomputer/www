@@ -5,16 +5,26 @@ import { parseChangelog } from "../app/[product]/changelog/releases.ts";
 import { rss } from "../app/[product]/changelog.xml/feed.ts";
 
 for (const product of ["ask", "ai", "diffuse"])
-  test(`${product} runs newest first, the undated ones on top`, () => {
+  test(`${product}'s changelog parses and has a release`, () => {
     const releases = parseChangelog(
       readFileSync(`app/${product}/changelog/changelog.md`, "utf8"),
     );
-    assert.ok(releases.length);
-    const released = releases.findIndex((release) => release.date);
-    assert.ok(releases.slice(released).every((release) => release.date));
-    const dates = releases.filter((r) => r.date).map((r) => r.date);
-    assert.deepEqual(dates, [...dates].sort().reverse());
+    assert.ok(releases.some((release) => release.date));
   });
+
+test("two clients' sections, kept apart in the file, run by date with the unreleased on top", () => {
+  const entry = (heading) => `## ${heading}\n\nTitle\n### New\n- One.\n`;
+  const releases = parseChangelog(
+    entry("go/v0.1.1 · 2027-01-04") +
+      entry("ts/Unreleased") +
+      entry("ts/v0.1.2 · 2027-01-09") +
+      entry("ts/v0.1.1 · 2027-01-04"),
+  );
+  assert.deepEqual(
+    releases.map((release) => release.version),
+    ["ts/Next", "ts/v0.1.2", "go/v0.1.1", "ts/v0.1.1"],
+  );
+});
 
 test("a client's release keeps its tag, so two clients can share a number", () => {
   const entry = (tag) => `## ${tag} · 2027-01-04\n\nTitle\n### New\n- One.\n`;
