@@ -8,6 +8,7 @@ import headings from "@/components/headings.module.css";
 import {
   breaking,
   CLIENTS,
+  has,
   inline,
   KINDS,
   label,
@@ -103,9 +104,9 @@ function Options({
  * product that releases its clients separately also gets a filter by client,
  * and each of those releases carries its client's name and colour.
  *
- * A release opens on what's new. Its improvements and fixes fold behind their
- * counts, except breaking changes, which always show, under the summary. A
- * release with nothing new has nothing to fold behind, so it shows everything.
+ * A release opens on its highlights, or on what's new when it has none. The
+ * other lists fold behind their counts, except breaking changes, which always
+ * show, under the summary. A release with neither shows everything.
  * Picking a filter, or following a link to a folded list, opens it.
  */
 export function Timeline({
@@ -132,7 +133,7 @@ export function Timeline({
       ...KINDS.map(({ kind, label }) => ({
         value: kind,
         label,
-        off: !releases.some((r) => r.changes.some((c) => c.kind === kind)),
+        off: !releases.some((r) => has(r, kind)),
       })),
     ],
     [releases],
@@ -235,7 +236,7 @@ export function Timeline({
   const visible = releases.filter(
     (release) =>
       (client === "all" || !release.client || release.client === client) &&
-      (shown === "all" || release.changes.some((c) => c.kind === shown)),
+      (shown === "all" || has(release, shown)),
   );
   return (
     <div className={styles.log} data-product={product}>
@@ -279,69 +280,83 @@ export function Timeline({
             ?.removeAttribute("data-arrived")
         }
       >
-        {visible.map(({ version, client, date, title, summary, changes }) => (
-          <section key={version} data-client={client}>
-            <div className={styles.meta}>
-              <WebLink
-                className={styles.version}
-                href={
-                  inline(title).find((part) => part.href)?.href ??
-                  `${github}/tag/${encodeURIComponent(version)}`
-                }
-              >
-                {number(version)}
-                <svg viewBox="0 0 16 16" aria-hidden>
-                  <path d="M4 12 12 4M5 4h7v7" />
-                </svg>
-              </WebLink>
-              <time dateTime={date}>{dates.format(new Date(date))}</time>
-              {client && (
-                <span className={styles.client}>
-                  {CLIENTS.find((c) => c.client === client)?.label}
-                </span>
+        {visible.map(
+          ({ version, client, date, title, summary, highlights, changes }) => (
+            <section key={version} data-client={client}>
+              <div className={styles.meta}>
+                <WebLink
+                  className={styles.version}
+                  href={
+                    inline(title).find((part) => part.href)?.href ??
+                    `${github}/tag/${encodeURIComponent(version)}`
+                  }
+                >
+                  {number(version)}
+                  <svg viewBox="0 0 16 16" aria-hidden>
+                    <path d="M4 12 12 4M5 4h7v7" />
+                  </svg>
+                </WebLink>
+                <time dateTime={date}>{dates.format(new Date(date))}</time>
+                {client && (
+                  <span className={styles.client}>
+                    {CLIENTS.find((c) => c.client === client)?.label}
+                  </span>
+                )}
+              </div>
+              <h2 id={version}>
+                <a href={`#${version}`}>{label(title)}</a>
+              </h2>
+              {summary && shown === "all" && (
+                <p>
+                  <Inline parts={inline(summary)} />
+                </p>
               )}
-            </div>
-            <h2 id={version}>
-              <a href={`#${version}`}>{label(title)}</a>
-            </h2>
-            {summary && shown === "all" && (
-              <p>
-                <Inline parts={inline(summary)} />
-              </p>
-            )}
-            {shown === "all" && (
-              <Notes notes={changes.filter((c) => breaking(c.text))} />
-            )}
-            {KINDS.map(({ kind, label }) => {
-              const notes = changes.filter(
-                (c) =>
-                  c.kind === kind && (shown !== "all" || !breaking(c.text)),
-              );
-              if (!notes.length || (shown !== "all" && kind !== shown))
-                return null;
-              const id = `${version}-${kind}`;
-              if (kind !== "new" && changes.some((c) => c.kind === "new"))
-                return (
-                  <details key={kind} open={kind === shown}>
-                    <summary>
-                      <h3 id={id}>{label}</h3>
-                      <span className={styles.count}>{notes.length}</span>
-                      <Chevron />
-                    </summary>
-                    <Notes notes={notes} />
-                  </details>
+              {shown === "all" && (
+                <Notes notes={changes.filter((c) => breaking(c.text))} />
+              )}
+              {(shown === "all" || shown === "new") &&
+                highlights.map(({ title, text }) => (
+                  <div key={title}>
+                    <h3>{label(title)}</h3>
+                    <p>
+                      <Inline parts={inline(text)} />
+                    </p>
+                  </div>
+                ))}
+              {KINDS.map(({ kind, label }) => {
+                const notes = changes.filter(
+                  (c) =>
+                    c.kind === kind && (shown !== "all" || !breaking(c.text)),
                 );
-              return (
-                <div key={kind}>
-                  <h3 id={id}>
-                    <a href={`#${id}`}>{label}</a>
-                  </h3>
-                  <Notes notes={notes} />
-                </div>
-              );
-            })}
-          </section>
-        ))}
+                if (!notes.length || (shown !== "all" && kind !== shown))
+                  return null;
+                const id = `${version}-${kind}`;
+                if (
+                  highlights.length ||
+                  (kind !== "new" && changes.some((c) => c.kind === "new"))
+                )
+                  return (
+                    <details key={kind} open={kind === shown}>
+                      <summary>
+                        <h3 id={id}>{label}</h3>
+                        <span className={styles.count}>{notes.length}</span>
+                        <Chevron />
+                      </summary>
+                      <Notes notes={notes} />
+                    </details>
+                  );
+                return (
+                  <div key={kind}>
+                    <h3 id={id}>
+                      <a href={`#${id}`}>{label}</a>
+                    </h3>
+                    <Notes notes={notes} />
+                  </div>
+                );
+              })}
+            </section>
+          ),
+        )}
       </div>
     </div>
   );

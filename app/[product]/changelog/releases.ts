@@ -18,6 +18,8 @@ export type Release = {
   date: string;
   title: string;
   summary?: string;
+  /** The few changes worth reading first, each with a short title. They count as new. */
+  highlights: { title: string; text: string }[];
   changes: { kind: Kind; text: string }[];
 };
 
@@ -68,10 +70,12 @@ export function parseChangelog(source: string): Release[] {
     seen.add(version);
     const [intro, ...lists] = body.split(/^### /m);
     const [title, ...summary] = intro.trim().split("\n");
+    const highlights: Release["highlights"] = [];
     const changes = lists.flatMap((list) => {
       const [name, ...lines] = list.split("\n");
       const kind = HEADINGS[name.trim()];
-      if (!Object.hasOwn(HEADINGS, name.trim()))
+      const highlighted = name.trim() === "Highlights";
+      if (!highlighted && !Object.hasOwn(HEADINGS, name.trim()))
         throw new Error(`${version}: unknown list "### ${name}"`);
       const items: string[] = [];
       for (const line of lines.filter((l) => l.trim())) {
@@ -80,9 +84,23 @@ export function parseChangelog(source: string): Release[] {
           items[items.length - 1] += " " + line.trim();
         else throw new Error(`${version}: text outside a bullet: ${line}`);
       }
-      return items.map((text) => ({ kind, text }));
+      if (!highlighted) return items.map((text) => ({ kind, text }));
+      for (const item of items) {
+        const [, title, text] = item.match(/^\*\*(.+?)\.\*\* (.+)$/) ?? [];
+        if (!title)
+          throw new Error(
+            `${version}: start a highlight with "**Title.**": ${item}`,
+          );
+        highlights.push({ title, text });
+      }
+      return [];
     });
-    const texts = [title, summary.join(" "), ...changes.map((c) => c.text)];
+    const texts = [
+      title,
+      summary.join(" "),
+      ...highlights.flatMap((h) => [h.title, h.text]),
+      ...changes.map((c) => c.text),
+    ];
     for (const text of texts) {
       const stray = leftover(inline(text));
       if (stray)
@@ -92,7 +110,7 @@ export function parseChangelog(source: string): Release[] {
     for (const [, href] of text.matchAll(/\]\(([^)]+)\)/g))
       if (!href.startsWith("https://"))
         throw new Error(`${version}: link to a full https:// URL: ${href}`);
-    if (!title || !changes.length)
+    if (!title || !(changes.length || highlights.length))
       throw new Error(`${version}: needs a title and at least one change`);
     return {
       version,
@@ -100,6 +118,7 @@ export function parseChangelog(source: string): Release[] {
       date,
       title: title.trim(),
       summary: summary.join(" ").replace(/\s+/g, " ").trim() || undefined,
+      highlights,
       changes,
     };
   });
@@ -155,6 +174,14 @@ function leftover(parts: Part[]): string | undefined {
       : !code && /[*`]|\]\(/.test(text) && text;
     if (stray) return stray;
   }
+}
+
+/** Whether a release has changes of a kind. Its highlights are new ones. */
+export function has({ changes, highlights }: Release, kind: Kind) {
+  return (
+    changes.some((c) => c.kind === kind) ||
+    (kind === "new" && highlights.length > 0)
+  );
 }
 
 /** Whether a change opens with a bold "Breaking:", so a reader must see it before upgrading. */
