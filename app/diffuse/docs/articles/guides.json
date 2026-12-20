@@ -1,10 +1,5 @@
 [
   {
-    "file": "overview",
-    "slug": "what-is-diffuse",
-    "title": "What is Diffuse?"
-  },
-  {
     "file": "install",
     "slug": "install",
     "title": "Install Diffuse"
@@ -13,6 +8,11 @@
     "file": "first",
     "slug": "first-review",
     "title": "Your first review"
+  },
+  {
+    "file": "overview",
+    "slug": "what-is-diffuse",
+    "title": "What is Diffuse?"
   },
   {
     "file": "providers",
