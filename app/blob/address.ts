@@ -6,8 +6,8 @@ import { BLOB_ROOT, ORG, REPOS } from "@/api/blob";
  * (`github`). The scheme is in api/blob.ts.
  */
 
-/** Every repository's default branch: Aro's are all `main`. Saves asking GitHub on every page. */
-export const DEFAULT_REF = "main";
+/** Git's name for a repository's default branch, whatever it's called. Saves asking GitHub on every page. */
+export const DEFAULT_REF = "HEAD";
 
 /** A repository's name as a title shows it: Ask, Ai. */
 export function named(repo: string) {

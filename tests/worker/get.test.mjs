@@ -21,10 +21,10 @@ async function get(path, method = "GET") {
   };
 }
 
-test("installers come from the repository's main branch", async () => {
+test("installers come from the repository's default branch", async () => {
   assert.equal(
     (await get("/ask/install.sh")).location,
-    "https://raw.githubusercontent.com/arocomputer/ask/main/install.sh",
+    "https://raw.githubusercontent.com/arocomputer/ask/HEAD/install.sh",
   );
 });
 
@@ -44,7 +44,7 @@ test("release files come from the latest release or a named one", async () => {
 test("Diffuse is served the same way from its own repository", async () => {
   assert.equal(
     (await get("/diffuse/install.sh")).location,
-    "https://raw.githubusercontent.com/arocomputer/diffuse/main/install.sh",
+    "https://raw.githubusercontent.com/arocomputer/diffuse/HEAD/install.sh",
   );
 });
 

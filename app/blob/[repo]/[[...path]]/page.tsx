@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { address, named, PICTURES, place, type Place } from "../../address";
+import {
+  address,
+  DEFAULT_REF,
+  named,
+  PICTURES,
+  place,
+  type Place,
+} from "../../address";
 import { base } from "../../base";
 import {
   commit,
@@ -111,7 +118,7 @@ export default async function Blob({ params, searchParams }: Props) {
   );
 }
 
-/** The repository, the folders down to the page, and the branch or tag with its commit. */
+/** The repository, the folders down to the page, and the commit, with any branch or tag the address names. */
 function Crumbs({ base, at, sha }: { base: string; at: Place; sha: string }) {
   const parts = at.path ? at.path.split("/") : [];
   return (
@@ -136,9 +143,16 @@ function Crumbs({ base, at, sha }: { base: string; at: Place; sha: string }) {
           )}
         </span>
       ))}
-      <span className={styles.ref} title={`${at.ref} is at commit ${sha}`}>
-        {at.ref === sha ? sha.slice(0, 7) : at.ref}
-        {at.ref !== sha && <code>{sha.slice(0, 7)}</code>}
+      <span
+        className={styles.ref}
+        title={
+          at.ref === DEFAULT_REF
+            ? `The default branch is at commit ${sha}`
+            : `${at.ref} is at commit ${sha}`
+        }
+      >
+        {at.ref !== sha && at.ref !== DEFAULT_REF && at.ref}
+        <code>{sha.slice(0, 7)}</code>
       </span>
     </nav>
   );

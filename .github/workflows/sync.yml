@@ -1,4 +1,4 @@
-# Sync guides and release notes from each product's main branch on a docs
+# Sync guides and release notes from each product's default branch on a docs
 # dispatch or by hand. The bot merges its own sync PR only after CI
 # passes. Only main can use the Automations environment and its BOT_TOKEN.
 name: sync
@@ -50,7 +50,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.product.outputs.repo }}
-          ref: main
           path: .product
           persist-credentials: false
       # Each attempt starts from the latest main, so a merge that main has

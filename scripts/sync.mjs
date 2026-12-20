@@ -2,7 +2,7 @@
  * Copy a product's public docs and changelog from its checkout,
  * checking every link on the way. Run it from the site root:
  * `node scripts/sync.mjs ask /path/to/ask`. The sync workflow runs it
- * against each product's main branch and publishes the result.
+ * against each product's default branch and publishes the result.
  *
  * The product decides what's published, so edit its docs there, never here:
  *
