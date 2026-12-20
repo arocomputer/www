@@ -1,7 +1,7 @@
 /**
  * Puts drawings side by side in one image, so they can be judged as a set:
  *
- *   node .agents/skills/isometric/scripts/sheet.mjs OUT.png URL [URL...]
+ *   node <this skill's folder>/scripts/sheet.mjs OUT.png URL [URL...]
  *
  * One row per page, every drawing on it in light, then dark, then at the size
  * of a thumbnail, where only the silhouette and the colour survive. A URL can

@@ -111,8 +111,9 @@ each drawing is made of: with fewer than half the best neighbour's, it isn't
 finished. Put the detail where the object has it, and leave the rest of each
 face calm: more lines in an empty middle is noise.
 
-In this repo, read two finished drawings before you start, and match them:
-`app/ask/components/server.tsx` and `app/diffuse/components/optics.tsx`.
+If the project already has finished drawings, read two before you start, and
+match them. Its `AGENTS.md` may name them under an `Isometric` heading, with
+where its own `STYLE` lives.
 
 ## World
 
@@ -143,9 +144,8 @@ const svg =
 ```
 
 `STYLE` is the roles' look for a page with no design system of its own. A
-project with one writes its own version in its tokens instead, as this repo
-does in `components/still.module.css` (with its dark mode); keep the class
-names, and change the two together when a role changes.
+project with one writes its own version in its tokens instead, with its dark
+mode; keep the class names, and change the two together when a role changes.
 
 Give `face` its corners counter-clockwise as seen from outside: detail on a
 face turned away from the eye then draws nothing, as the face doesn't.
@@ -155,9 +155,9 @@ paints with the part and takes its accent; paint loose detail last.
 `accent` is `true` for `--iso-accent`, or a name the page's CSS maps to a
 colour with `[data-accent="name"]`. In React, set it with
 `dangerouslySetInnerHTML` on a `<g>` inside a server component; the drawing
-then ships no script. In this repo, import the kernel from
-`@/.agents/skills/isometric/scripts/isometric`; in another project, copy the
-file in.
+then ships no script. Import the kernel from this skill's `scripts/` folder
+where the project keeps a copy of the skill, such as
+`.agents/skills/isometric/scripts/isometric`; otherwise copy the two files in.
 
 | Function                                    | For                                                                                                                    |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -205,7 +205,7 @@ const svg = barrel({
 Keep the drawing light: it's sent with the page. Draw circles with `ring`, which
 is one arc, not a polygon, and pass the finished markup through `compact`, which makes it about a quarter shorter and changes nothing you can see.
 
-The kernel's tests are in `tests/isometric.test.mjs`.
+The kernel's tests are in this skill's `tests/` folder.
 
 ## Detail
 
@@ -292,7 +292,7 @@ With the project's site running, put the page's drawings in one image with the
 pages they sit beside:
 
 ```sh
-node .agents/skills/isometric/scripts/sheet.mjs sheet.png http://localhost:3000/new http://localhost:3000/old
+node <this skill's folder>/scripts/sheet.mjs sheet.png http://localhost:3000/new http://localhost:3000/old
 ```
 
 With no site, write the drawing to an SVG file and give its `file://` URL: never
