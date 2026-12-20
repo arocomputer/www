@@ -67,6 +67,11 @@
     "title": "Set limits and retries"
   },
   {
+    "file": "testing",
+    "slug": "testing",
+    "title": "Test without a model"
+  },
+  {
     "file": "errors",
     "slug": "errors",
     "title": "Troubleshoot a request"
@@ -76,5 +81,10 @@
     "slug": "reference",
     "title": "Client reference",
     "group": "Reference"
+  },
+  {
+    "file": "migrate",
+    "slug": "migrate",
+    "title": "Move to the short names"
   }
 ]

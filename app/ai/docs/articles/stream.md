@@ -13,46 +13,40 @@ Set the [OpenAI environment variables](first.md#stream-a-live-reply).
 Run `bun stream.mts` or `node stream.mts`. Each attempt may incur charges.
 
 ```ts
-import { connect } from "@arocomputer/ai"
+import { connect, user } from "@arocomputer/ai"
 
-const ai = connect({
-  provider: "openai",
-  model: process.env.MODEL!,
-  apiKey: process.env.OPENAI_API_KEY!,
-  timeout: 30_000,
-  firstByteTimeout: 10_000,
-  idleTimeout: 5_000,
+const ai = connect(`openai/${process.env.MODEL}`, {
+  key: process.env.OPENAI_API_KEY!,
+  timeout: { total: 30_000, firstByte: 10_000, idle: 5_000 },
   retries: 1,
 })
 
-for await (const event of ai.stream({
-  messages: [{ role: "user", text: "Port 4173 busy. Listening on 4174. Which port do I open?" }],
-  onRetry: ({ attempt, delayMs }) => console.error("Retry after attempt", attempt, "in", delayMs, "ms"),
-})) {
-  if (event.type === "text") {
-    process.stdout.write(event.text)
-    continue
-  }
-  const turn = event.response
-  if (turn.outcome !== "text") throw new Error(turn.stopReason ?? turn.outcome)
-  console.log()
-  if (turn.usageKnown) console.log(turn.usage)
-}
+const stream = ai.stream({
+  messages: [user("Port 4173 busy. Listening on 4174. Which port do I open?")],
+  onRetry: ({ attempt, wait }) => console.error("Retry after attempt", attempt, "in", wait, "ms"),
+})
+for await (const text of stream) process.stdout.write(text)
+console.log()
+
+const { outcome, usage } = await stream.reply
+if (outcome !== "text") throw new Error(outcome)
+if (usage) console.log(usage)
 ```
 
-You should see a reply mentioning `4174`. The iterator starts on the first
-read. Each `text` event adds a fragment. A slow consumer can receive several
-fragments together. The final `done` event carries the same response as
-`complete()`, including the assembled text. Printing it again would duplicate
-the answer.
+You should see a reply mentioning `4174`. The request starts when you call
+`stream`. Each step of the loop gives you the text that arrived since the last
+one, so a slow consumer can receive several fragments together. `stream.reply`
+resolves to the same reply as `generate()`, including the whole text. Printing
+it again would duplicate the answer.
 
 ## Handle an interruption
 
-Text is provisional. If the iterator throws after yielding text, there's
-no `done` event. Mark that reply incomplete. Once the iterator receives
-text, Ai never retries that request automatically.
+Text is provisional. If the loop throws after some text, mark that reply
+incomplete. `stream.reply` rejects with the same error, so you only need to
+handle it once. After you receive text, Ai never retries that request
+automatically.
 
-A `done` event means the provider finished the exchange. Check the
+When `stream.reply` resolves, the provider finished the exchange. Check the
 [outcome](usage.md#read-the-outcome) before storing the reply or processing
 [tool calls](tools.md). A tool-only turn can finish without text.
 A refusal or output limit can also end the exchange.
@@ -60,7 +54,6 @@ A refusal or output limit can also end the exchange.
 ## Stop a stream
 
 Use `break` to cancel a running stream from inside the loop. To cancel
-while waiting for the first event or the next fragment, pass an
+while waiting for text, pass an
 `AbortController` signal and call `abort()` from your stop handler.
-You can also [set timeouts](limits.md#set-a-deadline). For an existing
-callback-based UI, `complete({ messages, onText })` still works.
+You can also [set timeouts](limits.md#set-a-deadline).

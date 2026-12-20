@@ -12,7 +12,7 @@ serving the alias `local`. Save the following as `check.mts`.
 ```ts
 import { connect } from "@arocomputer/ai"
 
-const ai = connect({ provider: "llama.cpp", model: "local", apiKey: "", timeout: 60_000 })
+const ai = connect("llama.cpp/local", { key: "", timeout: 60_000 })
 const checks = await ai.probe({
   streaming: true,
   tools: true,
@@ -21,7 +21,7 @@ const checks = await ai.probe({
 })
 
 for (const [name, result] of Object.entries(checks)) {
-  console.log(name, result.status, result.reason, Math.round(result.elapsedMs))
+  console.log(name, result.status, result.reason, Math.round(result.elapsed))
 }
 ```
 
@@ -46,7 +46,7 @@ can add requests. Hosted providers can charge for them.
 Each check starts with fresh messages and a generated number. Tool checks
 require a function call and test the model's choice of tool and arguments.
 A valid JSON reply alone can't prove that the server enforced the schema.
-Context padding counts words. Check `inputTokens` for the token count
+Context padding counts words. Check `input` for the token count
 the server reported.
 
 ## Read the result
@@ -59,7 +59,7 @@ the server reported.
 
 Omitted checks have no result. Aborting the caller's signal stops the run
 and rejects the promise. A check reports its turn count and elapsed
-milliseconds. `firstTextMs` measures time from the start of that check to
+milliseconds. `firstText` measures time from the start of that check to
 the first text delta. Tool-only replies may have none. Input and output
 counts are totals across the check when all turns reported usage.
 

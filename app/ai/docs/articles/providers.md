@@ -1,7 +1,7 @@
 # Connect a provider
 
-Choose where to send requests, then call `connect` with a model ID and
-credentials for that provider. Your app reads the environment variables.
+Choose where to send requests, then call `connect` with `provider/model`
+and a key for that provider. Your app reads the environment variables.
 You can reuse the client across conversations.
 
 | Provider | Default API | Supply |
@@ -10,9 +10,9 @@ You can reuse the client across conversations.
 | `anthropic` | Messages | Anthropic API key |
 | `google` | Chat Completions | [Gemini API key](https://ai.google.dev/gemini-api/docs/openai) |
 | `openrouter` | Chat Completions | API key or [user sign-in](accounts.md#sign-in-with-openrouter) |
-| `opencode-go` | Chat Completions | [Go key, user agent and session](accounts.md#use-opencode-go) |
-| `llama.cpp` | Chat Completions | [Local server](#local-servers) at `127.0.0.1:8080`, model alias and `apiKey: ""` unless authentication is enabled |
-| `ollama` | Chat Completions | Local server at `127.0.0.1:11434`, usually `apiKey: ""` |
+| `opencode-go` | Chat Completions | [Go key, app name and session](accounts.md#use-opencode-go) |
+| `llama.cpp` | Chat Completions | [Local server](#local-servers) at `127.0.0.1:8080`, model alias and `key: ""` unless authentication is enabled |
+| `ollama` | Chat Completions | Local server at `127.0.0.1:11434`, usually `key: ""` |
 | `ollama-cloud` | Chat Completions | [Ollama Cloud key](accounts.md#use-ollama-cloud) |
 | `azure` | Responses | Resource URL, deployment name and Azure API key |
 | `amazon-bedrock` | Chat Completions | Regional URL and Bedrock API key |
@@ -29,16 +29,16 @@ endpoint. Model features can differ from its native API.
 The [live example](first.md#stream-a-live-reply) uses OpenAI. To try it with
 Anthropic, set `MODEL` to a Claude model ID and `ANTHROPIC_API_KEY` to your
 Anthropic API key. In `preview.mts`, replace the import and OpenAI setup
-with the code below. Keep the `const turn` line and everything after it.
+with the code below. Keep the `const stream` line and everything after it.
 
 ```ts
-import { connect } from "@arocomputer/ai"
+import { connect, user } from "@arocomputer/ai"
 
 const model = process.env.MODEL
-const apiKey = process.env.ANTHROPIC_API_KEY
-if (!model || !apiKey) throw new Error("Set MODEL and ANTHROPIC_API_KEY")
+const key = process.env.ANTHROPIC_API_KEY
+if (!model || !key) throw new Error("Set MODEL and ANTHROPIC_API_KEY")
 
-const ai = connect({ provider: "anthropic", model, apiKey })
+const ai = connect(`anthropic/${model}`, { key })
 ```
 
 Run `bun preview.mts` or `node preview.mts`. You should see an explanation
@@ -47,6 +47,16 @@ of why the preview moved to port `4174`. This request can incur charges.
 Keep keys on the server or in a local user's secure store. For ChatGPT plan
 access, [add ChatGPT sign-in](chatgpt.md). The Anthropic connection requires
 an API key. Claude subscription tokens are unsupported.
+
+## Set the effort on Claude
+
+`effort` takes the level your model supports, such as `low`, `high` or
+`max`. Ai sends it unchanged with adaptive thinking turned on, so Claude
+decides how much to think. Thinking counts toward `maxTokens`.
+
+This needs Claude Opus 4.6, Sonnet 4.6 or a later model. Earlier ones reject
+the request, so leave `effort` out. See [Anthropic's effort
+levels](https://platform.claude.com/docs/en/build-with-claude/effort).
 
 ## Local servers
 
@@ -63,21 +73,21 @@ With the current source build, save this as `local.mts`. The preset uses
 An empty key sends no authorization header.
 
 ```ts
-import { connect } from "@arocomputer/ai"
+import { connect, user } from "@arocomputer/ai"
 
-const ai = connect({ provider: "llama.cpp", model: "local", apiKey: "" })
+const ai = connect("llama.cpp/local", { key: "" })
 
-const reply = await ai.complete({
-  messages: [{ role: "user", text: "Explain what a preview server does in one sentence." }],
+const reply = await ai.generate({
+  messages: [user("Explain what a preview server does in one sentence.")],
   signal: AbortSignal.timeout(60_000),
 })
-if (reply.outcome !== "text") throw new Error(reply.stopReason ?? reply.outcome)
-console.log(reply.message.text)
+if (reply.outcome !== "text") throw new Error(reply.outcome)
+console.log(reply.text)
 ```
 
 Run `bun local.mts` or `node local.mts`. If you changed the port, pass
 `baseURL: "http://127.0.0.1:9000/v1"` with your port. If you enabled
-authentication, pass the server key as `apiKey`.
+authentication, pass the server key as `key`.
 
 For tool calls, choose a model and chat template that support them.
 On llama.cpp builds with a Responses endpoint, set `protocol: "responses"`
@@ -86,19 +96,17 @@ on builds that reject the standard Responses selection format.
 
 ## Custom endpoints
 
-Use `custom` for another compatible server or gateway. Set `model` to an
-ID it serves. For example, to use the same script with a Chat Completions
+Use `custom` for another compatible server or gateway. Follow `custom/` with a
+model ID it serves, including any slashes. For example, to use the same script with a Chat Completions
 server on port 1234, replace the client setup with this code.
 
 ```ts
 import { connect } from "@arocomputer/ai"
 
-const ai = connect({
-  provider: "custom",
+const ai = connect("custom/your-model-id", {
   baseURL: "http://127.0.0.1:1234/v1",
   protocol: "chat",
-  model: "your-model-id",
-  apiKey: "",
+  key: "",
 })
 ```
 
@@ -119,7 +127,7 @@ use a trusted HTTPS root and supply its own key.
 
 For [Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/api-version-lifecycle),
 set `baseURL` to `https://RESOURCE.openai.azure.com/openai/v1` with your
-resource name. Set `model` to the deployment name.
+resource name. Use the deployment name as the model.
 
 For [Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html),
 use `https://bedrock-runtime.REGION.amazonaws.com/openai/v1` or
@@ -132,7 +140,7 @@ before supplying a key. For a different compatible gateway use `custom`.
 
 ## Renew a credential
 
-For expiring credentials, pass an async function as `apiKey`. Ai calls
+For expiring credentials, pass an async function as `key`. Ai calls
 it with `false` for the first request. After an HTTP 401, Ai calls it
 with `true` and tries once more. Return the refreshed key or throw. If
 a service rotates refresh tokens, serialize renewal per account and

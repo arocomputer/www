@@ -2,6 +2,36 @@
 
 ## go/Unreleased
 
+Short names, Claude effort levels and safer errors
+
+### New
+
+- [Test your app without a model](https://aro.computer/ai/docs/testing). `aitest.Script` answers a client offline with the text, tool calls and failures you choose.
+- `ai.User` and `ai.Answer` build the messages you send, and `reply.Text` and `reply.Calls` read the ones you get back.
+
+### Improved
+
+- **Breaking:** names are shorter, and you connect with `ai.Connect("openai/gpt-5", ai.Options{Key: key})`. [Update your code](https://aro.computer/ai/docs/migrate). Saved messages still work.
+- The catalog, OpenRouter sign-in and OpenCode Go usage have [their own packages](https://aro.computer/ai/docs/migrate#import-by-topic): `models`, `openrouter` and `opencode`.
+- `ai.Tool` replaces `ai.TypedTool`, so a turn and `ai.Decode` take the same tools.
+- ChatGPT sign-in no longer takes a test origin. `chatgpt.WithHTTPClient` covers it.
+- `client.Parse` replaces `ai.Structured`. Ai now needs Go 1.27.
+- `reply.Usage` is nil when the provider didn't report it.
+- `Connect` rejects a `Namespace` outside Responses, and ChatGPT plans reject `MaxTokens`. Ai used to ignore both.
+- Error messages no longer quote the provider. Its explanation, which can repeat your prompt, moved to `Detail`. ChatGPT sign-in errors do the same.
+- `Connect` names the valid providers when it doesn't recognize one, and asks for a key when a hosted provider has none.
+- Waits between retries vary, so clients that failed together don't all return together.
+
+### Fixed
+
+- [`Effort`](https://aro.computer/ai/docs/providers#set-the-effort-on-claude) works on current Claude models, including `xhigh` and `max`. Ai sent a thinking budget that Claude 4.7 and later reject. Claude models that accept only a budget now reject `Effort`.
+- Ai sends `MaxTokens` to Claude exactly as you set it.
+- Text that arrives together with a connection failure is kept. Ai used to drop it, and could then repeat the request.
+- When Claude sends a tool call's arguments all at once, a repeated argument fails the turn.
+- An API root without a host name is rejected before Ai asks for your key.
+- OpenAI turns carry their reasoning forward when your `BaseURL` ends in a slash.
+- A hosted provider never gets your prompt when `KeyFunc` returns an empty key.
+
 ## go/v0.1.1 · 2026-12-20
 
 Ai speaks Go
@@ -24,6 +54,37 @@ as the TypeScript client does.
 - Go applications no longer need the Node bridge example. It remains for Rust.
 
 ## ts/Unreleased
+
+Short names, Claude effort levels and safer errors
+
+### New
+
+- `parse` and `tool` accept schemas from [Zod, ArkType or Valibot](https://aro.computer/ai/docs/structured#choose-a-validator). One schema tells the model what to send, checks the result and gives it a type. Ai still has no dependencies.
+- [Test your app without a model](https://aro.computer/ai/docs/testing). `script` from `@arocomputer/ai/test` answers a client offline with the text, tool calls and failures you choose.
+- `user` and `answer` build the messages you send, and `reply.text` and `reply.calls` read the ones you get back.
+- A rejected structured answer throws an [`AnswerError`](https://aro.computer/ai/docs/structured#choose-how-to-request-json) that keeps the reply and its token usage.
+
+### Improved
+
+- **Breaking:** names are shorter, and you connect with `connect("openai/gpt-5", { key })`. [Update your code](https://aro.computer/ai/docs/migrate). Saved messages still work.
+- The catalog, protocol clients, OpenRouter sign-in and OpenCode Go usage have [their own imports](https://aro.computer/ai/docs/migrate#import-by-topic), such as `@arocomputer/ai/models`.
+- [`stream`](https://aro.computer/ai/docs/stream) gives you plain text, and `await stream.reply` the completed reply. It replaces `onText` on a connected client. `onText` remains on the protocol clients.
+- ChatGPT sign-in accepts your own `fetch`, for example to control proxies. It replaces the test origin.
+- `reply.usage` is absent when the provider didn't report it.
+- `connect` rejects a `namespace` outside Responses, and ChatGPT plans reject `maxTokens`. Ai used to ignore both.
+- Error messages no longer quote the provider. Its explanation, which can repeat your prompt, moved to `detail`. ChatGPT sign-in does the same in a `SignInError`.
+- `connect` names the valid providers when it doesn't recognize one, and asks for a key when you forget it. A missing key used to fail on the first request.
+- Waits between retries vary, so clients that failed together don't all return together.
+
+### Fixed
+
+- [`effort`](https://aro.computer/ai/docs/providers#set-the-effort-on-claude) works on current Claude models, including `xhigh` and `max`. Ai sent a thinking budget that Claude 4.7 and later reject. Claude models that accept only a budget now reject `effort`.
+- Ai sends `maxTokens` to Claude exactly as you set it.
+- When Claude sends a tool call's arguments all at once, a repeated argument fails the turn. Ai used to keep the last value silently.
+- An API root without a host name is rejected before Ai asks for your key.
+- OpenAI turns carry their reasoning forward when your `baseURL` ends in a slash.
+- A hosted provider never gets your prompt when your key function returns an empty key.
+- A command-line app no longer exits while [ChatGPT sign-in](https://aro.computer/ai/docs/chatgpt) waits for the browser. Call `close` when you finish.
 
 ## ts/v0.1.1 · 2026-12-20
 
