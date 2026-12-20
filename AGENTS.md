@@ -91,8 +91,11 @@ once you trust the project.
 | `writing`   | Writes or rewrites prose with a human voice, then runs `unslop`             |
 | `unslop`    | Cuts AI tells from any writing; from pstack, kept unchanged                 |
 
-`decomment`, `writing` and `unslop` are the same in every Aro repository,
-apart from the last section of `decomment`: change them everywhere together.
+Don't edit these here. They are copies, pinned in `.agents/skills.json`:
+`isometric`, `decomment` and `writing` come from
+[arocomputer/plugins](https://github.com/arocomputer/plugins) and `unslop` from
+pstack. Change a skill in its source; the weekly `skills` workflow opens a pull
+request with the new version, and CI fails when a copy differs from its pin.
 
 All run only when you ask: `/skill:name` in Pi,
 `$name` in Codex, `@name` in OpenCode. To add one, make its folder with a
@@ -101,6 +104,29 @@ set `disable-model-invocation: true` in its frontmatter, and add
 `agents/openai.yaml` with `policy: {allow_implicit_invocation: false}` for
 Codex. Skills tell agents what to run, so CI lets only trusted maintainers
 change them.
+
+### Decomment
+
+What the `decomment` skill needs to know about this repository.
+
+- **What we can't change:** Next.js 16, OpenNext, the Cloudflare Workers
+  runtime and Wrangler, browsers and their CSS, email clients, GitHub Actions,
+  and any outside service the API calls.
+- **Checks:** `./x check`.
+- **Contracts:** the API's behavior, the privacy policy's wording and the
+  consent flows. A test in `tests/` is usually the right enforcement for them.
+
+### Isometric
+
+What the `isometric` skill needs to know about this repository.
+
+- **Finished drawings to match:** `app/ask/components/server.tsx` and
+  `app/diffuse/components/optics.tsx`.
+- **`STYLE`:** this repository writes its own in `components/still.module.css`,
+  with its dark mode. Keep the class names, and change the two together when
+  a role changes.
+- **The kernel:** import it from `@/.agents/skills/isometric/scripts/isometric`.
+  Its tests run with `./x test`.
 
 ## How we work
 

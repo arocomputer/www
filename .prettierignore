@@ -15,6 +15,6 @@ app/ask/changelog/changelog.md
 app/ai/changelog/changelog.md
 app/diffuse/changelog/changelog.md
 
-# pstack's skill, kept unchanged: formatting would renumber its rules, which are
-# stable ids other skills cite.
-.agents/skills/unslop/SKILL.md
+# Skills are copies of their sources (.agents/skills.json), which CI compares
+# byte for byte, so nothing here may reformat them.
+.agents/skills/
