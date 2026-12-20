@@ -1,4 +1,11 @@
-import { inline, KINDS, label, type Release } from "../changelog/releases.ts";
+import {
+  CLIENTS,
+  inline,
+  KINDS,
+  label,
+  number,
+  type Release,
+} from "../changelog/releases.ts";
 
 /** Escape text once per layer. RSS descriptions carry HTML inside XML. */
 function escape(text: string) {
@@ -32,8 +39,10 @@ export function rss({
   releases: Release[];
 }) {
   const items = releases
-    .map(({ version, date, title, summary, changes }) => {
+    .map(({ version, client, date, title, summary, changes }) => {
       if (!date) return "";
+      const lang = CLIENTS.find((c) => c.client === client);
+      const named = [name, lang?.label, number(version)].filter(Boolean);
       const link = escape(url + "#" + version);
       const body = KINDS.map(({ kind, label }) => {
         const entries = changes
@@ -44,7 +53,7 @@ export function rss({
       }).join("");
       const intro = summary ? `<p>${html(summary)}</p>` : "";
       return `<item>
-<title>${escape(name + " " + version + " — " + label(title))}</title>
+<title>${escape(named.join(" ") + " — " + label(title))}</title>
 <link>${link}</link>
 <guid isPermaLink="true">${link}</guid>
 <pubDate>${new Date(date).toUTCString()}</pubDate>

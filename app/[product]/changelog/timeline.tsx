@@ -5,10 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { glide } from "@/utils/glide";
 import headings from "@/components/headings.module.css";
 import {
+  CLIENTS,
   inline,
   KINDS,
   label,
-  releaseTag,
+  number,
+  type Client,
   type Kind,
   type Release,
 } from "./releases";
@@ -35,10 +37,60 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-type Filter = Kind | "all";
-const filters = [{ kind: "all" as const, label: "All" }, ...KINDS];
+type Option = { value: string; label: string; long?: string; off?: boolean };
 
-/** Keep filter URLs shareable without including unavailable categories. */
+/**
+ * One group of filter buttons. A click shows the option's square for a moment
+ * as confirmation; hover and focus preview it. Clicking the pressed option
+ * again returns to "all".
+ */
+function Options({
+  title,
+  options,
+  pressed,
+  confirmed,
+  onPick,
+}: {
+  title: string;
+  options: Option[];
+  pressed: string;
+  confirmed?: string;
+  onPick: (value: string) => void;
+}) {
+  return (
+    <>
+      <div className={styles.label}>{title}</div>
+      <div className={styles.options}>
+        {options.map(({ value, label, long, off }) => (
+          <button
+            key={value}
+            type="button"
+            data-show={value}
+            disabled={off}
+            aria-pressed={pressed === value}
+            data-confirm={confirmed === value || undefined}
+            onPointerEnter={(e) => delete e.currentTarget.dataset.quiet}
+            onFocus={(e) => delete e.currentTarget.dataset.quiet}
+            onClick={(e) => {
+              e.currentTarget.dataset.quiet = "";
+              onPick(value === pressed ? "all" : value);
+            }}
+          >
+            {label}
+            {long && <span className={styles.long}>{long}</span>}
+            <span className={styles.marker} aria-hidden />
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Keep filter URLs shareable without including unavailable categories. A
+ * product that releases its clients separately also gets a filter by client,
+ * and each of those releases carries its client's name and colour.
+ */
 export function Timeline({
   product,
   github,
@@ -48,20 +100,33 @@ export function Timeline({
   github: string;
   releases: Release[];
 }) {
-  const [shown, setShown] = useState<Filter>("all");
-  const [confirmation, setConfirmation] = useState<Filter>();
+  const [shown, setShown] = useState<Kind | "all">("all");
+  const [client, setClient] = useState<Client | "all">("all");
+  const [confirmation, setConfirmation] = useState<{
+    param: string;
+    value: string;
+  }>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const entries = useRef<HTMLDivElement>(null);
   const stop = useRef<(() => void) | undefined>(undefined);
-  const available = useMemo(
-    () =>
-      filters.filter(
-        ({ kind }) =>
-          kind === "all" ||
-          releases.some((release) =>
-            release.changes.some((change) => change.kind === kind),
-          ),
+  const kinds = useMemo(
+    () => [
+      { value: "all", label: "All", long: " changes" },
+      ...KINDS.map(({ kind, label }) => ({
+        value: kind,
+        label,
+        off: !releases.some((r) => r.changes.some((c) => c.kind === kind)),
+      })),
+    ],
+    [releases],
+  );
+  const clients = useMemo(
+    () => [
+      { value: "all", label: "All" },
+      ...CLIENTS.filter((c) => releases.some((r) => r.client === c.client)).map(
+        ({ client, label }) => ({ value: client, label }),
       ),
+    ],
     [releases],
   );
 
@@ -69,8 +134,12 @@ export function Timeline({
     const restore = () => {
       clearTimeout(timer.current);
       setConfirmation(undefined);
-      const value = new URL(location.href).searchParams.get("show");
-      setShown(available.find(({ kind }) => kind === value)?.kind ?? "all");
+      const params = new URL(location.href).searchParams;
+      const named = (options: Option[], param: string) =>
+        options.find((o) => !o.off && o.value === params.get(param))?.value ??
+        "all";
+      setShown(named(kinds, "show") as Kind | "all");
+      setClient(named(clients, "client") as Client | "all");
       const heading = document.getElementById(location.hash.slice(1));
       if (heading && entries.current?.contains(heading))
         heading.dataset.arrived = "";
@@ -82,21 +151,30 @@ export function Timeline({
       stop.current?.();
       window.removeEventListener("popstate", restore);
     };
-  }, [available]);
+  }, [kinds, clients]);
 
-  function select(kind: Filter) {
-    const next = kind === shown ? "all" : kind;
-    if (next === shown) return;
+  /** Apply one filter, keep it in the URL, and confirm it on its button. */
+  function pick(param: "show" | "client", value: string) {
+    if (value === (param === "show" ? shown : client)) return;
+    update(param, value === "all" ? undefined : value);
+    if (param === "show") setShown(value as Kind | "all");
+    else setClient(value as Client | "all");
+    clearTimeout(timer.current);
+    setConfirmation({ param, value });
+    timer.current = setTimeout(() => setConfirmation(undefined), 500);
+    reveal();
+  }
+
+  function update(param: string, value?: string) {
     stop.current?.();
     const url = new URL(location.href);
-    if (next === "all") url.searchParams.delete("show");
-    else url.searchParams.set("show", next);
+    if (value) url.searchParams.set(param, value);
+    else url.searchParams.delete(param);
     url.hash = "";
     history.pushState(null, "", url);
-    setShown(next);
-    clearTimeout(timer.current);
-    setConfirmation(next);
-    timer.current = setTimeout(() => setConfirmation(undefined), 500);
+  }
+
+  function reveal() {
     const list = entries.current!;
     const top = list.getBoundingClientRect().top;
     if (top < 45) window.scrollBy(0, top - 85);
@@ -136,7 +214,8 @@ export function Timeline({
 
   const visible = releases.filter(
     (release) =>
-      shown === "all" || release.changes.some((c) => c.kind === shown),
+      (client === "all" || !release.client || release.client === client) &&
+      (shown === "all" || release.changes.some((c) => c.kind === shown)),
   );
   return (
     <div className={styles.log} data-product={product}>
@@ -146,31 +225,28 @@ export function Timeline({
           role="group"
           aria-label="Filter changes"
         >
-          <div className={styles.label}>Filters</div>
-          <div className={styles.options}>
-            {filters.map(({ kind, label }) => (
-              <button
-                key={kind}
-                type="button"
-                data-show={kind}
-                disabled={!available.some((k) => k.kind === kind)}
-                aria-pressed={shown === kind}
-                data-confirm={confirmation === kind || undefined}
-                onPointerEnter={(e) => delete e.currentTarget.dataset.quiet}
-                onFocus={(e) => delete e.currentTarget.dataset.quiet}
-                onClick={(e) => {
-                  e.currentTarget.dataset.quiet = "";
-                  select(kind);
-                }}
-              >
-                {label}
-                {kind === "all" && (
-                  <span className={styles.long}> changes</span>
-                )}
-                <span className={styles.marker} aria-hidden />
-              </button>
-            ))}
-          </div>
+          <Options
+            title="Filters"
+            options={kinds}
+            pressed={shown}
+            confirmed={
+              confirmation?.param === "show" ? confirmation.value : undefined
+            }
+            onPick={(value) => pick("show", value)}
+          />
+          {clients.length > 2 && (
+            <Options
+              title="Client"
+              options={clients}
+              pressed={client}
+              confirmed={
+                confirmation?.param === "client"
+                  ? confirmation.value
+                  : undefined
+              }
+              onPick={(value) => pick("client", value)}
+            />
+          )}
         </div>
       </aside>
       <div
@@ -183,8 +259,12 @@ export function Timeline({
             ?.removeAttribute("data-arrived")
         }
       >
-        {visible.map(({ version, date, title, summary, changes }) => (
-          <section key={version} className={date ? undefined : styles.pending}>
+        {visible.map(({ version, client, date, title, summary, changes }) => (
+          <section
+            key={version}
+            className={date ? undefined : styles.pending}
+            data-client={client}
+          >
             <div className={styles.meta}>
               {date ? (
                 <>
@@ -192,15 +272,20 @@ export function Timeline({
                     className={styles.version}
                     href={
                       inline(title).find((part) => part.href)?.href ??
-                      `${github}/tag/${encodeURIComponent(releaseTag(product, version))}`
+                      `${github}/tag/${encodeURIComponent(version)}`
                     }
                   >
-                    {version}
+                    {number(version)}
                     <svg viewBox="0 0 16 16" aria-hidden>
                       <path d="M4 12 12 4M5 4h7v7" />
                     </svg>
                   </WebLink>
                   <time dateTime={date}>{dates.format(new Date(date))}</time>
+                  {client && (
+                    <span className={styles.client}>
+                      {CLIENTS.find((c) => c.client === client)?.label}
+                    </span>
+                  )}
                 </>
               ) : (
                 <a className={styles.version} href="#Next">

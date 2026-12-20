@@ -116,6 +116,16 @@
   grid-column: 2/-1;
   color: var(--faint);
 }
+.entries section[data-client="ts"] {
+  --accent: var(--yellow);
+}
+.entries section[data-client="go"] {
+  --accent: light-dark(var(--blue), color-mix(in srgb, var(--blue), white 38%));
+}
+.client {
+  grid-column: 2/-1;
+  color: color-mix(in srgb, var(--accent), var(--ink) 22%);
+}
 
 .entries {
   overflow-wrap: anywhere;
@@ -165,6 +175,14 @@
   .meta time {
     grid-row: 1;
     grid-column: 4;
+  }
+  .client {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: start;
+    background: var(--bg);
+    padding-right: 8px;
+    z-index: 1;
   }
   .entries h3 {
     margin-top: 22px;
@@ -233,6 +251,15 @@
 }
 .options button[data-show="fixed"] {
   --square: var(--yellow);
+}
+.options + .label {
+  margin-top: 18px;
+}
+.options button[data-show="ts"] {
+  --square: var(--yellow);
+}
+.options button[data-show="go"] {
+  --square: light-dark(var(--blue), color-mix(in srgb, var(--blue), white 38%));
 }
 .marker::after {
   content: "";
@@ -321,6 +348,10 @@
     gap: 0;
     justify-content: space-between;
     max-width: 302px;
+  }
+  .options ~ .options {
+    justify-content: flex-start;
+    gap: 22px;
   }
 }
 @media (max-width: 350px) {
