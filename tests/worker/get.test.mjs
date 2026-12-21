@@ -48,6 +48,17 @@ test("Diffuse is served the same way from its own repository", async () => {
   );
 });
 
+test("Pair is served from its repository, which is also its page", async () => {
+  assert.equal(
+    (await get("/pair/install.sh")).location,
+    "https://raw.githubusercontent.com/arocomputer/pair/HEAD/install.sh",
+  );
+  assert.equal(
+    (await get("/pair")).location,
+    "https://github.com/arocomputer/pair",
+  );
+});
+
 test("unknown products, odd paths and writes are refused, never the site", async () => {
   for (const path of ["/nope/install.sh", "/ask/download/v1/a%2Fb", "/ask/a/b"])
     assert.equal((await get(path)).status, 404, path);
