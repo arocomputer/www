@@ -23,11 +23,6 @@ export const PRODUCTS: Record<string, { repo: string; page: string }> = {
     repo: "arocomputer/diffuse",
     page: "https://aro.computer/diffuse",
   },
-  // Pair has no page on the site yet, so its name leads to its repository.
-  pair: {
-    repo: "arocomputer/pair",
-    page: "https://github.com/arocomputer/pair",
-  },
 };
 
 /** Files that come from the repository's default branch rather than a release. */
