@@ -11,13 +11,11 @@ import { CONTACT_EMAIL, GITHUB_URL } from "@/utils/site";
 import { paperRows } from "@/utils/papers";
 import { products } from "./products";
 import { Intro } from "./components/intro";
-import { Plane } from "./components/plane";
 import styles from "./home.module.css";
 
 /**
  * The homepage: on a first visit, the intro (components/intro.tsx); then the
- * block, one sentence, a small wooden plane being built on
- * a workbench, the products, the papers, and a closing line of
+ * block, one sentence, the products, the papers, and a closing line of
  * links. On the first page of a visit they enter one after another (see
  * components/entrance.module.css).
  */
@@ -33,7 +31,6 @@ export default function Home() {
             Aro makes tools for people who work alongside coding agents.
           </p>
         </div>
-        <Plane />
         <Rows title="Software" items={products} />
         <Rows title="Papers" items={paperRows} />
         <footer className={styles.close}>
@@ -41,12 +38,12 @@ export default function Home() {
             Read what we believe in the{" "}
             <Link href="/manifesto">
               <Quill />
-              manifesto
+              Manifesto
             </Link>
             , and what we do with your data in our{" "}
             <Link href="/privacy">
               <Shield />
-              privacy policy
+              Privacy Policy
             </Link>
             . The code is on{" "}
             <WebLink href={GITHUB_URL}>
@@ -58,7 +55,7 @@ export default function Home() {
               reach us by{" "}
               <a href={`mailto:${CONTACT_EMAIL}`}>
                 <Envelope />
-                email
+                Email
               </a>
               .
             </span>

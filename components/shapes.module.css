@@ -1,5 +1,5 @@
 /*
- * The 3D engine's shapes (shapes.tsx), as the homepage plane is drawn:
+ * The 3D engine's shapes (shapes.tsx), as the plane is drawn:
  * greys from the page's own colours, tops lightest, left faces next, right
  * faces darkest, in small steps, with grey hairline edges. Each material sits
  * a step lighter or darker (--ink-base), the plane's birch lightest of all.

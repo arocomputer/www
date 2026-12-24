@@ -103,7 +103,7 @@ export default function AskPage() {
           covers setup and requests, and the{" "}
           <Link href="/ask/changelog">
             <Changelog />
-            changelog
+            Changelog
           </Link>{" "}
           lists every release. The code is on{" "}
           <WebLink href={REPO}>
@@ -111,7 +111,7 @@ export default function AskPage() {
             GitHub
           </WebLink>
           . Released under the{" "}
-          <WebLink href={`${BLOB_URL}/ask/LICENSE`}>Apache 2.0 license</WebLink>
+          <WebLink href={`${BLOB_URL}/ask/LICENSE`}>Apache 2.0 License</WebLink>
           .
         </p>
       </footer>
