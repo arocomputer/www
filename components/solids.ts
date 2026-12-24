@@ -6,7 +6,7 @@
  * paint order, far to near, each face toned by how it faces the light;
  * shapes.tsx paints them in Aro's greys. `fit` and `shoot` frame a moving
  * drawing: the homepage's plane. Still drawings use the isometric skill's
- * kernel (.agents/skills/isometric) instead.
+ * kernel (.opencode/skills/isometric) instead.
  *
  * The contract: solids may touch but must not pass through each other, or
  * nothing can say which is in front. z is up.

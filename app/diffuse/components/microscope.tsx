@@ -8,8 +8,8 @@ import {
   screw,
   side,
   type Part,
-} from "@/.agents/skills/isometric/scripts/parts";
-import type { Box } from "@/.agents/skills/isometric/scripts/isometric";
+} from "@/.opencode/skills/isometric/scripts/parts";
+import type { Box } from "@/.opencode/skills/isometric/scripts/isometric";
 
 /**
  * On your machine, or on every pull request: a microscope, three slides

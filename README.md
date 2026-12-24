@@ -27,21 +27,21 @@ bun run preview    # the real Worker, site and API, at localhost:8787
 
 Pages keep their own pieces with them; only what's shared lives at the root.
 
-| Path             | What's there                                                     |
-| ---------------- | ---------------------------------------------------------------- |
-| `app/`           | The pages. Each folder holds its page and whatever only it uses. |
-| `app/assets/`    | Shared images and brand: the block logo, the icons, the palette. |
-| `components/`    | What every page shares, one component per file.                  |
-| `utils/`         | Small shared facts and helpers.                                  |
-| `api/`           | Host routing, the API, the code reader and email.                |
-| `worker.ts`      | The Worker: sends each request to the site or the API.           |
-| `tests/`         | The API, email, drawings and pages; `browser/` opens the site.   |
-| `scripts/`       | Syncing products' docs, building Aro Font, and CI's tooling.     |
-| `.agents/skills` | Skills every coding agent can run.                               |
+| Path          | What's there                                                     |
+| ------------- | ---------------------------------------------------------------- |
+| `app/`        | The pages. Each folder holds its page and whatever only it uses. |
+| `app/assets/` | Shared images and brand: the block logo, the icons, the palette. |
+| `components/` | What every page shares, one component per file.                  |
+| `utils/`      | Small shared facts and helpers.                                  |
+| `api/`        | Host routing, the API, the code reader and email.                |
+| `worker.ts`   | The Worker: sends each request to the site or the API.           |
+| `tests/`      | The API, email, drawings and pages; `browser/` opens the site.   |
+| `scripts/`    | Syncing products' docs, building Aro Font, and CI's tooling.     |
+| `.opencode/`  | Project skills and commands for OpenCode.                        |
 
 ## Working here
 
-[AGENTS.md](AGENTS.md) is how to work here, for people and coding agents alike.
+[AGENTS.md](AGENTS.md) is how to work here, for people and coding agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, pull requests and issues.
 How each part works is in the comment at the top of its file.
 
 Merging a reviewed pull request into `main` is what ships; nobody deploys from

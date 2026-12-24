@@ -12,7 +12,7 @@
     "typecheck": "bun check",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs .agents/skills/isometric/tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs .opencode/skills/isometric/tests/*.test.mjs",
     "test:worker": "node --experimental-strip-types --test tests/worker/*.test.mjs",
     "test:browser": "playwright test",
     "workflows": "python3 scripts/ci/workflows.py",

@@ -3,13 +3,13 @@ import {
   createIso,
   fit,
   type Box,
-} from "@/.agents/skills/isometric/scripts/isometric";
+} from "@/.opencode/skills/isometric/scripts/isometric";
 import styles from "./still.module.css";
 import { Zoomable } from "./zoom";
 
 /**
  * A still technical drawing, drawn with the isometric skill's kernel
- * (.agents/skills/isometric): one object, centred optically with room round
+ * (.opencode/skills/isometric): one object, centred optically with room round
  * it, in a quiet card as wide as the text column and the same shape for
  * every drawing. It carries no labels; the text beside it says what it
  * shows. It renders on the server, once, with no script.

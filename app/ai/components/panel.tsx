@@ -7,7 +7,7 @@ import {
   screw,
   side,
   type Part,
-} from "@/.agents/skills/isometric/scripts/parts";
+} from "@/.opencode/skills/isometric/scripts/parts";
 import { COLOURS } from "./colours";
 
 /**
