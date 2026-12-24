@@ -78,32 +78,22 @@ bun run preview    # build, then run the real Worker (site and API) locally
 
 ## Skills
 
-Skills every coding agent can run live in `.agents/skills/<name>/`, one
-`SKILL.md` each, with any scripts beside it. Codex, OpenCode, Pi and Cursor
-read that folder. Claude Code reads skills only from `.claude/skills/`, which
-this repository doesn't keep, so it can't run them. Pi loads project skills
-once you trust the project.
+Skills live in `.agents/skills/`, one `SKILL.md` each, with any scripts beside it. Codex, OpenCode, Pi and Cursor read that folder. Claude Code reads only `.claude/skills`, which this repository does not keep. `CLAUDE.md` links to this file.
 
-| Skill       | What it does                                                                |
-| ----------- | --------------------------------------------------------------------------- |
-| `isometric` | Draws a technical subject as an isometric line drawing, with its own kernel |
-| `decomment` | Cuts needless comments from the diff with a fresh reviewer                  |
-| `writing`   | Writes or rewrites prose with a human voice, then runs `unslop`             |
-| `unslop`    | Cuts AI tells from any writing; from pstack, kept unchanged                 |
+Project skills:
 
-Don't edit these here. They are copies, pinned in `.agents/skills.json`:
-`isometric`, `decomment` and `writing` come from
-[arocomputer/plugins](https://github.com/arocomputer/plugins) and `unslop` from
-pstack. Change a skill in its source; the weekly `skills` workflow opens a pull
-request with the new version, and CI fails when a copy differs from its pin.
+| Skill                                      | Mode     | Use                                                          |
+| ------------------------------------------ | -------- | ------------------------------------------------------------ |
+| [check](.agents/skills/check/SKILL.md)     | Explicit | Run the checks and fix what they find                        |
+| [review](.agents/skills/review/SKILL.md)   | Explicit | Review the current change before a pull request              |
+| [learn](.agents/skills/learn/SKILL.md)     | Explicit | Move non-obvious session findings into `AGENTS.md`           |
+| [develop](.agents/skills/develop/SKILL.md) | Model    | Run, debug or change the site, API, Worker, email or scripts |
+| [design](.agents/skills/design/SKILL.md)   | Model    | Change how the site looks, moves or lays out                 |
+| [tests](.agents/skills/tests/SKILL.md)     | Model    | Write and fix API, Worker, browser, sync and CI tests        |
 
-All run only when you ask: `/skill:name` in Pi,
-`$name` in Codex, `@name` in OpenCode. To add one, make its folder with a
-`SKILL.md` whose `name` matches the folder. To keep it from running on its own,
-set `disable-model-invocation: true` in its frontmatter, and add
-`agents/openai.yaml` with `policy: {allow_implicit_invocation: false}` for
-Codex. Skills tell agents what to run, so CI lets only trusted maintainers
-change them.
+Run explicit-only skills by name: `$name` in Codex, `@name` in OpenCode, `/skill:name` in Pi. Model skills are offered when the description matches.
+
+Shared skills are copies pinned in `.agents/skills.json`: `writing`, `decomment`, `isometric` and `unslop` come from [arocomputer/plugins](https://github.com/arocomputer/plugins). `unslop` is based on pstack's unslop by Lauren Tan, under the MIT License. Don't edit shared copies here. Change a skill in its source; the weekly `skills` workflow opens a pull request with the new version, and CI fails when a copy differs from its pin.
 
 ### Decomment
 

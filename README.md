@@ -41,7 +41,7 @@ Pages keep their own pieces with them; only what's shared lives at the root.
 
 ## Working here
 
-[AGENTS.md](AGENTS.md) is how to work here, for people and coding agents alike.
+[AGENTS.md](AGENTS.md) is how to work here, for people and coding agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, pull requests and issues.
 How each part works is in the comment at the top of its file.
 
 Merging a reviewed pull request into `main` is what ships; nobody deploys from
