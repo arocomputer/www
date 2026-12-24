@@ -103,7 +103,7 @@ export default function AiPage() {
           covers setup, providers and tools. See the{" "}
           <Link href="/ai/changelog">
             <Changelog />
-            changelog
+            Changelog
           </Link>{" "}
           for release notes and the source on{" "}
           <WebLink href={REPO}>
@@ -111,7 +111,7 @@ export default function AiPage() {
             GitHub
           </WebLink>
           . Released under the{" "}
-          <WebLink href={`${BLOB_URL}/ai/LICENSE`}>Apache 2.0 license</WebLink>.
+          <WebLink href={`${BLOB_URL}/ai/LICENSE`}>Apache 2.0 License</WebLink>.
         </p>
       </footer>
     </Page>

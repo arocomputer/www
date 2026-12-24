@@ -30,12 +30,12 @@ it.
 | Add a page                        | `app/<name>/page.tsx`, then `PAGES` in `utils/site.ts` ([Adding a page](#adding-a-page))        |
 | Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
-| Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
+| Change the plane drawing          | `app/(home)/components/plane.tsx` (off the homepage) with `components/workshop.ts`              |
 | Change the picture a link shows   | `scripts/preview.mjs`, then run it as its comment says                                          |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
 | Change the site's typeface        | `scripts/inter.py`, which cuts Inter to what the site uses, then `app/layout.tsx`               |
-| Add or change a skill             | `.agents/skills/<name>/SKILL.md` ([Skills](#skills))                                            |
+| Add or change a skill             | `.opencode/skills/<name>/SKILL.md` ([Skills](#skills))                                          |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
 | Add a Go module at aro.computer   | `MODULES` in `api/go.ts` (tested in `tests/worker/go.test.mjs`)                                 |
@@ -78,36 +78,22 @@ bun run preview    # build, then run the real Worker (site and API) locally
 
 ## Skills
 
-Skills every coding agent can run live in `.agents/skills/<name>/`, one
-`SKILL.md` each, with any scripts beside it. Codex, OpenCode, Pi and Cursor
-read that folder. Claude Code reads skills only from `.claude/skills/`, which
-this repository doesn't keep, so it can't run them. Pi loads project skills
-once you trust the project.
+Aro's own workflows live in `.opencode/skills/`. OpenCode offers each to the model when its description matches, except `isometric`, which is explicit-only (`disable-model-invocation: true`) and runs when asked.
 
-| Skill       | What it does                                                                |
-| ----------- | --------------------------------------------------------------------------- |
-| `isometric` | Draws a technical subject as an isometric line drawing, with its own kernel |
-| `decomment` | Cuts needless comments from the diff with a fresh reviewer                  |
-| `writing`   | Writes or rewrites prose with a human voice, then runs `unslop`             |
-| `unslop`    | Cuts AI tells from any writing; from pstack, kept unchanged                 |
+| Skill                                            | Use                                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| [develop](.opencode/skills/develop/SKILL.md)     | Run, debug or change the site, API, Worker, email or scripts               |
+| [design](.opencode/skills/design/SKILL.md)       | Change how the site looks, moves or lays out                               |
+| [tests](.opencode/skills/tests/SKILL.md)         | Write and fix API, Worker, browser, sync and CI tests                      |
+| [isometric](.opencode/skills/isometric/SKILL.md) | Draw a technical subject as an isometric line drawing, with its own kernel |
 
-Don't edit these here. They are copies, pinned in `.agents/skills.json`:
-`isometric`, `decomment` and `writing` come from
-[arocomputer/plugins](https://github.com/arocomputer/plugins) and `unslop` from
-pstack. Change a skill in its source; the weekly `skills` workflow opens a pull
-request with the new version, and CI fails when a copy differs from its pin.
+Commands live in `.opencode/commands/`. They are explicit and take `$ARGUMENTS`: `/check`, `/review`, `/learn`, `/writing`, `/unslop` and `/decomment`.
 
-All run only when you ask: `/skill:name` in Pi,
-`$name` in Codex, `@name` in OpenCode. To add one, make its folder with a
-`SKILL.md` whose `name` matches the folder. To keep it from running on its own,
-set `disable-model-invocation: true` in its frontmatter, and add
-`agents/openai.yaml` with `policy: {allow_implicit_invocation: false}` for
-Codex. Skills tell agents what to run, so CI lets only trusted maintainers
-change them.
+The prose commands are adapted from [arocomputer/plugins](https://github.com/arocomputer/plugins) and pstack's unslop by Lauren Tan; see [.opencode/commands/LICENSE](.opencode/commands/LICENSE) for their MIT license and credit.
 
 ### Decomment
 
-What the `decomment` skill needs to know about this repository.
+What the `/decomment` command needs to know about this repository.
 
 - **What we can't change:** Next.js 16, OpenNext, the Cloudflare Workers
   runtime and Wrangler, browsers and their CSS, email clients, GitHub Actions,
@@ -125,7 +111,7 @@ What the `isometric` skill needs to know about this repository.
 - **`STYLE`:** this repository writes its own in `components/still.module.css`,
   with its dark mode. Keep the class names, and change the two together when
   a role changes.
-- **The kernel:** import it from `@/.agents/skills/isometric/scripts/isometric`.
+- **The kernel:** import it from `@/.opencode/skills/isometric/scripts/isometric`.
   Its tests run with `./x test`.
 
 ## How we work

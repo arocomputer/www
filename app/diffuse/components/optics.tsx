@@ -8,8 +8,11 @@ import {
   screw,
   side,
   type Part,
-} from "@/.agents/skills/isometric/scripts/parts";
-import type { Box, Point } from "@/.agents/skills/isometric/scripts/isometric";
+} from "@/.opencode/skills/isometric/scripts/parts";
+import type {
+  Box,
+  Point,
+} from "@/.opencode/skills/isometric/scripts/isometric";
 
 /**
  * Diffuse's drawings are optical instruments, for looking closely, as Ask's

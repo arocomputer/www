@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible problem with the site, API or Worker.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report vulnerabilities privately to security@aro.computer, as SECURITY.md says. Do not attach credentials, subscriber data or private code.
+  - type: input
+    id: where
+    attributes:
+      label: Page URL, API address or command
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Steps or a small synthetic input that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Include sanitized error output and what you checked.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS, or runtime and commit
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: The part this is about, if you know. It labels the issue.
+      options:
+        - site
+        - papers
+        - ask
+        - api
+        - email
+        - Not sure

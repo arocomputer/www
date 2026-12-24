@@ -8,7 +8,7 @@ import type { Shape } from "./solids";
 import styles from "./film.module.css";
 
 /**
- * A looping 3D drawing, filmed: the homepage's plane. A
+ * A looping 3D drawing, filmed: the plane (app/(home)/components/plane.tsx). A
  * drawing gives `frame`, which says what's on screen at any moment of its
  * loop; Film plays it while half of it is in view, from `start` and then
  * on from wherever it stopped, so it never jumps away from the frame on
@@ -61,7 +61,7 @@ function LayerView({ layer }: { layer: Layer }) {
   const fade = useId();
   // The grid fades toward its edges through a gradient on its stroke, not a
   // CSS mask: a masked layer is redrawn and composited on every frame the
-  // camera moves, which dropped the homepage below 60fps.
+  // camera moves, which dropped the drawing below 60fps.
   if ("grid" in layer)
     return (
       <g className={GRID}>
