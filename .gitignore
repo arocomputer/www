@@ -50,9 +50,8 @@ __pycache__/
 # Checksum-pinned workflow tooling
 /target/infra-tools/
 
-# Agents' local state; their shared skills live in .agents/skills.
+# Agents' local state; project skills and commands live in .opencode.
 .claude/
 .codex/
-.opencode/
 .pi/
 .ask/

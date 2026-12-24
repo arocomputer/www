@@ -4,7 +4,7 @@ import {
   front,
   paint,
   type Part,
-} from "@/.agents/skills/isometric/scripts/parts";
+} from "@/.opencode/skills/isometric/scripts/parts";
 import { TASK } from "./tasks";
 
 /**

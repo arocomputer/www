@@ -8,12 +8,12 @@ import {
   screw,
   side,
   type Part,
-} from "@/.agents/skills/isometric/scripts/parts";
+} from "@/.opencode/skills/isometric/scripts/parts";
 import {
   rectangle,
   type Point,
   type Role,
-} from "@/.agents/skills/isometric/scripts/isometric";
+} from "@/.opencode/skills/isometric/scripts/isometric";
 
 /**
  * You choose where your code goes: a filter wheel standing in a slot in its

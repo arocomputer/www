@@ -157,7 +157,7 @@ colour with `[data-accent="name"]`. In React, set it with
 `dangerouslySetInnerHTML` on a `<g>` inside a server component; the drawing
 then ships no script. Import the kernel from this skill's `scripts/` folder
 where the project keeps a copy of the skill, such as
-`.agents/skills/isometric/scripts/isometric`; otherwise copy the two files in.
+`.opencode/skills/isometric/scripts/isometric`; otherwise copy the two files in.
 
 | Function                                    | For                                                                                                                    |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

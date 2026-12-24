@@ -15,6 +15,5 @@ app/ask/changelog/changelog.md
 app/ai/changelog/changelog.md
 app/diffuse/changelog/changelog.md
 
-# Skills are copies of their sources (.agents/skills.json), which CI compares
-# byte for byte, so nothing here may reformat them.
-.agents/skills/
+# Skill files keep their own formatting.
+.opencode/skills/

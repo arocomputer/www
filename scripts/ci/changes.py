@@ -15,7 +15,7 @@ def needs_build(paths):
             continue
         if path.startswith('scripts/ci/'):
             continue
-        if path.startswith('.agents/'):
+        if path.startswith('.opencode/'):
             continue
         if path in {'.github/CODEOWNERS', '.github/dependabot.yml', '.github/tools.json', '.github/pull_request_template.md', '.github/labels.json'}:
             continue
