@@ -3,9 +3,9 @@
  * workbench it's built on, and what's lying about on the bench. Everything is
  * convex solids (boxes, prisms, cylinders) in world units: the bench top is
  * z = 0, x runs along the bench, y into it (its front, with the drawers, is
- * at -y), z up. The homepage builds the plane on the bench
- * (app/(home)/components/plane.tsx) and the manifesto shows it finished
- * (app/manifesto/views.tsx); this file only says what things are and where
+ * at -y), z up. app/(home)/components/plane.tsx builds the plane on the
+ * bench (not currently shown on the homepage) and the manifesto shows it
+ * finished (app/manifesto/views.tsx); this file only says what things are and where
  * they sit; solids.ts draws them.
  */
 

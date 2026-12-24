@@ -30,7 +30,7 @@ it.
 | Add a page                        | `app/<name>/page.tsx`, then `PAGES` in `utils/site.ts` ([Adding a page](#adding-a-page))        |
 | Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
-| Change the homepage drawing       | `app/(home)/components/plane.tsx`, with the bench and plane's parts in `components/workshop.ts` |
+| Change the plane drawing          | `app/(home)/components/plane.tsx` (off the homepage) with `components/workshop.ts`              |
 | Change the picture a link shows   | `scripts/preview.mjs`, then run it as its comment says                                          |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |

@@ -97,7 +97,7 @@ export default function DiffusePage() {
           covers setup and reviews, and the{" "}
           <Link href="/diffuse/changelog">
             <Changelog />
-            changelog
+            Changelog
           </Link>{" "}
           lists what’s new. The code is on{" "}
           <WebLink href={REPO}>
@@ -106,7 +106,7 @@ export default function DiffusePage() {
           </WebLink>
           . Released under the{" "}
           <WebLink href={`${BLOB_URL}/diffuse/LICENSE`}>
-            Apache 2.0 license
+            Apache 2.0 License
           </WebLink>
           .
         </p>

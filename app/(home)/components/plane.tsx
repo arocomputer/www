@@ -20,7 +20,7 @@ import {
 import { BENCH, CLUTTER, FLOOR, PARTS, ROOF } from "@/components/workshop";
 
 /**
- * The homepage's drawing: a small wooden plane being built on a workbench
+ * The plane drawing (not currently shown on the homepage): a small wooden plane being built on a workbench
  * (its parts, the bench and the clutter are in components/workshop.ts), drawn in
  * Aro's greys by the 3D engine (components/solids.ts). The parts lie about the bench top, and go together the way
  * you'd really build one: the fuselage upside down, then the wing, the
