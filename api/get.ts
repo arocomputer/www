@@ -23,6 +23,7 @@ export const PRODUCTS: Record<string, { repo: string; page: string }> = {
     repo: "arocomputer/diffuse",
     page: "https://aro.computer/diffuse",
   },
+  tap: { repo: "arocomputer/tap", page: "https://github.com/arocomputer/tap" },
 };
 
 /** Files that come from the repository's default branch rather than a release. */

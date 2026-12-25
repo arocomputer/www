@@ -48,6 +48,13 @@ test("Diffuse is served the same way from its own repository", async () => {
   );
 });
 
+test("a product without a page here leads to its repository", async () => {
+  assert.equal(
+    (await get("/tap")).location,
+    "https://github.com/arocomputer/tap",
+  );
+});
+
 test("unknown products, odd paths and writes are refused, never the site", async () => {
   for (const path of ["/nope/install.sh", "/ask/download/v1/a%2Fb", "/ask/a/b"])
     assert.equal((await get(path)).status, 404, path);

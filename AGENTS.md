@@ -38,6 +38,7 @@ it.
 | Add or change a skill             | `.opencode/skills/<name>/SKILL.md` ([Skills](#skills))                                          |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
+| Change who tap signs in as        | `public/tap/client.json`, which OAuth providers read; its address is tap's client id            |
 | Add a Go module at aro.computer   | `MODULES` in `api/go.ts` (tested in `tests/worker/go.test.mjs`)                                 |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
 | Change the API or email           | `api/`, with its tests in `tests/`                                                              |
