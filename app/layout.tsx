@@ -43,11 +43,12 @@ export const metadata: Metadata = {
   description:
     "Aro is an independent software company building tools in the open.",
   // One icon everywhere: the block in the light page colour inside a squircle in
-  // the dark page colour, the same on light and dark tabs. The PNGs and
-  // public/favicon.ico are renders of favicon.svg for browsers without SVG
-  // icons; render them again if it changes (rsvg-convert, then ImageMagick for
-  // the .ico at 16, 32 and 48). The Apple icon is the same on a full square,
-  // since iOS rounds its corners itself.
+  // the dark page colour, the same on light and dark tabs. The PNGs here and in
+  // public/ (with favicon.ico) are renders of favicon.svg for browsers without
+  // SVG icons, and app/manifest.ts points Android at the 192 and 512 ones;
+  // render them again if it changes (rsvg-convert, then ImageMagick for the
+  // .ico at 16, 32 and 48). The Apple icon is the same on a full square, since
+  // iOS rounds its corners itself.
   icons: {
     icon: [
       { url: favicon.src, type: "image/svg+xml" },
