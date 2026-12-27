@@ -17,16 +17,31 @@ Dependency audit is separate: bun audit --audit-level=high (network required).
 EOF
 }
 
+# Bun formats, lints and typechecks here, so another version can disagree with CI.
+bun_pin() {
+    want=$(cat .bun-version)
+    have=$(bun --version 2> /dev/null || echo none)
+    [ "$have" = "$want" ] || echo "x: CI uses Bun $want and this is $have, so results can differ." >&2
+}
+# Hooks are installed per clone, so say when a check runs without them.
+hooks_hint() {
+    [ -n "${CI-}" ] || [ "$(git config core.hooksPath 2> /dev/null)" = .githooks ] ||
+        echo "x: this clone's Git hooks aren't installed; run ./x setup." >&2
+}
+
 [ "$#" -le 1 ] || { usage >&2; exit 2; }
 action=${1-check}
 case "$action" in
     setup)
+        bun_pin
         bun install --frozen-lockfile
         git config core.hooksPath .githooks
         bunx playwright install chromium-headless-shell
         python3 scripts/ci/workflows.py --setup
         ;;
     check)
+        bun_pin
+        hooks_hint
         ./x format
         ./x workflows
         ./x infra
