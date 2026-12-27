@@ -80,7 +80,7 @@ Aro's own workflows live in `.opencode/skills/`. OpenCode offers each to the mod
 | [tests](.opencode/skills/tests/SKILL.md)         | Write and fix API, Worker, browser, sync and CI tests                      |
 | [isometric](.opencode/skills/isometric/SKILL.md) | Draw a technical subject as an isometric line drawing, with its own kernel |
 
-Commands live in `.opencode/commands/`. They are explicit and take `$ARGUMENTS`: `/check`, `/review`, `/learn`, `/writing`, `/unslop` and `/decomment`.
+Commands live in `.opencode/commands/`. They are explicit and take `$ARGUMENTS`: `/check`, `/review`, `/learn`, `/writing`, `/unslop`, `/decomment` and `/optimize`.
 
 The prose commands are adapted from [arocomputer/plugins](https://github.com/arocomputer/plugins) and pstack's unslop by Lauren Tan; see [.opencode/commands/LICENSE](.opencode/commands/LICENSE) for their MIT license and credit.
 
@@ -94,6 +94,14 @@ What the `/decomment` command needs to know about this repository.
 - **Checks:** `./x check`.
 - **Contracts:** the API's behavior, the privacy policy's wording and the
   consent flows. A test in `tests/` is usually the right enforcement for them.
+
+### Optimize
+
+What the `/optimize` command needs to know about this repository.
+
+- **Contracts:** the API's behavior, the privacy policy's wording, the consent flows and every public address.
+- **Benchmarks:** none. Count requests and bytes a page loads, or the size of what `./x build` writes.
+- **Checks:** `./x check`.
 
 ### Isometric
 
