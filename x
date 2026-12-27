@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 usage() {
     cat <<'EOF'
-Usage: ./x [setup|check|format|lint|typecheck|test|build|worker|browser|workflows|infra|help]
+Usage: ./x [setup|check|format|lint|types|test|build|worker|browser|workflows|infra|help]
 Defaults to check: formatting, workflow policy, infrastructure tests, lint,
 types, API and email tests, a dry-run Worker bundle, Worker contract tests, and
 browser tests of the built site.
@@ -46,7 +46,7 @@ case "$action" in
         ./x workflows
         ./x infra
         ./x lint
-        ./x typecheck
+        ./x types
         ./x test
         ./x build
         ./x worker
@@ -54,9 +54,8 @@ case "$action" in
         ;;
     format) bun run format:check ;;
     lint) bun run lint ;;
-    typecheck|build)
-        bun run "$action"
-        ;;
+    types) bun run typecheck ;;
+    build) bun run build ;;
     test) bun run test ;;
     worker) bun run test:worker ;;
     browser) bun run test:browser ;;

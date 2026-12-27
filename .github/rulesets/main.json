@@ -26,7 +26,7 @@
           },
           {
             "repository_id": 1279117248,
-            "path": ".github/workflows/security.yml",
+            "path": ".github/workflows/guard.yml",
             "ref": "refs/heads/main"
           }
         ]

@@ -1,6 +1,6 @@
 # Require this trusted-main workflow by identity in the organization ruleset.
 # Scan candidate history with a pinned tool and built-in rules, never PR policy.
-name: security
+name: guard
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: security-${{ github.ref }}
+  group: guard-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
