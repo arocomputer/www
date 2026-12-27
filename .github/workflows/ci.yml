@@ -1,4 +1,4 @@
-# Required through an organization workflow ruleset using trusted main definitions.
+# Its ci job is a check main requires: .github/rulesets/main.json has the ruleset as GitHub holds it.
 # PR check names alone do not authenticate this gate; see SECURITY.md.
 name: ci
 
