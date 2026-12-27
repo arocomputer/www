@@ -1,8 +1,7 @@
 # Working on Aro
 
 This repo is aro.computer: a Next.js site and a small API, served together by one
-Cloudflare Worker. This file is how to work here well. `CLAUDE.md` is a symlink
-to it, so there's one copy.
+Cloudflare Worker. This file is how to work here well.
 
 Read the [README](README.md) first for setup and the layout. Everything else
 lives beside the code it describes, in the comment at the top of each file:
@@ -18,30 +17,23 @@ lives beside the code it describes, in the comment at the top of each file:
 - How things look and move: [Design](#design) below, then the tokens and their
   values in `app/globals.css`.
 
-Comments can drift. Check what they claim against the code before you lean on
-it.
-
 ## Where things go
 
 | You want to…                      | Look in                                                                                         |
 | --------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Add a paper                       | `app/papers/<slug>/page.tsx`, then `utils/papers.tsx` ([Adding a page](#adding-a-page))         |
-| Change a page                     | `app/<page>/`: its `page.tsx`, CSS module, data, and `components/`                              |
 | Add a page                        | `app/<name>/page.tsx`, then `PAGES` in `utils/site.ts` ([Adding a page](#adding-a-page))        |
-| Change something every page uses  | `components/`, or the tokens in `app/globals.css`                                               |
 | Change a colour                   | `app/assets/colors.css`, then the tokens that use it                                            |
 | Change the plane drawing          | `app/(home)/components/plane.tsx` (off the homepage) with `components/workshop.ts`              |
 | Change the picture a link shows   | `scripts/preview.mjs`, then run it as its comment says                                          |
 | Draw a page's technical drawing   | `components/still.tsx`, drawn with the `isometric` skill below                                  |
 | Change Aro Font (/font)           | `scripts/font.py`, then run it as its comment says; it writes `public/aro.ttf` and the specimen |
 | Change the site's typeface        | `scripts/inter.py`, which cuts Inter to what the site uses, then `app/layout.tsx`               |
-| Add or change a skill             | `.opencode/skills/<name>/SKILL.md` ([Skills](#skills))                                          |
 | Change routing between hosts      | `api/hosts.ts` (tested in `tests/worker/`)                                                      |
 | Add a product to get.aro.computer | `PRODUCTS` in `api/get.ts` (tested in `tests/worker/get.test.mjs`)                              |
 | Change who tap signs in as        | `public/tap/client.json`, which OAuth providers read; its address is tap's client id            |
 | Add a Go module at aro.computer   | `MODULES` in `api/go.ts` (tested in `tests/worker/go.test.mjs`)                                 |
 | Change blob.aro.computer          | `api/blob.ts` (its addresses and repositories), then the pages in `app/blob/`                   |
-| Change the API or email           | `api/`, with its tests in `tests/`                                                              |
 | Test a page in a browser          | `tests/browser/`, run by `./x browser` after `./x build`                                        |
 | Change how requests reach Next.js | `worker.ts`, then check it with `bun run preview`                                               |
 

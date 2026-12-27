@@ -99,7 +99,7 @@ jobs:
         run: ./x lint
 
       - name: Typecheck
-        run: ./x typecheck
+        run: ./x types
 
       - name: Behavior tests
         run: ./x test
@@ -116,7 +116,7 @@ jobs:
       - name: Browser tests
         run: ./x browser
 
-  build-test:
+  gate:
     # Branch rules require this exact check name.
     name: ci
     needs: [changes, quality, site]

@@ -68,7 +68,7 @@ jobs:
           ./x lint
           ./x test
           ./x infra
-          ./x typecheck
+          ./x types
       - name: Production build
         run: ./x build
 
