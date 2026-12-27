@@ -16,7 +16,7 @@ class EntrypointTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         shutil.copy2(ROOT / 'x', self.root / 'x')
-        for tool in ('bun', 'bunx', 'node', 'python3'):
+        for tool in ('bun', 'bunx', 'git', 'node', 'python3'):
             stub = self.root / tool
             stub.write_text('#!/bin/sh\n'
                             'printf "%s %s\\n" "${0##*/}" "$*" >> "$COMMAND_LOG"\n'
@@ -39,11 +39,12 @@ class EntrypointTests(unittest.TestCase):
                 self.assertIn('Usage:', result.stderr)
                 self.assertFalse(self.log.exists())
 
-    def test_setup_installs_dependencies_and_pinned_workflow_tools(self):
+    def test_setup_installs_dependencies_hooks_and_pinned_workflow_tools(self):
         result = self.run_x('setup')
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.log.read_text().splitlines(), [
             'bun install --frozen-lockfile',
+            'git config core.hooksPath .githooks',
             'bunx playwright install chromium-headless-shell',
             'python3 scripts/ci/workflows.py --setup',
         ])
