@@ -1,6 +1,8 @@
 # Sync guides and release notes from each product's default branch on a docs
-# dispatch or by hand. The bot merges its own sync PR only after CI
-# passes. Only main can use the Automations environment and its BOT_TOKEN.
+# dispatch or by hand. A dispatch that names its product syncs that one alone;
+# one that doesn't, or a run by hand, syncs them all. The bot merges its own
+# sync PR only after CI passes. Only main can use the Automations environment
+# and its BOT_TOKEN.
 name: sync
 
 on:
@@ -23,7 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product: [ask, ai, diffuse]
+        # Only a name from this list is ever used, whatever the dispatch sends.
+        product: ${{ fromJSON(contains(fromJSON('["ask","ai","diffuse"]'), github.event.client_payload.product) && format('["{0}"]', github.event.client_payload.product) || '["ask","ai","diffuse"]') }}
     concurrency:
       group: sync-${{ matrix.product }}
       cancel-in-progress: false
@@ -36,6 +39,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Find the product's repository
         id: product
         env:
