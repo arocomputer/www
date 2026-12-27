@@ -10,7 +10,7 @@ Defaults to check: formatting, workflow policy, infrastructure tests, lint,
 types, API and email tests, a dry-run Worker bundle, Worker contract tests, and
 browser tests of the built site.
 All commands reject extra arguments. Run ./x setup once per checkout to install
-dependencies, the pre-commit hook (Husky, through bun install), the browser
+dependencies, the Git hooks in .githooks, the browser
 tests' Chromium and checksum-pinned workflow tools.
 Checks write generated build/type files, but never rewrite maintained source.
 Dependency audit is separate: bun audit --audit-level=high (network required).
@@ -22,6 +22,7 @@ action=${1-check}
 case "$action" in
     setup)
         bun install --frozen-lockfile
+        git config core.hooksPath .githooks
         bunx playwright install chromium-headless-shell
         python3 scripts/ci/workflows.py --setup
         ;;
