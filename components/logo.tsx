@@ -8,8 +8,7 @@ import styles from "./logo.module.css";
 /**
  * Aro's block, black on light and white on dark. With a fine pointer it tilts
  * up to 8° toward the cursor and eases back when the cursor leaves the page;
- * it holds still under reduced motion. `data-logo` lets the homepage's intro
- * find it to land in its place.
+ * it holds still under reduced motion.
  */
 export function Logo() {
   const ref = useRef<HTMLDivElement>(null);
@@ -39,7 +38,7 @@ export function Logo() {
   }, []);
 
   return (
-    <div ref={ref} className={styles.logo} data-logo>
+    <div ref={ref} className={styles.logo}>
       <img className={styles.onLight} src={logoDark.src} alt="Aro" />
       <img className={styles.onDark} src={logoLight.src} alt="" aria-hidden />
     </div>

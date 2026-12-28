@@ -79,12 +79,3 @@
     padding-top: 64px;
   }
 }
-
-:global(html[data-intro="run"]) .page > * {
-  animation-play-state: paused;
-}
-
-:global(html[data-intro]) .page > :first-child {
-  visibility: hidden;
-  animation: none;
-}
