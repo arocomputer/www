@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "preview": "opennextjs-cloudflare build && wrangler dev",
-    "build": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && wrangler dev",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && wrangler deploy --dry-run --outdir dist",
     "lint": "bun lint --max-warnings=0",
     "pretypecheck": "wrangler types && next typegen",
     "typecheck": "bun check",

@@ -9,7 +9,8 @@
   "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Built by `opennextjs-cloudflare build`. Every request reaches the Worker
+  // Built by `opennextjs-cloudflare build`, then given the prerendered pages by
+  // `populateCache` (open-next.config.ts). Every request reaches the Worker
   // first so the API host never answers with a site file; the Worker tries
   // these assets itself for website requests.
   "assets": {
