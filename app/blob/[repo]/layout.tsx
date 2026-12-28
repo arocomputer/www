@@ -36,6 +36,14 @@ export default async function Repository({
   return (
     <Frame
       home={address("", at)}
+      paths={entries.map((e) =>
+        e.type === "tree" && !e.link ? `${e.path}/` : e.path,
+      )}
+      links={Object.fromEntries(
+        entries.flatMap((e) =>
+          e.link ? [[e.path, e.type === "tree" ? `${e.link}/` : e.link]] : [],
+        ),
+      )}
       sidebar={
         <>
           <div className={styles.head}>
@@ -45,20 +53,7 @@ export default async function Repository({
             <History />
           </div>
           <Logos paths={entries.map((e) => e.path)} />
-          <Tree
-            base={root}
-            at={at}
-            paths={entries.map((e) =>
-              e.type === "tree" && !e.link ? `${e.path}/` : e.path,
-            )}
-            links={Object.fromEntries(
-              entries.flatMap((e) =>
-                e.link
-                  ? [[e.path, e.type === "tree" ? `${e.link}/` : e.link]]
-                  : [],
-              ),
-            )}
-          />
+          <Tree base={root} at={at} />
         </>
       }
     >

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { address, type Place } from "../address";
 import { moveSearch } from "@/components/search";
+import { useRepository } from "./frame";
 import { FileMark, Magnifier } from "./icons";
 import styles from "../blob.module.css";
 
@@ -36,17 +37,17 @@ function score(path: string, query: string) {
  * or Ctrl K (⌘K on a Mac) anywhere. The button grows into the dialog and
  * the dialog shrinks back into it, as the docs' search does
  * (components/search.ts). Arrow keys move through the matches and Enter
- * opens one. `files` is every file in the repository.
+ * opens one. It finds any file in the repository, but not a symlink.
  */
-export function Jump({
-  base,
-  at,
-  files,
-}: {
-  base: string;
-  at: Place;
-  files: string[];
-}) {
+export function Jump({ base, at }: { base: string; at: Place }) {
+  const { paths, links } = useRepository();
+  const files = useMemo(
+    () =>
+      paths.filter(
+        (path) => !path.endsWith("/") && !Object.hasOwn(links, path),
+      ),
+    [paths, links],
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [query, setQuery] = useState("");
