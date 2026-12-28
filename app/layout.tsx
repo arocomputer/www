@@ -5,7 +5,6 @@ import faviconPng from "./assets/block/favicon.png";
 import favicon from "./assets/block/favicon.svg";
 import { Footer } from "@/components/footer";
 import { VisitTracker } from "@/components/tracker";
-import { BEFORE_PAINT } from "@/utils/intro";
 import { SITE_URL } from "@/utils/site";
 import "./globals.css";
 
@@ -69,23 +68,14 @@ export const viewport: Viewport = {
 };
 
 /** The document every page shares: the font, the tokens, the visit
- * tracker that lets back links name where you came from, and the footer. <html> skips
- * React's attribute check because the intro's script marks it before React
- * loads (utils/intro.ts). */
+ * tracker that lets back links name where you came from, and the footer. */
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${rest.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
-      </head>
+    <html lang="en" className={`${inter.variable} ${rest.variable}`}>
       <body>
         <VisitTracker />
         {children}

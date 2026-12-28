@@ -140,10 +140,6 @@ p a:hover {
   }
 }
 
-html[data-intro] {
-  overflow: hidden;
-}
-
 /* Between pages (components/page.tsx): the page being left fades out while
    the new one plays its own entrance live underneath. Clicks pass through to
    the new page while it does. */
