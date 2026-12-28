@@ -5,7 +5,8 @@ import { commit, tree } from "../github";
 import { Frame } from "../components/frame";
 import { Go } from "../components/go";
 import { History } from "../components/history";
-import { Logos, Named } from "../components/icons";
+import { Named } from "../components/icons";
+import { Logos } from "../components/logos";
 import { Tree } from "../components/tree";
 import styles from "../blob.module.css";
 
