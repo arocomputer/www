@@ -104,7 +104,7 @@
 
 .app svg.logo,
 .dialog svg.logo {
-  fill: color-mix(in oklab, var(--logo, var(--muted)) 84%, var(--ink));
+  fill: color-mix(in oklab, var(--muted) 84%, var(--ink));
   stroke: none;
 }
 

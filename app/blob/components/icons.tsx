@@ -3,7 +3,7 @@ import { Ask } from "@/app/assets/icons/ask";
 import { Diffuse } from "@/app/assets/icons/diffuse";
 import { Lockup } from "@/components/lockup";
 import { named, PICTURES } from "../address";
-import { kind, shade } from "../languages";
+import { kind } from "../languages";
 import styles from "../blob.module.css";
 
 /**
@@ -101,45 +101,16 @@ export function List() {
 }
 
 /**
- * A file's mark in a list: its language's or tool's logo in that brand's
- * colour (languages.ts), drawn from `Logos`, or else a picture or a plain
- * page.
+ * A file's mark in a list: its language's or tool's logo, pointing at the
+ * drawing and colour `Logos` put on the page (logos.tsx), or else a picture or
+ * a plain page.
  */
 export function FileMark({ path }: { path: string }) {
   const { logo } = kind(path);
   if (!logo) return PICTURES.test(path) ? <Picture /> : <File />;
-  const colour = shade(logo);
   return (
-    <svg
-      className={styles.logo}
-      viewBox="0 0 24 24"
-      aria-hidden
-      style={colour ? ({ "--logo": colour } as React.CSSProperties) : undefined}
-    >
-      <use href={`#logo-${logo.slug}`} />
-    </svg>
-  );
-}
-
-/**
- * Every logo the repository's files use, drawn once for the page to point
- * at (`FileMark`): a file list shows the same few logos over and over, and
- * some are a kilobyte of drawing each. Put it once around the pages.
- */
-export function Logos({ paths }: { paths: string[] }) {
-  const logos = new Map(
-    paths.flatMap((path) => {
-      const { logo } = kind(path);
-      return logo ? [[logo.slug, logo.path]] : [];
-    }),
-  );
-  return (
-    <svg className={styles.logos} aria-hidden>
-      {[...logos].map(([slug, path]) => (
-        <symbol key={slug} id={`logo-${slug}`} viewBox="0 0 24 24">
-          <path d={path} />
-        </symbol>
-      ))}
+    <svg className={styles.logo} viewBox="0 0 24 24" aria-hidden>
+      <use href={`#logo-${logo}`} />
     </svg>
   );
 }

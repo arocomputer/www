@@ -1,7 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, use, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { local } from "../address";
 import { List } from "./icons";
 import styles from "../blob.module.css";
@@ -10,6 +17,18 @@ const Sheet = createContext<{ open: boolean; toggle: () => void }>({
   open: false,
   toggle: () => {},
 });
+
+/**
+ * The repository's files, sent once, by the layout, for the parts that list
+ * them: the file list (tree.tsx) and Go to file (jump.tsx). `paths` is every
+ * file and folder, folders ending in "/". A symlink is a path of its own,
+ * with where it leads in `links` (a folder's ends in "/").
+ */
+const Repository = createContext<{
+  paths: string[];
+  links: Record<string, string>;
+}>({ paths: [], links: {} });
+export const useRepository = () => use(Repository);
 
 /** How long after a page arrives a click on a link is taken as the rest of a double-click. */
 const SETTLING = 400;
@@ -29,15 +48,20 @@ const SETTLING = 400;
  */
 export function Frame({
   home,
+  paths,
+  links,
   sidebar,
   children,
 }: {
   /** The repository's front page, which goes without the file list, as `address("", …)` writes it. */
   home: string;
+  paths: string[];
+  links: Record<string, string>;
   sidebar: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const repository = useMemo(() => ({ paths, links }), [paths, links]);
   const pathname = usePathname();
   const [shown, setShown] = useState(pathname);
   if (shown !== pathname) {
@@ -87,25 +111,27 @@ export function Frame({
 
   return (
     <Sheet value={{ open, toggle: () => setOpen(!open) }}>
-      <div
-        className={styles.app}
-        data-bare
-        data-open={open || undefined}
-        data-home={local(pathname) === home || undefined}
-        onClickCapture={steady}
-      >
-        <aside className={styles.sidebar} id="blob-files">
-          {sidebar}
-        </aside>
-        <button
-          type="button"
-          className={styles.scrim}
-          aria-label="Close the file list"
-          tabIndex={-1}
-          onClick={() => setOpen(false)}
-        />
-        <main className={styles.main}>{children}</main>
-      </div>
+      <Repository value={repository}>
+        <div
+          className={styles.app}
+          data-bare
+          data-open={open || undefined}
+          data-home={local(pathname) === home || undefined}
+          onClickCapture={steady}
+        >
+          <aside className={styles.sidebar} id="blob-files">
+            {sidebar}
+          </aside>
+          <button
+            type="button"
+            className={styles.scrim}
+            aria-label="Close the file list"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+          />
+          <main className={styles.main}>{children}</main>
+        </div>
+      </Repository>
     </Sheet>
   );
 }

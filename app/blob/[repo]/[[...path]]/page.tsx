@@ -81,16 +81,13 @@ export default async function Blob({ params, searchParams }: Props) {
     : { path: "", type: "tree" };
   if (!entry) notFound();
   const folder = entry.type === "tree";
-  const files = entries
-    .filter((e) => e.type === "blob" && !e.link)
-    .map((e) => e.path);
 
   return (
     <>
       <header className={styles.header}>
         <Files />
         <Crumbs base={root} at={at} sha={sha} />
-        <Jump base={root} at={at} files={files} />
+        <Jump base={root} at={at} />
         <Actions
           base={root}
           at={at}

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Chevron } from "@/app/assets/icons/chevron";
 import { address, local, type Place } from "../address";
+import { useRepository } from "./frame";
 import { Go } from "./go";
 import { FileMark, Folder, Symlink } from "./icons";
 import styles from "../blob.module.css";
@@ -37,23 +38,19 @@ function ancestors(path: string) {
  * The repository's files down the side, as an editor shows them: a folder
  * opens and closes in place, its contents cascading in, and only a file
  * opens beside the list. The folders on the way to the open
- * page start open, and stay open as you go.
- * `paths` is every file and folder, folders ending in "/". A symlink is a
- * row of its own that opens where it leads (`links`, by path; a folder's
- * ends in "/"), rather than a folder opening in place.
+ * page start open, and stay open as you go. A symlink is a row of its own
+ * that opens where it leads, rather than a folder opening in place. The
+ * files come from the frame around it (frame.tsx).
  */
 export function Tree({
   base,
   at: repository,
-  paths,
-  links,
 }: {
   base: string;
   /** The repository and branch, tag or commit; the open page comes from the address. */
   at: Place;
-  paths: string[];
-  links: Record<string, string>;
 }) {
+  const { paths, links } = useRepository();
   const top = address("", { ...repository, path: "" });
   const pathname = local(usePathname());
   const at = {

@@ -5,7 +5,8 @@ import { commit, tree } from "../github";
 import { Frame } from "../components/frame";
 import { Go } from "../components/go";
 import { History } from "../components/history";
-import { Logos, Named } from "../components/icons";
+import { Named } from "../components/icons";
+import { Logos } from "../components/logos";
 import { Tree } from "../components/tree";
 import styles from "../blob.module.css";
 
@@ -35,6 +36,14 @@ export default async function Repository({
   return (
     <Frame
       home={address("", at)}
+      paths={entries.map((e) =>
+        e.type === "tree" && !e.link ? `${e.path}/` : e.path,
+      )}
+      links={Object.fromEntries(
+        entries.flatMap((e) =>
+          e.link ? [[e.path, e.type === "tree" ? `${e.link}/` : e.link]] : [],
+        ),
+      )}
       sidebar={
         <>
           <div className={styles.head}>
@@ -44,20 +53,7 @@ export default async function Repository({
             <History />
           </div>
           <Logos paths={entries.map((e) => e.path)} />
-          <Tree
-            base={root}
-            at={at}
-            paths={entries.map((e) =>
-              e.type === "tree" && !e.link ? `${e.path}/` : e.path,
-            )}
-            links={Object.fromEntries(
-              entries.flatMap((e) =>
-                e.link
-                  ? [[e.path, e.type === "tree" ? `${e.link}/` : e.link]]
-                  : [],
-              ),
-            )}
-          />
+          <Tree base={root} at={at} />
         </>
       }
     >
